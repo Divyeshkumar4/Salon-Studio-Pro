@@ -72,48 +72,48 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
   const profitPct = Math.max(0, 100 - (prodPct + laborPct + overheadPct + commPct));
 
   return (
-    <div className="bg-gradient-to-br from-[#0B101D] via-[#0D1424] to-[#151022] border border-white/[0.08] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-[#0B101D] via-[#0D1424] to-[#151022] border border-white/[0.08] rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 shadow-2xl space-y-5 sm:space-y-6 relative overflow-hidden">
       {/* Top Ambient Glow */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-rose-600/10 via-amber-500/5 to-transparent rounded-full blur-3xl pointer-events-none" />
 
       {/* Header & Custom Title Input */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.06] relative z-10">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-950/60 ring-2 ring-rose-500/30 shrink-0">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-5 border-b border-white/[0.06] relative z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-950/60 ring-2 ring-rose-500/30 shrink-0">
             <Zap className="w-5 h-5 text-white animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-black text-white">
+              <h3 className="text-sm sm:text-lg font-black text-white">
                 Quick 10-Second Price Estimator
               </h3>
               <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-300 font-extrabold border border-amber-400/20 uppercase tracking-wider">
-                Instant Mode
+                Instant
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
               Price any custom haircut, spa package, or chemical treatment with zero guesswork.
             </p>
           </div>
         </div>
 
         {/* Service Name Input */}
-        <div className="flex items-center gap-2 bg-[#060911] border border-white/[0.1] rounded-xl px-3 py-1.5 focus-within:border-amber-400 w-full sm:w-auto">
+        <div className="flex items-center gap-2 bg-[#060911] border border-white/[0.1] rounded-xl px-3 py-1.5 focus-within:border-amber-400 w-full sm:w-auto min-h-[40px]">
           <Edit3 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <input
             type="text"
             value={estName}
             onChange={(e) => setEstName(e.target.value)}
             placeholder="Name this service..."
-            className="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none w-full sm:w-44 placeholder-slate-500"
+            className="bg-transparent text-base sm:text-sm font-semibold text-white focus:outline-none w-full sm:w-44 placeholder-slate-500"
           />
         </div>
       </div>
 
       {/* 4 Interactive Controls */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 relative z-10">
         {/* Step 1: Duration Slider & Presets */}
-        <div className="bg-[#060911]/70 p-4 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
+        <div className="bg-[#060911]/70 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-slate-300 flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-sky-400" />
@@ -136,7 +136,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
                 key={m}
                 type="button"
                 onClick={() => setEstMinutes(m)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold transition ${
+                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition min-h-[30px] flex items-center justify-center active:scale-95 ${
                   estMinutes === m
                     ? 'bg-sky-500 text-slate-950 font-black'
                     : 'bg-white/[0.04] text-slate-400 hover:text-white'
@@ -149,7 +149,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
         </div>
 
         {/* Step 2: Creams & Consumables */}
-        <div className="bg-[#060911]/70 p-4 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
+        <div className="bg-[#060911]/70 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-slate-300 flex items-center gap-1.5">
               <FlaskConical className="w-4 h-4 text-rose-400" />
@@ -177,7 +177,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
                 key={p.val}
                 type="button"
                 onClick={() => setEstProductCost(p.val)}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold transition ${
+                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition min-h-[30px] flex items-center justify-center active:scale-95 ${
                   estProductCost === p.val
                     ? 'bg-rose-500 text-white font-black'
                     : 'bg-white/[0.04] text-slate-400 hover:text-white'
@@ -190,7 +190,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
         </div>
 
         {/* Step 3: Stylist */}
-        <div className="bg-[#060911]/70 p-4 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2">
+        <div className="bg-[#060911]/70 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2">
           <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
             <Users className="w-4 h-4 text-amber-400" />
             <span>Assigned Stylist</span>
@@ -198,28 +198,28 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
           <select
             value={estStaffId}
             onChange={(e) => setEstStaffId(e.target.value)}
-            className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-medium"
+            className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400 font-medium min-h-[38px]"
           >
-            <option value="blended">🌟 Salon Team Average (Blended - Default)</option>
+            <option value="blended">🌟 Salon Team Average (Blended)</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.role})
               </option>
             ))}
           </select>
-          <span className="text-[10px] text-slate-500 block font-mono">
-            {estStaffId === 'blended' ? 'Team average: ' : 'Stylist wage: '}
+          <span className="text-[10px] text-slate-500 block font-mono truncate">
+            {estStaffId === 'blended' ? 'Team: ' : 'Stylist: '}
             {curr}{staffRates.minuteRate.toFixed(2)}/min {staffRates.commissionPercent > 0 ? `+ ${staffRates.commissionPercent}% comm` : ''}
           </span>
         </div>
 
         {/* Step 4: Profit Level */}
-        <div className="bg-[#060911]/70 p-4 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
+        <div className="bg-[#060911]/70 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition space-y-2.5">
           <span className="text-xs font-bold text-slate-300 block">Desired Salon Profit</span>
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setEstProfitLevel(25)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[38px] active:scale-95 ${
                 estProfitLevel === 25
                   ? 'bg-slate-800 text-white border-white/20 shadow-sm'
                   : 'bg-[#0D1424] text-slate-400 border-white/[0.06] hover:text-white'
@@ -229,7 +229,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
             </button>
             <button
               onClick={() => setEstProfitLevel(35)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[38px] active:scale-95 ${
                 estProfitLevel === 35
                   ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-950/40 font-black'
                   : 'bg-[#0D1424] text-slate-400 border-white/[0.06] hover:text-white'
@@ -239,7 +239,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
             </button>
             <button
               onClick={() => setEstProfitLevel(50)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[38px] active:scale-95 ${
                 estProfitLevel === 50
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/40 font-black'
                   : 'bg-[#0D1424] text-slate-400 border-white/[0.06] hover:text-white'
@@ -255,9 +255,9 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
       </div>
 
       {/* Visual Cost Breakdown Segmented Bar */}
-      <div className="bg-[#060911]/80 p-4 rounded-2xl border border-white/[0.06] space-y-2.5 relative z-10">
-        <div className="flex justify-between items-center text-xs">
-          <span className="text-slate-400 font-semibold">Where every rupee of this service goes:</span>
+      <div className="bg-[#060911]/80 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-white/[0.06] space-y-2.5 relative z-10">
+        <div className="flex justify-between items-center text-xs flex-wrap gap-1">
+          <span className="text-slate-400 font-semibold">Where every rupee goes:</span>
           <span className="text-slate-300 font-mono font-bold">
             Total Base Cost: <span className="text-amber-400">{curr}{baseCost.toFixed(0)}</span>
           </span>
@@ -295,42 +295,42 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 font-medium">
+        <div className="flex flex-wrap items-center justify-start sm:justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-1 font-medium">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-rose-500" />
+            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
             <span>Creams ({curr}{estProductCost})</span>
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
             <span>Stylist ({curr}{laborCost.toFixed(0)})</span>
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-sky-500" />
-            <span>Rent & Bills ({curr}{overheadCost.toFixed(0)})</span>
+            <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
+            <span>Rent/Bills ({curr}{overheadCost.toFixed(0)})</span>
           </span>
           {commissionAmt > 0 && (
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-purple-500" />
-              <span>Commission ({curr}{commissionAmt.toFixed(0)})</span>
+              <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" />
+              <span>Comm ({curr}{commissionAmt.toFixed(0)})</span>
             </span>
           )}
           <span className="flex items-center gap-1 text-emerald-400 font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
             <span>Your Profit ({curr}{netProfit.toFixed(0)})</span>
           </span>
         </div>
       </div>
 
       {/* Calculated Friendly Result Banner */}
-      <div className="bg-gradient-to-r from-[#060911] via-[#08101E] to-[#0A1A1A] p-5 sm:p-6 rounded-2xl border-2 border-emerald-500/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl relative z-10">
-        <div className="space-y-1.5 text-center sm:text-left">
-          <div className="text-base font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
+      <div className="bg-gradient-to-r from-[#060911] via-[#08101E] to-[#0A1A1A] p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 border-emerald-500/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xl relative z-10">
+        <div className="space-y-1 text-center sm:text-left">
+          <div className="text-sm sm:text-base font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
             <span>Fair Client Quote:</span>
             <span className="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">{curr}{recommendedPrice}/-</span>
           </div>
           <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
             <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>You pocket <strong>{curr}{netProfit.toFixed(0)}</strong> pure profit ({estProfitLevel}% margin) after all rent, staff & chemicals.</span>
+            <span>You pocket <strong>{curr}{netProfit.toFixed(0)}</strong> pure profit ({estProfitLevel}% margin) after all costs.</span>
           </div>
         </div>
 
@@ -362,14 +362,14 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService }) {
               setIsSaved(true);
               setTimeout(() => setIsSaved(false), 2500);
             }}
-            className={`shrink-0 px-6 py-3 font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-xl flex items-center gap-2 ${
+            className={`w-full sm:w-auto shrink-0 px-6 py-3 font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-xl flex items-center justify-center gap-2 min-h-[44px] active:scale-95 ${
               isSaved
-                ? 'bg-emerald-400 text-slate-950 shadow-emerald-950/60 scale-105 ring-2 ring-white'
-                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white shadow-emerald-950/60 hover:scale-105'
+                ? 'bg-emerald-400 text-slate-950 shadow-emerald-950/60 scale-102 ring-2 ring-white'
+                : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white shadow-emerald-950/60 hover:scale-102'
             }`}
           >
             <Check className="w-4 h-4" />
-            <span>{isSaved ? 'Added to Salon Menu! 🎉' : 'Add to Live Salon Menu'}</span>
+            <span>{isSaved ? 'Added to Live Salon Menu! 🎉' : 'Add to Live Salon Menu'}</span>
           </button>
         )}
       </div>

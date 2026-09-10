@@ -175,16 +175,16 @@ export default function ExpensesTab({
             placeholder="Search expense, e.g. Rent, AC..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500"
+            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 min-h-[42px]"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full sm:w-auto touch-scroll scrollbar-none">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilterCategory(cat)}
-              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${
+              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition min-h-[32px] ${
                 filterCategory === cat
                   ? 'bg-sky-600 text-white font-bold shadow-sm'
                   : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
@@ -198,71 +198,75 @@ export default function ExpensesTab({
 
       {/* Expense Items Table */}
       <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-slate-950/70 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
-            <tr>
-              <th className="py-3.5 px-4">Expense Name</th>
-              <th className="py-3.5 px-4">Category</th>
-              <th className="py-3.5 px-4">Frequency</th>
-              <th className="py-3.5 px-4 text-right">Monthly Cost</th>
-              <th className="py-3.5 px-4 text-right">Daily Cost</th>
-              <th className="py-3.5 px-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800/60">
-            {filteredExpenses.map((expense) => {
-              const monthly = normalizeExpenseAmount(expense.amount, expense.frequency);
-              const daily = monthly / (capacity.workingDaysPerMonth || 26);
-              const rawAmount = Number(expense.amount) || 0;
-              const isNonMonthly = expense.frequency && expense.frequency !== 'monthly';
+        <div className="overflow-x-auto touch-scroll">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+              <tr>
+                <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[160px]">
+                  Expense Name
+                </th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Category</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Frequency</th>
+                <th className="py-3.5 px-4 text-right whitespace-nowrap">Monthly Cost</th>
+                <th className="py-3.5 px-4 text-right whitespace-nowrap">Daily Cost</th>
+                <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {filteredExpenses.map((expense) => {
+                const monthly = normalizeExpenseAmount(expense.amount, expense.frequency);
+                const daily = monthly / (capacity.workingDaysPerMonth || 26);
+                const rawAmount = Number(expense.amount) || 0;
+                const isNonMonthly = expense.frequency && expense.frequency !== 'monthly';
 
-              return (
-                <tr key={expense.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="py-3.5 px-4 font-semibold text-slate-100">
-                    {expense.name}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
-                      {expense.category}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-slate-400 capitalize">
-                    <span>{expense.frequency || 'monthly'}</span>
-                    {isNonMonthly && (
-                      <span className="text-[10px] text-slate-500 block font-mono">
-                        ({curr}{rawAmount.toLocaleString('en-IN')})
+                return (
+                  <tr key={expense.id} className="hover:bg-slate-800/40 transition-colors group">
+                    <td className="py-3.5 px-4 font-semibold text-slate-100 sticky left-0 bg-slate-900/95 group-hover:bg-slate-850 z-10 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[160px]">
+                      {expense.name}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                        {expense.category}
                       </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-white font-mono">
-                    {curr}{monthly.toLocaleString('en-IN')}
-                  </td>
-                  <td className="py-3.5 px-4 text-right text-slate-400 font-mono">
-                    {curr}{daily.toFixed(0)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        onClick={() => onEditExpense(expense)}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                        title="Edit expense"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => onDeleteExpense(expense.id)}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
-                        title="Delete expense"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td className="py-3.5 px-4 text-slate-400 capitalize whitespace-nowrap">
+                      <span>{expense.frequency || 'monthly'}</span>
+                      {isNonMonthly && (
+                        <span className="text-[10px] text-slate-500 block font-mono">
+                          ({curr}{rawAmount.toLocaleString('en-IN')})
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-bold text-white font-mono whitespace-nowrap">
+                      {curr}{monthly.toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-3.5 px-4 text-right text-slate-400 font-mono whitespace-nowrap">
+                      {curr}{daily.toFixed(0)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => onEditExpense(expense)}
+                          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                          title="Edit expense"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => onDeleteExpense(expense.id)}
+                          className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                          title="Delete expense"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

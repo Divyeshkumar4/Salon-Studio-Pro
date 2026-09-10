@@ -99,12 +99,12 @@ export default function MenuCardTab({ salonData }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
           {/* View Mode Toggle */}
-          <div className="bg-[#060911] p-1.5 rounded-2xl border border-white/[0.08] flex items-center">
+          <div className="bg-[#060911] p-1.5 rounded-2xl border border-white/[0.08] flex items-center w-full sm:w-auto">
             <button
               onClick={() => setViewMode('customer')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+              className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition text-center min-h-[40px] ${
                 viewMode === 'customer'
                   ? 'bg-rose-600 text-white shadow-md font-extrabold'
                   : 'text-slate-400 hover:text-white'
@@ -114,7 +114,7 @@ export default function MenuCardTab({ salonData }) {
             </button>
             <button
               onClick={() => setViewMode('audit')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+              className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition text-center min-h-[40px] ${
                 viewMode === 'audit'
                   ? 'bg-rose-600 text-white shadow-md font-extrabold'
                   : 'text-slate-400 hover:text-white'
@@ -124,31 +124,33 @@ export default function MenuCardTab({ salonData }) {
             </button>
           </div>
 
-          {/* Export / Print Buttons */}
-          {viewMode === 'audit' && (
-            <button
-              onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl border border-white/[0.08] transition"
-              title="Download as CSV spreadsheet"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-              <span>Export CSV</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            {/* Export / Print Buttons */}
+            {viewMode === 'audit' && (
+              <button
+                onClick={handleExportCSV}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl border border-white/[0.08] transition min-h-[40px]"
+                title="Download as CSV spreadsheet"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <span>Export CSV</span>
+              </button>
+            )}
 
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-amber-400 via-rose-600 to-amber-400 hover:from-amber-300 hover:to-rose-500 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-xl shadow-rose-950/50 transition hover:scale-105"
-          >
-            <Printer className="w-4 h-4 text-slate-950" />
-            <span>Print / Save PDF</span>
-          </button>
+            <button
+              onClick={handlePrint}
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-amber-400 via-rose-600 to-amber-400 hover:from-amber-300 hover:to-rose-500 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-xl shadow-rose-950/50 transition hover:scale-105 min-h-[40px]"
+            >
+              <Printer className="w-4 h-4 text-slate-950" />
+              <span>Print / Save PDF</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* ================= MODE 1: CLIENT MENU CARD (SHIV UNISEX SALON EDITION) ================= */}
       {viewMode === 'customer' && (
-        <div className="bg-neutral-950 text-neutral-100 rounded-3xl p-6 sm:p-12 border-2 border-stone-800 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden">
+        <div className="bg-neutral-950 text-neutral-100 rounded-3xl p-4 sm:p-8 md:p-12 border-2 border-stone-800 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden">
           {/* Subtle Textured Background Vignette */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.03)_0%,rgba(0,0,0,0.8)_100%)] pointer-events-none" />
 
@@ -255,11 +257,11 @@ export default function MenuCardTab({ salonData }) {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs font-mono">
               <thead className="bg-slate-950/80 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-3">Service Name</th>
+                  <th className="py-3.5 px-3 sticky left-0 bg-slate-950/95 z-10 shadow-[2px_0_6px_rgba(0,0,0,0.6)]">Service Name</th>
                   <th className="py-3.5 px-2">Time</th>
                   <th className="py-3.5 px-2">Product</th>
                   <th className="py-3.5 px-2">Labor</th>
@@ -275,7 +277,7 @@ export default function MenuCardTab({ salonData }) {
               <tbody className="divide-y divide-slate-800/60 text-slate-300">
                 {evaluatedServices.map((service) => (
                   <tr key={service.id} className="hover:bg-slate-800/40 transition">
-                    <td className="py-3 px-3 font-sans font-semibold text-slate-100 whitespace-nowrap">
+                    <td className="py-3 px-3 font-sans font-semibold text-slate-100 whitespace-nowrap sticky left-0 bg-slate-900/95 z-10 shadow-[2px_0_6px_rgba(0,0,0,0.6)]">
                       {service.name}
                     </td>
                     <td className="py-3 px-2">{service.durationMinutes}m</td>

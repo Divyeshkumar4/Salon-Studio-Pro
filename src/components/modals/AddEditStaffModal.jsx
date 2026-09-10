@@ -49,19 +49,19 @@ export default function AddEditStaffModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
-        <div className="p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+          <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-400" />
             <span>{staffToEdit ? 'Edit Stylist Profile' : 'Add New Stylist'}</span>
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Close dialog">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto touch-scroll">
           <div>
             <label className="text-xs text-slate-400 block mb-1">Stylist Full Name *</label>
             <input
@@ -70,7 +70,7 @@ export default function AddEditStaffModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Paresh Sharma, Rahul Verma"
-              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400"
             />
           </div>
 
@@ -81,11 +81,11 @@ export default function AddEditStaffModal({
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Master Stylist, Senior Colorist, Barber"
-              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-slate-400 block mb-1">Monthly Salary ({currency}) *</label>
               <input
@@ -94,7 +94,7 @@ export default function AddEditStaffModal({
                 min="0"
                 value={monthlyBaseSalary}
                 onChange={(e) => setMonthlyBaseSalary(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm font-bold font-mono text-white focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono text-white focus:outline-none focus:border-amber-400"
               />
             </div>
 
@@ -106,12 +106,12 @@ export default function AddEditStaffModal({
                 max="50"
                 value={commissionPercent}
                 onChange={(e) => setCommissionPercent(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 font-mono"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-slate-400 block mb-1">Working Days / Month</label>
               <input
@@ -120,7 +120,7 @@ export default function AddEditStaffModal({
                 max="31"
                 value={workingDaysPerMonth}
                 onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
               />
             </div>
 
@@ -132,7 +132,7 @@ export default function AddEditStaffModal({
                 max="16"
                 value={workingHoursPerDay}
                 onChange={(e) => setWorkingHoursPerDay(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
               />
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function AddEditStaffModal({
             </div>
 
             {/* 1-Click Stylist Workload Presets */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setBillableEfficiencyPercent(50)}
@@ -219,7 +219,7 @@ export default function AddEditStaffModal({
                       max="30"
                       value={staffDailyClients}
                       onChange={(e) => setStaffDailyClients(Number(e.target.value))}
-                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs"
                     />
                   </div>
 
@@ -231,7 +231,7 @@ export default function AddEditStaffModal({
                       max="240"
                       value={staffAvgMins}
                       onChange={(e) => setStaffAvgMins(Number(e.target.value))}
-                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs"
                     />
                   </div>
                 </div>
@@ -283,7 +283,7 @@ export default function AddEditStaffModal({
                             setBillableEfficiencyPercent(computedEff);
                             setShowEffWizard(false);
                           }}
-                          className="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs"
+                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs min-h-[36px]"
                         >
                           Apply {computedEff}%
                         </button>
@@ -295,17 +295,17 @@ export default function AddEditStaffModal({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
+          <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/50"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/50 min-h-[44px] flex items-center justify-center"
             >
               Save Stylist
             </button>

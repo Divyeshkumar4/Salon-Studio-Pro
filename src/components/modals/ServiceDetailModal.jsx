@@ -80,16 +80,16 @@ export default function ServiceDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="p-5 sm:p-6 bg-[#0B101D] border-b border-white/[0.06] flex items-start justify-between">
+        <div className="p-4 sm:p-6 bg-[#0B101D] border-b border-white/[0.06] flex items-start justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                 {service.category}
               </span>
-              <h3 className="text-xl font-black text-white">{service.name}</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white">{service.name}</h3>
             </div>
             {service.description && (
               <p className="text-xs sm:text-sm text-slate-400 mt-1">{service.description}</p>
@@ -97,14 +97,15 @@ export default function ServiceDetailModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition"
+            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0"
+            aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 overflow-y-auto touch-scroll">
           {/* Top Quick Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-[#060911]/80 p-3.5 rounded-2xl border border-white/[0.06]">
@@ -179,8 +180,8 @@ export default function ServiceDetailModal({
               <FlaskConical className="w-3.5 h-3.5 text-rose-400" />
               <span>Chemicals & Consumables Recipe ({eco.materialsBreakdown.length} items)</span>
             </h4>
-            <div className="bg-[#060911] rounded-2xl border border-white/[0.08] overflow-hidden">
-              <table className="w-full text-left text-xs">
+            <div className="bg-[#060911] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
+              <table className="w-full text-left text-xs min-w-[340px]">
                 <thead className="bg-[#0B101D] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
                   <tr>
                     <th className="py-2.5 px-3">Product Item</th>
@@ -200,19 +201,19 @@ export default function ServiceDetailModal({
                   ) : (
                     eco.materialsBreakdown.map((item, idx) => (
                       <tr key={idx}>
-                        <td className="py-2 px-3 font-sans font-medium text-slate-200">
+                        <td className="py-2 px-3 font-sans font-medium text-slate-200 whitespace-nowrap">
                           {item.name}
                         </td>
-                        <td className="py-2 px-2">
+                        <td className="py-2 px-2 whitespace-nowrap">
                           {item.quantity} {item.unit}
                         </td>
-                        <td className="py-2 px-2">
+                        <td className="py-2 px-2 whitespace-nowrap">
                           {curr}{item.unitCost.toFixed(2)}/{item.unit}
                         </td>
-                        <td className="py-2 px-2 text-center text-slate-400">
+                        <td className="py-2 px-2 text-center text-slate-400 whitespace-nowrap">
                           {item.wastagePercent}%
                         </td>
-                        <td className="py-2 px-3 text-right font-bold text-white">
+                        <td className="py-2 px-3 text-right font-bold text-white whitespace-nowrap">
                           {curr}{item.totalItemCost.toFixed(2)}
                         </td>
                       </tr>
@@ -241,7 +242,7 @@ export default function ServiceDetailModal({
                   step="5"
                   value={tempDuration}
                   onChange={(e) => setTempDuration(Number(e.target.value))}
-                  className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-3 py-1.5 text-white font-bold text-xs sm:text-sm focus:outline-none focus:border-amber-400"
+                  className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-3 py-2 text-white font-bold text-base sm:text-sm focus:outline-none focus:border-amber-400 font-mono"
                 />
               </div>
 
@@ -251,7 +252,7 @@ export default function ServiceDetailModal({
                 <select
                   value={tempStaffId}
                   onChange={(e) => setTempStaffId(e.target.value)}
-                  className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-3 py-1.5 text-white font-medium text-xs sm:text-sm focus:outline-none focus:border-amber-400"
+                  className="w-full bg-[#0D1424] border border-white/[0.1] rounded-xl px-3 py-2 text-white font-medium text-base sm:text-sm focus:outline-none focus:border-amber-400"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended - Default)</option>
                   {salonData.staff.map((s) => (
@@ -283,15 +284,15 @@ export default function ServiceDetailModal({
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-slate-400 text-center sm:text-left">
             Formula: Base Cost ({curr}{eco.baseCost.toFixed(0)}) ÷ (1 - {tempMargin}% margin - {eco.commissionPercent}% comm) = <span className="font-bold text-amber-400">{curr}{eco.recommendedPrice}</span>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               onClick={handleApplyRecommended}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-amber-950/50"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-amber-950/50 min-h-[44px]"
             >
               <Check className="w-4 h-4" />
               <span>Apply {curr}{eco.recommendedPrice}</span>
@@ -299,7 +300,7 @@ export default function ServiceDetailModal({
 
             <button
               onClick={handleSaveAllChanges}
-              className="flex-1 sm:flex-none px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-rose-950/50"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-rose-950/50 min-h-[44px] flex items-center justify-center"
             >
               Save Changes
             </button>

@@ -112,10 +112,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           </div>
 
           {/* Subtool Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+          <div className="flex items-center gap-2 overflow-x-auto touch-scroll scrollbar-none w-full md:w-auto pb-1 md:pb-0">
             <button
               onClick={() => setActiveSubTool('discount')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
                 activeSubTool === 'discount'
                   ? 'bg-rose-600 text-white shadow-md shadow-rose-950/50'
                   : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -127,7 +127,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
             <button
               onClick={() => setActiveSubTool('length')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
                 activeSubTool === 'length'
                   ? 'bg-amber-600 text-slate-950 shadow-md shadow-amber-950/50'
                   : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -139,7 +139,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
             <button
               onClick={() => setActiveSubTool('combo')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
                 activeSubTool === 'combo'
                   ? 'bg-sky-600 text-white shadow-md shadow-sky-950/50'
                   : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -151,7 +151,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
             <button
               onClick={() => setActiveSubTool('target')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
                 activeSubTool === 'target'
                   ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
                   : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -185,7 +185,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <select
                   value={discountServiceId}
                   onChange={(e) => setDiscountServiceId(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-rose-500"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -302,7 +302,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <select
                   value={lengthServiceId}
                   onChange={(e) => setLengthServiceId(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
                 >
                   {services
                     .filter(
@@ -323,7 +323,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div>
                 <label className="text-xs text-slate-400 block mb-2 font-semibold">Client Hair Length Profile</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {Object.entries(HAIR_LENGTH_TIERS).map(([key, tier]) => (
                     <button
                       key={key}
@@ -411,7 +411,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   type="text"
                   value={comboName}
                   onChange={(e) => setComboName(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500"
                 />
               </div>
 
@@ -581,7 +581,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   step="50"
                   value={avgTicketSize}
                   onChange={(e) => setAvgTicketSize(Number(e.target.value))}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono text-white focus:outline-none focus:border-emerald-500"
                 />
                 <span className="text-[11px] text-slate-500 mt-0.5 block">Typical spend per client across hair, spa, & waxing</span>
               </div>

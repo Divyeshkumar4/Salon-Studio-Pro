@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   LayoutDashboard,
   Tag,
@@ -12,6 +12,7 @@ import {
 
 export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, userMode = 'simple' }) {
   const isSimple = userMode === 'simple';
+  const navRef = useRef(null);
 
   const simpleTabs = [
     {
@@ -110,10 +111,30 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
 
   const tabs = isSimple ? simpleTabs : proTabs;
 
+  // Auto-scroll active tab into view on mobile
+  const handleTabClick = (tabId, e) => {
+    setActiveTab(tabId);
+    if (e?.currentTarget && navRef.current) {
+      const container = navRef.current;
+      const target = e.currentTarget;
+      const targetLeft = target.offsetLeft;
+      const targetWidth = target.offsetWidth;
+      const containerWidth = container.offsetWidth;
+      container.scrollTo({
+        left: targetLeft - containerWidth / 2 + targetWidth / 2,
+        behavior: 'smooth',
+      });
+    }
+  };
+
   return (
-    <div className="bg-[#060911]/85 border-b border-white/[0.08] sticky top-16 sm:top-20 z-30 backdrop-blur-xl no-print transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav className="flex space-x-1.5 sm:space-x-2 overflow-x-auto py-2.5 scrollbar-none" aria-label="Tabs">
+    <div className="bg-[#060911]/90 border-b border-white/[0.08] sticky top-[60px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <nav
+          ref={navRef}
+          className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 sm:py-2.5 scrollbar-none touch-scroll"
+          aria-label="Tabs"
+        >
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -121,17 +142,17 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 ${
+                onClick={(e) => handleTabClick(tab.id, e)}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 min-h-[40px] sm:min-h-[44px] shrink-0 active:scale-95 ${
                   isActive
                     ? isSimple
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 scale-[1.02]'
-                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 scale-[1.02]'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 scale-[1.01]'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 scale-[1.01]'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/70 border border-transparent hover:border-white/[0.06]'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 ${
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
                     isActive
                       ? isSimple
                         ? 'text-emerald-400'
@@ -142,7 +163,7 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${
                       tab.badgeColor || 'bg-slate-800 text-slate-300 border-white/[0.08]'
                     }`}
                   >

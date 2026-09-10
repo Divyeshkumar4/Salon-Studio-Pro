@@ -83,43 +83,43 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
       )}
 
       {/* Main KPI Grid with Luxury Styling */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
         {/* KPI 1: Monthly Overheads */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-sky-500/30 hover:border-sky-400/70 rounded-3xl p-5 sm:p-6 shadow-xl shadow-sky-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
+        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-sky-500/30 hover:border-sky-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-sky-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-            <span>Total Monthly Overheads</span>
-            <div className="p-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-110 transition-transform">
+            <span>Monthly Overheads</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-110 transition-transform">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+          <div className="mt-3 sm:mt-4">
+            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-white font-mono tracking-tight">
               {curr}{analytics.monthlyOverheads.toLocaleString('en-IN')}
             </div>
-            <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5 font-medium">
+            <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5 font-medium flex-wrap">
               <span className="text-sky-300">{curr}{Math.round(analytics.dailyOverheadCost).toLocaleString('en-IN')}/day</span>
               <span className="text-slate-600">•</span>
               <span>{capacity.workingDaysPerMonth} days/mo</span>
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>Fixed Salon Bills</span>
-            <span className="text-sky-400 font-semibold">{salonData.expenses.length} Expense Items</span>
+            <span className="text-sky-400 font-semibold">{salonData.expenses.length} Items</span>
           </div>
         </div>
 
         {/* KPI 2: Station Overhead Cost Per Minute */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-amber-500/30 hover:border-amber-400/70 rounded-3xl p-5 sm:p-6 shadow-xl shadow-amber-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
+        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-amber-500/30 hover:border-amber-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-amber-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-            <span>Chair Overhead / Minute</span>
-            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-110 transition-transform">
+            <span>Chair Overhead / Min</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-110 transition-transform">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono tracking-tight">
+          <div className="mt-3 sm:mt-4">
+            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-amber-400 font-mono tracking-tight">
               {curr}{analytics.minuteOverheadRate.toFixed(2)}
               <span className="text-xs sm:text-sm font-semibold text-slate-400 ml-1">/ chair min</span>
             </div>
@@ -127,51 +127,51 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               {curr}{analytics.hourlyOverheadRate.toFixed(1)} / active station-hour
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Seat Utilization Target</span>
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Seat Utilization</span>
             <span className="text-amber-400 font-semibold">{capacity.chairUtilizationPercent}% Occupancy</span>
           </div>
         </div>
 
         {/* KPI 3: Breakeven Volume */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-emerald-500/30 hover:border-emerald-400/70 rounded-3xl p-5 sm:p-6 shadow-xl shadow-emerald-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
+        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-emerald-500/30 hover:border-emerald-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-emerald-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
-            <span>Salon Break-Even Target</span>
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">
+            <span>Break-Even Target</span>
+            <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono tracking-tight">
+          <div className="mt-3 sm:mt-4">
+            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-emerald-400 font-mono tracking-tight">
               {analytics.breakEvenServicesPerMonth}
               <span className="text-xs sm:text-sm font-semibold text-slate-400 ml-1">services/mo</span>
             </div>
             <p className="text-xs text-slate-400 mt-1 font-medium">
-              ~{analytics.breakEvenServicesPerDay} clients/day to cover all expenses
+              ~{analytics.breakEvenServicesPerDay} clients/day to break even
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Covers Overheads + Payroll</span>
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Overheads + Payroll</span>
             <span className="text-emerald-400 font-semibold">{curr}{Math.round(analytics.totalFixedMonthlyCommitment).toLocaleString('en-IN')}/mo</span>
           </div>
         </div>
 
         {/* KPI 4: Menu Health Score */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-rose-500/30 hover:border-rose-400/70 rounded-3xl p-5 sm:p-6 shadow-xl shadow-rose-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
+        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-rose-500/30 hover:border-rose-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-rose-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rose-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
             <span>Menu Pricing Health</span>
-            <div className="p-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 group-hover:scale-110 transition-transform">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 group-hover:scale-110 transition-transform">
               <Percent className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-4">
-            <div className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+          <div className="mt-3 sm:mt-4">
+            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-white font-mono tracking-tight">
               {Math.round((analytics.healthyCount / Math.max(1, analytics.totalServices)) * 100)}%
               <span className="text-xs sm:text-sm font-bold text-emerald-400 ml-2">Healthy</span>
             </div>
-            <div className="flex items-center gap-1.5 mt-2">
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {analytics.healthyCount} Safe
               </span>
@@ -183,9 +183,9 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               </span>
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>Target Profit Margin</span>
-            <span className="text-rose-400 font-semibold">{salonInfo.defaultTargetMargin}% Net Target</span>
+            <span className="text-rose-400 font-semibold">{salonInfo.defaultTargetMargin}% Net</span>
           </div>
         </div>
       </div>

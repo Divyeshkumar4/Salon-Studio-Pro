@@ -40,22 +40,22 @@ export default function StaffTab({
             Calculates exact labor cost per minute based on base salary, working days, and active hands-on client time.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="text-right hidden md:block bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-800">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="text-left sm:text-right bg-slate-950/60 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-800 flex-1 sm:flex-initial min-w-[130px]">
             <span className="text-[10px] text-slate-400 block font-medium">Team Blended Labor</span>
-            <span className="text-sm font-bold text-amber-400 font-mono">
+            <span className="text-xs sm:text-sm font-bold text-amber-400 font-mono">
               {curr}{blendedRate.minuteRate.toFixed(2)}/min ({curr}{blendedRate.hourlyRate.toFixed(0)}/h)
             </span>
           </div>
-          <div className="text-right hidden md:block bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-800">
+          <div className="text-left sm:text-right bg-slate-950/60 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-800 flex-1 sm:flex-initial min-w-[130px]">
             <span className="text-[10px] text-slate-400 block font-medium">Total Base Payroll</span>
-            <span className="text-sm font-bold text-white font-mono">
+            <span className="text-xs sm:text-sm font-bold text-white font-mono">
               {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}/mo
             </span>
           </div>
           <button
             onClick={onAddStaff}
-            className="flex items-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 w-full sm:w-auto shrink-0 min-h-[44px]"
           >
             <Plus className="w-4 h-4 text-slate-950" />
             <span>Add Stylist</span>
@@ -95,18 +95,20 @@ export default function StaffTab({
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => onEditStaff(member)}
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                    className="p-2.5 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
                     title="Edit stylist"
+                    aria-label={`Edit ${member.name}`}
                   >
-                    <Edit2 className="w-3.5 h-3.5" />
+                    <Edit2 className="w-4 h-4" />
                   </button>
                   {staff.length > 1 && (
                     <button
                       onClick={() => onDeleteStaff(member.id)}
-                      className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
+                      className="p-2.5 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
                       title="Delete stylist"
+                      aria-label={`Delete ${member.name}`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
