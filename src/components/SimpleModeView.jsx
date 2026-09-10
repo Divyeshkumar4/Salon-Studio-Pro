@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
+import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 
 export default function SimpleModeView({
@@ -30,6 +31,8 @@ export default function SimpleModeView({
   analytics,
   onUpdateServicePrice,
   onApplyAllRecommendedPrices,
+  onApplyThinRecommendedPrices,
+  onApplyAllBelowTargetPrices,
   onSelectServiceDetail,
   onAddNewService,
   onEditService,
@@ -42,7 +45,7 @@ export default function SimpleModeView({
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'healthy'
+  const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'thin' | 'healthy'
 
   // Evaluate services economics
   const evaluatedServices = useMemo(() => {
@@ -54,6 +57,7 @@ export default function SimpleModeView({
 
   // Counts
   const lossCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'loss').length, [evaluatedServices]);
+  const thinCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin').length, [evaluatedServices]);
   const healthyCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy').length, [evaluatedServices]);
 
   // Categories
@@ -66,6 +70,7 @@ export default function SimpleModeView({
   const filteredServices = useMemo(() => {
     return evaluatedServices.filter((s) => {
       if (activeHealthFilter === 'loss' && s.eco.healthStatus !== 'loss') return false;
+      if (activeHealthFilter === 'thin' && s.eco.healthStatus !== 'low-margin') return false;
       if (activeHealthFilter === 'healthy' && s.eco.healthStatus !== 'healthy') return false;
       if (selectedCategory !== 'all' && s.category !== selectedCategory) return false;
       if (searchTerm) {
@@ -110,35 +115,74 @@ export default function SimpleModeView({
           </button>
         </div>
 
-        {/* 3 Friendly Core Indicators */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80 relative z-10">
-          <div className="bg-slate-950/70 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[11px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Shop Monthly Bills</span>
-            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-white mt-1 font-mono tracking-tight">
+        {/* 4 Friendly Core Indicators with Portfolio Health Bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80 relative z-10">
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Monthly Bills</span>
+            <div className="text-lg sm:text-2xl lg:text-3xl font-black text-white mt-1 font-mono tracking-tight">
               {curr}{analytics.monthlyOverheads.toLocaleString('en-IN')}
             </div>
-            <span className="text-[11px] text-slate-400 mt-1 block">Rent, AC power, water, hygiene</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Rent, power & hygiene</span>
           </div>
 
-          <div className="bg-slate-950/70 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[11px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Chair Operating Cost</span>
-            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-amber-400 font-mono tracking-tight mt-1">
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Chair Minute Cost</span>
+            <div className="text-lg sm:text-2xl lg:text-3xl font-black text-amber-400 font-mono tracking-tight mt-1">
               {curr}{analytics.minuteOverheadRate.toFixed(2)}
-              <span className="text-xs font-normal text-slate-400 ml-1">/ min</span>
+              <span className="text-xs font-normal text-slate-400 ml-0.5">/m</span>
             </div>
-            <span className="text-[11px] text-slate-400 mt-1 block">Rent & bill share per chair minute</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Shop bills per chair min</span>
           </div>
 
-          <div className="bg-slate-950/70 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[11px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Clients to Break Even</span>
-            <div className="text-xl sm:text-2xl lg:text-3xl font-black text-emerald-400 font-mono tracking-tight mt-1">
-              ~{analytics.breakEvenServicesPerDay} clients
-              <span className="text-xs font-normal text-slate-400 ml-1">/ day</span>
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Break-Even Pace</span>
+            <div className="text-lg sm:text-2xl lg:text-3xl font-black text-emerald-400 font-mono tracking-tight mt-1">
+              ~{analytics.breakEvenServicesPerDay}
+              <span className="text-xs font-normal text-slate-400 ml-1">clients/day</span>
             </div>
-            <span className="text-[11px] text-slate-400 mt-1 block">Across {capacity.hairStations} styling stations</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Across {capacity.hairStations} chairs</span>
+          </div>
+
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Pricing Health</span>
+            <div className="flex items-center gap-2 mt-2 flex-wrap font-mono font-bold text-xs sm:text-sm">
+              <span className="text-rose-400 font-black" title="Selling at loss">🔴 {lossCount}</span>
+              <span className="text-amber-400 font-black" title="Thin profit margin">🟡 {thinCount}</span>
+              <span className="text-emerald-400 font-black" title="Healthy profit">🟢 {healthyCount}</span>
+            </div>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
+              {lossCount === 0 && thinCount === 0 ? 'All 100% healthy!' : `${lossCount + thinCount} need adjustment`}
+            </span>
           </div>
         </div>
       </div>
+
+      {/* Master 1-Click Action Bar when both Losses and Thin exist */}
+      {(lossCount > 0 && thinCount > 0 && onApplyAllBelowTargetPrices) && (
+        <div className="bg-gradient-to-r from-purple-950/70 via-rose-950/50 to-slate-900 border border-purple-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0">
+              <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 animate-pulse" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm sm:text-lg font-black text-white flex items-center gap-2">
+                <span>⚡ 1-Click Master Fixer: Update {lossCount + thinCount} underpriced services</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
+                Instantly elevate all {lossCount} loss-making and {thinCount} thin-margin services to fair market prices that guarantee your target {salonInfo.defaultTargetMargin || 35}% profit margin.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onApplyAllBelowTargetPrices}
+            className="w-full sm:w-auto px-5 py-3 bg-gradient-to-r from-purple-500 via-rose-500 to-amber-500 hover:from-purple-400 hover:to-amber-400 text-white font-black text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 shrink-0 active:scale-95 min-h-[44px]"
+          >
+            <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
+            <span>Fix All {lossCount + thinCount} Services Now</span>
+          </button>
+        </div>
+      )}
 
       {/* 2. Critical Alert: Fix Loss-Making Services with 1 Click */}
       {lossCount > 0 && (
@@ -149,7 +193,7 @@ export default function SimpleModeView({
             </div>
             <div className="space-y-1">
               <h3 className="text-sm sm:text-lg font-black text-white flex items-center gap-2">
-                <span>⚠️ Action Required: {lossCount} services are priced too low!</span>
+                <span>⚠️ Action Required: {lossCount} services are priced below cost!</span>
               </h3>
               <p className="text-xs sm:text-sm text-rose-200/90 leading-relaxed">
                 You are paying out-of-pocket when clients book these items because your rent, stylist pay, and products exceed what you charge.
@@ -175,6 +219,46 @@ export default function SimpleModeView({
             >
               <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
               <span>Fix All Below-Cost Items Now</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2b. Thin Pricing Alert & 1-Click Fixer */}
+      {thinCount > 0 && (
+        <div className="bg-gradient-to-r from-amber-950/70 via-amber-950/40 to-slate-900 border border-amber-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-amber-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
+              <AlertCircle className="w-6 h-6 sm:w-7 sm:h-7" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm sm:text-lg font-black text-white flex items-center gap-2">
+                <span>🟡 Notice: {thinCount} services have thin profit margins!</span>
+              </h3>
+              <p className="text-xs sm:text-sm text-amber-200/90 leading-relaxed">
+                These services cover your direct costs, but earn less than your {salonInfo.defaultTargetMargin || 35}% target profit margin. Boost them to standard fair prices in 1 click.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+            <button
+              onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
+              className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition min-h-[42px] flex items-center justify-center ${
+                activeHealthFilter === 'thin'
+                  ? 'bg-amber-500/30 text-amber-200 border-amber-500'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800'
+              }`}
+            >
+              {activeHealthFilter === 'thin' ? 'Show All Services' : `Filter ${thinCount} Thin Items`}
+            </button>
+
+            <button
+              onClick={onApplyThinRecommendedPrices}
+              className="px-5 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-amber-950/40 transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
+            >
+              <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
+              <span>Fix All Thin Margin Services</span>
             </button>
           </div>
         </div>
@@ -268,7 +352,7 @@ export default function SimpleModeView({
                 onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
                 className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1 min-h-[38px] whitespace-nowrap ${
                   activeHealthFilter === 'loss'
-                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-black'
                     : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-rose-300'
                 }`}
               >
@@ -276,10 +360,21 @@ export default function SimpleModeView({
               </button>
 
               <button
+                onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
+                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1 min-h-[38px] whitespace-nowrap ${
+                  activeHealthFilter === 'thin'
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-black'
+                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-amber-300'
+                }`}
+              >
+                <span>🟡 Thin ({thinCount})</span>
+              </button>
+
+              <button
                 onClick={() => setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy')}
                 className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1 min-h-[38px] whitespace-nowrap ${
                   activeHealthFilter === 'healthy'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 font-black'
                     : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-emerald-300'
                 }`}
               >
@@ -422,18 +517,15 @@ export default function SimpleModeView({
 
                   {/* Price & Action Area */}
                   <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div>
                         <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
-                        <div className="flex items-center gap-1 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1 focus-within:border-rose-500 transition-colors mt-0.5">
-                          <span className="text-slate-500 text-xs">{curr}</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
+                        <div className="mt-0.5">
+                          <InlinePriceInput
                             value={service.currentMenuPrice}
-                            onChange={(e) => onUpdateServicePrice(service.id, Number(e.target.value))}
-                            className="w-16 bg-transparent text-right font-black text-white text-sm sm:text-base focus:outline-none font-mono"
+                            onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+                            currency={curr}
+                            ariaLabel={`Menu price for ${service.name}`}
                           />
                         </div>
                       </div>
@@ -453,17 +545,27 @@ export default function SimpleModeView({
                       className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
                         isLoss
                           ? 'bg-rose-950/50 text-rose-300 border border-rose-600/30'
+                          : isLow
+                          ? 'bg-amber-950/40 text-amber-300 border border-amber-600/30'
                           : 'bg-slate-950/80 text-slate-300 border border-slate-800'
                       }`}
                     >
-                      <span className="truncate mr-2">{isLoss ? 'You lose:' : 'You pocket:'}</span>
+                      <span className="truncate mr-2">
+                        {isLoss ? 'You lose:' : isLow ? 'Thin profit:' : 'You pocket:'}
+                      </span>
                       <strong
                         className={`font-mono text-xs sm:text-sm shrink-0 ${
-                          isLoss ? 'text-rose-400 font-black' : 'text-emerald-400 font-bold'
+                          isLoss
+                            ? 'text-rose-400 font-black'
+                            : isLow
+                            ? 'text-amber-400 font-black'
+                            : 'text-emerald-400 font-bold'
                         }`}
                       >
                         {isLoss
                           ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
+                          : isLow
+                          ? `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}% thin)`
                           : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
                       </strong>
                     </div>

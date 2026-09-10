@@ -113,15 +113,40 @@ export default function AddEditServiceModal({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Category *</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-medium text-slate-400 block">Category *</label>
+                <select
+                  value=""
+                  onChange={(e) => {
+                    if (e.target.value) setCategory(e.target.value);
+                  }}
+                  className="text-[11px] bg-slate-800 text-amber-300 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
+                  title="Pick existing category"
+                >
+                  <option value="" disabled>
+                    ▼ Pick Category
+                  </option>
+                  {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
+                    <option key={cat} value={cat} className="bg-slate-900 text-white">
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <input
                 type="text"
                 required
+                list="service-category-list"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g. Hair, Color, Treatments, Facial, Waxing"
+                placeholder="e.g. Hair, Hair Color, Facial, Waxing"
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
               />
+              <datalist id="service-category-list">
+                {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
             </div>
           </div>
 

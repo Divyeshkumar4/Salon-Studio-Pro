@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   LayoutDashboard,
   Tag,
@@ -8,11 +8,19 @@ import {
   Calculator,
   Printer,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, userMode = 'simple' }) {
   const isSimple = userMode === 'simple';
   const navRef = useRef(null);
+
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0); // 0 to 100
+  const [isOverflowing, setIsOverflowing] = useState(false);
 
   const simpleTabs = [
     {
@@ -111,7 +119,81 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
 
   const tabs = isSimple ? simpleTabs : proTabs;
 
-  // Auto-scroll active tab into view on mobile
+  // Check scroll positions & progress
+  const updateScrollStatus = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const hasOverflow = maxScroll > 8;
+    setIsOverflowing(hasOverflow);
+
+    if (hasOverflow) {
+      setCanScrollLeft(el.scrollLeft > 5);
+      setCanScrollRight(el.scrollLeft < maxScroll - 5);
+      const progress = Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100));
+      setScrollProgress(progress);
+    } else {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      setScrollProgress(0);
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+
+    updateScrollStatus();
+    el.addEventListener('scroll', updateScrollStatus, { passive: true });
+    window.addEventListener('resize', updateScrollStatus);
+
+    // Mouse wheel horizontal translation for desktop users
+    const handleWheel = (e) => {
+      if (e.deltaY !== 0 && el.scrollWidth > el.clientWidth) {
+        // If user is scrolling vertically over horizontal tabs, scroll horizontally
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      el.removeEventListener('scroll', updateScrollStatus);
+      el.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('resize', updateScrollStatus);
+    };
+  }, [updateScrollStatus, tabs]);
+
+  // Center active tab whenever activeTab changes
+  useEffect(() => {
+    if (!navRef.current) return;
+    const container = navRef.current;
+    const activeEl = container.querySelector(`[data-tab-id="${activeTab}"]`);
+    if (activeEl) {
+      const targetLeft = activeEl.offsetLeft;
+      const targetWidth = activeEl.offsetWidth;
+      const containerWidth = container.offsetWidth;
+      container.scrollTo({
+        left: targetLeft - containerWidth / 2 + targetWidth / 2,
+        behavior: 'smooth',
+      });
+    }
+  }, [activeTab]);
+
+  const scrollByAmount = (amount) => {
+    if (!navRef.current) return;
+    navRef.current.scrollBy({ left: amount, behavior: 'smooth' });
+  };
+
+  const handleSliderChange = (e) => {
+    const el = navRef.current;
+    if (!el) return;
+    const newProgress = Number(e.target.value);
+    setScrollProgress(newProgress);
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = (newProgress / 100) * maxScroll;
+  };
+
   const handleTabClick = (tabId, e) => {
     setActiveTab(tabId);
     if (e?.currentTarget && navRef.current) {
@@ -128,52 +210,150 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   };
 
   return (
-    <div className="bg-[#070a12]/85 border-b border-slate-800/80 sticky top-[64px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <nav
-          ref={navRef}
-          className="flex space-x-1.5 sm:space-x-2 overflow-x-auto py-2.5 sm:py-3 scrollbar-none touch-scroll"
-          aria-label="Tabs"
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+    <div className="bg-[#070a12]/95 border-b border-slate-800/80 sticky top-[56px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-md shadow-black/30">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Left Scroll Chevron Button (Inline - Never blocks tabs) */}
+          {canScrollLeft && (
+            <button
+              onClick={() => scrollByAmount(-240)}
+              aria-label="Scroll tabs left"
+              title="Scroll tabs left"
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-rose-400 border border-slate-700/80 shadow-md transition shrink-0 active:scale-95"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
+          )}
 
-            return (
-              <button
-                key={tab.id}
-                onClick={(e) => handleTabClick(tab.id, e)}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 min-h-[40px] sm:min-h-[42px] shrink-0 active:scale-95 ${
-                  isActive
-                    ? isSimple
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 font-black'
-                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 font-black'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
-                }`}
-              >
-                <Icon
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+          {/* Navigation Bar */}
+          <nav
+            ref={navRef}
+            className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 sm:py-2.5 scrollbar-none touch-scroll w-full scroll-smooth"
+            aria-label="Tabs"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  data-tab-id={tab.id}
+                  onClick={(e) => handleTabClick(tab.id, e)}
+                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 min-h-[38px] sm:min-h-[42px] shrink-0 active:scale-95 ${
                     isActive
                       ? isSimple
-                        ? 'text-emerald-400'
-                        : 'text-rose-400'
-                      : 'text-slate-500'
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 font-black scale-[1.01]'
+                        : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 font-black scale-[1.01]'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
                   }`}
-                />
-                <span>{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${
-                      tab.badgeColor || 'bg-slate-800 text-slate-300 border-slate-700'
+                >
+                  <Icon
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+                      isActive
+                        ? isSimple
+                          ? 'text-emerald-400'
+                          : 'text-rose-400'
+                        : 'text-slate-500'
                     }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                  />
+                  <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold border shrink-0 ${
+                        tab.badgeColor || 'bg-slate-800 text-slate-300 border-slate-700'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Scroll Chevron Button (Inline - Never blocks tabs) */}
+          {canScrollRight && (
+            <button
+              onClick={() => scrollByAmount(240)}
+              aria-label="Scroll tabs right to Math, Formulas, Menu Card & Audit"
+              title="Scroll tabs right to Math & Formulas, Menu Card & Audit"
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/40 shadow-md transition shrink-0 active:scale-95 animate-pulse"
+            >
+              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Interactive Navigation Slider & Direct Jump Selector Bar */}
+        <div className="pb-1.5 pt-0.5 px-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-[11px] text-slate-400 border-t border-slate-800/40 mt-0.5">
+          {/* Direct Slider Bar */}
+          <div className="flex-1 flex items-center gap-2 min-w-[140px]">
+            <span className="text-[10px] font-semibold text-slate-500 hidden md:inline select-none shrink-0">
+              Seek Tabs:
+            </span>
+            <div className="relative flex-1 flex items-center group">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={scrollProgress}
+                onChange={handleSliderChange}
+                aria-label="Tab Navigation Scroll Slider"
+                className="w-full h-1.5 bg-slate-800/90 hover:bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-rose-500 transition-all focus:outline-none"
+                title="Drag slider to quickly reach Specialist Tools, Math & Formulas, Menu Card & Audit"
+              />
+            </div>
+            <span className="text-[10px] font-semibold text-amber-400/90 hidden sm:inline select-none shrink-0">
+              Math & Menu Card →
+            </span>
+          </div>
+
+          {/* Quick Jump Dropdown & Direct Action Pills */}
+          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+            {/* Direct Tab Dropdown for 100% Guaranteed Access from Any Device */}
+            <select
+              value={activeTab}
+              onChange={(e) => setActiveTab(e.target.value)}
+              className="bg-slate-900 border border-slate-700/90 text-slate-200 text-[10px] sm:text-[11px] font-bold rounded-lg px-2 py-1 cursor-pointer focus:outline-none focus:border-amber-400"
+              title="Select any tab directly from list"
+              aria-label="Jump directly to any tab"
+            >
+              <option disabled value="">▼ Jump to Tab</option>
+              {tabs.map((t) => (
+                <option key={t.id} value={t.id} className="bg-slate-950 text-slate-100">
+                  {t.label}
+                </option>
+              ))}
+            </select>
+
+            {/* Quick 1-tap Jump to Math */}
+            <button
+              onClick={() => setActiveTab('formulas')}
+              className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${
+                activeTab === 'formulas'
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 font-black'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+              }`}
+              title="Jump directly to Math & Formulas"
+            >
+              Math
+            </button>
+
+            {/* Quick 1-tap Jump to Menu Card & Audit */}
+            <button
+              onClick={() => setActiveTab('menucard')}
+              className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${
+                activeTab === 'menucard'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-black'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+              }`}
+              title="Jump directly to Customer Menu Card & Cost Audit"
+            >
+              Menu Card & Audit
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

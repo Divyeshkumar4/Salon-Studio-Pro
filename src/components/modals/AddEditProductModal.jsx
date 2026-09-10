@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, FlaskConical } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { X, FlaskConical, Check, ChevronDown, Sparkles } from 'lucide-react';
 
 export default function AddEditProductModal({
   isOpen,
@@ -7,6 +7,7 @@ export default function AddEditProductModal({
   onSave,
   productToEdit,
   currency = '₹',
+  existingProducts = [],
 }) {
   if (!isOpen) return null;
 
@@ -18,7 +19,75 @@ export default function AddEditProductModal({
   const [packCost, setPackCost] = useState(productToEdit?.packCost || 1200);
   const [wastagePercent, setWastagePercent] = useState(productToEdit?.wastagePercent || 5);
 
-  const calculatedUnitCost = packSize > 0 ? packCost / packSize : 0;
+  // Extract unique categories from existing inventory
+  const existingCategories = useMemo(() => {
+    const cats = new Set([
+      'Hair Care',
+      'Hair Color',
+      'Hair Treatment & Straightening',
+      'Skin & Facial',
+      'Waxing & Hair Removal',
+      'Manicure & Pedicure',
+      'Spas & Massage',
+      'Hygiene & Disposables',
+      'Styling',
+      'Makeup',
+      'General',
+    ]);
+    (existingProducts || []).forEach((p) => {
+      if (p.category && p.category.trim()) cats.add(p.category.trim());
+    });
+    return Array.from(cats).sort();
+  }, [existingProducts]);
+
+  // Extract unique brands from existing inventory
+  const existingBrands = useMemo(() => {
+    const b = new Set([
+      "L'Oréal",
+      'Matrix',
+      'Schwarzkopf',
+      'Streax',
+      'Rica',
+      'O3+',
+      "Cheryl's",
+      'Lotus Herbals',
+      'VLCC',
+      'Raaga Professional',
+      'Casmara',
+      'Sara',
+      'Godrej Professional',
+      'Generic Salon Brand',
+    ]);
+    (existingProducts || []).forEach((p) => {
+      if (p.brand && p.brand.trim()) b.add(p.brand.trim());
+    });
+    return Array.from(b).sort();
+  }, [existingProducts]);
+
+  // Unit options
+  const unitOptions = [
+    { value: 'ml', label: 'ml (liquid, cream, shampoo, lotion)' },
+    { value: 'g', label: 'g (powder, bleach, wax, tube color)' },
+    { value: 'units', label: 'units / pcs (strips, blades, gloves, capes)' },
+    { value: 'bottle', label: 'bottle / jar' },
+    { value: 'tube', label: 'tube (color, treatment)' },
+    { value: 'sachet', label: 'sachet (single-use facial/spa)' },
+    { value: 'kg', label: 'kg (bulk wax, bleach)' },
+  ];
+
+  // Wastage presets
+  const wastagePresets = [
+    { label: '0% None', value: 0, desc: 'Disposables, towels, blades' },
+    { label: '5% Standard', value: 5, desc: 'Shampoo, conditioner, serum' },
+    { label: '8% Tube Color', value: 8, desc: 'Hair color tubes, developer' },
+    { label: '10% Powder', value: 10, desc: 'Bleach, developer, powder' },
+    { label: '15% Thick Cream', value: 15, desc: 'Heavy wax, spa masks' },
+  ];
+
+  const parsedPackSize = Number(packSize) || 1;
+  const parsedPackCost = Number(packCost) || 0;
+  const calculatedUnitCost = parsedPackSize > 0 ? parsedPackCost / parsedPackSize : 0;
+  const effectiveUnitCostWithWastage = calculatedUnitCost * (1 + (Number(wastagePercent) || 0) / 100);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -27,12 +96,12 @@ export default function AddEditProductModal({
     onSave({
       id: productToEdit?.id || `prod-${Date.now()}`,
       name: name.trim(),
-      brand: brand.trim(),
+      brand: brand.trim() || 'Generic',
       category: category.trim() || 'General',
-      packSize: Number(packSize) || 1,
+      packSize: parsedPackSize,
       unit,
-      packCost: Number(packCost) || 0,
-      costPerUnit: calculatedUnitCost,
+      packCost: parsedPackCost,
+      costPerUnit: Number(calculatedUnitCost.toFixed(4)),
       wastagePercent: Number(wastagePercent) || 0,
     });
     onClose();
@@ -40,13 +109,14 @@ export default function AddEditProductModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               <FlaskConical className="w-5 h-5" />
             </div>
-            <span>{productToEdit ? 'Edit Product Item' : 'Add Chemical or Consumable'}</span>
+            <span>{productToEdit ? 'Edit Chemical or Product' : 'Add Chemical or Consumable'}</span>
           </h3>
           <button
             onClick={onClose}
@@ -57,45 +127,183 @@ export default function AddEditProductModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto touch-scroll">
+        {/* Modal Form */}
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto touch-scroll">
+          {/* 0. Product Type Selector (Chemical vs Consumable) */}
+          <div className="bg-slate-950/80 p-1 rounded-2xl border border-slate-800 flex items-center shadow-inner">
+            <button
+              type="button"
+              onClick={() => {
+                if (unit === 'units') setUnit('ml');
+                if (Number(wastagePercent) === 0) setWastagePercent(5);
+              }}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition min-h-[36px] ${
+                unit !== 'units' && Number(wastagePercent) > 0
+                  ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md shadow-rose-950/40 font-black'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>🧪</span>
+              <span>Chemical / Cream / Liquid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setUnit('units');
+                setWastagePercent(0);
+              }}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition min-h-[36px] ${
+                unit === 'units' || Number(wastagePercent) === 0
+                  ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-950/40 font-black'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>📦</span>
+              <span>Consumable / Disposable</span>
+            </button>
+          </div>
+
+          {/* 1. Product Name */}
           <div>
-            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Product Name *</label>
+            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+              Product / Material Name *
+            </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Majirel Hair Color Tube"
+              placeholder="e.g. Majirel Hair Color Shade 5.3, Clarifying Shampoo"
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Brand / Supplier</label>
-              <input
-                type="text"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-                placeholder="e.g. L'Oréal, Matrix, Rica"
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Category</label>
-              <input
-                type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="Hair Care, Color, Waxing, Facial"
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner"
-              />
+          {/* 2. Brand / Supplier with Dropdown & Custom Option */}
+          <div>
+            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+              Brand / Supplier
+            </label>
+            <select
+              value={existingBrands.includes(brand) ? brand : '__custom__'}
+              onChange={(e) => {
+                if (e.target.value === '__custom__') {
+                  setBrand('');
+                } else {
+                  setBrand(e.target.value);
+                }
+              }}
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-300 focus:outline-none focus:border-rose-500 cursor-pointer shadow-inner"
+            >
+              <option value="" disabled>-- Select Existing Brand ({existingBrands.length}) --</option>
+              {existingBrands.map((b) => (
+                <option key={b} value={b} className="bg-slate-900 text-white">
+                  {b}
+                </option>
+              ))}
+              <option value="__custom__" className="bg-slate-900 text-amber-300 font-bold">
+                ➕ Add Custom / New Brand...
+              </option>
+            </select>
+
+            {/* Custom Brand input when not in existing list */}
+            {(!existingBrands.includes(brand) || brand === '') && (
+              <div className="mt-2 animate-in fade-in duration-150">
+                <input
+                  type="text"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  placeholder="Type new brand name here..."
+                  className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 shadow-inner"
+                  autoFocus
+                />
+              </div>
+            )}
+
+            {/* Quick-tap Brand chips */}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {['L\'Oréal', 'Matrix', 'Schwarzkopf', 'Streax', 'Rica', 'O3+'].map((popularBrand) => (
+                <button
+                  key={popularBrand}
+                  type="button"
+                  onClick={() => setBrand(popularBrand)}
+                  className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition ${
+                    brand === popularBrand
+                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-bold'
+                      : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                  }`}
+                >
+                  {popularBrand}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* 3. Category with Dropdown & Custom Option */}
+          <div>
+            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+              Category
+            </label>
+            <select
+              value={existingCategories.includes(category) ? category : '__custom__'}
+              onChange={(e) => {
+                if (e.target.value === '__custom__') {
+                  setCategory('');
+                } else {
+                  setCategory(e.target.value);
+                }
+              }}
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-300 focus:outline-none focus:border-rose-500 cursor-pointer shadow-inner"
+            >
+              <option value="" disabled>-- Select Existing Category ({existingCategories.length}) --</option>
+              {existingCategories.map((cat) => (
+                <option key={cat} value={cat} className="bg-slate-900 text-white">
+                  {cat}
+                </option>
+              ))}
+              <option value="__custom__" className="bg-slate-900 text-amber-300 font-bold">
+                ➕ Add Custom / New Category...
+              </option>
+            </select>
+
+            {/* Custom Category input when not in existing list */}
+            {(!existingCategories.includes(category) || category === '') && (
+              <div className="mt-2 animate-in fade-in duration-150">
+                <input
+                  type="text"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  placeholder="Type new category name here..."
+                  className="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 shadow-inner"
+                  autoFocus
+                />
+              </div>
+            )}
+
+            {/* Quick-tap Category chips */}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {['Hair Care', 'Hair Color', 'Skin & Facial', 'Waxing & Hair Removal', 'Spas & Massage', 'Hygiene & Disposables'].map((popCat) => (
+                <button
+                  key={popCat}
+                  type="button"
+                  onClick={() => setCategory(popCat)}
+                  className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition ${
+                    category === popCat
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-bold'
+                      : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                  }`}
+                >
+                  {popCat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Pack Size, Unit, Purchase Cost */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Pack Size</label>
+              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+                Pack Size
+              </label>
               <input
                 type="number"
                 min="0.1"
@@ -107,23 +315,30 @@ export default function AddEditProductModal({
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Unit</label>
+              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+                Measurement Unit
+              </label>
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500 shadow-inner cursor-pointer"
               >
-                <option value="ml">ml (liquid/cream)</option>
-                <option value="g">g (grams/powder)</option>
-                <option value="units">units / pcs</option>
+                {unitOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value} className="bg-slate-900 text-white">
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Purchase Cost ({currency})</label>
+              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
+                Purchase Cost ({currency})
+              </label>
               <input
                 type="number"
                 min="0"
+                step="any"
                 value={packCost}
                 onChange={(e) => setPackCost(e.target.value)}
                 className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-rose-500 font-mono shadow-inner"
@@ -131,27 +346,72 @@ export default function AddEditProductModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Wastage Factor (%)</label>
+          {/* 5. Wastage Factor (%) with Presets */}
+          <div className="pt-2 border-t border-slate-800/80 space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
+                Chemical Wastage Factor (%)
+              </label>
+              <span className="text-xs font-mono font-bold text-amber-400">
+                {wastagePercent}% loss
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {wastagePresets.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() => setWastagePercent(preset.value)}
+                  className={`p-2 rounded-xl text-[11px] font-bold border transition text-left ${
+                    Number(wastagePercent) === preset.value
+                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/60 shadow-sm'
+                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                  }`}
+                  title={preset.desc}
+                >
+                  <div className="truncate">{preset.label}</div>
+                  <div className="text-[9px] text-slate-500 font-normal truncate mt-0.5">{preset.desc}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* Custom wastage number input if needed */}
+            <div className="flex items-center gap-2 pt-1">
+              <span className="text-[11px] text-slate-500">Custom Wastage:</span>
               <input
                 type="number"
                 min="0"
-                max="25"
+                max="30"
                 value={wastagePercent}
                 onChange={(e) => setWastagePercent(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500 font-mono shadow-inner"
+                className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-rose-500 focus:outline-none"
               />
+              <span className="text-xs text-slate-400">%</span>
             </div>
+          </div>
 
-            <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 flex flex-col justify-center shadow-inner">
-              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Calculated Unit Cost:</span>
-              <span className="text-base font-black text-amber-400 font-mono mt-0.5">
+          {/* 6. Calculated Cost Preview */}
+          <div className="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4 shadow-inner">
+            <div>
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+                Pure Material Cost:
+              </span>
+              <span className="text-sm sm:text-base font-black text-white font-mono mt-0.5 block">
                 {currency}{calculatedUnitCost.toFixed(3)} / {unit}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">
+                Effective Cost (+{wastagePercent}% waste):
+              </span>
+              <span className="text-sm sm:text-base font-black text-amber-400 font-mono mt-0.5 block">
+                {currency}{effectiveUnitCostWithWastage.toFixed(3)} / {unit}
               </span>
             </div>
           </div>
 
+          {/* Modal Actions */}
           <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
@@ -164,7 +424,7 @@ export default function AddEditProductModal({
               type="submit"
               className="flex-1 sm:flex-initial px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
-              Save Product
+              {productToEdit ? 'Save Changes' : 'Add Product'}
             </button>
           </div>
         </form>

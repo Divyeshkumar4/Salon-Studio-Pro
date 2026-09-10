@@ -88,10 +88,12 @@ export default function App() {
 
   // --- Handlers for Services ---
   const handleUpdateServicePrice = useCallback((serviceId, newPrice) => {
+    const numeric = typeof newPrice === 'number' ? newPrice : Number(newPrice);
+    if (isNaN(numeric) || numeric < 0) return;
     setSalonData((prev) => ({
       ...prev,
       services: prev.services.map((s) =>
-        s.id === serviceId ? { ...s, currentMenuPrice: Number(newPrice) || 0 } : s
+        s.id === serviceId ? { ...s, currentMenuPrice: numeric } : s
       ),
     }));
   }, []);
@@ -121,6 +123,67 @@ export default function App() {
         spread: 70,
         origin: { y: 0.6 },
         colors: ['#f43f5e', '#fb7185', '#eab308', '#38bdf8'],
+      });
+    } catch (e) {
+      // Confetti fallback
+    }
+  }, []);
+
+  const handleApplyThinRecommendedPrices = useCallback(() => {
+    setSalonData((prev) => {
+      const updatedServices = prev.services.map((s) => {
+        const eco = calculateServiceEconomics(s, prev);
+        // Only raise prices for services that are thin margin (low-margin)
+        if (eco.healthStatus === 'low-margin') {
+          return {
+            ...s,
+            currentMenuPrice: eco.recommendedPrice,
+          };
+        }
+        return s;
+      });
+      return {
+        ...prev,
+        services: updatedServices,
+      };
+    });
+
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#f59e0b', '#fbbf24', '#10b981', '#38bdf8'],
+      });
+    } catch (e) {
+      // Confetti fallback
+    }
+  }, []);
+
+  const handleApplyAllBelowTargetPrices = useCallback(() => {
+    setSalonData((prev) => {
+      const updatedServices = prev.services.map((s) => {
+        const eco = calculateServiceEconomics(s, prev);
+        if (eco.healthStatus === 'loss' || eco.healthStatus === 'low-margin') {
+          return {
+            ...s,
+            currentMenuPrice: eco.recommendedPrice,
+          };
+        }
+        return s;
+      });
+      return {
+        ...prev,
+        services: updatedServices,
+      };
+    });
+
+    try {
+      confetti({
+        particleCount: 100,
+        spread: 80,
+        origin: { y: 0.6 },
+        colors: ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8'],
       });
     } catch (e) {
       // Confetti fallback
@@ -242,7 +305,16 @@ export default function App() {
   }, []);
 
   const handleRestoreData = useCallback((importedData) => {
-    setSalonData(mergeWithDefaultSalonData(importedData));
+    const merged = mergeWithDefaultSalonData(importedData);
+    setSalonData(merged);
+    saveSalonData(merged);
+    const restoredMode = importedData?._restoredUserMode || importedData?.userMode;
+    if (restoredMode && (restoredMode === 'simple' || restoredMode === 'pro')) {
+      setUserMode(restoredMode);
+      try {
+        localStorage.setItem('salon_pricing_user_mode', restoredMode);
+      } catch (e) {}
+    }
   }, []);
 
   const handleResetDefaults = useCallback(() => {
@@ -275,7 +347,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-hidden">
       {/* Top Sticky Header */}
       <Navbar
         salonData={salonData}
@@ -319,6 +391,8 @@ export default function App() {
               analytics={analytics}
               onUpdateServicePrice={handleUpdateServicePrice}
               onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+              onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
+              onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
               onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
               onAddNewService={() => {
                 setServiceToEdit(null);
@@ -347,6 +421,8 @@ export default function App() {
             salonData={salonData}
             onUpdateServicePrice={handleUpdateServicePrice}
             onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+            onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
+            onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
             onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
             onAddNewService={() => {
               setServiceToEdit(null);
@@ -464,6 +540,7 @@ export default function App() {
           onSave={handleSaveProduct}
           productToEdit={productToEdit}
           currency={salonData.salonInfo.currency}
+          existingProducts={salonData.products}
         />
       )}
 

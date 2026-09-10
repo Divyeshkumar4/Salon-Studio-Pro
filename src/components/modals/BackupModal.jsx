@@ -39,7 +39,7 @@ export default function BackupModal({
       onRestoreData(parsedData);
       setImportStatus({
         type: 'success',
-        msg: `Successfully imported backup! Loaded ${parsedData.services?.length || 0} services and ${parsedData.expenses?.length || 0} expenses.`,
+        msg: `Successfully imported backup! Restored ${parsedData.services?.length || 0} services, ${parsedData.products?.length || 0} products, ${parsedData.expenses?.length || 0} expenses, and ${parsedData.staff?.length || 0} staff members.${parsedData._restoredUserMode ? ` (Restored ${parsedData._restoredUserMode} mode preference)` : ''}`,
       });
     } catch (err) {
       setImportStatus({
@@ -87,6 +87,39 @@ export default function BackupModal({
             </div>
           </div>
 
+          {/* Complete Snapshot Inventory Summary */}
+          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+              Included in Every Backup (100% Complete):
+            </span>
+            <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                <span className="truncate">{salonData.services?.length || 88} Menu Services & Recipes</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
+                <span className="truncate">{salonData.products?.length || 0} Products & Chemical Rates</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                <span className="truncate">{salonData.expenses?.length || 0} Monthly Shop Overheads</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                <span className="truncate">{salonData.staff?.length || 0} Stylists, Wages & Rates</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />
+                <span className="truncate">Chairs & Station Capacity</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                <span className="truncate">GST Mode & Target Margins</span>
+              </div>
+            </div>
+          </div>
+
           {/* Action 1: Export JSON File */}
           <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
@@ -95,7 +128,7 @@ export default function BackupModal({
                 <span>Export Full Backup (.json)</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Download a permanent offline copy of all {salonData.services.length} services, recipes, and overheads.
+                Download a permanent offline copy containing all {salonData.services?.length || 88} services, recipes, products, and overhead bills.
               </p>
             </div>
             <button
@@ -114,7 +147,7 @@ export default function BackupModal({
                 <span>Restore from Backup</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Upload a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> file to restore your entire salon database.
+                Upload a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> file to restore your entire salon database without missing any data.
               </p>
             </div>
             <input

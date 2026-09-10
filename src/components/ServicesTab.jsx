@@ -22,12 +22,15 @@ import {
   Building2,
   Coins,
 } from 'lucide-react';
+import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 
 export default function ServicesTab({
   salonData,
   onUpdateServicePrice,
   onApplyAllRecommendedPrices,
+  onApplyThinRecommendedPrices,
+  onApplyAllBelowTargetPrices,
   onSelectServiceDetail,
   onAddNewService,
   onEditService,
@@ -145,11 +148,22 @@ export default function ServicesTab({
           {lossCount > 0 && (
             <button
               onClick={onApplyAllRecommendedPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-rose-500 to-rose-400 hover:from-rose-400 hover:to-rose-300 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95"
               title="Automatically update prices so no service runs at a loss"
             >
-              <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
+              <Sparkles className="w-4 h-4 text-white shrink-0" />
               <span>Fix {lossCount} Loss {lossCount === 1 ? 'Item' : 'Items'}</span>
+            </button>
+          )}
+
+          {lowMarginCount > 0 && (
+            <button
+              onClick={onApplyThinRecommendedPrices}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95"
+              title="Boost thin margin services up to target profit margin"
+            >
+              <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
+              <span>Fix {lowMarginCount} Thin {lowMarginCount === 1 ? 'Item' : 'Items'}</span>
             </button>
           )}
 
@@ -359,16 +373,15 @@ export default function ServicesTab({
 
                   {/* Pricing Action Area */}
                   <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div>
                         <span className="text-[11px] text-slate-400 font-medium block">Current Price:</span>
-                        <div className="flex items-center gap-1 bg-slate-950 border border-slate-700/90 rounded-xl px-2.5 py-1 focus-within:border-rose-500 focus-within:ring-1 focus-within:ring-rose-500/30 mt-1 shadow-inner">
-                          <span className="text-slate-500 text-xs font-bold">{curr}</span>
-                          <input
-                            type="number"
+                        <div className="mt-1">
+                          <InlinePriceInput
                             value={service.currentMenuPrice}
-                            onChange={(e) => onUpdateServicePrice(service.id, Number(e.target.value))}
-                            className="w-16 bg-transparent text-right font-black text-white text-sm focus:outline-none"
+                            onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+                            currency={curr}
+                            ariaLabel={`Menu price for ${service.name}`}
                           />
                         </div>
                       </div>
@@ -516,19 +529,14 @@ export default function ServicesTab({
                       </td>
 
                       <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1 bg-slate-950 border border-slate-700/90 rounded-lg px-2 py-1 focus-within:border-rose-500 shadow-inner">
-                          <span className="text-slate-500 text-xs font-bold">{curr}</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={service.currentMenuPrice}
-                            onChange={(e) =>
-                              onUpdateServicePrice(service.id, Number(e.target.value))
-                            }
-                            className="w-16 bg-transparent text-right font-black text-white text-xs sm:text-sm focus:outline-none"
-                          />
-                        </div>
+                        <InlinePriceInput
+                          value={service.currentMenuPrice}
+                          onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+                          currency={curr}
+                          className="px-2 py-1"
+                          inputClassName="w-16 text-xs sm:text-sm"
+                          ariaLabel={`Menu price for ${service.name}`}
+                        />
                       </td>
 
                       <td className="py-3.5 px-3 text-center whitespace-nowrap">
