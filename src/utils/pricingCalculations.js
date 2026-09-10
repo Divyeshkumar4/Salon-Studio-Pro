@@ -1,0 +1,904 @@
+// Salon Pricing & Cost Allocation Engine (TDABC - Time-Driven Activity-Based Costing)
+// Professional Salon Financial Specialist & Operations Architecture
+
+/**
+ * Global Salon Industry Benchmarks (Standard for High-Performing Salons)
+ */
+export const SALON_BENCHMARKS = {
+  cogsTarget: { min: 8, max: 15, label: '8% - 15% of Revenue' },
+  laborTarget: { min: 30, max: 40, label: '30% - 40% of Revenue' },
+  overheadTarget: { min: 20, max: 30, label: '20% - 30% of Revenue' },
+  netProfitTarget: { min: 15, max: 30, label: '15% - 30% Net Margin' },
+};
+
+/**
+ * Resolves the effective tax rate taking into account whether the GST feature is enabled.
+ * Small salons (exempt from GST under Indian turnover laws) have GST disabled by default.
+ * When disabled (default), the effective tax rate is strictly 0.
+ */
+export function getEffectiveTaxRate(salonInfo = {}) {
+  if (!salonInfo) return 0;
+  // If explicitly disabled (gstEnabled === false), effective tax rate is strictly 0
+  if (salonInfo.gstEnabled === false) return 0;
+  // If explicitly enabled (gstEnabled === true), return taxRatePercent
+  if (salonInfo.gstEnabled === true) return Math.max(0, Number(salonInfo.taxRatePercent) || 0);
+  // If gstEnabled is undefined (backward compatibility), check taxRatePercent
+  return Math.max(0, Number(salonInfo.taxRatePercent) || 0);
+}
+
+/**
+ * Normalizes an expense amount to its monthly equivalent based on frequency
+ */
+export function normalizeExpenseAmount(amount, frequency = 'monthly') {
+  const amt = Number(amount) || 0;
+  if (amt <= 0) return 0;
+  if (frequency === 'annual') return amt / 12;
+  if (frequency === 'quarterly') return amt / 3;
+  if (frequency === 'weekly') return (amt * 52) / 12;
+  if (frequency === 'daily') return amt * 26; // based on standard 26 operating days/month
+  return amt;
+}
+
+/**
+ * Calculates total monthly salon overhead expenses
+ */
+export function calculateTotalOverheads(expenses = []) {
+  const expList = Array.isArray(expenses) ? expenses : [];
+  return expList.reduce((sum, item) => sum + normalizeExpenseAmount(item?.amount, item?.frequency), 0);
+}
+
+/**
+ * Calculates total billable chair-hours available across the salon in a month
+ */
+export function calculateTotalBillableHours(capacity = {}) {
+  const cap = capacity || {};
+  const stations = Math.max(0, Number(cap.hairStations) || 0) + Math.max(0, Number(cap.treatmentRooms) || 0);
+  const days = Math.max(1, Math.min(31, Number(cap.workingDaysPerMonth) || 26));
+  const hours = Math.max(1, Math.min(24, Number(cap.operatingHoursPerDay) || 10));
+  const rawUtil = Number(cap.chairUtilizationPercent);
+  const utilization = (Number.isFinite(rawUtil) && rawUtil > 0 ? rawUtil : 65) / 100;
+
+  const totalPossibleHours = stations * days * hours;
+  const billableHours = totalPossibleHours * Math.max(0.1, Math.min(1.0, utilization));
+
+  return Math.max(1, billableHours); // Guard against division by zero
+}
+
+/**
+ * Hourly & per-minute overhead allocation rate per station
+ */
+export function calculateHourlyOverheadRate(expenses = [], capacity = {}) {
+  const totalOverheads = calculateTotalOverheads(expenses || []);
+  const billableHours = calculateTotalBillableHours(capacity || {});
+
+  const hourlyRate = totalOverheads / billableHours;
+  const minuteRate = hourlyRate / 60;
+
+  return {
+    monthlyTotal: totalOverheads,
+    billableHours,
+    hourlyRate,
+    minuteRate,
+  };
+}
+
+/**
+ * Calculates effective hourly & per-minute labor rate for a staff member
+ */
+export function calculateStaffLaborRate(staffMember, capacity = {}) {
+  if (!staffMember) {
+    return { hourlyRate: 150, minuteRate: 2.5, commissionPercent: 0, billableHours: 160 };
+  }
+
+  const cap = capacity || {};
+  const baseSalary = Math.max(0, Number(staffMember.monthlyBaseSalary) || 0);
+  const days = Math.max(1, Number(staffMember.workingDaysPerMonth) || Number(cap.workingDaysPerMonth) || 26);
+  const hours = Math.max(1, Number(staffMember.workingHoursPerDay) || Number(cap.operatingHoursPerDay) || 10);
+  const rawEff = Number(staffMember.billableEfficiencyPercent);
+  const efficiency = (Number.isFinite(rawEff) && rawEff > 0 ? rawEff : 65) / 100;
+  const commission = Math.max(0, Number(staffMember.commissionPercent) || 0);
+
+  const billableStaffHours = Math.max(1, days * hours * Math.max(0.1, Math.min(1.0, efficiency)));
+  const hourlyRate = baseSalary / billableStaffHours;
+  const minuteRate = hourlyRate / 60;
+
+  return {
+    billableHours: billableStaffHours,
+    hourlyRate,
+    minuteRate,
+    commissionPercent: commission,
+  };
+}
+
+/**
+ * Calculates weighted average (blended) labor rate across all active salon staff
+ * Used when services are performed by whichever stylist is available
+ */
+export function calculateBlendedSalonLaborRate(staff = [], capacity = {}) {
+  const staffList = Array.isArray(staff) && staff.length > 0 ? staff : [];
+  if (staffList.length === 0) {
+    return {
+      billableHours: 160,
+      hourlyRate: 150,
+      minuteRate: 2.5,
+      commissionPercent: 0,
+      isBlended: true,
+      staffCount: 0,
+      label: 'Default Salon Average',
+    };
+  }
+
+  let totalSalary = 0;
+  let totalBillableHours = 0;
+  let totalCommission = 0;
+
+  for (const member of staffList) {
+    const rates = calculateStaffLaborRate(member, capacity);
+    totalSalary += Number(member.monthlyBaseSalary) || 0;
+    totalBillableHours += rates.billableHours;
+    totalCommission += rates.commissionPercent;
+  }
+
+  const avgBillableHours = Math.max(1, totalBillableHours / staffList.length);
+  const blendedHourlyRate = totalSalary / Math.max(1, totalBillableHours);
+  const blendedMinuteRate = blendedHourlyRate / 60;
+  const blendedCommissionPercent = totalCommission / staffList.length;
+
+  return {
+    billableHours: avgBillableHours,
+    totalBillableHours,
+    totalMonthlySalaries: totalSalary,
+    hourlyRate: blendedHourlyRate,
+    minuteRate: blendedMinuteRate,
+    commissionPercent: blendedCommissionPercent,
+    isBlended: true,
+    staffCount: staffList.length,
+    label: 'Salon Team Average (Blended)',
+  };
+}
+
+/**
+ * Calculates raw material & product cost for a service
+ */
+export function calculateProductCost(serviceMaterials = [], products = []) {
+  const productList = Array.isArray(products) ? products : [];
+  const materialList = Array.isArray(serviceMaterials) ? serviceMaterials : [];
+  const productMap = new Map(productList.map((p) => [p.id, p]));
+  let totalCost = 0;
+  const detailedBreakdown = [];
+
+  for (const item of materialList) {
+    const product = productMap.get(item?.productId);
+    if (product) {
+      const qty = Math.max(0, Number(item?.quantity) || 0);
+      const unitCost = Math.max(0, Number(product.costPerUnit) || 0);
+      const wastageMultiplier = 1 + Math.max(0, Number(product.wastagePercent) || 0) / 100;
+      const itemCost = qty * unitCost * wastageMultiplier;
+      totalCost += itemCost;
+
+      detailedBreakdown.push({
+        productId: product.id,
+        name: product.name,
+        brand: product.brand,
+        quantity: qty,
+        unit: product.unit,
+        unitCost,
+        wastagePercent: product.wastagePercent || 0,
+        totalItemCost: itemCost,
+      });
+    }
+  }
+
+  return {
+    totalProductCost: totalCost,
+    detailedBreakdown,
+  };
+}
+
+/**
+ * Apply psychological or standard rounding to a price
+ */
+export function applyRounding(rawPrice, method = 'nearest-10') {
+  if (rawPrice <= 0 || isNaN(rawPrice)) return 0;
+
+  switch (method) {
+    case 'nearest-10':
+      return Math.round(rawPrice / 10) * 10;
+    case 'nearest-50':
+      return Math.round(rawPrice / 50) * 50;
+    case 'nearest-100':
+      return Math.round(rawPrice / 100) * 100;
+    case 'psychological-99': {
+      const roundedHundreds = Math.floor(rawPrice / 100) * 100;
+      if (rawPrice - roundedHundreds < 35) {
+        return Math.max(49, roundedHundreds - 1); // e.g. 499
+      } else {
+        return roundedHundreds + 99; // e.g. 599
+      }
+    }
+    case 'none':
+    default:
+      return Math.round(rawPrice);
+  }
+}
+
+/**
+ * Complete Service Economics & Pricing Calculation
+ * Incorporates:
+ * - Hands-on Stylist Time vs Processing Time
+ * - True Base Cost (Direct Products + Direct Labor + Allocated Station Overhead)
+ * - Commission on gross billing
+ * - Desired Profit Margin vs Markup
+ * - Optional GST / Tax Separation
+ */
+export function calculateServiceEconomics(service = {}, salonData = {}) {
+  const data = salonData || {};
+  const s = service || {};
+  const salonInfo = data.salonInfo || {};
+  const capacity = data.capacity || {};
+  const expenses = Array.isArray(data.expenses) ? data.expenses : [];
+  const staff = Array.isArray(data.staff) ? data.staff : [];
+  const products = Array.isArray(data.products) ? data.products : [];
+
+  const totalDuration = Math.max(1, Number(s.durationMinutes) || 30);
+  // If service has distinct hands-on stylist minutes (e.g. chemical processing), use it; else full duration is hands-on
+  // Physical constraint: hands-on minutes cannot exceed total chair duration and must be non-negative
+  const rawHandsOn = s.handsOnMinutes !== undefined ? Number(s.handsOnMinutes) : totalDuration;
+  const handsOnMinutes = Math.min(totalDuration, Math.max(0, Number.isFinite(rawHandsOn) ? rawHandsOn : totalDuration));
+  const processingMinutes = Math.max(0, totalDuration - handsOnMinutes);
+
+  // 1. Salon Overhead Cost for this service
+  // Overheads apply to the FULL chair duration (the client occupies the chair throughout)
+  const overheadRates = calculateHourlyOverheadRate(expenses, capacity);
+  const overheadCost = overheadRates.minuteRate * totalDuration;
+
+  // 2. Staff Labor Cost for this service
+  // Stylist is actively hands-on only during handsOnMinutes. (During processing, stylist can attend another client)
+  let staffRates;
+  let assignedStaff = null;
+  let assignedStaffName = 'Any Stylist';
+  let assignedStaffRole = '';
+
+  const preferredId = s.preferredStaffId || salonInfo.defaultCostingStaffId || 'blended';
+
+  if (preferredId === 'blended') {
+    staffRates = calculateBlendedSalonLaborRate(staff, capacity);
+    assignedStaffName = 'Salon Team Average (Blended)';
+    assignedStaffRole = 'Blended Staff Rate';
+  } else {
+    assignedStaff = staff.find((st) => st.id === preferredId) || staff[0] || null;
+    staffRates = calculateStaffLaborRate(assignedStaff, capacity);
+    assignedStaffName = assignedStaff ? assignedStaff.name : 'Salon Team';
+    assignedStaffRole = assignedStaff ? assignedStaff.role : '';
+  }
+
+  const baseLaborCost = staffRates.minuteRate * handsOnMinutes;
+  const commissionPercent = staffRates.commissionPercent;
+
+  // 3. Product & Consumables Cost
+  const { totalProductCost, detailedBreakdown } = calculateProductCost(s.materials, products);
+
+  // 4. Base Direct + Indirect Break-even Cost (excluding revenue-based commission)
+  const baseCost = totalProductCost + baseLaborCost + overheadCost;
+
+  // 5. Target Desired Profit Margin
+  const targetMargin = Number(s.targetMarginPercent) || Number(salonInfo.defaultTargetMargin) || 35;
+  const pricingModel = salonInfo.pricingModel || 'margin'; // 'margin' or 'markup'
+  const rounding = salonInfo.roundingMethod || 'nearest-10';
+
+  let rawRecommendedPrice = 0;
+  if (pricingModel === 'margin') {
+    // Formula: Price = BaseCost / (1 - (TargetMargin% + Commission%))
+    const totalDeductionPercent = (targetMargin + commissionPercent) / 100;
+    const divisor = Math.max(0.05, 1 - totalDeductionPercent);
+    rawRecommendedPrice = baseCost / divisor;
+  } else {
+    // Markup model: Price = BaseCost * (1 + (Markup% + Commission%))
+    rawRecommendedPrice = baseCost * (1 + (targetMargin + commissionPercent) / 100);
+  }
+
+  // Tax/GST Calculations & Menu Pricing (GST is an opt-in feature, 0% when disabled)
+  const taxRate = getEffectiveTaxRate(salonInfo);
+  const isTaxInclusive = salonInfo.taxInclusive !== false; // default true (standard salon menu display)
+
+  let recommendedPrice = 0;
+  let clientDisplayPrice = 0;
+  let taxAmount = 0;
+  let netRevenue = 0;
+
+  if (taxRate > 0) {
+    if (isTaxInclusive) {
+      // In tax-inclusive mode (standard in India), customer display price includes GST.
+      // To preserve target profit margin, gross up the pre-tax recommended price:
+      const grossRawPrice = rawRecommendedPrice * (1 + taxRate / 100);
+      recommendedPrice = applyRounding(grossRawPrice, rounding);
+      clientDisplayPrice = recommendedPrice;
+      netRevenue = recommendedPrice / (1 + taxRate / 100);
+      taxAmount = recommendedPrice - netRevenue;
+    } else {
+      // Tax added at checkout on top of menu price
+      recommendedPrice = applyRounding(rawRecommendedPrice, rounding);
+      taxAmount = recommendedPrice * (taxRate / 100);
+      clientDisplayPrice = recommendedPrice + taxAmount;
+      netRevenue = recommendedPrice;
+    }
+  } else {
+    // 0% Tax (e.g. Composition scheme or non-registered)
+    recommendedPrice = applyRounding(rawRecommendedPrice, rounding);
+    clientDisplayPrice = recommendedPrice;
+    taxAmount = 0;
+    netRevenue = recommendedPrice;
+  }
+
+  // Commission & Net Profit under recommended price
+  const recommendedCommissionAmt = netRevenue * (commissionPercent / 100);
+  const totalRecommendedCost = baseCost + recommendedCommissionAmt;
+  const recommendedNetProfit = netRevenue - totalRecommendedCost;
+  const recommendedNetMarginPercent = netRevenue > 0 ? (recommendedNetProfit / netRevenue) * 100 : 0;
+
+  // Analysis of Current Menu Price (from Shiv Unisex Salon card)
+  const currentMenuPrice = Number(s.currentMenuPrice) || 0;
+  let currentNetRevenue = currentMenuPrice;
+  let currentTaxAmount = 0;
+  if (taxRate > 0) {
+    if (isTaxInclusive) {
+      currentNetRevenue = currentMenuPrice / (1 + taxRate / 100);
+      currentTaxAmount = currentMenuPrice - currentNetRevenue;
+    } else {
+      currentTaxAmount = currentMenuPrice * (taxRate / 100);
+    }
+  }
+  const currentCommissionAmt = currentNetRevenue * (commissionPercent / 100);
+  const totalCurrentCost = baseCost + currentCommissionAmt;
+  const currentNetProfit = currentNetRevenue - totalCurrentCost;
+  const currentNetMarginPercent = currentNetRevenue > 0 ? (currentNetProfit / currentNetRevenue) * 100 : 0;
+
+  // Profitability Health Status
+  let healthStatus = 'healthy'; // 'healthy' | 'low-margin' | 'loss'
+  if (currentNetRevenue < totalCurrentCost) {
+    healthStatus = 'loss'; // CRITICAL: Selling below break-even!
+  } else if (currentNetMarginPercent < targetMargin * 0.6) {
+    healthStatus = 'low-margin'; // Low profit margin
+  } else {
+    healthStatus = 'healthy';
+  }
+
+  return {
+    serviceId: s.id,
+    serviceName: s.name,
+    category: s.category,
+    durationMinutes: totalDuration,
+    handsOnMinutes,
+    processingMinutes,
+    assignedStaffName,
+    assignedStaffRole,
+    isBlendedLabor: preferredId === 'blended',
+    commissionPercent,
+
+    // Cost Breakdown
+    productCost: totalProductCost,
+    materialsBreakdown: detailedBreakdown,
+    laborCost: baseLaborCost,
+    overheadCost,
+    baseCost, // Product + Base Labor + Overhead
+
+    // Pricing Model Details
+    pricingModel,
+    targetMarginPercent: targetMargin,
+    recommendedPrice,
+    rawRecommendedPrice,
+    clientDisplayPrice,
+    taxAmount,
+    netRevenue,
+    recommendedCommissionAmt,
+    totalRecommendedCost,
+    recommendedNetProfit,
+    recommendedNetMarginPercent,
+
+    // Comparison with Current Menu Price
+    currentMenuPrice,
+    currentTaxAmount,
+    currentNetRevenue,
+    currentCommissionAmt,
+    totalCurrentCost,
+    currentNetProfit,
+    currentNetMarginPercent,
+    priceDifference: recommendedPrice - currentMenuPrice,
+    priceDifferencePercent: currentMenuPrice > 0 ? ((recommendedPrice - currentMenuPrice) / currentMenuPrice) * 100 : 0,
+    healthStatus,
+  };
+}
+
+/**
+ * Salon-wide Aggregate Analytics & KPIs
+ */
+export function calculateSalonAnalytics(salonData = {}) {
+  const data = salonData || {};
+  const expenses = Array.isArray(data.expenses) ? data.expenses : [];
+  const capacity = data.capacity || {};
+  const services = Array.isArray(data.services) ? data.services : [];
+  const staff = Array.isArray(data.staff) ? data.staff : [];
+
+  const overheadRates = calculateHourlyOverheadRate(expenses, capacity);
+
+  const serviceEconomics = services.map((s) => calculateServiceEconomics(s, data));
+
+  // Count healthy, low-margin, and loss-making services
+  const lossCount = serviceEconomics.filter((s) => s.healthStatus === 'loss').length;
+  const lowMarginCount = serviceEconomics.filter((s) => s.healthStatus === 'low-margin').length;
+  const healthyCount = serviceEconomics.filter((s) => s.healthStatus === 'healthy').length;
+
+  // Averages
+  const avgCurrentPrice = serviceEconomics.length > 0 ? serviceEconomics.reduce((sum, s) => sum + s.currentMenuPrice, 0) / serviceEconomics.length : 0;
+  const avgRecommendedPrice = serviceEconomics.length > 0 ? serviceEconomics.reduce((sum, s) => sum + s.recommendedPrice, 0) / serviceEconomics.length : 0;
+  const avgCurrentMargin = serviceEconomics.length > 0 ? serviceEconomics.reduce((sum, s) => sum + s.currentNetMarginPercent, 0) / serviceEconomics.length : 0;
+  const avgTargetMargin = serviceEconomics.length > 0 ? serviceEconomics.reduce((sum, s) => sum + s.targetMarginPercent, 0) / serviceEconomics.length : 0;
+
+  // Financial ratios across the current menu (Managerial Accounting: based on salon net turnover)
+  const totalGrossRevenue = serviceEconomics.reduce((sum, s) => sum + s.currentMenuPrice, 0);
+  const totalNetRevenue = serviceEconomics.reduce((sum, s) => sum + (s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice), 0);
+  const totalProductCost = serviceEconomics.reduce((sum, s) => sum + s.productCost, 0);
+  const totalLaborCost = serviceEconomics.reduce((sum, s) => sum + (s.laborCost + s.currentCommissionAmt), 0);
+  const totalOverheadAllocated = serviceEconomics.reduce((sum, s) => sum + s.overheadCost, 0);
+  const totalNetProfit = serviceEconomics.reduce((sum, s) => sum + s.currentNetProfit, 0);
+
+  // When taxRate = 0, totalNetRevenue === totalGrossRevenue
+  const baseTurnover = totalNetRevenue > 0 ? totalNetRevenue : totalGrossRevenue;
+  const cogsRatio = baseTurnover > 0 ? (totalProductCost / baseTurnover) * 100 : 0;
+  const laborRatio = baseTurnover > 0 ? (totalLaborCost / baseTurnover) * 100 : 0;
+  const overheadRatio = baseTurnover > 0 ? (totalOverheadAllocated / baseTurnover) * 100 : 0;
+  const profitRatio = baseTurnover > 0 ? (totalNetProfit / baseTurnover) * 100 : 0;
+
+  // Average contribution margin per service based on net retained revenue
+  const avgContributionMargin = serviceEconomics.length > 0
+    ? serviceEconomics.reduce((sum, s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return sum + Math.max(0, netRev - (s.productCost + s.currentCommissionAmt));
+      }, 0) / serviceEconomics.length
+    : 100;
+
+  // Monthly break-even service volume needed to cover all fixed expenses and stylist base salaries
+  const totalStaffSalaries = staff.reduce((sum, st) => sum + (Number(st?.monthlyBaseSalary) || 0), 0);
+  const totalFixedMonthlyCommitment = overheadRates.monthlyTotal + totalStaffSalaries;
+  const breakEvenServicesPerMonth = avgContributionMargin > 0 ? Math.ceil(totalFixedMonthlyCommitment / avgContributionMargin) : 0;
+  const breakEvenServicesPerDay = Math.ceil(breakEvenServicesPerMonth / (Number(capacity.workingDaysPerMonth) || 26));
+
+  return {
+    monthlyOverheads: overheadRates.monthlyTotal,
+    dailyOverheadCost: overheadRates.monthlyTotal / (Number(capacity.workingDaysPerMonth) || 26),
+    hourlyOverheadRate: overheadRates.hourlyRate,
+    minuteOverheadRate: overheadRates.minuteRate,
+    billableChairHours: overheadRates.billableHours,
+
+    lossCount,
+    lowMarginCount,
+    healthyCount,
+    totalServices: services.length,
+
+    avgCurrentPrice,
+    avgRecommendedPrice,
+    avgCurrentMargin,
+    avgTargetMargin,
+
+    // Industry Financial Health Ratios
+    cogsRatio,
+    laborRatio,
+    overheadRatio,
+    profitRatio,
+
+    totalFixedMonthlyCommitment,
+    breakEvenServicesPerMonth,
+    breakEvenServicesPerDay,
+    serviceEconomics,
+  };
+}
+
+/**
+ * Professional Salon Specialist: Discount Impact Calculator
+ * Demonstrates the dramatic erosion of net profit caused by discounting
+ */
+export function calculateDiscountImpact(baseCost, originalPrice, discountPercent, commissionPercent = 0, taxRate = 0, isTaxInclusive = true) {
+  const tRate = Math.max(0, Number(taxRate) || 0);
+  const origPrice = Math.max(0, Number(originalPrice) || 0);
+  const discPercent = Math.max(0, Math.min(100, Number(discountPercent) || 0));
+  const commPercent = Math.max(0, Number(commissionPercent) || 0);
+  const bCost = Math.max(0, Number(baseCost) || 0);
+
+  let origNetRevenue = origPrice;
+  if (tRate > 0 && isTaxInclusive) {
+    origNetRevenue = origPrice / (1 + tRate / 100);
+  }
+  const originalCommission = origNetRevenue * (commPercent / 100);
+  const originalProfit = origNetRevenue - (bCost + originalCommission);
+  const originalMargin = origNetRevenue > 0 ? (originalProfit / origNetRevenue) * 100 : 0;
+
+  const discountedPrice = origPrice * (1 - discPercent / 100);
+  let discNetRevenue = discountedPrice;
+  if (tRate > 0 && isTaxInclusive) {
+    discNetRevenue = discountedPrice / (1 + tRate / 100);
+  }
+  const discountedCommission = discNetRevenue * (commPercent / 100);
+  const discountedProfit = discNetRevenue - (bCost + discountedCommission);
+  const discountedMargin = discNetRevenue > 0 ? (discountedProfit / discNetRevenue) * 100 : 0;
+
+  const profitLossPercent = originalProfit > 0 ? ((originalProfit - discountedProfit) / originalProfit) * 100 : 0;
+  // Volume increase required to make the same total profit:
+  const requiredVolumeMultiplier = (discountedProfit > 0 && originalProfit > 0)
+    ? originalProfit / discountedProfit
+    : (discountedProfit <= 0 ? 999 : 1);
+  const requiredVolumeIncreasePercent = Math.max(0, (requiredVolumeMultiplier - 1) * 100);
+
+  return {
+    originalPrice: origPrice,
+    originalProfit,
+    originalMargin,
+    discountedPrice,
+    discountedProfit,
+    discountedMargin,
+    profitLossPercent,
+    requiredVolumeIncreasePercent,
+    isLoss: discountedProfit <= 0,
+  };
+}
+
+/**
+ * Professional Salon Specialist: Hair Length & Density Multiplier
+ * For treatments marked with an asterisk (*), calculates variations for Short, Medium, Long, Extra Long
+ */
+export const HAIR_LENGTH_TIERS = {
+  short: { label: 'Short (Neck / Bob)', productMultiplier: 0.75, timeMultiplier: 0.85 },
+  medium: { label: 'Medium (Shoulder Length)', productMultiplier: 1.0, timeMultiplier: 1.0 },
+  long: { label: 'Long (Mid-Back)', productMultiplier: 1.45, timeMultiplier: 1.25 },
+  extraLong: { label: 'Extra Long / Thick (Waist Length)', productMultiplier: 1.85, timeMultiplier: 1.5 },
+};
+
+export function calculateLengthAdjustedPricing(baseService = {}, lengthKey, salonData = {}) {
+  const service = baseService || {};
+  const tier = HAIR_LENGTH_TIERS[lengthKey] || HAIR_LENGTH_TIERS.medium;
+
+  const adjustedMaterials = (service.materials || []).map((m) => ({
+    ...m,
+    quantity: (Number(m?.quantity) || 0) * tier.productMultiplier,
+  }));
+
+  const adjustedDuration = Math.round((Number(service.durationMinutes) || 30) * tier.timeMultiplier);
+  const adjustedHandsOn = service.handsOnMinutes !== undefined
+    ? Math.min(adjustedDuration, Math.round(Number(service.handsOnMinutes) * tier.timeMultiplier))
+    : undefined;
+
+  const virtualService = {
+    ...service,
+    durationMinutes: adjustedDuration,
+    ...(adjustedHandsOn !== undefined ? { handsOnMinutes: adjustedHandsOn } : {}),
+    materials: adjustedMaterials,
+    name: `${service.name || 'Service'} - ${tier.label}`,
+  };
+
+  return calculateServiceEconomics(virtualService, salonData);
+}
+
+/**
+ * Salon Business Operations: Calculates total monthly fixed financial commitments
+ * Combines normalized overheads and stylist base payroll
+ */
+export function calculateMonthlyFixedCommitment(salonData = {}) {
+  const data = salonData || {};
+  const expenses = Array.isArray(data.expenses) ? data.expenses : [];
+  const staff = Array.isArray(data.staff) ? data.staff : [];
+  const totalOverheads = calculateTotalOverheads(expenses);
+  const totalPayroll = staff.reduce((sum, s) => sum + Math.max(0, Number(s?.monthlyBaseSalary) || 0), 0);
+  return {
+    totalOverheads,
+    totalPayroll,
+    totalCommitment: totalOverheads + totalPayroll,
+  };
+}
+
+/**
+ * Professional Salon Specialist: Combo Package Economics
+ * Calculates bundled service economics with shared overhead and reduced turnaround buffer
+ */
+export function calculateComboEconomics(selectedServiceIds = [], salonData = {}, comboDiscountPercent = 15, durationEfficiency = 0.85) {
+  const data = salonData || {};
+  const allServices = Array.isArray(data.services) ? data.services : [];
+  const ids = Array.isArray(selectedServiceIds) ? selectedServiceIds : [];
+  const salonInfo = data.salonInfo || {};
+
+  const chosenServices = ids
+    .map((id) => allServices.find((s) => s.id === id))
+    .filter(Boolean);
+
+  if (chosenServices.length === 0) {
+    return {
+      chosen: [],
+      totalCurrentPrice: 0,
+      totalDuration: 0,
+      combinedBaseCost: 0,
+      totalProductCost: 0,
+      totalLaborCost: 0,
+      combinedOverheadCost: 0,
+      regularCombinedPrice: 0,
+      discountedOfferPrice: 0,
+      comboNetProfit: 0,
+      comboMarginPercent: 0,
+      commissionAmt: 0,
+      commissionPercent: 0,
+      consolidatedMaterials: [],
+    };
+  }
+
+  const evaluatedList = chosenServices.map((s) => calculateServiceEconomics(s, data));
+  const totalCurrentPrice = evaluatedList.reduce((sum, s) => sum + s.currentMenuPrice, 0);
+  const totalProductCost = evaluatedList.reduce((sum, s) => sum + s.productCost, 0);
+  const totalLaborCost = evaluatedList.reduce((sum, s) => sum + s.laborCost, 0);
+
+  // In a package bundle, turnaround setup buffer is shared
+  const rawTotalDuration = evaluatedList.reduce((sum, s) => sum + s.durationMinutes, 0);
+  const totalDuration = Math.round(rawTotalDuration * Math.max(0.5, Math.min(1.0, durationEfficiency)));
+
+  const overheadRates = calculateHourlyOverheadRate(data.expenses, data.capacity);
+  const combinedOverheadCost = overheadRates.minuteRate * totalDuration;
+  const combinedBaseCost = totalProductCost + totalLaborCost + combinedOverheadCost;
+
+  // Average commission across the bundled services
+  const commPercent = evaluatedList.length > 0
+    ? evaluatedList.reduce((sum, s) => sum + s.commissionPercent, 0) / evaluatedList.length
+    : 8;
+
+  const targetMargin = Number(salonInfo.defaultTargetMargin) || 35;
+  const divisor = Math.max(0.05, 1 - (targetMargin + commPercent) / 100);
+  const rawRecommendedPrice = combinedBaseCost / divisor;
+  const comboRounding = salonInfo.roundingMethod || 'nearest-50';
+
+  const taxRate = getEffectiveTaxRate(salonInfo);
+  const isTaxInclusive = salonInfo.taxInclusive !== false;
+
+  let regularCombinedPrice = 0;
+  if (taxRate > 0 && isTaxInclusive) {
+    regularCombinedPrice = applyRounding(rawRecommendedPrice * (1 + taxRate / 100), comboRounding);
+  } else {
+    regularCombinedPrice = applyRounding(rawRecommendedPrice, comboRounding);
+  }
+
+  const discount = Math.max(0, Math.min(90, Number(comboDiscountPercent) || 0));
+  const rawDiscountedPrice = totalCurrentPrice * (1 - discount / 100);
+  const discountedOfferPrice = applyRounding(rawDiscountedPrice, comboRounding);
+
+  let netRevenue = discountedOfferPrice;
+  let taxAmount = 0;
+  if (taxRate > 0) {
+    if (isTaxInclusive) {
+      netRevenue = discountedOfferPrice / (1 + taxRate / 100);
+      taxAmount = discountedOfferPrice - netRevenue;
+    } else {
+      taxAmount = discountedOfferPrice * (taxRate / 100);
+    }
+  }
+
+  const commissionAmt = netRevenue * (commPercent / 100);
+  const comboNetProfit = netRevenue - (combinedBaseCost + commissionAmt);
+  const comboMarginPercent = netRevenue > 0 ? (comboNetProfit / netRevenue) * 100 : 0;
+
+  // Consolidate recipe materials across chosen services by productId
+  const aggregatedMaterialsMap = new Map();
+  for (const s of chosenServices) {
+    const rawMaterials = (Array.isArray(s.materials) && s.materials.length > 0)
+      ? s.materials
+      : (Array.isArray(s.materialsBreakdown) ? s.materialsBreakdown : []);
+    for (const m of rawMaterials) {
+      if (m && m.productId) {
+        const qty = Math.max(0, Number(m.quantity) || 0);
+        aggregatedMaterialsMap.set(m.productId, (aggregatedMaterialsMap.get(m.productId) || 0) + qty);
+      }
+    }
+  }
+  const consolidatedMaterials = Array.from(aggregatedMaterialsMap.entries()).map(([productId, quantity]) => ({
+    productId,
+    quantity,
+  }));
+
+  return {
+    chosen: evaluatedList,
+    totalCurrentPrice,
+    totalDuration,
+    combinedBaseCost,
+    totalProductCost,
+    totalLaborCost,
+    combinedOverheadCost,
+    regularCombinedPrice,
+    discountedOfferPrice,
+    taxAmount,
+    netRevenue,
+    comboNetProfit,
+    comboMarginPercent,
+    commissionAmt,
+    commissionPercent: commPercent,
+    consolidatedMaterials,
+  };
+}
+
+/**
+ * Professional Salon Business Management: Profit & Revenue Goal Planner (CVP Model)
+ * Derives required revenue and client footfall from target net profit
+ */
+export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 125000, avgTicketSize = 650) {
+  const data = salonData || {};
+  const capacity = data.capacity || {};
+  const { totalCommitment } = calculateMonthlyFixedCommitment(data);
+
+  const desiredProfit = Math.max(0, Number(targetOwnerProfit) || 0);
+  const ticketSize = Math.max(1, Number(avgTicketSize) || 650);
+
+  // Variable cost ratio (Product COGS + Stylist Commission on revenue)
+  // Derive dynamically from catalog if available, or fall back to industry benchmark 18% (10% COGS + 8% commission)
+  let variableCostRatio = 0.18;
+  if (Array.isArray(data.services) && data.services.length > 0) {
+    const taxRate = getEffectiveTaxRate(data.salonInfo);
+    const isTaxInclusive = data.salonInfo?.taxInclusive !== false;
+    const totalRev = data.services.reduce((sum, s) => {
+      const price = Number(s.currentMenuPrice) || 0;
+      const net = (taxRate > 0 && isTaxInclusive) ? price / (1 + taxRate / 100) : price;
+      return sum + net;
+    }, 0);
+    const totalMatCost = data.services.reduce((sum, s) => {
+      const pCost = calculateProductCost(s.materials, data.products).totalProductCost;
+      return sum + pCost;
+    }, 0);
+    const avgComm = Array.isArray(data.staff) && data.staff.length > 0
+      ? (data.staff.reduce((sum, st) => sum + (Number(st.commissionPercent) || 0), 0) / data.staff.length) / 100
+      : 0.08;
+    if (totalRev > 0) {
+      const derivedRatio = (totalMatCost / totalRev) + avgComm;
+      if (Number.isFinite(derivedRatio) && derivedRatio >= 0.08 && derivedRatio <= 0.50) {
+        variableCostRatio = derivedRatio;
+      }
+    }
+  }
+
+  const contributionMarginRatio = Math.max(0.1, 1 - variableCostRatio);
+  const requiredRevenue = (totalCommitment + desiredProfit) / contributionMarginRatio;
+  const workingDays = Math.max(1, Number(capacity.workingDaysPerMonth) || 26);
+  const dailyRevenue = requiredRevenue / workingDays;
+  const totalClientsMonth = Math.ceil(requiredRevenue / ticketSize);
+  const dailyClients = Math.ceil(totalClientsMonth / workingDays);
+  const stations = Math.max(1, Number(capacity.hairStations) || 4);
+  const clientsPerChairDay = Number((dailyClients / stations).toFixed(1));
+
+  return {
+    monthlyFixedCommitment: totalCommitment,
+    variableCostRatio,
+    contributionMarginRatio,
+    requiredRevenue,
+    dailyRevenue,
+    totalClientsMonth,
+    dailyClients,
+    clientsPerChairDay,
+  };
+}
+
+/**
+ * Mathematical Invariant Verification Engine
+ * Runs deep sanity checks across all pricing calculations, invariants, and edge cases
+ * to guarantee that no UI, style, or code changes break mathematical rigor.
+ */
+export function verifyMathematicalIntegrity(salonData) {
+  const errors = [];
+  const warnings = [];
+
+  if (!salonData || typeof salonData !== 'object') {
+    return { isHealthy: false, errors: ['Invalid or null salonData object'], warnings, verifiedServicesCount: 0 };
+  }
+
+  // Check 1: Overheads & Billable Hours
+  const overhead = calculateHourlyOverheadRate(salonData.expenses, salonData.capacity);
+  if (!Number.isFinite(overhead.monthlyTotal) || overhead.monthlyTotal < 0) {
+    errors.push(`Invalid monthly overhead total: ${overhead.monthlyTotal}`);
+  }
+  if (!Number.isFinite(overhead.billableHours) || overhead.billableHours <= 0) {
+    errors.push(`Invalid billable chair hours: ${overhead.billableHours}`);
+  }
+  if (!Number.isFinite(overhead.minuteRate) || overhead.minuteRate <= 0) {
+    errors.push(`Invalid overhead minute rate: ${overhead.minuteRate}`);
+  }
+
+  // Check 2: Staff Rates
+  const staffList = Array.isArray(salonData.staff) ? salonData.staff : [];
+  for (const st of staffList) {
+    const rate = calculateStaffLaborRate(st, salonData.capacity);
+    if (!Number.isFinite(rate.hourlyRate) || rate.hourlyRate < 0) {
+      errors.push(`Staff ${st.name || st.id}: invalid hourly rate ${rate.hourlyRate}`);
+    }
+    if (!Number.isFinite(rate.minuteRate) || rate.minuteRate < 0) {
+      errors.push(`Staff ${st.name || st.id}: invalid minute rate ${rate.minuteRate}`);
+    }
+    if (!Number.isFinite(rate.commissionPercent) || rate.commissionPercent < 0 || rate.commissionPercent > 100) {
+      errors.push(`Staff ${st.name || st.id}: invalid commission percentage ${rate.commissionPercent}`);
+    }
+  }
+
+  // Check 3: Blended Staff Rate
+  const blended = calculateBlendedSalonLaborRate(salonData.staff, salonData.capacity);
+  if (!Number.isFinite(blended.minuteRate) || blended.minuteRate < 0) {
+    errors.push(`Invalid blended labor minute rate: ${blended.minuteRate}`);
+  }
+
+  // Check 4: Service Economics & Margin/Markup Inversion on All Services
+  const services = Array.isArray(salonData.services) ? salonData.services : [];
+  for (const s of services) {
+    const eco = calculateServiceEconomics(s, salonData);
+    if (!Number.isFinite(eco.baseCost) || eco.baseCost < 0) {
+      errors.push(`Service ${s.name}: invalid base cost ${eco.baseCost}`);
+    }
+    if (!Number.isFinite(eco.recommendedPrice) || eco.recommendedPrice <= 0) {
+      errors.push(`Service ${s.name}: invalid recommended price ${eco.recommendedPrice}`);
+    }
+    if (!Number.isFinite(eco.clientDisplayPrice) || eco.clientDisplayPrice <= 0) {
+      errors.push(`Service ${s.name}: invalid client display price ${eco.clientDisplayPrice}`);
+    }
+    if (!Number.isFinite(eco.recommendedNetProfit)) {
+      errors.push(`Service ${s.name}: non-finite recommended net profit ${eco.recommendedNetProfit}`);
+    }
+    if (eco.handsOnMinutes > eco.durationMinutes) {
+      errors.push(`Service ${s.name}: hands-on minutes (${eco.handsOnMinutes}) cannot exceed total duration (${eco.durationMinutes})`);
+    }
+
+    // Verify mathematical price inversion formula:
+    if (eco.pricingModel === 'margin') {
+      const deduction = (eco.targetMarginPercent + eco.commissionPercent) / 100;
+      const expectedBaseCost = eco.rawRecommendedPrice * (1 - deduction);
+      const diff = Math.abs(expectedBaseCost - eco.baseCost);
+      if (diff > 0.01) {
+        errors.push(`Service ${s.name}: margin inversion failed with diff ${diff}`);
+      }
+    } else {
+      const markupMultiplier = 1 + (eco.targetMarginPercent + eco.commissionPercent) / 100;
+      const expectedPrice = eco.baseCost * markupMultiplier;
+      const diff = Math.abs(expectedPrice - eco.rawRecommendedPrice);
+      if (diff > 0.01) {
+        errors.push(`Service ${s.name}: markup inversion failed with diff ${diff}`);
+      }
+    }
+  }
+
+  // Check 5: Tax configuration bounds
+  const taxRate = getEffectiveTaxRate(salonData.salonInfo);
+  if (taxRate < 0 || taxRate > 50) {
+    errors.push(`Invalid tax rate percentage: ${taxRate}% (must be between 0% and 50%)`);
+  }
+
+  // Check 6: CVP Target Planner
+  const targetPlan = calculateMonthlyTargetPlan(salonData);
+  if (!Number.isFinite(targetPlan.requiredRevenue) || targetPlan.requiredRevenue < targetPlan.monthlyFixedCommitment) {
+    errors.push(`Target planner required revenue ${targetPlan.requiredRevenue} is lower than fixed bills`);
+  }
+
+  // Check 7: Combo Package Engine
+  if (services.length >= 2) {
+    const comboCheck = calculateComboEconomics([services[0].id, services[1].id], salonData);
+    if (!Number.isFinite(comboCheck.combinedBaseCost) || comboCheck.combinedBaseCost < 0) {
+      errors.push(`Combo verification failed: invalid combined base cost ${comboCheck.combinedBaseCost}`);
+    }
+    if (!Array.isArray(comboCheck.consolidatedMaterials)) {
+      errors.push('Combo verification failed: consolidatedMaterials is not an array');
+    } else {
+      const pIds = comboCheck.consolidatedMaterials.map((m) => m.productId);
+      if (new Set(pIds).size !== pIds.length) {
+        errors.push('Combo verification failed: consolidatedMaterials contains duplicate product IDs');
+      }
+    }
+  }
+
+  // Check 8: Discount Profit Erosion Calculator
+  const discCheck = calculateDiscountImpact(200, 500, 20, 10, taxRate, salonData.salonInfo?.taxInclusive !== false);
+  if (!Number.isFinite(discCheck.discountedProfit) || !Number.isFinite(discCheck.profitLossPercent)) {
+    errors.push('Discount erosion verification failed: non-finite profit or profit loss percentage');
+  }
+
+  return {
+    isHealthy: errors.length === 0,
+    errors,
+    warnings,
+    verifiedServicesCount: services.length,
+  };
+}
+

@@ -1,0 +1,523 @@
+import {
+  calculateTotalOverheads,
+  calculateHourlyOverheadRate,
+  calculateStaffLaborRate,
+  calculateBlendedSalonLaborRate,
+  calculateProductCost,
+  calculateServiceEconomics,
+  calculateSalonAnalytics,
+  calculateDiscountImpact,
+  calculateLengthAdjustedPricing,
+  normalizeExpenseAmount,
+  calculateMonthlyFixedCommitment,
+  calculateComboEconomics,
+  calculateMonthlyTargetPlan,
+  verifyMathematicalIntegrity,
+  applyRounding,
+  getEffectiveTaxRate,
+} from './pricingCalculations.js';
+import { defaultSalonData } from '../data/defaultSalonData.js';
+import { mergeWithDefaultSalonData } from './storage.js';
+
+console.log('=== RUNNING SALON PRICING ENGINE MATHEMATICAL VERIFICATION ===');
+let totalAssertions = 0;
+let failureCount = 0;
+
+function assert(condition, message) {
+  totalAssertions++;
+  if (!condition) {
+    console.error(`❌ FAILED: ${message}`);
+    failureCount++;
+  } else {
+    console.log(`✅ PASSED: ${message}`);
+  }
+}
+
+// -------------------------------------------------------------
+// Test 1: Overhead verification
+// -------------------------------------------------------------
+console.log('\n--- TEST 1: OVERHEAD RATE ALLOCATION ---');
+const overheads = calculateHourlyOverheadRate(defaultSalonData.expenses, defaultSalonData.capacity);
+console.log('Monthly Total Overheads:', overheads.monthlyTotal);
+console.log('Total Billable Chair Hours:', overheads.billableHours.toFixed(1));
+console.log('Overhead Cost Per Hour:', overheads.hourlyRate.toFixed(2));
+console.log('Overhead Cost Per Minute:', overheads.minuteRate.toFixed(2));
+
+assert(overheads.monthlyTotal === 90400, 'Overheads Monthly Total Check (₹90,400)');
+assert(Math.abs(overheads.billableHours - 845.0) < 0.1, 'Overheads Billable Chair Hours (845.0 hrs)');
+assert(Math.abs(overheads.hourlyRate - 106.98) < 0.05, 'Overheads Hourly Rate (₹106.98/hr)');
+assert(Math.abs(overheads.minuteRate - 1.78) < 0.05, 'Overheads Minute Rate (₹1.78/min)');
+
+// -------------------------------------------------------------
+// Test 2: Staff labor rate verification (Paresh Sharma)
+// -------------------------------------------------------------
+console.log('\n--- TEST 2: STAFF DIRECT LABOR RATE ---');
+const paresh = defaultSalonData.staff[0];
+const pareshLabor = calculateStaffLaborRate(paresh, defaultSalonData.capacity);
+console.log(`Paresh Sharma Labor: Billable Hours = ${pareshLabor.billableHours.toFixed(1)}, Hourly Rate = ₹${pareshLabor.hourlyRate.toFixed(2)}, Minute Rate = ₹${pareshLabor.minuteRate.toFixed(2)}`);
+
+assert(paresh && paresh.name === 'Paresh Sharma', 'Lead Stylist Identified as Paresh Sharma');
+assert(Math.abs(pareshLabor.billableHours - 195.0) < 0.1, 'Paresh Sharma Billable Chair Hours (195.0 hrs)');
+assert(Math.abs(pareshLabor.hourlyRate - 179.49) < 0.05, 'Paresh Sharma Hourly Rate (₹179.49/hr)');
+assert(pareshLabor.minuteRate > 0 && Math.abs(pareshLabor.minuteRate - 2.99) < 0.05, 'Paresh Sharma Minute Rate (₹2.99/min)');
+assert(pareshLabor.commissionPercent === 10, 'Paresh Sharma Commission Rate (10%)');
+
+// Blended team labor rate assertion
+const blendedLabor = calculateBlendedSalonLaborRate(defaultSalonData.staff, defaultSalonData.capacity);
+console.log(`Blended Salon Labor: Staff Count = ${blendedLabor.staffCount}, Hourly Rate = ₹${blendedLabor.hourlyRate.toFixed(2)}, Minute Rate = ₹${blendedLabor.minuteRate.toFixed(2)}`);
+assert(blendedLabor.staffCount === defaultSalonData.staff.length, 'Blended Labor Covers All Salon Staff');
+assert(blendedLabor.minuteRate > 0, 'Blended Labor Minute Rate is positive');
+assert(Math.abs(blendedLabor.hourlyRate - (blendedLabor.totalMonthlySalaries / blendedLabor.totalBillableHours)) < 0.01, 'Blended Hourly Rate Exact Mathematical Equality');
+
+// -------------------------------------------------------------
+// Test 3: Hair Cut service verification & exact margin inversion
+// -------------------------------------------------------------
+console.log('\n--- TEST 3: HAIR CUT ECONOMICS & MARGIN INVERSION ---');
+const hairCut = defaultSalonData.services.find((s) => s.name === 'Hair Cut');
+const hairCutEco = calculateServiceEconomics(hairCut, defaultSalonData);
+console.log('Duration:', hairCutEco.durationMinutes, 'minutes');
+console.log('Product Cost: ₹' + hairCutEco.productCost.toFixed(2));
+console.log('Labor Cost: ₹' + hairCutEco.laborCost.toFixed(2));
+console.log('Overhead Cost: ₹' + hairCutEco.overheadCost.toFixed(2));
+console.log('Base Cost: ₹' + hairCutEco.baseCost.toFixed(2));
+console.log('Target Margin:', hairCutEco.targetMarginPercent + '%');
+console.log('Recommended Price: ₹' + hairCutEco.recommendedPrice);
+console.log('Current Menu Price: ₹' + hairCutEco.currentMenuPrice);
+console.log('Current Net Profit: ₹' + hairCutEco.currentNetProfit.toFixed(2));
+console.log('Current Margin %: ' + hairCutEco.currentNetMarginPercent.toFixed(1) + '%');
+console.log('Health Status: ' + hairCutEco.healthStatus);
+
+assert(hairCutEco.durationMinutes === 35, 'Hair Cut Duration is 35 minutes');
+assert(Math.abs(hairCutEco.productCost - 32.32) < 0.05, 'Hair Cut Product Cost (₹32.32)');
+assert(Math.abs(hairCutEco.laborCost - 104.70) < 0.05, 'Hair Cut Direct Labor Cost (₹104.70)');
+assert(Math.abs(hairCutEco.overheadCost - 62.41) < 0.05, 'Hair Cut Overhead Cost (₹62.41)');
+assert(Math.abs(hairCutEco.baseCost - 199.43) < 0.05, 'Hair Cut Base Break-even Cost (₹199.43)');
+assert(hairCutEco.recommendedPrice === 400, 'Hair Cut Recommended Price rounded (₹400)');
+assert(hairCutEco.currentMenuPrice === 500, 'Hair Cut Current Menu Price (₹500)');
+assert(hairCutEco.healthStatus === 'healthy', 'Hair Cut Health Status (healthy)');
+
+// Verify margin math formula: Price * (1 - Margin% - Comm%) == BaseCost
+const targetDeduction = (hairCutEco.targetMarginPercent + hairCutEco.commissionPercent) / 100;
+const expectedBaseCost = hairCutEco.rawRecommendedPrice * (1 - targetDeduction);
+const diff = Math.abs(expectedBaseCost - hairCutEco.baseCost);
+assert(diff < 0.001, `Mathematical Margin Inversion Check (Exact equality diff: ${diff.toFixed(6)})`);
+
+// -------------------------------------------------------------
+// Test 4: Rebonding (long chemical service)
+// -------------------------------------------------------------
+console.log('\n--- TEST 4: REBONDING (3.25 HOURS) CHEMICAL SERVICE ---');
+const rebonding = defaultSalonData.services.find((s) => s.name === 'Rebonding');
+const rebondingEco = calculateServiceEconomics(rebonding, defaultSalonData);
+console.log('Duration:', rebondingEco.durationMinutes, 'minutes');
+console.log('Product Cost: ₹' + rebondingEco.productCost.toFixed(2));
+console.log('Labor Cost: ₹' + rebondingEco.laborCost.toFixed(2));
+console.log('Overhead Cost: ₹' + rebondingEco.overheadCost.toFixed(2));
+console.log('Base Break-even Cost: ₹' + rebondingEco.baseCost.toFixed(2));
+console.log('Current Menu Price: ₹' + rebondingEco.currentMenuPrice);
+console.log('Recommended Price: ₹' + rebondingEco.recommendedPrice);
+console.log('Health Status: ' + rebondingEco.healthStatus);
+
+assert(rebondingEco.durationMinutes === 195, 'Rebonding Duration is 195 minutes');
+assert(Math.abs(rebondingEco.productCost - 531.43) < 0.1, 'Rebonding Product Cost (₹531.43)');
+assert(Math.abs(rebondingEco.laborCost - 583.33) < 0.1, 'Rebonding Labor Cost (₹583.33)');
+assert(Math.abs(rebondingEco.overheadCost - 347.69) < 0.1, 'Rebonding Overhead Cost (₹347.69)');
+assert(Math.abs(rebondingEco.baseCost - 1462.45) < 0.1, 'Rebonding Base Break-even Cost (₹1462.45)');
+assert(rebondingEco.recommendedPrice === 3250, 'Rebonding Recommended Price (₹3250)');
+assert(rebondingEco.currentMenuPrice === 5000, 'Rebonding Current Menu Price (₹5000)');
+assert(rebondingEco.healthStatus === 'healthy', 'Rebonding Health Status (healthy)');
+
+// -------------------------------------------------------------
+// Test 5: Full Salon Analytics
+// -------------------------------------------------------------
+console.log('\n--- TEST 5: SALON-WIDE PORTFOLIO KPI ---');
+const analytics = calculateSalonAnalytics(defaultSalonData);
+console.log('Total Services:', analytics.totalServices);
+console.log('Healthy Services:', analytics.healthyCount);
+console.log('Low Margin Services:', analytics.lowMarginCount);
+console.log('Loss Making Services:', analytics.lossCount);
+console.log('Break-Even Services Needed / Month:', analytics.breakEvenServicesPerMonth);
+console.log('Break-Even Services Needed / Day:', analytics.breakEvenServicesPerDay);
+
+assert(analytics.totalServices === 88, 'Total Salon Services Count (88 official services)');
+assert(analytics.healthyCount === 59, 'Healthy Services Count (59 services)');
+assert(analytics.lowMarginCount === 18, 'Low Margin Services Count (18 services)');
+assert(analytics.lossCount === 11, 'Loss Making Services Count (11 services)');
+assert(analytics.breakEvenServicesPerMonth === 352, 'Break-Even Services Needed / Month (352 services)');
+assert(analytics.breakEvenServicesPerDay === 14, 'Break-Even Services Needed / Day (14 services)');
+
+// -------------------------------------------------------------
+// Test 6: Discount Impact Calculator Verification
+// -------------------------------------------------------------
+console.log('\n--- TEST 6: DISCOUNT PROFIT EROSION MATHEMATICS ---');
+const discountTest = calculateDiscountImpact(199.43, 500, 20, 10);
+console.log('Original Price: ₹' + discountTest.originalPrice, '-> Profit: ₹' + discountTest.originalProfit.toFixed(0));
+console.log('Discounted Price: ₹' + discountTest.discountedPrice, '-> Profit: ₹' + discountTest.discountedProfit.toFixed(0));
+console.log('Profit Loss %:', discountTest.profitLossPercent.toFixed(1) + '%');
+console.log('Required Volume Increase %:', discountTest.requiredVolumeIncreasePercent.toFixed(1) + '%');
+
+assert(discountTest.originalPrice === 500, 'Original Service Price is ₹500');
+assert(discountTest.discountedPrice === 400, '20% Discounted Price is ₹400');
+assert(discountTest.profitLossPercent > 35, 'Discount Profit Loss exceeds 35%');
+assert(Math.abs(discountTest.profitLossPercent - 35.89) < 0.2, 'Discount Profit Loss percentage (~35.9%)');
+assert(Math.abs(discountTest.requiredVolumeIncreasePercent - 56.11) < 0.2, 'Required Volume Surge percentage (~56.1%)');
+assert(!discountTest.isLoss, 'Discounted Hair Cut does not create an outright loss');
+
+// -------------------------------------------------------------
+// Test 7: Hair Length Multiplier Verification
+// -------------------------------------------------------------
+console.log('\n--- TEST 7: HAIR LENGTH & DENSITY MULTIPLIER ---');
+const longKera = calculateLengthAdjustedPricing(rebonding, 'long', defaultSalonData);
+console.log('Medium Base Price: ₹' + rebondingEco.recommendedPrice);
+console.log('Long Hair Adjusted Price: ₹' + longKera.recommendedPrice);
+console.log('Long Hair Duration:', longKera.durationMinutes, 'minutes (vs 195 mins)');
+
+assert(longKera.durationMinutes === 244, 'Long Hair Scaled Duration is 244 minutes');
+assert(longKera.recommendedPrice === 4300, 'Long Hair Scaled Recommended Price (₹4300)');
+assert(longKera.recommendedPrice > rebondingEco.recommendedPrice, 'Long Hair Price exceeds Medium Base Price');
+
+// -------------------------------------------------------------
+// Test 8: Defensive Costing Engine & Schema Resilience
+// -------------------------------------------------------------
+console.log('\n--- TEST 8: DEFENSIVE RESILIENCE & PARTIAL SCHEMA SAFETY ---');
+const emptyAnalytics = calculateSalonAnalytics({});
+assert(emptyAnalytics.totalServices === 0, 'calculateSalonAnalytics handles empty object without crashing');
+assert(emptyAnalytics.monthlyOverheads === 0, 'calculateSalonAnalytics defaults overheads to 0 on empty input');
+
+const emptyServiceEco = calculateServiceEconomics({}, {});
+assert(typeof emptyServiceEco.baseCost === 'number', 'calculateServiceEconomics handles empty inputs safely');
+assert(emptyServiceEco.recommendedPrice > 0, 'calculateServiceEconomics produces valid numeric recommended price');
+
+const mergedDefault = mergeWithDefaultSalonData({});
+assert(mergedDefault.services.length === 88, 'mergeWithDefaultSalonData restores 88 services on empty input');
+assert(mergedDefault.capacity.hairStations === 4, 'mergeWithDefaultSalonData restores default capacity');
+
+const partialCustom = mergeWithDefaultSalonData({
+  expenses: [{ id: 'custom-1', name: 'Custom Rent', amount: 50000, frequency: 'monthly', isEssential: true }],
+});
+assert(partialCustom.expenses.length === 1, 'mergeWithDefaultSalonData preserves custom expenses array');
+assert(partialCustom.services.length === 88, 'mergeWithDefaultSalonData retains default services when expenses are customized');
+
+// -------------------------------------------------------------
+// Test 9: 1-Click Loss Fixer Simulation
+// -------------------------------------------------------------
+console.log('\n--- TEST 9: 1-CLICK LOSS FIXER SIMULATION ---');
+// Simulate updating only loss-making services to their recommended prices
+const fixedServices = defaultSalonData.services.map((s) => {
+  const eco = calculateServiceEconomics(s, defaultSalonData);
+  if (eco.healthStatus === 'loss') {
+    return { ...s, currentMenuPrice: eco.recommendedPrice };
+  }
+  return s;
+});
+const fixedSalonData = { ...defaultSalonData, services: fixedServices };
+const fixedAnalytics = calculateSalonAnalytics(fixedSalonData);
+
+assert(fixedAnalytics.lossCount === 0, 'Loss-making services count drops from 11 to 0 after 1-Click Fix');
+assert(fixedAnalytics.healthyCount >= 59, 'Healthy services count is preserved or increased');
+
+const fixedHairCut = fixedServices.find((s) => s.name === 'Hair Cut');
+assert(fixedHairCut.currentMenuPrice === 500, 'Profitable Hair Cut price (₹500) is NOT cannibalized');
+
+const fixedRebonding = fixedServices.find((s) => s.name === 'Rebonding');
+assert(fixedRebonding.currentMenuPrice === 5000, 'Profitable Rebonding price (₹5000) is NOT cannibalized');
+
+const fixedCurtainBangs = fixedServices.find((s) => s.name === 'Curtain Bangs');
+assert(fixedCurtainBangs.currentMenuPrice === 70, 'Below-cost Curtain Bangs is raised from ₹50 to ₹70');
+
+// -------------------------------------------------------------
+// Test 10: Mathematical Invariant Engine (All 88 Services Margin Inversion)
+// -------------------------------------------------------------
+console.log('\n--- TEST 10: MATHEMATICAL INVARIANT ENGINE (ALL 88 SERVICES) ---');
+const integrityCheck = verifyMathematicalIntegrity(defaultSalonData);
+assert(integrityCheck.isHealthy, 'Mathematical Invariant Verification passes on default salon data');
+assert(integrityCheck.errors.length === 0, 'Zero mathematical invariant errors across portfolio');
+assert(integrityCheck.verifiedServicesCount === 88, 'All 88 services verified for finite numbers and margin inversion');
+
+// -------------------------------------------------------------
+// Test 11: Expense Frequency Normalization
+// -------------------------------------------------------------
+console.log('\n--- TEST 11: EXPENSE FREQUENCY NORMALIZATION ---');
+assert(normalizeExpenseAmount(120000, 'annual') === 10000, 'Annual ₹120,000 normalizes to ₹10,000/month');
+assert(Math.abs(normalizeExpenseAmount(1000, 'weekly') - 4333.33) < 0.01, 'Weekly ₹1,000 normalizes to ~₹4,333.33/month');
+assert(normalizeExpenseAmount(100, 'daily') === 2600, 'Daily ₹100 normalizes to ₹2,600/month (26 days)');
+assert(normalizeExpenseAmount(50000, 'monthly') === 50000, 'Monthly ₹50,000 normalizes to ₹50,000/month');
+assert(normalizeExpenseAmount(-500, 'monthly') === 0, 'Negative expense amount normalizes safely to 0');
+
+// -------------------------------------------------------------
+// Test 12: Fixed Monthly Commitment Calculation
+// -------------------------------------------------------------
+console.log('\n--- TEST 12: FIXED MONTHLY COMMITMENT ---');
+const commitment = calculateMonthlyFixedCommitment(defaultSalonData);
+assert(commitment.totalOverheads === 90400, 'Fixed monthly overhead matches ₹90,400');
+assert(commitment.totalPayroll === 100000, 'Stylist direct base payroll matches ₹100,000 (35k+25k+18k+22k)');
+assert(commitment.totalCommitment === 190400, 'Total salon fixed monthly commitment is ₹190,400');
+
+// -------------------------------------------------------------
+// Test 13: Combo & Package Builder Economics
+// -------------------------------------------------------------
+console.log('\n--- TEST 13: COMBO PACKAGE ECONOMICS ENGINE ---');
+const comboTest = calculateComboEconomics(
+  ['srv-1', 'srv-23', 'srv-45'], // Hair Cut, Classic Spa, D-Tan Face
+  defaultSalonData,
+  15 // 15% bundle discount
+);
+assert(comboTest.chosen.length === 3, 'Combo identifies all 3 bundled services');
+assert(comboTest.totalDuration > 0, 'Combo total duration is calculated');
+assert(comboTest.combinedBaseCost > 0, 'Combo combined base cost is calculated');
+assert(comboTest.discountedOfferPrice > 0, 'Combo discounted offer price is generated');
+assert(comboTest.comboNetProfit > 0, 'Combo generates positive net take-home profit');
+assert(comboTest.comboMarginPercent > 0, 'Combo margin percentage is positive');
+
+// Empty combo test
+const emptyCombo = calculateComboEconomics([], defaultSalonData);
+assert(emptyCombo.chosen.length === 0, 'Empty combo returns empty chosen list safely');
+assert(emptyCombo.discountedOfferPrice === 0, 'Empty combo price is 0');
+
+// -------------------------------------------------------------
+// Test 14: Salon Owner Target & CVP Goal Planner
+// -------------------------------------------------------------
+console.log('\n--- TEST 14: SALON OWNER TARGET & CVP GOAL PLANNER ---');
+const targetPlanTest = calculateMonthlyTargetPlan(defaultSalonData, 125000, 650);
+assert(targetPlanTest.monthlyFixedCommitment === 190400, 'Target planner fixed commitment is ₹190,400');
+assert(targetPlanTest.requiredRevenue > 300000, 'Required revenue covers fixed bills + owner profit target');
+assert(targetPlanTest.dailyRevenue > 0, 'Daily revenue target is positive');
+assert(targetPlanTest.totalClientsMonth > 0, 'Monthly client traffic target is calculated');
+assert(targetPlanTest.dailyClients > 0, 'Daily client footfall target is calculated');
+assert(targetPlanTest.clientsPerChairDay > 0, 'Clients per chair per day is calculated');
+
+// -------------------------------------------------------------
+// Test 15: Zero Division & Extreme Boundary Invariant Protection
+// -------------------------------------------------------------
+console.log('\n--- TEST 15: ZERO DIVISION & BOUNDARY SAFETY ---');
+const extremeServiceEco = calculateServiceEconomics(
+  {
+    id: 'test-extreme',
+    name: 'Extreme Margin Service',
+    durationMinutes: 60,
+    targetMarginPercent: 95,
+    preferredStaffId: 'blended',
+    currentMenuPrice: 1000,
+  },
+  defaultSalonData
+);
+assert(Number.isFinite(extremeServiceEco.recommendedPrice), 'Extreme 95% margin produces finite numeric recommended price');
+assert(extremeServiceEco.recommendedPrice > 0, 'Extreme 95% margin produces strictly positive price');
+
+const zeroCapEco = calculateServiceEconomics(
+  { id: 'zero-cap', name: 'Zero Cap Test', durationMinutes: 30 },
+  { capacity: { hairStations: 0, treatmentRooms: 0, workingDaysPerMonth: 0 } }
+);
+assert(Number.isFinite(zeroCapEco.recommendedPrice), 'Zero capacity does not trigger division by zero or NaN');
+
+// -------------------------------------------------------------
+// Test 16: Psychological & Standard Rounding Invariants
+// -------------------------------------------------------------
+console.log('\n--- TEST 16: ROUNDING MODES INVARIANT VERIFICATION ---');
+assert(applyRounding(493.4, 'nearest-10') === 490, 'Rounding nearest-10 works (493.4 -> 490)');
+assert(applyRounding(493.4, 'nearest-50') === 500, 'Rounding nearest-50 works (493.4 -> 500)');
+assert(applyRounding(493.4, 'nearest-100') === 500, 'Rounding nearest-100 works (493.4 -> 500)');
+assert(applyRounding(480, 'psychological-99') === 499, 'Rounding psychological-99 works (480 -> 499)');
+assert(applyRounding(493.4, 'none') === 493, 'Rounding none returns rounded integer (493)');
+assert(applyRounding(0) === 0, 'Rounding 0 returns 0');
+assert(applyRounding(-50) === 0, 'Rounding negative returns 0');
+
+// -------------------------------------------------------------
+// Test 17: Tax & GST Inclusive vs Exclusive Net Margin Protection
+// -------------------------------------------------------------
+console.log('\n--- TEST 17: TAX & GST NET MARGIN PROTECTION ---');
+
+// Case 0: Non-GST Default Salon Baseline (GST is an Opt-In Feature, Disabled by Default)
+assert(defaultSalonData.salonInfo.gstEnabled === false, 'Default salon has GST feature disabled by default');
+assert(getEffectiveTaxRate(defaultSalonData.salonInfo) === 0, 'Effective tax rate is 0% when GST feature is disabled');
+const defaultEco = calculateServiceEconomics(hairCut, defaultSalonData);
+assert(defaultEco.taxAmount === 0, 'Default salon has zero tax amount remitted');
+assert(defaultEco.netRevenue === defaultEco.recommendedPrice, 'Default salon retains 100% of price as revenue with zero tax deduction');
+
+// Case A: 18% GST Tax-Inclusive Mode (Registered Salon)
+const taxInclusiveData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    gstEnabled: true,
+    taxRatePercent: 18,
+    taxInclusive: true,
+  },
+};
+const taxIncEco = calculateServiceEconomics(hairCut, taxInclusiveData);
+console.log('Pre-Tax Raw Recommended:', taxIncEco.rawRecommendedPrice.toFixed(2));
+console.log('GST-Inclusive Client Menu Price:', taxIncEco.recommendedPrice);
+console.log('Tax Remitted to Govt:', taxIncEco.taxAmount.toFixed(2));
+console.log('Net Retained Revenue:', taxIncEco.netRevenue.toFixed(2));
+console.log('Net Profit Retained:', taxIncEco.recommendedNetProfit.toFixed(2));
+console.log('Net Margin %:', taxIncEco.recommendedNetMarginPercent.toFixed(1) + '%');
+
+assert(getEffectiveTaxRate(taxInclusiveData.salonInfo) === 18, 'Effective tax rate is 18% when GST feature is enabled');
+assert(taxIncEco.recommendedPrice === 470, 'Tax-Inclusive Hair Cut gross menu price is ₹470');
+assert(Math.abs(taxIncEco.taxAmount - 71.69) < 0.2, 'Tax Amount remitted to Govt is ~₹71.69');
+assert(Math.abs(taxIncEco.netRevenue - 398.31) < 0.2, 'Salon Net Revenue after tax is ~₹398.31');
+assert(Math.abs(taxIncEco.recommendedNetMarginPercent - 39.9) < 0.5, 'Tax-Inclusive Net Margin achieves ~40% target');
+assert(Math.abs(taxIncEco.currentNetRevenue - 423.73) < 0.2, 'Current ₹500 menu price net revenue after 18% GST is ₹423.73');
+
+// Case B: 18% Tax-Exclusive Mode (Tax added on invoice)
+const taxExclusiveData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    gstEnabled: true,
+    taxRatePercent: 18,
+    taxInclusive: false,
+  },
+};
+const taxExcEco = calculateServiceEconomics(hairCut, taxExclusiveData);
+assert(taxExcEco.recommendedPrice === 400, 'Tax-Exclusive Menu Price remains ₹400 before tax');
+assert(taxExcEco.clientDisplayPrice === 472, 'Tax-Exclusive Bill Checkout Price is ₹472 (400 + 18% tax)');
+assert(taxExcEco.taxAmount === 72, 'Tax-Exclusive Tax Amount is ₹72');
+assert(taxExcEco.netRevenue === 400, 'Salon retains full ₹400 net revenue');
+
+// -------------------------------------------------------------
+// Test 18: Hair Length Multiplier Hands-On Stylist Labor Scaling
+// -------------------------------------------------------------
+console.log('\n--- TEST 18: HAIR LENGTH HANDS-ON TIME PROPORTIONAL SCALING ---');
+const chemicalServiceWithHandsOn = {
+  id: 'srv-chem-test',
+  name: 'Keratin Smoothing Test',
+  category: 'Treatments',
+  durationMinutes: 180,
+  handsOnMinutes: 120, // 2 hours hands-on, 1 hour processing
+  currentMenuPrice: 4000,
+  targetMarginPercent: 40,
+  preferredStaffId: 'staff-1',
+  materials: [{ productId: 'prod-7', quantity: 50 }],
+};
+const longAdj = calculateLengthAdjustedPricing(chemicalServiceWithHandsOn, 'long', defaultSalonData);
+assert(longAdj.durationMinutes === 225, 'Long hair scales 180 min to 225 min (1.25x)');
+assert(longAdj.handsOnMinutes === 150, 'Long hair scales 120 hands-on min to 150 min (1.25x)');
+assert(longAdj.laborCost > 0, 'Long hair labor cost is positive');
+const baseChemEco = calculateServiceEconomics(chemicalServiceWithHandsOn, defaultSalonData);
+assert(Math.abs(longAdj.laborCost / baseChemEco.laborCost - 1.25) < 0.01, 'Long hair labor cost scales exactly 1.25x with hands-on time');
+
+// -------------------------------------------------------------
+// Test 19: Markup Model Mathematical Proof
+// -------------------------------------------------------------
+console.log('\n--- TEST 19: MARKUP MODEL MATHEMATICAL PROOF ---');
+const markupData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    pricingModel: 'markup',
+    defaultTargetMargin: 35,
+  },
+};
+const markupEco = calculateServiceEconomics(hairCut, markupData);
+const expectedMarkupPrice = markupEco.baseCost * (1 + (markupEco.targetMarginPercent + markupEco.commissionPercent) / 100);
+assert(Math.abs(markupEco.rawRecommendedPrice - expectedMarkupPrice) < 0.001, 'Markup model raw price exact equality');
+const markupIntegrity = verifyMathematicalIntegrity(markupData);
+assert(markupIntegrity.isHealthy, 'verifyMathematicalIntegrity passes on markup model');
+
+// -------------------------------------------------------------
+// Test 20: Dynamic CVP Variable Cost Ratio & Fixed Commitment
+// -------------------------------------------------------------
+console.log('\n--- TEST 20: DYNAMIC CVP VARIABLE COST RATIO & FIXED COMMITMENT ---');
+const dynamicPlan = calculateMonthlyTargetPlan(defaultSalonData, 125000, 650);
+assert(dynamicPlan.variableCostRatio >= 0.10 && dynamicPlan.variableCostRatio <= 0.35, 'Derived variable cost ratio is within realistic salon bounds');
+assert(dynamicPlan.contributionMarginRatio === 1 - dynamicPlan.variableCostRatio, 'Contribution margin ratio + variable cost ratio = 100%');
+assert(dynamicPlan.requiredRevenue > dynamicPlan.monthlyFixedCommitment + 125000, 'Required revenue covers fixed overheads + payroll + owner profit target');
+
+// -------------------------------------------------------------
+// Test 21: Combo Package Economics with GST / Tax Compliance
+// -------------------------------------------------------------
+console.log('\n--- TEST 21: COMBO PACKAGE ECONOMICS WITH GST / TAX ---');
+const taxComboData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    gstEnabled: true,
+    taxRatePercent: 18,
+    taxInclusive: true,
+  },
+};
+const comboWithTax = calculateComboEconomics(['srv-1', 'srv-23'], taxComboData, 15);
+assert(comboWithTax.chosen.length === 2, 'Combo with tax identifies both bundled services');
+assert(comboWithTax.discountedOfferPrice > 0, 'Combo with tax produces positive offer price');
+assert(comboWithTax.netRevenue > 0 && comboWithTax.netRevenue < comboWithTax.discountedOfferPrice, 'Tax-inclusive combo net revenue is net of GST');
+assert(comboWithTax.taxAmount > 0, 'Tax amount remitted to govt is calculated on combo');
+assert(comboWithTax.comboNetProfit > 0, 'Combo retains positive profit after paying base costs and GST');
+
+// -------------------------------------------------------------
+// Test 22: Physical Constraint: Hands-On Minutes Boundary Enforcement
+// -------------------------------------------------------------
+console.log('\n--- TEST 22: HANDS-ON MINUTES BOUNDARY INVARIANT ---');
+const overDurationService = {
+  id: 'srv-over-hands',
+  name: 'Over Hands-on Test',
+  durationMinutes: 45,
+  handsOnMinutes: 120, // Impossible: 120 mins hands-on in 45 min chair time
+  currentMenuPrice: 600,
+  preferredStaffId: 'staff-1',
+};
+const overEco = calculateServiceEconomics(overDurationService, defaultSalonData);
+assert(overEco.handsOnMinutes === 45, 'Hands-on minutes clamped to total chair duration (45 mins)');
+assert(overEco.processingMinutes === 0, 'Processing minutes is 0 when hands-on equals chair time');
+
+const negativeHandsService = {
+  id: 'srv-neg-hands',
+  name: 'Negative Hands-on Test',
+  durationMinutes: 30,
+  handsOnMinutes: -15,
+  currentMenuPrice: 400,
+  preferredStaffId: 'staff-1',
+};
+const negEco = calculateServiceEconomics(negativeHandsService, defaultSalonData);
+assert(negEco.handsOnMinutes === 0, 'Negative hands-on minutes clamped safely to 0');
+assert(negEco.laborCost === 0, '0 hands-on minutes produces 0 direct labor cost');
+
+// -------------------------------------------------------------
+// Test 23: Salon Analytics Net Turnover & Contribution Margin with GST
+// -------------------------------------------------------------
+console.log('\n--- TEST 23: SALON ANALYTICS NET REVENUE & CONTRIBUTION MARGIN WITH GST ---');
+const taxAnalyticsData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    gstEnabled: true,
+    taxRatePercent: 18,
+    taxInclusive: true,
+  },
+};
+const taxAnalytics = calculateSalonAnalytics(taxAnalyticsData);
+assert(taxAnalytics.totalServices === 88, 'Tax analytics evaluates all 88 services');
+assert(taxAnalytics.profitRatio > 0, 'Tax analytics produces valid profit ratio');
+assert(Number.isFinite(taxAnalytics.breakEvenServicesPerMonth), 'Break-even services per month is finite under GST');
+assert(taxAnalytics.breakEvenServicesPerMonth > analytics.breakEvenServicesPerMonth, 'Break-even volume increases under 18% GST to account for tax remittance');
+
+// -------------------------------------------------------------
+// Test 24: Combo Recipe Material Aggregation
+// -------------------------------------------------------------
+console.log('\n--- TEST 24: COMBO RECIPE MATERIAL AGGREGATION ---');
+const comboForRecipe = calculateComboEconomics(['srv-1', 'srv-3'], defaultSalonData, 10);
+const aggregatedRecipe = comboForRecipe.consolidatedMaterials;
+const prod1Entry = aggregatedRecipe.find((m) => m.productId === 'prod-1');
+assert(prod1Entry && prod1Entry.quantity === 35, 'Shared shampoo material is consolidated into single recipe entry with combined quantity');
+assert(new Set(aggregatedRecipe.map((m) => m.productId)).size === aggregatedRecipe.length, 'Aggregated combo recipe contains zero duplicate product IDs');
+
+// -------------------------------------------------------------
+// Test 25: Discount Impact Post-Tax Analysis
+// -------------------------------------------------------------
+console.log('\n--- TEST 25: DISCOUNT IMPACT POST-TAX ANALYSIS ---');
+const preTaxDiscount = calculateDiscountImpact(199.43, 500, 20, 10, 0, false);
+const postTaxDiscount = calculateDiscountImpact(199.43, 500, 20, 10, 18, true);
+assert(postTaxDiscount.discountedPrice === 400, 'Discounted price remains ₹400');
+assert(postTaxDiscount.discountedProfit < preTaxDiscount.discountedProfit, 'Post-tax discounted profit accounts for 18% GST remittance');
+assert(postTaxDiscount.isLoss === false, 'Service remains profitable after 20% discount even with 18% GST');
+
+// -------------------------------------------------------------
+// Final Verdict
+// -------------------------------------------------------------
+if (failureCount > 0) {
+  console.error(`\n❌ ${failureCount} VERIFICATION CHECK(S) FAILED!`);
+  process.exit(1);
+} else {
+  console.log('\n=============================================================');
+  console.log(`🎉 ALL 25 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log('=============================================================');
+}

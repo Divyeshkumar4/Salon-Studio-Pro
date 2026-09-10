@@ -1,0 +1,569 @@
+import React, { useState } from 'react';
+import { X, Settings, Sliders, Armchair, Percent } from 'lucide-react';
+
+export default function SettingsModal({
+  isOpen,
+  onClose,
+  salonData,
+  onSaveSettings,
+}) {
+  if (!isOpen) return null;
+
+  const { salonInfo, capacity } = salonData;
+
+  const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
+  const [tagline, setTagline] = useState(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
+  const [stylistName, setStylistName] = useState(salonInfo.stylistName || 'Paresh Sharma');
+  const [currency, setCurrency] = useState(salonInfo.currency || '₹');
+  const [defaultTargetMargin, setDefaultTargetMargin] = useState(salonInfo.defaultTargetMargin || 35);
+  const [pricingModel, setPricingModel] = useState(salonInfo.pricingModel || 'margin');
+  const [roundingMethod, setRoundingMethod] = useState(salonInfo.roundingMethod || 'nearest-10');
+  const [defaultCostingStaffId, setDefaultCostingStaffId] = useState(salonInfo.defaultCostingStaffId || 'blended');
+  const [applyStaffToAllServices, setApplyStaffToAllServices] = useState(false);
+  const [gstEnabled, setGstEnabled] = useState(
+    salonInfo.gstEnabled === true || (salonInfo.gstEnabled === undefined && Number(salonInfo.taxRatePercent) > 0)
+  );
+  const [taxRatePercent, setTaxRatePercent] = useState(
+    salonInfo.taxRatePercent !== undefined && Number(salonInfo.taxRatePercent) > 0 ? salonInfo.taxRatePercent : 18
+  );
+  const [taxInclusive, setTaxInclusive] = useState(salonInfo.taxInclusive !== false);
+
+  const [hairStations, setHairStations] = useState(capacity.hairStations || 4);
+  const [washStations, setWashStations] = useState(capacity.washStations || 2);
+  const [treatmentRooms, setTreatmentRooms] = useState(capacity.treatmentRooms || 1);
+  const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState(capacity.workingDaysPerMonth || 26);
+  const [operatingHoursPerDay, setOperatingHoursPerDay] = useState(capacity.operatingHoursPerDay || 10);
+  const [chairUtilizationPercent, setChairUtilizationPercent] = useState(capacity.chairUtilizationPercent || 65);
+
+  // Smart Occupancy Calculator Wizard state
+  const [showOccWizard, setShowOccWizard] = useState(false);
+  const [wizardDailyClients, setWizardDailyClients] = useState(18);
+  const [wizardAvgMins, setWizardAvgMins] = useState(45);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSaveSettings({
+      salonInfo: {
+        ...salonInfo,
+        name: name.trim(),
+        tagline: tagline.trim(),
+        stylistName: stylistName.trim(),
+        currency,
+        defaultTargetMargin: Number(defaultTargetMargin) || 35,
+        pricingModel,
+        roundingMethod,
+        defaultCostingStaffId,
+        gstEnabled: Boolean(gstEnabled),
+        taxRatePercent: gstEnabled ? Math.max(0, Math.min(50, Number(taxRatePercent) || 0)) : 0,
+        taxInclusive,
+      },
+      applyStaffToAllServices: applyStaffToAllServices ? defaultCostingStaffId : undefined,
+      capacity: {
+        ...capacity,
+        hairStations: Number(hairStations) || 1,
+        washStations: Number(washStations) || 1,
+        treatmentRooms: Number(treatmentRooms) || 0,
+        workingDaysPerMonth: Number(workingDaysPerMonth) || 26,
+        operatingHoursPerDay: Number(operatingHoursPerDay) || 10,
+        chairUtilizationPercent: Number(chairUtilizationPercent) || 60,
+      },
+    });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
+        <div className="p-5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <Settings className="w-5 h-5 text-amber-400" />
+            <span>Salon Business Parameters & Pricing Config</span>
+          </h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+          {/* Salon Identity */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Salon Identity</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Salon Business Name</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Head Stylist / Director</label>
+                <input
+                  type="text"
+                  value={stylistName}
+                  onChange={(e) => setStylistName(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Tagline / Motto</label>
+                <input
+                  type="text"
+                  value={tagline}
+                  onChange={(e) => setTagline(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Currency Symbol</label>
+                <select
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                >
+                  <option value="₹">₹ (INR)</option>
+                  <option value="$">$ (USD)</option>
+                  <option value="€">€ (EUR)</option>
+                  <option value="£">£ (GBP)</option>
+                  <option value="AED">AED (Dirham)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Pricing Model & Margin Settings */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <Percent className="w-4 h-4 text-rose-400" />
+              <span>Pricing Model & Rounding</span>
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Pricing Model</label>
+                <select
+                  value={pricingModel}
+                  onChange={(e) => setPricingModel(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                >
+                  <option value="margin">Margin % (Recommended)</option>
+                  <option value="markup">Markup % (Cost-Plus)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Target Net Margin %</label>
+                <input
+                  type="number"
+                  min="10"
+                  max="80"
+                  value={defaultTargetMargin}
+                  onChange={(e) => setDefaultTargetMargin(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Rounding Rule</label>
+                <select
+                  value={roundingMethod}
+                  onChange={(e) => setRoundingMethod(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                >
+                  <option value="nearest-10">Nearest {currency}10 (e.g. 400)</option>
+                  <option value="nearest-50">Nearest {currency}50 (e.g. 450)</option>
+                  <option value="nearest-100">Nearest {currency}100 (e.g. 500)</option>
+                  <option value="psychological-99">Ending in 99 (e.g. 499)</option>
+                  <option value="none">No Rounding (Exact)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Default Stylist for Menu Costing</label>
+                <select
+                  value={defaultCostingStaffId}
+                  onChange={(e) => setDefaultCostingStaffId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 font-medium"
+                >
+                  <option value="blended">🌟 Salon Team Average (Blended Labor - Default)</option>
+                  {salonData.staff.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      ✂️ {s.name} ({s.role})
+                    </option>
+                  ))}
+                </select>
+                <span className="text-[10px] text-slate-500 block mt-1">
+                  Used by default for all services created or calculated without a specific stylist.
+                </span>
+                <label className="flex items-center gap-2 mt-2 pt-1.5 border-t border-slate-800/60 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={applyStaffToAllServices}
+                    onChange={(e) => setApplyStaffToAllServices(e.target.checked)}
+                    className="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 w-3.5 h-3.5"
+                  />
+                  <span className="text-[11px] text-amber-300 font-medium">
+                    Apply this default to all existing menu services on save
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Tax & GST Settings (Optional Feature) */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Percent className="w-4 h-4 text-emerald-400" />
+                <span>GST / Tax Billing Feature (Optional)</span>
+              </h4>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
+                gstEnabled
+                  ? 'text-emerald-400 border-emerald-500/40 bg-emerald-950/60'
+                  : 'text-slate-400 border-slate-700 bg-slate-800/60'
+              }`}>
+                {gstEnabled ? 'Feature Active' : 'Disabled by Default'}
+              </span>
+            </div>
+
+            {/* Feature Toggle Card */}
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold text-white block">
+                    Is this salon registered for GST?
+                  </span>
+                  <span className="text-[11px] text-slate-400 block mt-0.5 leading-relaxed">
+                    In India, salons with annual turnover below ₹20 Lakhs are legally exempt from GST. Keep disabled for clean, non-GST pricing.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setGstEnabled(!gstEnabled)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    gstEnabled ? 'bg-emerald-500' : 'bg-slate-700'
+                  }`}
+                  title={gstEnabled ? 'Click to disable GST feature' : 'Click to enable GST feature'}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                      gstEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {!gstEnabled ? (
+                <div className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 flex items-start gap-2.5">
+                  <span className="text-emerald-400 text-base leading-none">🌿</span>
+                  <div className="leading-relaxed">
+                    <strong className="text-white">Non-GST Salon (Standard Default):</strong> 100% of customer price is direct salon revenue with zero tax deductions, and client rate cards will not display GST notices.
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3 pt-2.5 border-t border-slate-800/80">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs text-slate-400 block mb-1 font-semibold">
+                        Applicable GST Rate (%)
+                      </label>
+                      <div className="flex gap-1.5 mb-2">
+                        {[
+                          { label: '18% Standard', val: 18 },
+                          { label: '5% Composition', val: 5 },
+                          { label: '12%', val: 12 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.val}
+                            type="button"
+                            onClick={() => setTaxRatePercent(preset.val)}
+                            className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
+                              Number(taxRatePercent) === preset.val
+                                ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-950 font-black'
+                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        type="number"
+                        min="0"
+                        max="28"
+                        value={taxRatePercent}
+                        onChange={(e) => setTaxRatePercent(e.target.value)}
+                        placeholder="e.g. 18"
+                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+                      />
+                      <span className="text-[10px] text-slate-500 block mt-1">
+                        18% is standard GST for beauty salons in India; 5% for composition scheme.
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-slate-400 block mb-1 font-semibold">
+                        Tax Presentation Mode
+                      </label>
+                      <div className="space-y-2 pt-1">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="taxMode"
+                            checked={taxInclusive}
+                            onChange={() => setTaxInclusive(true)}
+                            className="accent-emerald-500"
+                          />
+                          <span className="text-xs text-slate-200">
+                            <strong>Tax Inclusive (MRP)</strong> (Menu price includes GST)
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="taxMode"
+                            checked={!taxInclusive}
+                            onChange={() => setTaxInclusive(false)}
+                            className="accent-emerald-500"
+                          />
+                          <span className="text-xs text-slate-200">
+                            <strong>Tax Exclusive</strong> (Tax added at bill checkout)
+                          </span>
+                        </label>
+                      </div>
+                      <span className="text-[10px] text-slate-500 block mt-2">
+                        In India, retail salon rate cards are standardly <strong>Tax Inclusive</strong> so customers pay what is printed.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Salon Physical Capacity & Operating Hours */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Armchair className="w-4 h-4 text-sky-400" />
+                <span>Salon Physical Capacity & Stations</span>
+              </h4>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Hair Styling Chairs</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={hairStations}
+                  onChange={(e) => setHairStations(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Wash Basins</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="20"
+                  value={washStations}
+                  onChange={(e) => setWashStations(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Treatment Rooms</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  value={treatmentRooms}
+                  onChange={(e) => setTreatmentRooms(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Working Days / Month</label>
+                <input
+                  type="number"
+                  min="15"
+                  max="31"
+                  value={workingDaysPerMonth}
+                  onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Hours Open / Day</label>
+                <input
+                  type="number"
+                  min="6"
+                  max="16"
+                  value={operatingHoursPerDay}
+                  onChange={(e) => setOperatingHoursPerDay(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            {/* Dedicated Shop Chair Occupancy Card with Presets and Helper Wizard */}
+            <div className="bg-[#060911]/90 p-4 rounded-2xl border border-sky-500/30 space-y-3 mt-2">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>Shop Chair Occupancy Rate:</span>
+                    <span className="text-amber-400 font-mono text-sm">{chairUtilizationPercent}%</span>
+                  </span>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    How busy your salon chairs are. <em>Empty chairs still pay rent and AC bills!</em>
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowOccWizard(!showOccWizard)}
+                  className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2 flex items-center gap-1"
+                >
+                  <span>{showOccWizard ? 'Hide Calculator' : 'Help Me Calculate My %'}</span>
+                </button>
+              </div>
+
+              {/* 1-Click Everyday Salon Presets */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChairUtilizationPercent(45)}
+                  className={`p-2.5 rounded-xl text-left border transition ${
+                    chairUtilizationPercent === 45
+                      ? 'bg-sky-500/20 border-sky-400 text-white shadow-sm'
+                      : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span className="block text-xs font-bold text-slate-200">🐢 Quiet (45%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">New salon or slow mornings</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setChairUtilizationPercent(65)}
+                  className={`p-2.5 rounded-xl text-left border transition ${
+                    chairUtilizationPercent === 65
+                      ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
+                      : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span className="block text-xs font-bold text-emerald-300">🌿 Steady (65%)</span>
+                  <span className="block text-[10px] text-slate-400 mt-0.5">Industry Standard Healthy</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setChairUtilizationPercent(85)}
+                  className={`p-2.5 rounded-xl text-left border transition ${
+                    chairUtilizationPercent === 85
+                      ? 'bg-amber-500/20 border-amber-400 text-white shadow-sm'
+                      : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span className="block text-xs font-bold text-amber-300">🚀 Busy (85%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">Wedding / Festive season</span>
+                </button>
+              </div>
+
+              {/* Interactive 2-Question Smart Wizard for Occupancy */}
+              {showOccWizard && (
+                <div className="bg-[#0B101D] p-3.5 rounded-xl border border-sky-500/40 space-y-3 animate-in fade-in duration-200">
+                  <span className="text-xs font-bold text-sky-300 block">
+                    ⚡ 15-Second Occupancy Calculator:
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label className="text-slate-400 block mb-1">Average daily client visits:</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="200"
+                        value={wizardDailyClients}
+                        onChange={(e) => setWizardDailyClients(Number(e.target.value))}
+                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-slate-400 block mb-1">Average minutes per client:</label>
+                      <input
+                        type="number"
+                        min="10"
+                        max="240"
+                        value={wizardAvgMins}
+                        onChange={(e) => setWizardAvgMins(Number(e.target.value))}
+                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                      />
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const totalStations = (Number(hairStations) || 1) + (Number(treatmentRooms) || 0);
+                    const dailyAvailMinutes = totalStations * (Number(operatingHoursPerDay) || 10) * 60;
+                    const dailyClientMinutes = wizardDailyClients * wizardAvgMins;
+                    const computedOcc = Math.min(95, Math.max(15, Math.round((dailyClientMinutes / Math.max(1, dailyAvailMinutes)) * 100)));
+
+                    return (
+                      <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
+                        <span className="text-slate-300">
+                          Result: <strong>{wizardDailyClients} clients</strong> × {wizardAvgMins}m across {totalStations} stations = <strong className="text-amber-300">{computedOcc}% Occupancy</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChairUtilizationPercent(computedOcc);
+                            setShowOccWizard(false);
+                          }}
+                          className="px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg text-xs"
+                        >
+                          Apply {computedOcc}%
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/50"
+            >
+              Save Configuration
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import { X, Building2 } from 'lucide-react';
+
+export default function AddEditExpenseModal({
+  isOpen,
+  onClose,
+  onSave,
+  expenseToEdit,
+  currency = '₹',
+}) {
+  if (!isOpen) return null;
+
+  const [name, setName] = useState(expenseToEdit?.name || '');
+  const [category, setCategory] = useState(expenseToEdit?.category || 'Premises');
+  const [amount, setAmount] = useState(expenseToEdit?.amount || 5000);
+  const [frequency, setFrequency] = useState(expenseToEdit?.frequency || 'monthly');
+
+  const categories = [
+    'Premises',
+    'Utilities',
+    'Hygiene',
+    'Software & Admin',
+    'Marketing',
+    'Hospitality',
+    'Maintenance',
+    'Support Staff',
+    'Financial',
+    'Other',
+  ];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+
+    onSave({
+      id: expenseToEdit?.id || `exp-${Date.now()}`,
+      name: name.trim(),
+      category: category.trim(),
+      amount: Number(amount) || 0,
+      frequency,
+      isEssential: true,
+    });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+        <div className="p-5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-sky-400" />
+            <span>{expenseToEdit ? 'Edit Overhead Expense' : 'Add Overhead Expense'}</span>
+          </h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <div>
+            <label className="text-xs text-slate-400 block mb-1">Expense Name *</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Shop Rent, Power Bill, Wi-Fi"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+              >
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Frequency</label>
+              <select
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500"
+              >
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual (divided by 12)</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs text-slate-400 block mb-1">Amount ({currency}) *</label>
+            <input
+              type="number"
+              required
+              min="0"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base font-bold font-mono text-white focus:outline-none focus:border-sky-500"
+            />
+          </div>
+
+          <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-sky-950/50"
+            >
+              Save Expense
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

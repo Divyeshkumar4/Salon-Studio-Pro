@@ -1,0 +1,525 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import confetti from 'canvas-confetti';
+import { defaultSalonData } from './data/defaultSalonData';
+import { loadSalonData, saveSalonData, mergeWithDefaultSalonData } from './utils/storage';
+import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity } from './utils/pricingCalculations';
+
+import Navbar from './components/Navbar';
+import TabNavigation from './components/TabNavigation';
+import OverviewTab from './components/OverviewTab';
+import ServicesTab from './components/ServicesTab';
+import ExpensesTab from './components/ExpensesTab';
+import StaffTab from './components/StaffTab';
+import ProductsTab from './components/ProductsTab';
+import FormulasTab from './components/FormulasTab';
+import MenuCardTab from './components/MenuCardTab';
+import BusinessToolsTab from './components/BusinessToolsTab';
+
+import ServiceDetailModal from './components/modals/ServiceDetailModal';
+import AddEditServiceModal from './components/modals/AddEditServiceModal';
+import AddEditProductModal from './components/modals/AddEditProductModal';
+import AddEditExpenseModal from './components/modals/AddEditExpenseModal';
+import AddEditStaffModal from './components/modals/AddEditStaffModal';
+import SettingsModal from './components/modals/SettingsModal';
+import BackupModal from './components/modals/BackupModal';
+import HowItWorksModal from './components/modals/HowItWorksModal';
+import QuickPriceEstimator from './components/QuickPriceEstimator';
+import SimpleModeView from './components/SimpleModeView';
+
+export default function App() {
+  // 0. User Persona Mode ('simple' by default for everyday users, 'pro' for deep accountants)
+  const [userMode, setUserMode] = useState(() => {
+    try {
+      return localStorage.getItem('salon_pricing_user_mode') || 'simple';
+    } catch {
+      return 'simple';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('salon_pricing_user_mode', userMode);
+    } catch (e) {
+      // ignore
+    }
+  }, [userMode]);
+
+  // 1. Core Persistent State
+  const [salonData, setSalonData] = useState(() => loadSalonData());
+  const [lastSaved, setLastSaved] = useState(Date.now());
+
+  // 2. Active View Navigation
+  const [activeTab, setActiveTab] = useState('overview');
+  const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
+
+  // 3. Modals State
+  const [selectedServiceDetail, setSelectedServiceDetail] = useState(null);
+  const [serviceToEdit, setServiceToEdit] = useState(null);
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+
+  const [productToEdit, setProductToEdit] = useState(null);
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+
+  const [expenseToEdit, setExpenseToEdit] = useState(null);
+  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+
+  const [staffToEdit, setStaffToEdit] = useState(null);
+  const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
+
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
+  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+  const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
+
+  // 4. Continuous Auto-Save to LocalStorage
+  useEffect(() => {
+    saveSalonData(salonData);
+    setLastSaved(Date.now());
+  }, [salonData]);
+
+  // 5. Global Mathematical Analytics & Invariant Verification
+  const analytics = useMemo(() => {
+    return calculateSalonAnalytics(salonData);
+  }, [salonData]);
+
+  const integrity = useMemo(() => {
+    return verifyMathematicalIntegrity(salonData);
+  }, [salonData]);
+
+  // --- Handlers for Services ---
+  const handleUpdateServicePrice = useCallback((serviceId, newPrice) => {
+    setSalonData((prev) => ({
+      ...prev,
+      services: prev.services.map((s) =>
+        s.id === serviceId ? { ...s, currentMenuPrice: Number(newPrice) || 0 } : s
+      ),
+    }));
+  }, []);
+
+  const handleApplyAllRecommendedPrices = useCallback(() => {
+    setSalonData((prev) => {
+      const updatedServices = prev.services.map((s) => {
+        const eco = calculateServiceEconomics(s, prev);
+        // Safeguard existing profits: only raise prices for services that are loss-making
+        if (eco.healthStatus === 'loss') {
+          return {
+            ...s,
+            currentMenuPrice: eco.recommendedPrice,
+          };
+        }
+        return s;
+      });
+      return {
+        ...prev,
+        services: updatedServices,
+      };
+    });
+
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#f43f5e', '#fb7185', '#eab308', '#38bdf8'],
+      });
+    } catch (e) {
+      // Confetti fallback
+    }
+  }, []);
+
+  const handleSaveService = useCallback((serviceObj) => {
+    setSalonData((prev) => {
+      const sanitized = {
+        ...serviceObj,
+        preferredStaffId: serviceObj.preferredStaffId || prev.salonInfo?.defaultCostingStaffId || 'blended',
+      };
+      const exists = prev.services.some((s) => s.id === sanitized.id);
+      let newServices;
+      if (exists) {
+        newServices = prev.services.map((s) => (s.id === sanitized.id ? sanitized : s));
+      } else {
+        newServices = [sanitized, ...prev.services];
+      }
+      return { ...prev, services: newServices };
+    });
+  }, []);
+
+  const handleDeleteService = useCallback((serviceId) => {
+    if (window.confirm('Are you sure you want to delete this service from your menu?')) {
+      setSalonData((prev) => ({
+        ...prev,
+        services: prev.services.filter((s) => s.id !== serviceId),
+      }));
+    }
+  }, []);
+
+  // --- Handlers for Expenses ---
+  const handleSaveExpense = useCallback((expenseObj) => {
+    setSalonData((prev) => {
+      const exists = prev.expenses.some((e) => e.id === expenseObj.id);
+      let newExpenses;
+      if (exists) {
+        newExpenses = prev.expenses.map((e) => (e.id === expenseObj.id ? expenseObj : e));
+      } else {
+        newExpenses = [...prev.expenses, expenseObj];
+      }
+      return { ...prev, expenses: newExpenses };
+    });
+  }, []);
+
+  const handleDeleteExpense = useCallback((expenseId) => {
+    if (window.confirm('Are you sure you want to remove this overhead expense?')) {
+      setSalonData((prev) => ({
+        ...prev,
+        expenses: prev.expenses.filter((e) => e.id !== expenseId),
+      }));
+    }
+  }, []);
+
+  // --- Handlers for Staff ---
+  const handleSaveStaff = useCallback((staffObj) => {
+    setSalonData((prev) => {
+      const exists = prev.staff.some((s) => s.id === staffObj.id);
+      let newStaff;
+      if (exists) {
+        newStaff = prev.staff.map((s) => (s.id === staffObj.id ? staffObj : s));
+      } else {
+        newStaff = [...prev.staff, staffObj];
+      }
+      return { ...prev, staff: newStaff };
+    });
+  }, []);
+
+  const handleDeleteStaff = useCallback((staffId) => {
+    if (window.confirm('Are you sure you want to remove this stylist?')) {
+      setSalonData((prev) => ({
+        ...prev,
+        staff: prev.staff.filter((s) => s.id !== staffId),
+      }));
+    }
+  }, []);
+
+  // --- Handlers for Products ---
+  const handleSaveProduct = useCallback((productObj) => {
+    setSalonData((prev) => {
+      const exists = prev.products.some((p) => p.id === productObj.id);
+      let newProducts;
+      if (exists) {
+        newProducts = prev.products.map((p) => (p.id === productObj.id ? productObj : p));
+      } else {
+        newProducts = [...prev.products, productObj];
+      }
+      return { ...prev, products: newProducts };
+    });
+  }, []);
+
+  const handleDeleteProduct = useCallback((productId) => {
+    if (window.confirm('Are you sure you want to delete this product?')) {
+      setSalonData((prev) => ({
+        ...prev,
+        products: prev.products.filter((p) => p.id !== productId),
+      }));
+    }
+  }, []);
+
+  // --- Global Settings & Backup Handlers ---
+  const handleSaveSettings = useCallback((updatedConfig) => {
+    setSalonData((prev) => {
+      const { applyStaffToAllServices, ...cleanConfig } = updatedConfig;
+      let updatedServices = prev.services;
+      if (applyStaffToAllServices) {
+        updatedServices = prev.services.map((s) => ({
+          ...s,
+          preferredStaffId: applyStaffToAllServices,
+        }));
+      }
+      return {
+        ...prev,
+        ...cleanConfig,
+        services: updatedServices,
+      };
+    });
+  }, []);
+
+  const handleRestoreData = useCallback((importedData) => {
+    setSalonData(mergeWithDefaultSalonData(importedData));
+  }, []);
+
+  const handleResetDefaults = useCallback(() => {
+    setSalonData(defaultSalonData);
+  }, []);
+
+  const handleNavigateToServices = useCallback((filter = 'all') => {
+    setServicesHealthFilter(filter);
+    setActiveTab('services');
+  }, []);
+
+  const handleApplyComboAsService = useCallback((newComboService) => {
+    const comboWithId = {
+      ...newComboService,
+      id: `combo-${Date.now()}`,
+    };
+    setSalonData((prev) => ({
+      ...prev,
+      services: [comboWithId, ...prev.services],
+    }));
+    setActiveTab('services');
+    try {
+      confetti({
+        particleCount: 70,
+        spread: 60,
+        origin: { y: 0.6 },
+        colors: ['#38bdf8', '#818cf8', '#eab308'],
+      });
+    } catch (e) {}
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif]">
+      {/* Top Sticky Header */}
+      <Navbar
+        salonData={salonData}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenBackup={() => setIsBackupOpen(true)}
+        onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
+        onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
+        isEstimatorOpen={isEstimatorOpen}
+        lastSavedTime={lastSaved}
+        userMode={userMode}
+        setUserMode={setUserMode}
+        integrity={integrity}
+      />
+
+      {/* Main Tab Navigation */}
+      <TabNavigation
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        lossCount={analytics.lossCount}
+        userMode={userMode}
+      />
+
+      {/* Main Content Viewport */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Quick Estimator Accordion / Collapsible (Only show in pro mode or non-overview tabs to avoid duplicating with SimpleModeView) */}
+        {isEstimatorOpen && (userMode !== 'simple' || activeTab !== 'overview') && (
+          <div className="mb-6">
+            <QuickPriceEstimator
+              salonData={salonData}
+              onSaveAsService={handleSaveService}
+            />
+          </div>
+        )}
+
+        {activeTab === 'overview' && (
+          userMode === 'simple' ? (
+            <SimpleModeView
+              salonData={salonData}
+              analytics={analytics}
+              onUpdateServicePrice={handleUpdateServicePrice}
+              onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+              onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
+              onAddNewService={() => {
+                setServiceToEdit(null);
+                setIsServiceModalOpen(true);
+              }}
+              onEditService={(srv) => {
+                setServiceToEdit(srv);
+                setIsServiceModalOpen(true);
+              }}
+              onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
+              onSaveAsService={handleSaveService}
+              onNavigateToTab={(tabId) => setActiveTab(tabId)}
+            />
+          ) : (
+            <OverviewTab
+              salonData={salonData}
+              analytics={analytics}
+              onNavigateToServices={handleNavigateToServices}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+            />
+          )
+        )}
+
+        {activeTab === 'services' && (
+          <ServicesTab
+            salonData={salonData}
+            onUpdateServicePrice={handleUpdateServicePrice}
+            onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+            onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
+            onAddNewService={() => {
+              setServiceToEdit(null);
+              setIsServiceModalOpen(true);
+            }}
+            onEditService={(srv) => {
+              setServiceToEdit(srv);
+              setIsServiceModalOpen(true);
+            }}
+            onDeleteService={handleDeleteService}
+            initialHealthFilter={servicesHealthFilter}
+          />
+        )}
+
+        {activeTab === 'expenses' && (
+          <ExpensesTab
+            salonData={salonData}
+            onAddExpense={() => {
+              setExpenseToEdit(null);
+              setIsExpenseModalOpen(true);
+            }}
+            onEditExpense={(exp) => {
+              setExpenseToEdit(exp);
+              setIsExpenseModalOpen(true);
+            }}
+            onDeleteExpense={handleDeleteExpense}
+          />
+        )}
+
+        {activeTab === 'staff' && (
+          <StaffTab
+            salonData={salonData}
+            onAddStaff={() => {
+              setStaffToEdit(null);
+              setIsStaffModalOpen(true);
+            }}
+            onEditStaff={(st) => {
+              setStaffToEdit(st);
+              setIsStaffModalOpen(true);
+            }}
+            onDeleteStaff={handleDeleteStaff}
+          />
+        )}
+
+        {activeTab === 'products' && (
+          <ProductsTab
+            salonData={salonData}
+            onAddProduct={() => {
+              setProductToEdit(null);
+              setIsProductModalOpen(true);
+            }}
+            onEditProduct={(prod) => {
+              setProductToEdit(prod);
+              setIsProductModalOpen(true);
+            }}
+            onDeleteProduct={handleDeleteProduct}
+          />
+        )}
+
+        {activeTab === 'tools' && (
+          <BusinessToolsTab
+            salonData={salonData}
+            onApplyComboAsService={handleApplyComboAsService}
+          />
+        )}
+
+        {activeTab === 'formulas' && <FormulasTab salonData={salonData} />}
+
+        {activeTab === 'menucard' && <MenuCardTab salonData={salonData} />}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-4 bg-slate-950 text-slate-500 text-xs text-center no-print">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>
+            {salonData.salonInfo.name} • Precision Salon Costing & Profitability Engine
+          </span>
+          <span className="text-[11px] text-slate-600">
+            Time-Driven Activity-Based Costing (TDABC) Model
+          </span>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      {selectedServiceDetail && (
+        <ServiceDetailModal
+          service={selectedServiceDetail}
+          salonData={salonData}
+          isOpen={Boolean(selectedServiceDetail)}
+          onClose={() => setSelectedServiceDetail(null)}
+          onSaveService={handleSaveService}
+        />
+      )}
+
+      {isServiceModalOpen && (
+        <AddEditServiceModal
+          isOpen={isServiceModalOpen}
+          onClose={() => {
+            setIsServiceModalOpen(false);
+            setServiceToEdit(null);
+          }}
+          onSave={handleSaveService}
+          serviceToEdit={serviceToEdit}
+          salonData={salonData}
+        />
+      )}
+
+      {isProductModalOpen && (
+        <AddEditProductModal
+          isOpen={isProductModalOpen}
+          onClose={() => {
+            setIsProductModalOpen(false);
+            setProductToEdit(null);
+          }}
+          onSave={handleSaveProduct}
+          productToEdit={productToEdit}
+          currency={salonData.salonInfo.currency}
+        />
+      )}
+
+      {isExpenseModalOpen && (
+        <AddEditExpenseModal
+          isOpen={isExpenseModalOpen}
+          onClose={() => {
+            setIsExpenseModalOpen(false);
+            setExpenseToEdit(null);
+          }}
+          onSave={handleSaveExpense}
+          expenseToEdit={expenseToEdit}
+          currency={salonData.salonInfo.currency}
+        />
+      )}
+
+      {isStaffModalOpen && (
+        <AddEditStaffModal
+          isOpen={isStaffModalOpen}
+          onClose={() => {
+            setIsStaffModalOpen(false);
+            setStaffToEdit(null);
+          }}
+          onSave={handleSaveStaff}
+          staffToEdit={staffToEdit}
+          capacity={salonData.capacity}
+          currency={salonData.salonInfo.currency}
+        />
+      )}
+
+      {isSettingsOpen && (
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          salonData={salonData}
+          onSaveSettings={handleSaveSettings}
+        />
+      )}
+
+      {isBackupOpen && (
+        <BackupModal
+          isOpen={isBackupOpen}
+          onClose={() => setIsBackupOpen(false)}
+          salonData={salonData}
+          onRestoreData={handleRestoreData}
+          onResetDefaults={handleResetDefaults}
+        />
+      )}
+
+      {isHowItWorksOpen && (
+        <HowItWorksModal
+          isOpen={isHowItWorksOpen}
+          onClose={() => setIsHowItWorksOpen(false)}
+          currency={salonData.salonInfo.currency}
+        />
+      )}
+    </div>
+  );
+}
