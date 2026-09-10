@@ -51,50 +51,50 @@ export default function Navbar({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#060911]/95 backdrop-blur-2xl border-b border-white/[0.08] shadow-2xl shadow-black/70 text-slate-100 no-print transition-all">
+    <header className="sticky top-0 z-40 bg-[#070a12]/90 backdrop-blur-2xl border-b border-slate-800/80 shadow-xl shadow-black/40 text-slate-100 no-print transition-all">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-15 sm:h-20 gap-1.5 sm:gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* Authentic Brand Emblem & Name */}
-          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0 min-w-0">
-            <div className="scale-85 sm:scale-100 origin-left shrink-0">
-              <SalonLogo size={38} />
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 min-w-0">
+            <div className="scale-90 sm:scale-100 origin-left shrink-0">
+              <SalonLogo size={40} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-extrabold text-xs sm:text-base lg:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-100 to-amber-300 font-['Cinzel',serif] truncate block">
+                <span className="font-extrabold text-sm sm:text-base lg:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-amber-200 font-['Cinzel',serif] truncate block">
                   {salonInfo.name || 'SHIV UNISEX SALON'}
                 </span>
-                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-rose-950/80 to-amber-950/80 text-amber-300 border border-amber-500/30 uppercase tracking-widest shadow-sm shrink-0">
+                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/10 text-amber-300 border border-amber-500/25 uppercase tracking-widest shrink-0">
                   <Sparkles className="w-2.5 h-2.5 text-amber-400" />
                   Studio Pro
                 </span>
               </div>
               <p className="text-[10px] sm:text-[11px] text-slate-400 hidden sm:block tracking-wide truncate">
-                <span className="text-amber-400/90 font-semibold">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Luxury Pricing Engine
+                <span className="text-amber-400 font-semibold">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Precision Profitability
               </p>
             </div>
           </div>
 
           {/* Mode Switcher: Simple Everyday vs Advanced Pro */}
-          <div className="flex items-center p-0.5 sm:p-1 bg-slate-900/95 border border-white/[0.1] rounded-xl sm:rounded-2xl shadow-inner shadow-black/60 shrink-0">
+          <div className="flex items-center p-1 bg-slate-900/90 border border-slate-800 rounded-xl sm:rounded-2xl shadow-inner shrink-0">
             <button
               onClick={() => setUserMode('simple')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 min-h-[34px] sm:min-h-[38px] ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 min-h-[34px] sm:min-h-[38px] ${
                 userMode === 'simple'
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/80 font-black scale-[1.02] ring-1 ring-emerald-300'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/60 font-black scale-[1.02]'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
-              title="Everyday Simple Mode: 100% Plain English, zero business or salon background needed"
+              title="Everyday Simple Mode: 100% Plain English, zero accounting background needed"
             >
               <span>🌿</span>
               <span>Simple</span>
             </button>
             <button
               onClick={() => setUserMode('pro')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 min-h-[34px] sm:min-h-[38px] ${
+              className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 min-h-[34px] sm:min-h-[38px] ${
                 userMode === 'pro'
-                  ? 'bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow-md shadow-rose-950/80 scale-[1.02] ring-1 ring-rose-300'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md shadow-rose-950/60 scale-[1.02]'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Advanced Business Mode: Detailed analytics, TDABC capacity modeling, margin sliders"
             >
@@ -104,24 +104,24 @@ export default function Navbar({
           </div>
 
           {/* Desktop Navigation & Actions (Hidden on mobile < 1024px) */}
-          <div className="hidden lg:flex items-center gap-1.5 sm:gap-2">
-            {/* "How It Works" Friendly Guide Button */}
+          <div className="hidden lg:flex items-center gap-2">
+            {/* "How It Works" Guide Button */}
             <button
               onClick={onOpenHowItWorks}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30 transition-all duration-200 shadow-sm shadow-amber-950/20 hover:scale-105 min-h-[38px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold border border-amber-500/25 transition-all duration-150 shadow-sm hover:border-amber-500/40 min-h-[38px]"
               title="Click for a simple 60-second explanation of how salon pricing works"
             >
               <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
               <span>How It Works</span>
             </button>
 
-            {/* Quick 10-Sec Estimator Toggle */}
+            {/* Quick Estimator Toggle */}
             <button
               onClick={onToggleEstimator}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 border min-h-[38px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 border min-h-[38px] ${
                 isEstimatorOpen
-                  ? 'bg-gradient-to-r from-rose-600 to-amber-600 text-white border-rose-400 shadow-md shadow-rose-950/60 ring-2 ring-rose-500/30'
-                  : 'bg-slate-900/90 hover:bg-slate-800 text-rose-300 border-white/[0.08] hover:border-rose-500/40'
+                  ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40'
+                  : 'bg-slate-900 hover:bg-slate-800 text-rose-300 border-slate-800 hover:border-rose-500/30'
               }`}
               title="Quickly estimate price for any custom service"
             >
@@ -130,7 +130,7 @@ export default function Navbar({
             </button>
 
             {/* Auto-save status */}
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>Auto-Saved</span>
             </div>
@@ -139,7 +139,7 @@ export default function Navbar({
             {integrity && (
               integrity.isHealthy ? (
                 <div
-                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-medium cursor-help"
+                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/30 border border-emerald-500/20 text-emerald-400 text-xs font-medium cursor-help"
                   title={`TDABC Costing & Formulas: 100% verified across ${integrity.verifiedServicesCount || 88} services.`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -161,9 +161,9 @@ export default function Navbar({
             <button
               onClick={onOpenBackup}
               title="Save backup file or restore data"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-medium border border-white/[0.08] hover:border-slate-600 transition min-h-[38px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-800 hover:border-slate-700 transition min-h-[38px]"
             >
-              <DownloadCloud className="w-4 h-4 text-sky-400" />
+              <DownloadCloud className="w-3.5 h-3.5 text-sky-400" />
               <span>Backup</span>
             </button>
 
@@ -171,22 +171,22 @@ export default function Navbar({
             <button
               onClick={onOpenSettings}
               title="Salon Capacity, Taxes & Rates"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-medium border border-white/[0.08] hover:border-slate-600 transition min-h-[38px]"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold border border-slate-800 hover:border-slate-700 transition min-h-[38px]"
             >
-              <Settings className="w-4 h-4 text-amber-400" />
+              <Settings className="w-3.5 h-3.5 text-amber-400" />
               <span>Settings</span>
             </button>
 
             {/* Customer Menu Card Tab Quick Jump */}
             <button
               onClick={() => setActiveTab('menucard')}
-              className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg min-h-[38px] ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md min-h-[38px] ${
                 activeTab === 'menucard'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-amber-900/50 ring-2 ring-amber-300 font-extrabold'
-                  : 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white shadow-rose-950/50 hover:scale-105'
+                  ? 'bg-amber-400 text-slate-950 shadow-amber-950/40 font-extrabold'
+                  : 'bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white shadow-rose-950/40'
               }`}
             >
-              <FileText className="w-4 h-4" />
+              <FileText className="w-3.5 h-3.5" />
               <span>Rate Card</span>
             </button>
           </div>
@@ -198,19 +198,19 @@ export default function Navbar({
               onClick={() => setActiveTab('menucard')}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition min-h-[36px] ${
                 activeTab === 'menucard'
-                  ? 'bg-amber-500 text-slate-950 font-black'
-                  : 'bg-gradient-to-r from-rose-600 to-rose-700 text-white'
+                  ? 'bg-amber-400 text-slate-950 font-black'
+                  : 'bg-rose-600 text-white'
               }`}
               title="View Customer Menu Rate Card"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">Menu</span>
+              <span>Menu</span>
             </button>
 
             {/* Mobile Drawer Toggle Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-slate-900/90 border border-white/[0.1] text-slate-300 hover:text-white transition min-h-[36px] min-w-[36px] flex items-center justify-center"
+              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[36px] min-w-[36px] flex items-center justify-center"
               aria-label="Open salon tools menu"
               title="More options & salon settings"
             >
@@ -222,7 +222,7 @@ export default function Navbar({
 
       {/* Mobile Actions Dropdown / Sheet */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-white/[0.08] bg-[#060911]/98 backdrop-blur-2xl shadow-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden border-t border-slate-800 bg-[#070a12]/98 backdrop-blur-2xl shadow-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top duration-200">
           <div className="grid grid-cols-2 gap-2">
             {/* Quick Estimator Button */}
             <button
@@ -230,9 +230,9 @@ export default function Navbar({
                 onToggleEstimator();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/[0.08] text-left hover:border-rose-500/40 transition"
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-rose-500/30 transition"
             >
-              <div className="w-8 h-8 rounded-lg bg-rose-500/15 flex items-center justify-center text-rose-400 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400 shrink-0">
                 <Calculator className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -247,9 +247,9 @@ export default function Navbar({
                 onOpenHowItWorks();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/[0.08] text-left hover:border-amber-500/40 transition"
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/30 transition"
             >
-              <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
                 <HelpCircle className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -264,9 +264,9 @@ export default function Navbar({
                 onOpenSettings();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/[0.08] text-left hover:border-amber-500/40 transition"
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/30 transition"
             >
-              <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
                 <Settings className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -281,9 +281,9 @@ export default function Navbar({
                 onOpenBackup();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/[0.08] text-left hover:border-sky-500/40 transition"
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-sky-500/30 transition"
             >
-              <div className="w-8 h-8 rounded-lg bg-sky-500/15 flex items-center justify-center text-sky-400 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400 shrink-0">
                 <DownloadCloud className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -294,7 +294,7 @@ export default function Navbar({
           </div>
 
           {/* Status Row */}
-          <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-[11px] text-slate-400">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
             <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>Auto-saved to device</span>

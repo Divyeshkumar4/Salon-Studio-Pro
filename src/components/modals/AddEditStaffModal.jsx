@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Users } from 'lucide-react';
+import { X, Users, Sparkles, Clock, Check } from 'lucide-react';
 
 export default function AddEditStaffModal({
   isOpen,
@@ -49,103 +49,118 @@ export default function AddEditStaffModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
       <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        {/* Header */}
         <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
-          <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <Users className="w-5 h-5 text-amber-400" />
-            <span>{staffToEdit ? 'Edit Stylist Profile' : 'Add New Stylist'}</span>
-          </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Close dialog">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <Users className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                {staffToEdit ? 'Edit Stylist Profile' : 'Add New Stylist'}
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Set payroll, commission rate, and billable chair occupancy
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            aria-label="Close dialog"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto touch-scroll">
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto touch-scroll">
           <div>
-            <label className="text-xs text-slate-400 block mb-1">Stylist Full Name *</label>
+            <label className="text-xs font-medium text-slate-400 block mb-1.5">Stylist Full Name *</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Paresh Sharma, Rahul Verma"
-              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400"
+              className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 focus:ring-1 focus:ring-amber-400/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
             />
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 block mb-1">Role / Specialization</label>
+            <label className="text-xs font-medium text-slate-400 block mb-1.5">Role / Specialization</label>
             <input
               type="text"
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Master Stylist, Senior Colorist, Barber"
-              className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400"
+              className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 focus:ring-1 focus:ring-amber-400/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Monthly Salary ({currency}) *</label>
+              <label className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Salary ({currency}) *</label>
               <input
                 type="number"
                 required
                 min="0"
                 value={monthlyBaseSalary}
                 onChange={(e) => setMonthlyBaseSalary(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono text-white focus:outline-none focus:border-amber-400"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
               />
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Service Commission %</label>
+              <label className="text-xs font-medium text-slate-400 block mb-1.5">Service Commission %</label>
               <input
                 type="number"
                 min="0"
                 max="50"
                 value={commissionPercent}
                 onChange={(e) => setCommissionPercent(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 font-mono"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Working Days / Month</label>
+              <label className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month</label>
               <input
                 type="number"
                 min="10"
                 max="31"
                 value={workingDaysPerMonth}
                 onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
               />
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 block mb-1">Shift Hours / Day</label>
+              <label className="text-xs font-medium text-slate-400 block mb-1.5">Shift Hours / Day</label>
               <input
                 type="number"
                 min="4"
                 max="16"
                 value={workingHoursPerDay}
                 onChange={(e) => setWorkingHoursPerDay(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
               />
             </div>
           </div>
 
           {/* Stylist Hands-On Time Card with Presets and Helper Wizard */}
-          <div className="bg-[#060911]/90 p-4 rounded-2xl border border-amber-500/30 space-y-3">
+          <div className="bg-[#060911]/90 p-4 rounded-2xl border border-amber-500/25 space-y-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <span>Stylist Hands-On Client Time:</span>
                   <span className="text-amber-400 font-mono text-sm">{billableEfficiencyPercent}%</span>
                   <span className="text-[11px] text-slate-400">
-                    (~{((Number(workingHoursPerDay) || 10) * (billableEfficiencyPercent / 100)).toFixed(1)} hrs client work)
+                    (~{((Number(workingHoursPerDay) || 10) * (billableEfficiencyPercent / 100)).toFixed(1)}h client work)
                   </span>
                 </span>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -219,7 +234,7 @@ export default function AddEditStaffModal({
                       max="30"
                       value={staffDailyClients}
                       onChange={(e) => setStaffDailyClients(Number(e.target.value))}
-                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs"
+                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs outline-none"
                     />
                   </div>
 
@@ -231,7 +246,7 @@ export default function AddEditStaffModal({
                       max="240"
                       value={staffAvgMins}
                       onChange={(e) => setStaffAvgMins(Number(e.target.value))}
-                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs"
+                      className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold text-base sm:text-xs outline-none"
                     />
                   </div>
                 </div>
@@ -249,7 +264,7 @@ export default function AddEditStaffModal({
                       {/* Visual Shift Timeline */}
                       <div className="space-y-1">
                         <span className="text-[11px] text-slate-400">Day in the Life ({workingHoursPerDay}h Shift):</span>
-                        <div className="h-3 w-full bg-slate-900 rounded-full flex overflow-hidden border border-white/[0.06]">
+                        <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
                           <div
                             style={{ width: `${computedEff}%` }}
                             className="bg-emerald-500 h-full"
@@ -283,7 +298,7 @@ export default function AddEditStaffModal({
                             setBillableEfficiencyPercent(computedEff);
                             setShowEffWizard(false);
                           }}
-                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs min-h-[36px]"
+                          className="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs min-h-[36px] transition shadow-md shadow-amber-950/50"
                         >
                           Apply {computedEff}%
                         </button>
@@ -295,17 +310,17 @@ export default function AddEditStaffModal({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/50 min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-amber-950/60 min-h-[44px] flex items-center justify-center transition"
             >
               Save Stylist
             </button>

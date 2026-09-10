@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import {
   LayoutDashboard,
   Tag,
@@ -128,11 +128,11 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   };
 
   return (
-    <div className="bg-[#060911]/90 border-b border-white/[0.08] sticky top-[60px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all">
+    <div className="bg-[#070a12]/85 border-b border-slate-800/80 sticky top-[64px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <nav
           ref={navRef}
-          className="flex space-x-1 sm:space-x-2 overflow-x-auto py-2 sm:py-2.5 scrollbar-none touch-scroll"
+          className="flex space-x-1.5 sm:space-x-2 overflow-x-auto py-2.5 sm:py-3 scrollbar-none touch-scroll"
           aria-label="Tabs"
         >
           {tabs.map((tab) => {
@@ -143,12 +143,12 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
               <button
                 key={tab.id}
                 onClick={(e) => handleTabClick(tab.id, e)}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 min-h-[40px] sm:min-h-[44px] shrink-0 active:scale-95 ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-150 min-h-[40px] sm:min-h-[42px] shrink-0 active:scale-95 ${
                   isActive
                     ? isSimple
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 scale-[1.01]'
-                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 scale-[1.01]'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/70 border border-transparent hover:border-white/[0.06]'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-sm shadow-emerald-950/40 font-black'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm shadow-rose-950/40 font-black'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
                 }`}
               >
                 <Icon
@@ -163,8 +163,8 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${
-                      tab.badgeColor || 'bg-slate-800 text-slate-300 border-white/[0.08]'
+                    className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${
+                      tab.badgeColor || 'bg-slate-800 text-slate-300 border-slate-700'
                     }`}
                   >
                     {tab.badge}

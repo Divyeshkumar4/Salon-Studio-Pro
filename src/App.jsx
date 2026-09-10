@@ -419,12 +419,12 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 py-4 bg-slate-950 text-slate-500 text-xs text-center no-print">
+      <footer className="border-t border-white/[0.06] py-5 bg-[#060911] text-slate-400 text-xs text-center no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>
+          <span className="font-medium text-slate-300">
             {salonData.salonInfo.name} • Precision Salon Costing & Profitability Engine
           </span>
-          <span className="text-[11px] text-slate-600">
+          <span className="text-[11px] text-slate-400">
             Time-Driven Activity-Based Costing (TDABC) Model
           </span>
         </div>

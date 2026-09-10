@@ -66,62 +66,66 @@ export default function ExpensesTab({
   return (
     <div className="space-y-6">
       {/* Top Banner & KPI */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/20">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
           <div>
-            <h2 className="text-xl font-extrabold text-white flex items-center gap-2.5">
-              <Building2 className="w-5 h-5 text-sky-400" />
-              <span>Salon Overheads & Operating Expenses</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Fixed & operational costs that run your salon. These determine your hourly station overhead rate.
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-black text-white tracking-tight">
+                Salon Overheads & Operating Expenses
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+              Fixed & operational costs required to keep the salon running. These determine your station overhead rate per client-minute.
             </p>
           </div>
           <button
             onClick={onAddExpense}
-            className="flex items-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-950/40 shrink-0"
+            className="flex items-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-950/40 shrink-0 active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Expense Item</span>
           </button>
         </div>
 
         {/* Quick KPI Tickers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5">
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Monthly Overheads</span>
-            <div className="text-2xl font-black text-white mt-1">
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 shadow-inner">
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Total Monthly Overheads</span>
+            <div className="text-2xl font-black text-white font-mono mt-1">
               {curr}{totalMonthly.toLocaleString('en-IN')}
             </div>
-            <span className="text-[11px] text-slate-500">Includes rent, power, hygiene, support staff</span>
+            <span className="text-[11px] text-slate-500 block mt-0.5">Rent, power, hygiene & support staff</span>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">Daily Overhead Burn</span>
-            <div className="text-2xl font-black text-amber-400 mt-1">
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 shadow-inner">
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Daily Overhead Burn</span>
+            <div className="text-2xl font-black text-amber-400 font-mono mt-1">
               {curr}{Math.round(dailyCost).toLocaleString('en-IN')}
-              <span className="text-xs font-normal text-slate-400 ml-1">/ day</span>
+              <span className="text-xs font-medium text-slate-400 ml-1">/ day</span>
             </div>
-            <span className="text-[11px] text-slate-500">Based on {capacity.workingDaysPerMonth} working days</span>
+            <span className="text-[11px] text-slate-500 block mt-0.5">Based on {capacity.workingDaysPerMonth} working days</span>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">Cost Per Station-Minute</span>
-            <div className="text-2xl font-black text-emerald-400 mt-1">
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 shadow-inner">
+            <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Cost Per Station-Minute</span>
+            <div className="text-2xl font-black text-emerald-400 font-mono mt-1">
               {curr}{minuteCost.toFixed(2)}
-              <span className="text-xs font-normal text-slate-400 ml-1">/ min</span>
+              <span className="text-xs font-medium text-slate-400 ml-1">/ min</span>
             </div>
-            <span className="text-[11px] text-slate-500">Added to every service duration</span>
+            <span className="text-[11px] text-slate-500 block mt-0.5">Amortized into every service duration</span>
           </div>
         </div>
 
         {/* Visual Category Breakdown Bar */}
         <div className="mt-6 pt-5 border-t border-slate-800/80">
-          <div className="flex justify-between items-center text-xs text-slate-400 mb-2">
-            <span className="font-semibold text-slate-200">Expense Allocation by Category</span>
-            <span>{expenses.length} Expense Items</span>
+          <div className="flex justify-between items-center text-xs text-slate-400 mb-2.5">
+            <span className="font-bold text-slate-200">Expense Allocation by Category</span>
+            <span className="font-mono text-slate-400 font-medium">{expenses.length} Total Items</span>
           </div>
-          <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-slate-800">
+          <div className="h-3.5 w-full bg-slate-950 rounded-full flex overflow-hidden border border-slate-800 shadow-inner p-0.5 gap-0.5">
             {categorySummary.map((cat, i) => {
               const colors = [
                 'bg-sky-500',
@@ -137,13 +141,13 @@ export default function ExpensesTab({
                 <div
                   key={cat.name}
                   style={{ width: `${cat.percentage}%` }}
-                  className={`${colors[i % colors.length]} hover:opacity-80 transition cursor-pointer`}
+                  className={`${colors[i % colors.length]} rounded-sm hover:opacity-90 transition cursor-pointer`}
                   title={`${cat.name}: ${curr}${cat.amount.toLocaleString('en-IN')} (${cat.percentage.toFixed(1)}%)`}
                 />
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3.5">
             {categorySummary.slice(0, 6).map((cat, i) => {
               const dots = [
                 'text-sky-400',
@@ -154,11 +158,11 @@ export default function ExpensesTab({
                 'text-indigo-400',
               ];
               return (
-                <div key={cat.name} className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                <div key={cat.name} className="flex items-center gap-1.5 text-xs text-slate-300">
                   <span className={`text-xs ${dots[i % dots.length]}`}>●</span>
-                  <span className="text-slate-400">{cat.name}:</span>
-                  <span className="font-bold">{curr}{cat.amount.toLocaleString('en-IN')}</span>
-                  <span className="text-slate-500">({cat.percentage.toFixed(0)}%)</span>
+                  <span className="text-slate-400 font-medium">{cat.name}:</span>
+                  <span className="font-bold font-mono text-white">{curr}{cat.amount.toLocaleString('en-IN')}</span>
+                  <span className="text-slate-500 text-[11px]">({cat.percentage.toFixed(0)}%)</span>
                 </div>
               );
             })}
@@ -167,27 +171,27 @@ export default function ExpensesTab({
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-72">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search expense, e.g. Rent, AC..."
+            placeholder="Search expense, e.g. Rent, Power, Cleaning..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 min-h-[42px]"
+            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition shadow-inner min-h-[42px]"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 w-full sm:w-auto touch-scroll scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-scroll scrollbar-none">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilterCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition min-h-[32px] ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all min-h-[32px] ${
                 filterCategory === cat
-                  ? 'bg-sky-600 text-white font-bold shadow-sm'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
+                  ? 'bg-sky-600 text-white shadow-md shadow-sky-950/40'
+                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'
               }`}
             >
               {cat === 'all' ? 'All Categories' : cat}
@@ -197,12 +201,12 @@ export default function ExpensesTab({
       </div>
 
       {/* Expense Items Table */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
         <div className="overflow-x-auto touch-scroll">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+            <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
               <tr>
-                <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[160px]">
+                <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[180px]">
                   Expense Name
                 </th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Category</th>
@@ -221,23 +225,23 @@ export default function ExpensesTab({
 
                 return (
                   <tr key={expense.id} className="hover:bg-slate-800/40 transition-colors group">
-                    <td className="py-3.5 px-4 font-semibold text-slate-100 sticky left-0 bg-slate-900/95 group-hover:bg-slate-850 z-10 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[160px]">
+                    <td className="py-3.5 px-4 font-bold text-slate-100 sticky left-0 bg-slate-900/95 group-hover:bg-slate-850 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[180px]">
                       {expense.name}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                      <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700/50">
                         {expense.category}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-400 capitalize whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-slate-400 capitalize whitespace-nowrap font-medium">
                       <span>{expense.frequency || 'monthly'}</span>
                       {isNonMonthly && (
-                        <span className="text-[10px] text-slate-500 block font-mono">
+                        <span className="text-[10px] text-slate-500 block font-mono font-normal">
                           ({curr}{rawAmount.toLocaleString('en-IN')})
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-bold text-white font-mono whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right font-black text-white font-mono whitespace-nowrap">
                       {curr}{monthly.toLocaleString('en-IN')}
                     </td>
                     <td className="py-3.5 px-4 text-right text-slate-400 font-mono whitespace-nowrap">
@@ -247,14 +251,14 @@ export default function ExpensesTab({
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => onEditExpense(expense)}
-                          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           title="Edit expense"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => onDeleteExpense(expense.id)}
-                          className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           title="Delete expense"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

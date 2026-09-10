@@ -98,27 +98,29 @@ export default function ServicesTab({
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Controls */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 sm:gap-4 bg-slate-900/80 border border-slate-800 p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-xl">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 p-4 sm:p-5 rounded-2xl shadow-xl shadow-black/20">
         <div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-            <span>Salon Menu & Fair Pricing Engine</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
+              Salon Menu & Fair Pricing Engine
+            </h2>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-300 font-mono font-bold border border-slate-700/50">
               {filteredServices.length} items
             </span>
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">
-            Plain-English view of what each service costs your salon in products, staff pay, and rent — and the fair price to offer clients.
+          </div>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+            Live unit economics for every service. Compare chemical recipe costs, stylist hands-on wages, and salon overheads against your live menu prices.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
           {/* Card vs Table View Switcher */}
-          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
+          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner">
             <button
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[34px] ${
                 viewMode === 'cards'
-                  ? 'bg-rose-600 text-white shadow-sm'
+                  ? 'bg-rose-500 text-white shadow-md shadow-rose-950/40'
                   : 'text-slate-400 hover:text-white'
               }`}
               title="Friendly visual cards view"
@@ -128,9 +130,9 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[34px] ${
                 viewMode === 'table'
-                  ? 'bg-rose-600 text-white shadow-sm'
+                  ? 'bg-rose-500 text-white shadow-md shadow-rose-950/40'
                   : 'text-slate-400 hover:text-white'
               }`}
               title="Dense spreadsheet table view"
@@ -140,20 +142,22 @@ export default function ServicesTab({
             </button>
           </div>
 
-          <button
-            onClick={onApplyAllRecommendedPrices}
-            className="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95"
-            title="Automatically update prices so no service runs at a loss"
-          >
-            <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
-            <span>Fix All Loss Prices</span>
-          </button>
+          {lossCount > 0 && (
+            <button
+              onClick={onApplyAllRecommendedPrices}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95"
+              title="Automatically update prices so no service runs at a loss"
+            >
+              <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
+              <span>Fix {lossCount} Loss {lossCount === 1 ? 'Item' : 'Items'}</span>
+            </button>
+          )}
 
           <button
             onClick={onAddNewService}
-            className="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
           </button>
         </div>
@@ -161,37 +165,37 @@ export default function ServicesTab({
 
       {/* Filter Toolbar */}
       <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
-          <div className="relative w-full sm:w-80">
+          <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search service, e.g. Kera-Smooth, Wash..."
+              placeholder="Search service by name, category, or chemical..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 transition min-h-[42px]"
+              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[42px]"
             />
           </div>
 
           {/* Health Status Quick Filters */}
-          <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 touch-scroll scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none">
             <button
               onClick={() => setHealthFilter('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
                 healthFilter === 'all'
-                  ? 'bg-slate-700 text-white border border-slate-600'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-slate-800 text-white border-slate-700 shadow-sm'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-white border-slate-800/80 hover:border-slate-700'
               }`}
             >
               All ({salonData.services.length})
             </button>
             <button
               onClick={() => setHealthFilter('healthy')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
                 healthFilter === 'healthy'
-                  ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 font-bold'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border border-slate-800'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/30'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-slate-800/80'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -199,39 +203,39 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setHealthFilter('low-margin')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
                 healthFilter === 'low-margin'
-                  ? 'bg-amber-600/30 text-amber-300 border border-amber-500/50 font-bold'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border border-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-950/30'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-slate-800/80'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-              <span>Thin Profit ({lowMarginCount})</span>
+              <span>Thin ({lowMarginCount})</span>
             </button>
             <button
               onClick={() => setHealthFilter('loss')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
                 healthFilter === 'loss'
-                  ? 'bg-rose-600/30 text-rose-300 border border-rose-500/50 font-bold'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border border-slate-800'
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm shadow-rose-950/30'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-slate-800/80'
               }`}
             >
               <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-              <span>Losing Money ({lossCount})</span>
+              <span>Loss ({lossCount})</span>
             </button>
           </div>
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-slate-400 hidden lg:inline">Sort:</span>
+            <span className="text-xs text-slate-400 hidden lg:inline font-medium">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500 cursor-pointer"
+              className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none focus:border-rose-500 cursor-pointer shadow-inner"
             >
               <option value="default">Menu Order (Default)</option>
-              <option value="diff-desc">Underpriced Items First</option>
-              <option value="margin-asc">Lowest Profit First</option>
+              <option value="diff-desc">Underpriced First</option>
+              <option value="margin-asc">Lowest Margin First</option>
               <option value="price-desc">Highest Price First</option>
               <option value="duration-desc">Longest Duration First</option>
             </select>
@@ -239,15 +243,15 @@ export default function ServicesTab({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-thin">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${
+              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                 selectedCategory === cat
-                  ? 'bg-rose-600 text-white font-bold shadow-sm'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
+                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'
               }`}
             >
               {cat === 'all' ? 'All Categories' : cat}
@@ -272,42 +276,42 @@ export default function ServicesTab({
               return (
                 <div
                   key={service.id}
-                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-lg relative group ${
+                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xl relative group backdrop-blur-xl ${
                     isLoss
-                      ? 'bg-gradient-to-b from-rose-950/30 to-slate-900 border-rose-600/50 hover:border-rose-500'
+                      ? 'bg-gradient-to-b from-rose-950/25 to-slate-900/90 border-rose-600/40 hover:border-rose-500/70 shadow-rose-950/20'
                       : isLow
-                      ? 'bg-slate-900/90 border-amber-500/40 hover:border-amber-400'
-                      : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+                      ? 'bg-slate-900/90 border-amber-500/30 hover:border-amber-400/60 shadow-amber-950/10'
+                      : 'bg-slate-900/85 border-slate-800/80 hover:border-slate-700/90 hover:shadow-black/40'
                   }`}
                 >
                   {/* Top Card Header */}
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 uppercase tracking-wider">
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
                           {service.category}
                         </span>
-                        <h3 className="font-bold text-base text-white mt-1.5 group-hover:text-rose-400 transition">
+                        <h3 className="font-bold text-base text-white mt-2 group-hover:text-rose-400 transition truncate" title={service.name}>
                           {service.name}
                         </h3>
                       </div>
 
                       {/* Health Status Pill */}
-                      <div>
+                      <div className="shrink-0">
                         {isLoss ? (
-                          <span className="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 shadow-sm">
                             <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-                            <span>Losing Money!</span>
+                            <span>Loss</span>
                           </span>
                         ) : isLow ? (
-                          <span className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
                             <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                            <span>Thin Profit</span>
+                            <span>Thin</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Good Profit</span>
+                            <span>Healthy</span>
                           </span>
                         )}
                       </div>
@@ -320,57 +324,57 @@ export default function ServicesTab({
                         {service.durationMinutes} mins
                       </span>
                       <span>•</span>
-                      <span>Stylist: {eco.assignedStaffName}</span>
+                      <span className="truncate">Stylist: {eco.assignedStaffName}</span>
                     </div>
 
                     {/* Plain English Cost Breakdown */}
-                    <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 my-3 space-y-1.5 text-xs">
+                    <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80 my-3.5 space-y-2 text-xs shadow-inner">
                       <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <FlaskConical className="w-3 h-3 text-rose-400" />
+                        <span className="flex items-center gap-1.5">
+                          <FlaskConical className="w-3.5 h-3.5 text-rose-400" />
                           Creams & Products:
                         </span>
-                        <span className="font-mono text-slate-200">{curr}{eco.productCost.toFixed(0)}</span>
+                        <span className="font-mono font-medium text-slate-200">{curr}{eco.productCost.toFixed(0)}</span>
                       </div>
                       <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-amber-400" />
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-amber-400" />
                           Stylist Wage:
                         </span>
-                        <span className="font-mono text-slate-200">{curr}{eco.laborCost.toFixed(0)}</span>
+                        <span className="font-mono font-medium text-slate-200">{curr}{eco.laborCost.toFixed(0)}</span>
                       </div>
                       <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1">
-                          <Building2 className="w-3 h-3 text-sky-400" />
-                          Rent & Power share:
+                        <span className="flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5 text-sky-400" />
+                          Rent & AC Share:
                         </span>
-                        <span className="font-mono text-slate-200">{curr}{eco.overheadCost.toFixed(0)}</span>
+                        <span className="font-mono font-medium text-slate-200">{curr}{eco.overheadCost.toFixed(0)}</span>
                       </div>
-                      <div className="flex justify-between pt-1.5 border-t border-slate-800 font-semibold text-slate-300">
-                        <span>Total Salon Cost (Floor):</span>
-                        <span className="font-mono text-white font-bold">{curr}{eco.baseCost.toFixed(0)}</span>
+                      <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
+                        <span>Total Salon Cost:</span>
+                        <span className="font-mono text-white text-sm">{curr}{eco.baseCost.toFixed(0)}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Pricing Action Area */}
-                  <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-[11px] text-slate-400 block">Your Current Price:</span>
-                        <div className="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 focus-within:border-rose-500 mt-0.5">
-                          <span className="text-slate-500 text-xs">{curr}</span>
+                        <span className="text-[11px] text-slate-400 font-medium block">Current Price:</span>
+                        <div className="flex items-center gap-1 bg-slate-950 border border-slate-700/90 rounded-xl px-2.5 py-1 focus-within:border-rose-500 focus-within:ring-1 focus-within:ring-rose-500/30 mt-1 shadow-inner">
+                          <span className="text-slate-500 text-xs font-bold">{curr}</span>
                           <input
                             type="number"
                             value={service.currentMenuPrice}
                             onChange={(e) => onUpdateServicePrice(service.id, Number(e.target.value))}
-                            className="w-16 bg-transparent text-right font-bold text-white text-sm focus:outline-none"
+                            className="w-16 bg-transparent text-right font-black text-white text-sm focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-[11px] text-amber-400 font-semibold block">
+                        <span className="text-[11px] text-amber-400 font-bold block">
                           Suggested Offer:
                         </span>
                         <div className="text-xl font-black text-amber-400 font-mono mt-0.5">
@@ -381,16 +385,18 @@ export default function ServicesTab({
 
                     {/* Net Profit Human Explainer */}
                     <div
-                      className={`text-xs p-2 rounded-xl flex items-center justify-between ${
+                      className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
                         isLoss
-                          ? 'bg-rose-950/60 text-rose-300 border border-rose-700/50'
-                          : 'bg-slate-950 text-slate-300 border border-slate-800'
+                          ? 'bg-rose-950/50 text-rose-300 border border-rose-800/60'
+                          : isLow
+                          ? 'bg-amber-950/30 text-amber-300 border border-amber-800/40'
+                          : 'bg-slate-950/80 text-slate-300 border border-slate-800/80'
                       }`}
                     >
-                      <span>{isLoss ? 'Loss on this client:' : 'You keep in pocket:'}</span>
+                      <span>{isLoss ? 'Loss per client:' : 'Net profit kept:'}</span>
                       <strong
-                        className={`font-mono ${
-                          isLoss ? 'text-rose-400 font-black' : 'text-emerald-400 font-bold'
+                        className={`font-mono text-sm ${
+                          isLoss ? 'text-rose-400 font-black' : isLow ? 'text-amber-400 font-black' : 'text-emerald-400 font-black'
                         }`}
                       >
                         {isLoss
@@ -404,7 +410,7 @@ export default function ServicesTab({
                       {service.currentMenuPrice !== eco.recommendedPrice && (
                         <button
                           onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-                          className="flex-1 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1"
+                          className="flex-1 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Use {curr}{eco.recommendedPrice}</span>
@@ -413,7 +419,7 @@ export default function ServicesTab({
 
                       <button
                         onClick={() => onSelectServiceDetail(service)}
-                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
                         title="Inspect chemicals and recipe"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -421,7 +427,7 @@ export default function ServicesTab({
 
                       <button
                         onClick={() => onEditService(service)}
-                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
                         title="Edit service details"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -429,7 +435,7 @@ export default function ServicesTab({
 
                       <button
                         onClick={() => onDeleteService(service.id)}
-                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition"
+                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
                         title="Delete service"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -445,21 +451,21 @@ export default function ServicesTab({
 
       {/* ================= VIEW 2: COMPACT TABLE VIEW ================= */}
       {viewMode === 'table' && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+              <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[180px]">
+                  <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px]">
                     Service & Category
                   </th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Time</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Creams & Products</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Stylist Wage</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Rent/AC Share</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Total Salon Cost</th>
+                  <th className="py-3.5 px-3 whitespace-nowrap font-bold text-slate-200">Total Salon Cost</th>
                   <th className="py-3.5 px-3 text-center whitespace-nowrap">Current Price</th>
-                  <th className="py-3.5 px-3 text-center whitespace-nowrap">Suggested Offer</th>
+                  <th className="py-3.5 px-3 text-center whitespace-nowrap text-amber-400">Suggested Offer</th>
                   <th className="py-3.5 px-3 whitespace-nowrap">Profit Status</th>
                   <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
@@ -477,9 +483,7 @@ export default function ServicesTab({
                         isLoss ? 'bg-rose-950/15' : ''
                       }`}
                     >
-                      <td className={`py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_6px_rgba(0,0,0,0.6)] min-w-[180px] ${
-                        isLoss ? 'bg-slate-900/95 group-hover:bg-slate-850' : 'bg-slate-900/95 group-hover:bg-slate-850'
-                      }`}>
+                      <td className="py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
                         <button
                           onClick={() => onSelectServiceDetail(service)}
                           className="font-bold text-slate-100 hover:text-rose-400 transition text-left flex flex-col"
@@ -507,13 +511,13 @@ export default function ServicesTab({
                         {curr}{eco.overheadCost.toFixed(1)}
                       </td>
 
-                      <td className="py-3.5 px-3 whitespace-nowrap font-bold text-slate-200 font-mono">
+                      <td className="py-3.5 px-3 whitespace-nowrap font-bold text-white font-mono">
                         {curr}{eco.baseCost.toFixed(1)}
                       </td>
 
                       <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1 bg-slate-950 border border-slate-700/80 rounded-lg px-2 py-1 focus-within:border-rose-500">
-                          <span className="text-slate-500 text-xs">{curr}</span>
+                        <div className="inline-flex items-center gap-1 bg-slate-950 border border-slate-700/90 rounded-lg px-2 py-1 focus-within:border-rose-500 shadow-inner">
+                          <span className="text-slate-500 text-xs font-bold">{curr}</span>
                           <input
                             type="number"
                             inputMode="numeric"
@@ -522,30 +526,30 @@ export default function ServicesTab({
                             onChange={(e) =>
                               onUpdateServicePrice(service.id, Number(e.target.value))
                             }
-                            className="w-16 bg-transparent text-right font-bold text-white text-xs sm:text-sm focus:outline-none"
+                            className="w-16 bg-transparent text-right font-black text-white text-xs sm:text-sm focus:outline-none"
                           />
                         </div>
                       </td>
 
                       <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        <div className="font-extrabold text-amber-400 font-mono text-xs sm:text-base">
+                        <div className="font-black text-amber-400 font-mono text-xs sm:text-base">
                           {curr}{eco.recommendedPrice}
                         </div>
                       </td>
 
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         {isLoss ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
                             <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
                             <span>Loss (-{curr}{Math.abs(eco.currentNetProfit).toFixed(0)})</span>
                           </span>
                         ) : isLow ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
                             <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
                             <span>Thin (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                             <span>Profit (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
                           </span>
@@ -558,7 +562,7 @@ export default function ServicesTab({
                             <button
                               onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
                               title="Update to recommended price"
-                              className="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 transition text-xs flex items-center gap-1 min-h-[34px]"
+                              className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition text-xs font-bold flex items-center gap-1 min-h-[34px] shadow-sm"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span className="hidden xl:inline text-[11px]">Apply</span>
@@ -568,7 +572,7 @@ export default function ServicesTab({
                           <button
                             onClick={() => onSelectServiceDetail(service)}
                             title="Inspect complete chemical & labor recipe"
-                            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
@@ -576,7 +580,7 @@ export default function ServicesTab({
                           <button
                             onClick={() => onEditService(service)}
                             title="Edit Service Details"
-                            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -584,7 +588,7 @@ export default function ServicesTab({
                           <button
                             onClick={() => onDeleteService(service.id)}
                             title="Delete Service"
-                            className="p-2 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center"
+                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -601,3 +605,4 @@ export default function ServicesTab({
     </div>
   );
 }
+

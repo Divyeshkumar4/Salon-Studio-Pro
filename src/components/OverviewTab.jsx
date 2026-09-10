@@ -55,12 +55,12 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
   }, [sampleHairCut, salonData, capacity, salonInfo, simUtilization, simTargetMargin]);
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
       {/* Top Banner & Quick Salon Health Alert */}
       {analytics.lossCount > 0 && (
-        <div className="bg-gradient-to-r from-rose-950/80 via-rose-900/40 to-slate-900 border border-rose-600/50 rounded-2xl p-4 sm:p-5 shadow-xl shadow-rose-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-rose-950/70 via-rose-950/40 to-slate-900 border border-rose-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xl shadow-rose-950/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-xl bg-rose-600/20 text-rose-400 border border-rose-500/30 shrink-0">
+            <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0">
               <AlertOctagon className="w-6 h-6 animate-pulse" />
             </div>
             <div>
@@ -74,7 +74,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
           <button
             onClick={() => onNavigateToServices('loss')}
-            className="shrink-0 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-rose-900/50 flex items-center gap-1.5"
+            className="shrink-0 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-md shadow-rose-900/40 flex items-center gap-1.5"
           >
             <span>Review Loss Services</span>
             <ChevronRight className="w-4 h-4" />
@@ -83,13 +83,12 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
       )}
 
       {/* Main KPI Grid with Luxury Styling */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* KPI 1: Monthly Overheads */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-sky-500/30 hover:border-sky-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-sky-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
+        <div className="bg-slate-900/80 border border-slate-800/90 hover:border-slate-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden group transition-all duration-200">
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
             <span>Monthly Overheads</span>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/25">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -103,18 +102,17 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               <span>{capacity.workingDaysPerMonth} days/mo</span>
             </p>
           </div>
-          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <span>Fixed Salon Bills</span>
             <span className="text-sky-400 font-semibold">{salonData.expenses.length} Items</span>
           </div>
         </div>
 
         {/* KPI 2: Station Overhead Cost Per Minute */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-amber-500/30 hover:border-amber-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-amber-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
+        <div className="bg-slate-900/80 border border-slate-800/90 hover:border-slate-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden group transition-all duration-200">
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
             <span>Chair Overhead / Min</span>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/25">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -127,18 +125,17 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               {curr}{analytics.hourlyOverheadRate.toFixed(1)} / active station-hour
             </p>
           </div>
-          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <span>Seat Utilization</span>
             <span className="text-amber-400 font-semibold">{capacity.chairUtilizationPercent}% Occupancy</span>
           </div>
         </div>
 
         {/* KPI 3: Breakeven Volume */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-emerald-500/30 hover:border-emerald-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-emerald-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
+        <div className="bg-slate-900/80 border border-slate-800/90 hover:border-slate-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden group transition-all duration-200">
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
             <span>Break-Even Target</span>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -151,18 +148,17 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               ~{analytics.breakEvenServicesPerDay} clients/day to break even
             </p>
           </div>
-          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <span>Overheads + Payroll</span>
             <span className="text-emerald-400 font-semibold">{curr}{Math.round(analytics.totalFixedMonthlyCommitment).toLocaleString('en-IN')}/mo</span>
           </div>
         </div>
 
         {/* KPI 4: Menu Health Score */}
-        <div className="bg-gradient-to-b from-slate-900/90 via-slate-900/70 to-slate-950 border border-rose-500/30 hover:border-rose-400/70 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl shadow-rose-950/30 relative overflow-hidden group transition-all duration-300 hover:-translate-y-1">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-rose-400 to-transparent opacity-70 group-hover:opacity-100 transition-opacity" />
+        <div className="bg-slate-900/80 border border-slate-800/90 hover:border-slate-700 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden group transition-all duration-200">
           <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase tracking-wider">
             <span>Menu Pricing Health</span>
-            <div className="p-2 sm:p-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/25">
               <Percent className="w-4 h-4" />
             </div>
           </div>
@@ -172,18 +168,18 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               <span className="text-xs sm:text-sm font-bold text-emerald-400 ml-2">Healthy</span>
             </div>
             <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                 {analytics.healthyCount} Safe
               </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 {analytics.lowMarginCount} Thin
               </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
                 {analytics.lossCount} Loss
               </span>
             </div>
           </div>
-          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 sm:mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <span>Target Profit Margin</span>
             <span className="text-rose-400 font-semibold">{salonInfo.defaultTargetMargin}% Net</span>
           </div>
@@ -191,7 +187,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
       </div>
 
       {/* Interactive What-If Simulator & Sensitivity Analysis */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -212,7 +208,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-5">
           {/* Slider 1: Utilization Rate */}
-          <div className="bg-slate-950/60 p-4 sm:p-5 rounded-xl border border-slate-800/80 space-y-3">
+          <div className="bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800/80 space-y-3">
             <div className="flex justify-between items-center text-sm">
               <span className="font-semibold text-slate-200">Chair Occupancy / Utilization</span>
               <span className="font-bold text-amber-400 text-base">{simUtilization}%</span>
@@ -226,14 +222,14 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               onChange={(e) => setSimUtilization(Number(e.target.value))}
               className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
             />
-            <div className="flex justify-between text-[11px] text-slate-500">
+            <div className="flex justify-between text-[11px] text-slate-400">
               <span>30% (Slow Season)</span>
               <span>65% (Typical Salon Avg)</span>
               <span>95% (Peak Festive/Wedding)</span>
             </div>
-            <div className="pt-2 text-xs text-slate-300 flex items-center justify-between bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+            <div className="pt-2 text-xs text-slate-300 flex items-center justify-between bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
               <span>Simulated Overhead Cost/Minute:</span>
-              <span className="font-bold text-amber-300">{curr}{simMinuteOverhead.toFixed(2)}/min</span>
+              <span className="font-bold text-amber-300 font-mono">{curr}{simMinuteOverhead.toFixed(2)}/min</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
               💡 <em>Insight:</em> When chair occupancy increases from 50% to 75%, your overhead cost per service drops by ~33%, instantly increasing your salon's net take-home profit without raising prices!
@@ -241,9 +237,9 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           {/* Slider 2: Target Desired Net Margin */}
-          <div className="bg-slate-950/60 p-4 sm:p-5 rounded-xl border border-slate-800/80 space-y-3">
+          <div className="bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800/80 space-y-3">
             <div className="flex justify-between items-center text-sm">
-              <span className="font-semibold text-slate-200">Target Profit Margin Target</span>
+              <span className="font-semibold text-slate-200">Target Profit Margin</span>
               <span className="font-bold text-rose-400 text-base">{simTargetMargin}%</span>
             </div>
             <input
@@ -255,14 +251,14 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
               onChange={(e) => setSimTargetMargin(Number(e.target.value))}
               className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
             />
-            <div className="flex justify-between text-[11px] text-slate-500">
+            <div className="flex justify-between text-[11px] text-slate-400">
               <span>15% (Budget Tier)</span>
               <span>35% (Industry Standard)</span>
               <span>65% (Luxury Boutique)</span>
             </div>
-            <div className="pt-2 text-xs text-slate-300 flex items-center justify-between bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
+            <div className="pt-2 text-xs text-slate-300 flex items-center justify-between bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
               <span>Sample 35-min Hair Cut Price @ {simTargetMargin}%:</span>
-              <span className="font-bold text-rose-300">
+              <span className="font-bold text-rose-300 font-mono">
                 {curr}{simHairCutPrice}
               </span>
             </div>
@@ -276,7 +272,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
       {/* Critical Highlight Tables: Underpriced vs Top Healthy Services */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Underpriced / Loss Services */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <h3 className="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
@@ -320,7 +316,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
         </div>
 
         {/* High Performing / Healthy Services */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-lg">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800">
             <h3 className="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -348,7 +344,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-emerald-400">
+                    <div className="text-sm font-bold text-emerald-400 font-mono">
                       {curr}{service.currentMenuPrice}
                     </div>
                     <div className="text-xs font-semibold text-slate-400 mt-0.5">
@@ -362,7 +358,7 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
       </div>
 
       {/* Salon Industry Financial Health Benchmark Scorecard */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <div>
             <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -380,10 +376,10 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           {/* COGS */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-semibold text-slate-300">Product COGS Ratio</span>
-              <span className="text-slate-500">Target: 8% - 15%</span>
+              <span className="text-slate-400">Target: 8% - 15%</span>
             </div>
             <div className="text-2xl font-black text-rose-400 font-mono">
               {analytics.cogsRatio.toFixed(1)}%
@@ -402,10 +398,10 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           {/* Labor */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-semibold text-slate-300">Stylist Labor Ratio</span>
-              <span className="text-slate-500">Target: 30% - 40%</span>
+              <span className="text-slate-400">Target: 30% - 40%</span>
             </div>
             <div className="text-2xl font-black text-amber-400 font-mono">
               {analytics.laborRatio.toFixed(1)}%
@@ -424,10 +420,10 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           {/* Overheads */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-semibold text-slate-300">Salon Overhead Ratio</span>
-              <span className="text-slate-500">Target: 20% - 30%</span>
+              <span className="text-slate-400">Target: 20% - 30%</span>
             </div>
             <div className="text-2xl font-black text-sky-400 font-mono">
               {analytics.overheadRatio.toFixed(1)}%
@@ -446,10 +442,10 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           {/* Net Profit */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-semibold text-slate-300">Salon Net Margin Ratio</span>
-              <span className="text-slate-500">Target: 15% - 30%+</span>
+              <span className="text-slate-400">Target: 15% - 30%+</span>
             </div>
             <div className="text-2xl font-black text-emerald-400 font-mono">
               {analytics.profitRatio.toFixed(1)}%

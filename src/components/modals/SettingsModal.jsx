@@ -72,62 +72,78 @@ export default function SettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col">
-        <div className="p-4 sm:p-5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <Settings className="w-5 h-5 text-amber-400" />
-            <span>Salon Business Parameters & Pricing Config</span>
-          </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Close dialog">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        {/* Header */}
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                Salon Configuration & Parameters
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Brand identity, default profit targets, GST mode & chair capacity
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            aria-label="Close dialog"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-5 flex-1 overflow-y-auto touch-scroll">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
           {/* Salon Identity */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Salon Identity</h4>
+            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+              <span>Salon Identity</span>
+            </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Salon Business Name</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Business Name</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Head Stylist / Director</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Head Stylist / Director</label>
                 <input
                   type="text"
                   value={stylistName}
                   onChange={(e) => setStylistName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Tagline / Motto</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Tagline / Motto</label>
                 <input
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Currency Symbol</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Currency Symbol</label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 >
                   <option value="₹">₹ (INR)</option>
                   <option value="$">$ (USD)</option>
@@ -140,7 +156,7 @@ export default function SettingsModal({
           </div>
 
           {/* Pricing Model & Margin Settings */}
-          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+          <div className="pt-4 border-t border-white/[0.06] space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <Percent className="w-4 h-4 text-rose-400" />
               <span>Pricing Model & Rounding</span>
@@ -148,35 +164,35 @@ export default function SettingsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Pricing Model</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Pricing Model</label>
                 <select
                   value={pricingModel}
                   onChange={(e) => setPricingModel(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
                 >
-                  <option value="margin">Margin % (Recommended)</option>
+                  <option value="margin">Margin % (Standard TDABC)</option>
                   <option value="markup">Markup % (Cost-Plus)</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Target Net Margin %</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Target Net Margin %</label>
                 <input
                   type="number"
                   min="10"
                   max="80"
                   value={defaultTargetMargin}
                   onChange={(e) => setDefaultTargetMargin(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm font-bold text-white focus:outline-none focus:border-amber-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Rounding Rule</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Rounding Rule</label>
                 <select
                   value={roundingMethod}
                   onChange={(e) => setRoundingMethod(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
                 >
                   <option value="nearest-10">Nearest {currency}10 (e.g. 400)</option>
                   <option value="nearest-50">Nearest {currency}50 (e.g. 450)</option>
@@ -187,11 +203,11 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Default Stylist for Menu Costing</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Default Stylist for Menu Costing</label>
                 <select
                   value={defaultCostingStaffId}
                   onChange={(e) => setDefaultCostingStaffId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-amber-500 font-medium"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended Labor - Default)</option>
                   {salonData.staff.map((s) => (
@@ -200,10 +216,10 @@ export default function SettingsModal({
                     </option>
                   ))}
                 </select>
-                <span className="text-[10px] text-slate-500 block mt-1">
+                <span className="text-[10px] text-slate-400 block mt-1">
                   Used by default for all services created or calculated without a specific stylist.
                 </span>
-                <label className="flex items-center gap-2 mt-2 pt-1.5 border-t border-slate-800/60 cursor-pointer">
+                <label className="flex items-center gap-2 mt-2 pt-1.5 border-t border-white/[0.06] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={applyStaffToAllServices}
@@ -219,13 +235,13 @@ export default function SettingsModal({
           </div>
 
           {/* Tax & GST Settings (Optional Feature) */}
-          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+          <div className="pt-4 border-t border-white/[0.06] space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Percent className="w-4 h-4 text-emerald-400" />
                 <span>GST / Tax Billing Feature (Optional)</span>
               </h4>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
+              <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
                 gstEnabled
                   ? 'text-emerald-400 border-emerald-500/40 bg-emerald-950/60'
                   : 'text-slate-400 border-slate-700 bg-slate-800/60'
@@ -235,7 +251,7 @@ export default function SettingsModal({
             </div>
 
             {/* Feature Toggle Card */}
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#060911] border border-white/[0.08] space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-white block">
@@ -262,17 +278,17 @@ export default function SettingsModal({
               </div>
 
               {!gstEnabled ? (
-                <div className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 flex items-start gap-2.5">
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-slate-300 flex items-start gap-2.5">
                   <span className="text-emerald-400 text-base leading-none">🌿</span>
                   <div className="leading-relaxed">
-                    <strong className="text-white">Non-GST Salon (Standard Default):</strong> 100% of customer price is direct salon revenue with zero tax deductions, and client rate cards will not display GST notices.
+                    <strong className="text-emerald-300">Non-GST Salon (Standard Default):</strong> 100% of customer price is direct salon revenue with zero tax deductions, and client rate cards will not display GST notices.
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3 pt-2.5 border-t border-slate-800/80">
+                <div className="space-y-3 pt-3 border-t border-white/[0.06]">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1 font-semibold">
+                      <label className="text-xs font-medium text-slate-400 block mb-1.5">
                         Applicable GST Rate (%)
                       </label>
                       <div className="flex gap-1.5 mb-2">
@@ -285,10 +301,10 @@ export default function SettingsModal({
                             key={preset.val}
                             type="button"
                             onClick={() => setTaxRatePercent(preset.val)}
-                            className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
+                            className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
                               Number(taxRatePercent) === preset.val
                                 ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-950 font-black'
-                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                                : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]'
                             }`}
                           >
                             {preset.label}
@@ -302,15 +318,15 @@ export default function SettingsModal({
                         value={taxRatePercent}
                         onChange={(e) => setTaxRatePercent(e.target.value)}
                         placeholder="e.g. 18"
-                        className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+                        className="w-full bg-[#0D1424] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500 font-mono"
                       />
-                      <span className="text-[10px] text-slate-500 block mt-1">
+                      <span className="text-[10px] text-slate-400 block mt-1">
                         18% is standard GST for beauty salons in India; 5% for composition scheme.
                       </span>
                     </div>
 
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1 font-semibold">
+                      <label className="text-xs font-medium text-slate-400 block mb-1.5">
                         Tax Presentation Mode
                       </label>
                       <div className="space-y-2 pt-1">
@@ -339,7 +355,7 @@ export default function SettingsModal({
                           </span>
                         </label>
                       </div>
-                      <span className="text-[10px] text-slate-500 block mt-2">
+                      <span className="text-[10px] text-slate-400 block mt-2">
                         In India, retail salon rate cards are standardly <strong>Tax Inclusive</strong> so customers pay what is printed.
                       </span>
                     </div>
@@ -350,7 +366,7 @@ export default function SettingsModal({
           </div>
 
           {/* Salon Physical Capacity & Operating Hours */}
-          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+          <div className="pt-4 border-t border-white/[0.06] space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Armchair className="w-4 h-4 text-sky-400" />
@@ -360,70 +376,70 @@ export default function SettingsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Hair Styling Chairs</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Hair Styling Chairs</label>
                 <input
                   type="number"
                   min="1"
                   max="50"
                   value={hairStations}
                   onChange={(e) => setHairStations(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Wash Basins</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Wash Basins</label>
                 <input
                   type="number"
                   min="1"
                   max="20"
                   value={washStations}
                   onChange={(e) => setWashStations(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Treatment Rooms</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Treatment Rooms</label>
                 <input
                   type="number"
                   min="0"
                   max="20"
                   value={treatmentRooms}
                   onChange={(e) => setTreatmentRooms(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Working Days / Month</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month</label>
                 <input
                   type="number"
                   min="15"
                   max="31"
                   value={workingDaysPerMonth}
                   onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Hours Open / Day</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Hours Open / Day</label>
                 <input
                   type="number"
                   min="6"
                   max="16"
                   value={operatingHoursPerDay}
                   onChange={(e) => setOperatingHoursPerDay(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-sky-500 font-mono"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
             </div>
 
             {/* Dedicated Shop Chair Occupancy Card with Presets and Helper Wizard */}
-            <div className="bg-[#060911]/90 p-4 rounded-2xl border border-sky-500/30 space-y-3 mt-2">
+            <div className="bg-[#060911]/90 p-4 rounded-2xl border border-sky-500/25 space-y-3 mt-2">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
@@ -501,7 +517,7 @@ export default function SettingsModal({
                         max="200"
                         value={wizardDailyClients}
                         onChange={(e) => setWizardDailyClients(Number(e.target.value))}
-                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold outline-none"
                       />
                     </div>
 
@@ -513,7 +529,7 @@ export default function SettingsModal({
                         max="240"
                         value={wizardAvgMins}
                         onChange={(e) => setWizardAvgMins(Number(e.target.value))}
-                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold"
+                        className="w-full bg-[#060911] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold outline-none"
                       />
                     </div>
                   </div>
@@ -547,17 +563,17 @@ export default function SettingsModal({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/50 min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-amber-950/60 min-h-[44px] flex items-center justify-center transition"
             >
               Save Configuration
             </button>

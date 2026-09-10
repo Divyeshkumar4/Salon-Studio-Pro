@@ -50,58 +50,71 @@ export default function BackupModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
-            <span>Data Security, Backup & Restore</span>
-          </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Close dialog">
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                Data Security & Backup
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Manage cloud-free browser memory and offline JSON snapshots
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            aria-label="Close dialog"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-5 space-y-4 sm:space-y-5 flex-1 overflow-y-auto touch-scroll">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overflow-y-auto touch-scroll">
           {/* Real-time browser auto-save notice */}
-          <div className="bg-emerald-950/40 border border-emerald-700/50 rounded-xl p-3.5 flex items-start gap-3">
+          <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-4 flex items-start gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-            <div className="text-xs text-slate-300">
-              <strong className="text-emerald-300 block mb-0.5">Continuous Auto-Save Active:</strong>
-              Every product price, employee salary, overhead expense, and menu price is immediately saved to your computer's local browser memory. You will not lose your work on page refresh.
+            <div className="text-xs text-slate-300 leading-relaxed">
+              <strong className="text-emerald-300 block mb-0.5">Continuous Auto-Save Active</strong>
+              Every product price, employee salary, overhead expense, and menu price is immediately saved to your browser's private local storage. You will never lose your changes on page refresh.
             </div>
           </div>
 
           {/* Action 1: Export JSON File */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <DownloadCloud className="w-4 h-4 text-sky-400" />
-                <span>Export Full Backup File (.json)</span>
+                <span>Export Full Backup (.json)</span>
               </h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Download a permanent copy of all {salonData.services.length} services, recipes, and expenses to your computer or phone.
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Download a permanent offline copy of all {salonData.services.length} services, recipes, and overheads.
               </p>
             </div>
             <button
               onClick={handleDownloadBackup}
-              className="w-full sm:w-auto px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-sky-950/50 shrink-0 min-h-[40px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-sky-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
-              Export
+              Export JSON
             </button>
           </div>
 
           {/* Action 2: Import JSON File */}
-          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
+              <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <UploadCloud className="w-4 h-4 text-amber-400" />
-                <span>Restore from Backup File</span>
+                <span>Restore from Backup</span>
               </h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Upload a previously saved <code className="text-amber-300">.json</code> file to restore your entire salon setup.
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Upload a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> file to restore your entire salon database.
               </p>
             </div>
             <input
@@ -113,50 +126,50 @@ export default function BackupModal({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-amber-950/50 shrink-0 min-h-[40px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-amber-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
-              Upload
+              Upload File
             </button>
           </div>
 
           {/* Import Status Alert */}
           {importStatus && (
             <div
-              className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
+              className={`p-3.5 rounded-2xl text-xs flex items-center gap-2.5 ${
                 importStatus.type === 'success'
-                  ? 'bg-emerald-950/60 border border-emerald-600 text-emerald-300'
-                  : 'bg-rose-950/60 border border-rose-600 text-rose-300'
+                  ? 'bg-emerald-950/50 border border-emerald-500/50 text-emerald-300'
+                  : 'bg-rose-950/50 border border-rose-500/50 text-rose-300'
               }`}
             >
               {importStatus.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
               ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
               )}
               <span>{importStatus.msg}</span>
             </div>
           )}
 
           {/* Action 3: Reset to Default Shiv Unisex Salon */}
-          <div className="pt-2 border-t border-slate-800">
+          <div className="pt-3 border-t border-white/[0.06]">
             {!showResetConfirm ? (
               <button
                 onClick={() => setShowResetConfirm(true)}
-                className="text-xs text-slate-500 hover:text-rose-400 flex items-center gap-1.5 transition py-2"
+                className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition py-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset to Original Shiv Unisex Salon Preset</span>
+                <span>Reset to Original Shiv Unisex Salon Factory Preset</span>
               </button>
             ) : (
-              <div className="bg-rose-950/30 border border-rose-800/60 rounded-xl p-3 space-y-2 text-xs">
+              <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 space-y-3 text-xs">
                 <div className="flex items-center gap-2 text-rose-300 font-bold">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Are you sure? This replaces your current edits with initial defaults.</span>
+                  <span>Are you sure? This replaces your current edits with initial factory defaults.</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 justify-end pt-1">
                   <button
                     onClick={() => setShowResetConfirm(false)}
-                    className="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 min-h-[36px]"
+                    className="px-3.5 py-1.5 bg-white/[0.06] text-slate-300 rounded-xl hover:bg-white/[0.1] min-h-[36px] transition font-medium"
                   >
                     Cancel
                   </button>
@@ -166,7 +179,7 @@ export default function BackupModal({
                       setShowResetConfirm(false);
                       onClose();
                     }}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg min-h-[36px]"
+                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-rose-950/50"
                   >
                     Yes, Reset Everything
                   </button>
@@ -177,10 +190,10 @@ export default function BackupModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-end shrink-0">
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center"
+            className="w-full sm:w-auto px-6 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
           >
             Close
           </button>
