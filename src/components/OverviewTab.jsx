@@ -288,30 +288,37 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           <div className="divide-y divide-slate-800/80 mt-2 max-h-80 overflow-y-auto pr-1">
-            {analytics.serviceEconomics
-              .filter((s) => s.healthStatus !== 'healthy')
-              .slice(0, 5)
-              .map((service) => (
-                <div key={service.serviceId} className="py-3 flex items-center justify-between">
-                  <div>
-                    <div className="font-semibold text-slate-100 text-sm">{service.serviceName}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
-                      {service.category} • {service.durationMinutes} mins • Cost: {curr}{service.totalCurrentCost.toFixed(0)}
+            {analytics.lossCount + analytics.lowMarginCount === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400">
+                <p className="font-semibold text-emerald-400">🎉 All services are healthy!</p>
+                <p className="text-[11px] text-slate-500 mt-1">Zero loss-making or thin margin items in your menu.</p>
+              </div>
+            ) : (
+              analytics.serviceEconomics
+                .filter((s) => s.healthStatus !== 'healthy')
+                .slice(0, 5)
+                .map((service) => (
+                  <div key={service.serviceId} className="py-3 flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-slate-100 text-sm">{service.serviceName}</div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        {service.category} • {service.durationMinutes} mins • Cost: {curr}{service.totalCurrentCost.toFixed(0)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-slate-300">
+                        Current: <span className="line-through text-slate-500">{curr}{service.currentMenuPrice}</span>
+                      </div>
+                      <div className="text-xs font-bold text-rose-400 flex items-center justify-end gap-1 mt-0.5">
+                        Rec: {curr}{service.recommendedPrice}
+                        <span className="text-[10px] px-1 py-0.2 rounded bg-rose-500/20 text-rose-300">
+                          {service.healthStatus === 'loss' ? 'LOSS' : 'THIN'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-bold text-slate-300">
-                      Current: <span className="line-through text-slate-500">{curr}{service.currentMenuPrice}</span>
-                    </div>
-                    <div className="text-xs font-bold text-rose-400 flex items-center justify-end gap-1 mt-0.5">
-                      Rec: {curr}{service.recommendedPrice}
-                      <span className="text-[10px] px-1 py-0.2 rounded bg-rose-500/20 text-rose-300">
-                        {service.healthStatus === 'loss' ? 'LOSS' : 'THIN'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))
+            )}
           </div>
         </div>
 
@@ -332,27 +339,34 @@ export default function OverviewTab({ salonData, analytics, onNavigateToServices
           </div>
 
           <div className="divide-y divide-slate-800/80 mt-2 max-h-80 overflow-y-auto pr-1">
-            {analytics.serviceEconomics
-              .filter((s) => s.healthStatus === 'healthy')
-              .slice(0, 5)
-              .map((service) => (
-                <div key={service.serviceId} className="py-3 flex items-center justify-between">
-                  <div>
-                    <div className="font-semibold text-slate-100 text-sm">{service.serviceName}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
-                      {service.category} • {service.durationMinutes} mins • Net Profit: {curr}{service.currentNetProfit.toFixed(0)}
+            {analytics.healthyCount === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400">
+                <p className="font-semibold text-amber-400">No healthy margin services yet.</p>
+                <p className="text-[11px] text-slate-500 mt-1">Review your cost structure or use the 1-Click Fixer.</p>
+              </div>
+            ) : (
+              analytics.serviceEconomics
+                .filter((s) => s.healthStatus === 'healthy')
+                .slice(0, 5)
+                .map((service) => (
+                  <div key={service.serviceId} className="py-3 flex items-center justify-between">
+                    <div>
+                      <div className="font-semibold text-slate-100 text-sm">{service.serviceName}</div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        {service.category} • {service.durationMinutes} mins • Net Profit: {curr}{service.currentNetProfit.toFixed(0)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-emerald-400 font-mono">
+                        {curr}{service.currentMenuPrice}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-400 mt-0.5">
+                        Margin: <span className="text-emerald-300 font-bold">{service.currentNetMarginPercent.toFixed(1)}%</span>
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-bold text-emerald-400 font-mono">
-                      {curr}{service.currentMenuPrice}
-                    </div>
-                    <div className="text-xs font-semibold text-slate-400 mt-0.5">
-                      Margin: <span className="text-emerald-300 font-bold">{service.currentNetMarginPercent.toFixed(1)}%</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))
+            )}
           </div>
         </div>
       </div>

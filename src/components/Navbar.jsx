@@ -55,7 +55,13 @@ export default function Navbar({
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-20 gap-1 sm:gap-4 w-full">
           {/* Authentic Brand Emblem & Name */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial overflow-hidden text-left cursor-pointer hover:opacity-90 transition active:scale-[0.99] border-none bg-transparent p-0"
+            title="Go to Home Overview"
+            aria-label="Salon Home Overview"
+          >
             <div className="scale-[0.7] sm:scale-100 origin-left shrink-0">
               <SalonLogo size={36} />
             </div>
@@ -73,7 +79,7 @@ export default function Navbar({
                 <span className="text-amber-400 font-semibold">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Precision Profitability
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Mode Switcher: Simple Everyday vs Advanced Pro */}
           <div className="flex items-center p-0.5 sm:p-1 bg-slate-900/90 border border-slate-800 rounded-xl sm:rounded-2xl shadow-inner shrink-0">
@@ -222,9 +228,15 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Actions Dropdown / Sheet */}
+      {/* Mobile Actions Dropdown / Sheet & Backdrop */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-800 bg-[#070a12]/98 backdrop-blur-2xl shadow-2xl px-3 py-4 space-y-3 animate-in slide-in-from-top duration-200 max-h-[80dvh] overflow-y-auto touch-scroll">
+        <>
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 top-[56px] sm:top-20 z-10 bg-black/60 backdrop-blur-sm lg:hidden animate-in fade-in duration-150"
+            aria-hidden="true"
+          />
+          <div className="relative z-20 lg:hidden border-t border-slate-800 bg-[#070a12]/98 backdrop-blur-2xl shadow-2xl px-3 py-4 space-y-3 animate-in slide-in-from-top duration-200 max-h-[80dvh] overflow-y-auto touch-scroll">
           {/* Section: Direct Tabs Access */}
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
@@ -444,7 +456,7 @@ export default function Navbar({
               integrity.isHealthy ? (
                 <div className="flex items-center gap-1 text-emerald-400 font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Math Verified (88 Services)</span>
+                  <span>Math Verified ({integrity.verifiedServicesCount || salonData.services?.length || 88} Services)</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1 text-rose-400 font-bold">
@@ -455,6 +467,7 @@ export default function Navbar({
             )}
           </div>
         </div>
+        </>
       )}
     </header>
   );

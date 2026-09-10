@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, FlaskConical, Check, ChevronDown, Sparkles } from 'lucide-react';
 
 export default function AddEditProductModal({
@@ -10,6 +10,14 @@ export default function AddEditProductModal({
   existingProducts = [],
 }) {
   if (!isOpen) return null;
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const [name, setName] = useState(productToEdit?.name || '');
   const [brand, setBrand] = useState(productToEdit?.brand || '');
@@ -108,8 +116,16 @@ export default function AddEditProductModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+      >
         {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
@@ -214,7 +230,6 @@ export default function AddEditProductModal({
                   onChange={(e) => setBrand(e.target.value)}
                   placeholder="Type new brand name here..."
                   className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 shadow-inner"
-                  autoFocus
                 />
               </div>
             )}
@@ -274,7 +289,6 @@ export default function AddEditProductModal({
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="Type new category name here..."
                   className="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 shadow-inner"
-                  autoFocus
                 />
               </div>
             )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Clock,
@@ -10,6 +10,8 @@ import {
   Check,
   AlertTriangle,
   Info,
+  Scissors,
+  Trash2,
 } from 'lucide-react';
 import { calculateServiceEconomics, applyRounding } from '../../utils/pricingCalculations';
 
@@ -19,8 +21,18 @@ export default function ServiceDetailModal({
   isOpen,
   onClose,
   onSaveService,
+  onEditService,
+  onDeleteService,
 }) {
   if (!isOpen || !service) return null;
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const { salonInfo } = salonData;
   const curr = salonInfo.currency || '₹';
@@ -80,10 +92,18 @@ export default function ServiceDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+      >
         {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#0B101D] border-b border-white/[0.06] flex items-start justify-between shrink-0">
+        <div className="p-4 sm:p-6 bg-[#0B101D] border-b border-white/[0.06] flex items-start justify-between gap-3 shrink-0">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
@@ -95,13 +115,41 @@ export default function ServiceDetailModal({
               <p className="text-xs sm:text-sm text-slate-400 mt-1">{service.description}</p>
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white transition min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0"
-            aria-label="Close dialog"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onEditService && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEditService(service);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer min-h-[36px]"
+                title="Edit service details, chair timing, or chemical recipe"
+              >
+                <Scissors className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Edit Recipe</span>
+              </button>
+            )}
+            {onDeleteService && (
+              <button
+                type="button"
+                onClick={() => onDeleteService(service.id, service.name)}
+                className="p-2 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-transparent hover:border-rose-500/30 transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                title="Delete this service"
+                aria-label="Delete service"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white transition min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Close dialog"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Modal Body */}

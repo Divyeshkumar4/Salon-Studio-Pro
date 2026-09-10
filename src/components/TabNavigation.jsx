@@ -299,12 +299,17 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
                 max="100"
                 value={scrollProgress}
                 onChange={handleSliderChange}
+                disabled={!isOverflowing}
                 aria-label="Tab Navigation Scroll Slider"
-                className="w-full h-1.5 bg-slate-800/90 hover:bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-rose-500 transition-all focus:outline-none"
-                title="Drag slider to quickly reach Specialist Tools, Math & Formulas, Menu Card & Audit"
+                className={`w-full h-1.5 rounded-lg appearance-none transition-all focus:outline-none ${
+                  isOverflowing
+                    ? 'bg-slate-800/90 hover:bg-slate-700/80 cursor-pointer accent-rose-500'
+                    : 'bg-slate-800/40 opacity-40 cursor-not-allowed accent-slate-600'
+                }`}
+                title={isOverflowing ? "Drag slider to quickly reach Specialist Tools, Math & Formulas, Menu Card & Audit" : "All tabs visible on screen"}
               />
             </div>
-            <span className="text-[10px] font-semibold text-amber-400/90 hidden sm:inline select-none shrink-0">
+            <span className={`text-[10px] font-semibold hidden sm:inline select-none shrink-0 ${isOverflowing ? 'text-amber-400/90' : 'text-slate-600'}`}>
               Math & Menu Card →
             </span>
           </div>

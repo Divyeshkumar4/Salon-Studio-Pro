@@ -427,31 +427,35 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   {services.map((srv) => {
                     const isSelected = selectedComboServiceIds.includes(srv.id);
                     return (
-                      <div
+                      <label
                         key={srv.id}
-                        onClick={() => {
-                          if (isSelected) {
-                            if (selectedComboServiceIds.length > 1) {
-                              setSelectedComboServiceIds(selectedComboServiceIds.filter((id) => id !== srv.id));
-                            }
-                          } else {
-                            if (selectedComboServiceIds.length < 5) {
-                              setSelectedComboServiceIds([...selectedComboServiceIds, srv.id]);
-                            }
-                          }
-                        }}
-                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition select-none ${
                           isSelected
                             ? 'bg-sky-950/60 border-sky-600 text-sky-200 shadow-sm'
                             : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <input type="checkbox" checked={isSelected} readOnly className="accent-sky-500 rounded cursor-pointer" />
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => {
+                              if (isSelected) {
+                                if (selectedComboServiceIds.length > 1) {
+                                  setSelectedComboServiceIds(selectedComboServiceIds.filter((id) => id !== srv.id));
+                                }
+                              } else {
+                                if (selectedComboServiceIds.length < 5) {
+                                  setSelectedComboServiceIds([...selectedComboServiceIds, srv.id]);
+                                }
+                              }
+                            }}
+                            className="accent-sky-500 rounded cursor-pointer"
+                          />
                           <span className="font-bold">{srv.name}</span>
                         </div>
                         <span className="font-mono font-medium text-slate-300">{curr}{srv.currentMenuPrice}</span>
-                      </div>
+                      </label>
                     );
                   })}
                 </div>

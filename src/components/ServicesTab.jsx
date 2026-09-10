@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Plus,
@@ -21,6 +21,7 @@ import {
   FlaskConical,
   Building2,
   Coins,
+  X,
 } from 'lucide-react';
 import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
@@ -45,6 +46,12 @@ export default function ServicesTab({
   const [healthFilter, setHealthFilter] = useState(initialHealthFilter);
   const [sortBy, setSortBy] = useState('default');
   const [viewMode, setViewMode] = useState('cards'); // 'cards' (beginner-friendly) vs 'table' (dense)
+
+  useEffect(() => {
+    if (initialHealthFilter) {
+      setHealthFilter(initialHealthFilter);
+    }
+  }, [initialHealthFilter]);
 
   // Extract unique categories
   const categories = useMemo(() => {
@@ -145,10 +152,21 @@ export default function ServicesTab({
             </button>
           </div>
 
+          {lossCount > 0 && lowMarginCount > 0 && onApplyAllBelowTargetPrices && (
+            <button
+              onClick={onApplyAllBelowTargetPrices}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-purple-500 via-rose-500 to-amber-500 hover:from-purple-400 hover:to-amber-400 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-purple-950/40 min-h-[38px] active:scale-95 cursor-pointer"
+              title="Elevate both loss-making and low-margin services to target profit margin"
+            >
+              <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
+              <span>Fix All {lossCount + lowMarginCount} Below Target</span>
+            </button>
+          )}
+
           {lossCount > 0 && (
             <button
               onClick={onApplyAllRecommendedPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-rose-500 to-rose-400 hover:from-rose-400 hover:to-rose-300 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-rose-500 to-rose-400 hover:from-rose-400 hover:to-rose-300 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95 cursor-pointer"
               title="Automatically update prices so no service runs at a loss"
             >
               <Sparkles className="w-4 h-4 text-white shrink-0" />
@@ -159,7 +177,7 @@ export default function ServicesTab({
           {lowMarginCount > 0 && (
             <button
               onClick={onApplyThinRecommendedPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95 cursor-pointer"
               title="Boost thin margin services up to target profit margin"
             >
               <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
@@ -169,7 +187,7 @@ export default function ServicesTab({
 
           <button
             onClick={onAddNewService}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
@@ -188,8 +206,18 @@ export default function ServicesTab({
               placeholder="Search service by name, category, or chemical..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[42px]"
+              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[42px]"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* Health Status Quick Filters */}
@@ -278,8 +306,19 @@ export default function ServicesTab({
       {viewMode === 'cards' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {filteredServices.length === 0 ? (
-            <div className="col-span-full text-center py-16 text-slate-500 bg-slate-900/60 rounded-2xl border border-slate-800">
-              No services found matching your search.
+            <div className="col-span-full text-center py-16 text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
+              <p className="font-semibold text-sm">No services found matching your search.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setSelectedCategory('all');
+                  setHealthFilter('all');
+                }}
+                className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
+              >
+                Reset all filters
+              </button>
             </div>
           ) : (
             filteredServices.map((service) => {
@@ -447,7 +486,7 @@ export default function ServicesTab({
                       </button>
 
                       <button
-                        onClick={() => onDeleteService(service.id)}
+                        onClick={() => onDeleteService(service.id, service.name)}
                         className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
                         title="Delete service"
                       >
@@ -484,18 +523,35 @@ export default function ServicesTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {filteredServices.map((service) => {
-                  const { eco } = service;
-                  const isLoss = eco.healthStatus === 'loss';
-                  const isLow = eco.healthStatus === 'low-margin';
+                {filteredServices.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} className="text-center py-12 text-slate-400 bg-slate-900/40">
+                      <p className="font-semibold text-sm">No services found matching your search.</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchTerm('');
+                          setSelectedCategory('all');
+                          setHealthFilter('all');
+                        }}
+                        className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
+                      >
+                        Reset all filters
+                      </button>
+                    </td>
+                  </tr>
+                ) : filteredServices.map((service) => {
+                    const { eco } = service;
+                    const isLoss = eco.healthStatus === 'loss';
+                    const isLow = eco.healthStatus === 'low-margin';
 
-                  return (
-                    <tr
-                      key={service.id}
-                      className={`hover:bg-slate-800/40 transition-colors group ${
-                        isLoss ? 'bg-rose-950/15' : ''
-                      }`}
-                    >
+                    return (
+                      <tr
+                        key={service.id}
+                        className={`hover:bg-slate-800/40 transition-colors group ${
+                          isLoss ? 'bg-rose-950/15' : ''
+                        }`}
+                      >
                       <td className="py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
                         <button
                           onClick={() => onSelectServiceDetail(service)}
@@ -594,7 +650,7 @@ export default function ServicesTab({
                           </button>
 
                           <button
-                            onClick={() => onDeleteService(service.id)}
+                            onClick={() => onDeleteService(service.id, service.name)}
                             title="Delete Service"
                             className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
                           >

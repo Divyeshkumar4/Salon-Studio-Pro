@@ -9,6 +9,7 @@ import {
   Layers,
   Sparkles,
   Percent,
+  X,
 } from 'lucide-react';
 
 export default function ProductsTab({
@@ -78,8 +79,18 @@ export default function ProductsTab({
             placeholder="Search chemical, brand, category..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[42px]"
+            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[42px]"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
+              title="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto touch-scroll scrollbar-none pb-1">
@@ -115,7 +126,23 @@ export default function ProductsTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {filteredProducts.map((product) => {
+              {filteredProducts.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="text-center py-12 text-slate-400 bg-slate-900/40">
+                    <p className="font-semibold text-sm">No chemicals or products found matching your criteria.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedCategory('all');
+                      }}
+                      className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
+                    >
+                      Reset all filters
+                    </button>
+                  </td>
+                </tr>
+              ) : filteredProducts.map((product) => {
                 const costPerUnit = Number(product.costPerUnit) || 0;
                 const packCost = Number(product.packCost) || 0;
 

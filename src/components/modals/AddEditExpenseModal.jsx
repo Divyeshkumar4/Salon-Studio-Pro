@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Building2 } from 'lucide-react';
 
 export default function AddEditExpenseModal({
@@ -9,6 +9,14 @@ export default function AddEditExpenseModal({
   currency = '₹',
 }) {
   if (!isOpen) return null;
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const [name, setName] = useState(expenseToEdit?.name || '');
   const [category, setCategory] = useState(expenseToEdit?.category || 'Premises');
@@ -44,8 +52,16 @@ export default function AddEditExpenseModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+      >
         <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
@@ -101,6 +117,7 @@ export default function AddEditExpenseModal({
                 <option value="monthly">Monthly</option>
                 <option value="annual">Annual (divided by 12)</option>
                 <option value="weekly">Weekly</option>
+                <option value="daily">Daily (working days)</option>
               </select>
             </div>
           </div>

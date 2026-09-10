@@ -21,6 +21,7 @@ import {
   Plus,
   Flame,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
@@ -36,6 +37,7 @@ export default function SimpleModeView({
   onSelectServiceDetail,
   onAddNewService,
   onEditService,
+  onDeleteService,
   onOpenHowItWorks,
   onSaveAsService,
   onNavigateToTab,
@@ -145,10 +147,43 @@ export default function SimpleModeView({
 
           <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Pricing Health</span>
-            <div className="flex items-center gap-2 mt-2 flex-wrap font-mono font-bold text-xs sm:text-sm">
-              <span className="text-rose-400 font-black" title="Selling at loss">🔴 {lossCount}</span>
-              <span className="text-amber-400 font-black" title="Thin profit margin">🟡 {thinCount}</span>
-              <span className="text-emerald-400 font-black" title="Healthy profit">🟢 {healthyCount}</span>
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap font-mono font-bold text-xs sm:text-sm">
+              <button
+                type="button"
+                onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
+                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-rose-400 font-black ${
+                  activeHealthFilter === 'loss'
+                    ? 'bg-rose-500/25 border-rose-500/60 ring-1 ring-rose-500/40'
+                    : 'border-transparent hover:bg-rose-500/15'
+                }`}
+                title="Filter loss items"
+              >
+                🔴 {lossCount}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
+                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-amber-400 font-black ${
+                  activeHealthFilter === 'thin'
+                    ? 'bg-amber-500/25 border-amber-500/60 ring-1 ring-amber-500/40'
+                    : 'border-transparent hover:bg-amber-500/15'
+                }`}
+                title="Filter thin margin items"
+              >
+                🟡 {thinCount}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy')}
+                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-emerald-400 font-black ${
+                  activeHealthFilter === 'healthy'
+                    ? 'bg-emerald-500/25 border-emerald-500/60 ring-1 ring-emerald-500/40'
+                    : 'border-transparent hover:bg-emerald-500/15'
+                }`}
+                title="Filter profitable items"
+              >
+                🟢 {healthyCount}
+              </button>
             </div>
             <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
               {lossCount === 0 && thinCount === 0 ? 'All 100% healthy!' : `${lossCount + thinCount} need adjustment`}
@@ -459,21 +494,30 @@ export default function SimpleModeView({
                       </div>
 
                       {/* Status Emoji Badge */}
-                      <div className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isLoss) setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss');
+                          else if (isLow) setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin');
+                          else setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy');
+                        }}
+                        className="shrink-0 cursor-pointer"
+                        title={`Filter by ${isLoss ? 'Losses' : isLow ? 'Thin margin' : 'Profitable'}`}
+                      >
                         {isLoss ? (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1 transition">
                             <span>🔴 Loss</span>
                           </span>
                         ) : isLow ? (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition">
                             <span>🟡 Thin</span>
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition">
                             <span>🟢 Profit</span>
                           </span>
                         )}
-                      </div>
+                      </button>
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 flex-wrap">
@@ -574,12 +618,49 @@ export default function SimpleModeView({
                     {service.currentMenuPrice !== eco.recommendedPrice && (
                       <button
                         onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-                        className="w-full py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1 active:scale-95 min-h-[40px]"
+                        className="w-full py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1 active:scale-95 min-h-[40px] cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Update Price to {curr}{eco.recommendedPrice}</span>
                       </button>
                     )}
+
+                    {/* Action Toolbar: Details, Edit Recipe, Delete */}
+                    <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+                      <button
+                        type="button"
+                        onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
+                        className="flex-1 py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+                        title="View detailed breakdown & what-if simulator"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Details</span>
+                      </button>
+
+                      {onEditService && (
+                        <button
+                          type="button"
+                          onClick={() => onEditService(service)}
+                          className="flex-1 py-1.5 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+                          title="Edit service timing & ingredients"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                      )}
+
+                      {onDeleteService && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteService(service.id, service.name)}
+                          className="py-1.5 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[34px] min-w-[34px] cursor-pointer"
+                          title="Delete service"
+                          aria-label={`Delete ${service.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );

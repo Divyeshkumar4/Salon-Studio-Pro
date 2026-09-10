@@ -207,13 +207,18 @@ export default function App() {
     });
   }, []);
 
-  const handleDeleteService = useCallback((serviceId) => {
-    if (window.confirm('Are you sure you want to delete this service from your menu?')) {
+  const handleDeleteService = useCallback((serviceId, serviceName) => {
+    const message = serviceName
+      ? `Are you sure you want to delete "${serviceName}" from your menu?`
+      : 'Are you sure you want to delete this service from your menu?';
+    if (window.confirm(message)) {
       setSalonData((prev) => ({
         ...prev,
         services: prev.services.filter((s) => s.id !== serviceId),
       }));
+      return true;
     }
+    return false;
   }, []);
 
   // --- Handlers for Expenses ---
@@ -255,10 +260,23 @@ export default function App() {
 
   const handleDeleteStaff = useCallback((staffId) => {
     if (window.confirm('Are you sure you want to remove this stylist?')) {
-      setSalonData((prev) => ({
-        ...prev,
-        staff: prev.staff.filter((s) => s.id !== staffId),
-      }));
+      setSalonData((prev) => {
+        const remainingStaff = prev.staff.filter((s) => s.id !== staffId);
+        const nextDefaultStaff =
+          prev.salonInfo?.defaultCostingStaffId === staffId ? 'blended' : prev.salonInfo?.defaultCostingStaffId;
+        const updatedServices = prev.services.map((srv) =>
+          srv.preferredStaffId === staffId ? { ...srv, preferredStaffId: 'blended' } : srv
+        );
+        return {
+          ...prev,
+          staff: remainingStaff,
+          salonInfo: {
+            ...prev.salonInfo,
+            defaultCostingStaffId: nextDefaultStaff,
+          },
+          services: updatedServices,
+        };
+      });
     }
   }, []);
 
@@ -281,6 +299,10 @@ export default function App() {
       setSalonData((prev) => ({
         ...prev,
         products: prev.products.filter((p) => p.id !== productId),
+        services: prev.services.map((srv) => ({
+          ...srv,
+          materials: (srv.materials || []).filter((m) => m.productId !== productId),
+        })),
       }));
     }
   }, []);
@@ -321,10 +343,24 @@ export default function App() {
     setSalonData(defaultSalonData);
   }, []);
 
+  const handleSetUserMode = useCallback((newMode) => {
+    setUserMode(newMode);
+    try {
+      localStorage.setItem('salon_pricing_user_mode', newMode);
+    } catch (e) {}
+    if (newMode === 'simple' && (activeTab === 'services' || activeTab === 'products')) {
+      setActiveTab('overview');
+    }
+  }, [activeTab]);
+
   const handleNavigateToServices = useCallback((filter = 'all') => {
     setServicesHealthFilter(filter);
-    setActiveTab('services');
-  }, []);
+    if (userMode === 'simple') {
+      setActiveTab('overview');
+    } else {
+      setActiveTab('services');
+    }
+  }, [userMode]);
 
   const handleApplyComboAsService = useCallback((newComboService) => {
     const comboWithId = {
@@ -335,7 +371,7 @@ export default function App() {
       ...prev,
       services: [comboWithId, ...prev.services],
     }));
-    setActiveTab('services');
+    setActiveTab(userMode === 'simple' ? 'overview' : 'services');
     try {
       confetti({
         particleCount: 70,
@@ -344,7 +380,7 @@ export default function App() {
         colors: ['#38bdf8', '#818cf8', '#eab308'],
       });
     } catch (e) {}
-  }, []);
+  }, [userMode]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-hidden">
@@ -360,7 +396,7 @@ export default function App() {
         isEstimatorOpen={isEstimatorOpen}
         lastSavedTime={lastSaved}
         userMode={userMode}
-        setUserMode={setUserMode}
+        setUserMode={handleSetUserMode}
         integrity={integrity}
       />
 
@@ -374,8 +410,8 @@ export default function App() {
 
       {/* Main Content Viewport */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-safe">
-        {/* Quick Estimator Accordion / Collapsible (Only show in pro mode or non-overview tabs to avoid duplicating with SimpleModeView) */}
-        {isEstimatorOpen && (userMode !== 'simple' || activeTab !== 'overview') && (
+        {/* Quick Estimator Accordion / Collapsible */}
+        {isEstimatorOpen && (
           <div className="mb-6">
             <QuickPriceEstimator
               salonData={salonData}
@@ -402,6 +438,7 @@ export default function App() {
                 setServiceToEdit(srv);
                 setIsServiceModalOpen(true);
               }}
+              onDeleteService={handleDeleteService}
               onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
               onSaveAsService={handleSaveService}
               onNavigateToTab={(tabId) => setActiveTab(tabId)}
@@ -514,6 +551,17 @@ export default function App() {
           isOpen={Boolean(selectedServiceDetail)}
           onClose={() => setSelectedServiceDetail(null)}
           onSaveService={handleSaveService}
+          onEditService={(srv) => {
+            setSelectedServiceDetail(null);
+            setServiceToEdit(srv);
+            setIsServiceModalOpen(true);
+          }}
+          onDeleteService={(srvId, srvName) => {
+            const deleted = handleDeleteService(srvId, srvName);
+            if (deleted) {
+              setSelectedServiceDetail(null);
+            }
+          }}
         />
       )}
 
@@ -525,6 +573,7 @@ export default function App() {
             setServiceToEdit(null);
           }}
           onSave={handleSaveService}
+          onSaveProduct={handleSaveProduct}
           serviceToEdit={serviceToEdit}
           salonData={salonData}
         />

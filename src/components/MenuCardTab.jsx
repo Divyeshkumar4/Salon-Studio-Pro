@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   Sparkles,
   Award,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 import SalonLogo from './SalonLogo';
@@ -17,6 +19,7 @@ export default function MenuCardTab({ salonData }) {
   const curr = salonInfo.currency || '₹';
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'audit'
+  const [printTheme, setPrintTheme] = useState('dark'); // 'dark' | 'light'
 
   // Pre-calculate economics for audit view
   const evaluatedServices = useMemo(() => {
@@ -38,7 +41,16 @@ export default function MenuCardTab({ salonData }) {
   }, [evaluatedServices]);
 
   const handlePrint = () => {
+    if (printTheme === 'light') {
+      document.body.classList.add('print-light-theme');
+    } else {
+      document.body.classList.remove('print-light-theme');
+    }
     window.print();
+    // Safety cleanup after print dialog
+    setTimeout(() => {
+      document.body.classList.remove('print-light-theme');
+    }, 1000);
   };
 
   const handleExportCSV = () => {
@@ -58,8 +70,8 @@ export default function MenuCardTab({ salonData }) {
     ];
 
     const rows = evaluatedServices.map((s) => [
-      `"${s.category}"`,
-      `"${s.name}"`,
+      `"${(s.category || '').replace(/"/g, '""')}"`,
+      `"${(s.name || '').replace(/"/g, '""')}"`,
       s.durationMinutes,
       s.eco.productCost.toFixed(2),
       s.eco.laborCost.toFixed(2),
@@ -72,17 +84,16 @@ export default function MenuCardTab({ salonData }) {
       s.eco.healthStatus,
     ]);
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.setAttribute('href', url);
     link.setAttribute('download', `${salonInfo.name.toLowerCase().replace(/\s+/g, '_')}_cost_audit.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -128,12 +139,43 @@ export default function MenuCardTab({ salonData }) {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            {/* Print Theme Switcher (Dark vs Light) */}
+            {viewMode === 'customer' && (
+              <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Select PDF print theme">
+                <button
+                  type="button"
+                  onClick={() => setPrintTheme('dark')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
+                    printTheme === 'dark'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  title="Official Shiv Unisex Salon Black & Gold"
+                >
+                  <Moon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Luxury Black</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrintTheme('light')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
+                    printTheme === 'light'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                  title="Ink-saver clean white paper print"
+                >
+                  <Sun className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Ink-Saver White</span>
+                </button>
+              </div>
+            )}
+
             {/* Export / Print Buttons */}
             {viewMode === 'audit' && (
               <button
                 onClick={handleExportCSV}
-                className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-bold rounded-xl border border-slate-700/80 transition min-h-[38px] active:scale-95 shadow-sm"
+                className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-bold rounded-xl border border-slate-700/80 transition min-h-[38px] active:scale-95 shadow-sm cursor-pointer"
                 title="Download as CSV spreadsheet"
               >
                 <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
@@ -143,76 +185,93 @@ export default function MenuCardTab({ salonData }) {
 
             <button
               onClick={handlePrint}
-              className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-gradient-to-r from-amber-400 via-rose-500 to-amber-400 hover:from-amber-300 hover:to-rose-400 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-rose-950/40 transition active:scale-95 min-h-[38px]"
+              className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-gradient-to-r from-amber-400 via-rose-500 to-amber-400 hover:from-amber-300 hover:to-rose-400 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-rose-950/40 transition active:scale-95 min-h-[38px] cursor-pointer"
             >
               <Printer className="w-4 h-4 text-slate-950" />
               <span>Print / Save PDF</span>
             </button>
           </div>
         </div>
-      </div>
 
       {/* ================= MODE 1: CLIENT MENU CARD (SHIV UNISEX SALON EDITION) ================= */}
       {viewMode === 'customer' && (
-        <div className="bg-[#05070e] text-neutral-100 rounded-3xl p-5 sm:p-8 md:p-12 border-2 border-stone-800/90 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden">
-          {/* Subtle Textured Background Vignette */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.03)_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none" />
+        <div className={`text-neutral-100 rounded-3xl p-5 sm:p-8 md:p-12 border-2 border-stone-800/90 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden print-menu-card-container ${
+          printTheme === 'light' ? 'bg-white text-stone-900 border-stone-300' : 'bg-[#05070e]'
+        }`}>
+          {/* Subtle Textured Background Vignette - hidden when printing */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.03)_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none print:hidden" />
 
           {/* Elegant Salon Cover Header matching Shiv Unisex Salon Page 1 */}
-          <div className="text-center pb-10 border-b-2 border-amber-500/30 space-y-3 relative z-10">
-            <div className="mx-auto flex justify-center mb-2">
-              <SalonLogo size={80} />
+          <div className="text-center pb-8 border-b-2 border-amber-500/30 space-y-2 relative z-10 print:pb-4 print-category-header">
+            <div className="mx-auto flex justify-center mb-1">
+              <SalonLogo size={64} />
             </div>
 
-            <div className="space-y-1">
-              <h1 className="text-3xl sm:text-5xl font-black tracking-widest text-white uppercase font-['Cinzel',serif]">
-                SHIV UNISEX
+            <div className="space-y-0.5">
+              <h1 className={`text-3xl sm:text-5xl font-black tracking-widest uppercase font-['Cinzel',serif] print-text-dark ${
+                printTheme === 'light' ? 'text-stone-950' : 'text-white'
+              }`}>
+                {salonInfo.name || 'SHIV UNISEX'}
               </h1>
               <div className="text-2xl sm:text-4xl font-extrabold tracking-wider text-rose-500 uppercase italic">
                 SALON
               </div>
             </div>
 
-            <div className="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto my-3" />
+            <div className="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto my-2" />
 
-            <p className="text-xs sm:text-sm italic text-amber-300 font-sans tracking-wide">
+            <p className="text-xs sm:text-sm italic text-amber-500 font-sans tracking-wide">
               "{salonInfo.tagline || 'Styled with Passion, Crafted with Care.'}"
             </p>
-            <p className="text-xs text-stone-400 uppercase tracking-widest font-sans font-semibold">
-              Master Hair Dresser: <span className="text-white font-bold">{salonInfo.stylistName || 'Paresh Sharma'}</span>
+            <p className={`text-xs uppercase tracking-widest font-sans font-semibold print-text-muted ${
+              printTheme === 'light' ? 'text-stone-600' : 'text-stone-400'
+            }`}>
+              Master Hair Dresser: <span className={`font-bold print-text-dark ${printTheme === 'light' ? 'text-stone-950' : 'text-white'}`}>{salonInfo.stylistName || 'Paresh Sharma'}</span>
             </p>
           </div>
 
-          {/* Grouped Services Menu Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 mt-10 relative z-10">
+          {/* Grouped Services Menu Flow */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 mt-8 relative z-10 print-menu-columns print:mt-4">
             {Object.entries(groupedCategories).map(([category, items]) => (
-              <div key={category} className="space-y-3.5 print-page-break-avoid">
+              <div key={category} className="space-y-3 mb-6 print:mb-5 print:break-inside-auto">
                 {/* Category Header */}
-                <div className="flex items-center gap-3 border-b-2 border-rose-500/40 pb-2">
-                  <h3 className="text-xl font-black text-amber-300 uppercase tracking-widest font-['Cinzel',serif]">
+                <div className="flex items-center gap-3 border-b-2 border-rose-500/40 pb-1.5 print-category-header">
+                  <h3 className={`text-lg font-black uppercase tracking-widest font-['Cinzel',serif] ${
+                    printTheme === 'light' ? 'text-amber-600' : 'text-amber-400'
+                  }`}>
                     {category}
                   </h3>
                   <div className="h-0.5 flex-1 bg-gradient-to-r from-rose-500/40 to-transparent" />
                 </div>
 
                 {/* Items in this Category */}
-                <div className="space-y-2.5 font-sans">
+                <div className="space-y-2 font-sans">
                   {items.map((service) => (
                     <div
                       key={service.id}
-                      className="flex items-baseline justify-between text-xs sm:text-sm group border-b border-stone-800/60 pb-1.5"
+                      className={`flex items-baseline justify-between text-xs sm:text-sm group border-b pb-1.5 print-service-item print-border-light ${
+                        printTheme === 'light' ? 'border-stone-200' : 'border-stone-800/60'
+                      }`}
                     >
                       <div className="pr-3">
-                        <span className="font-bold text-stone-200 group-hover:text-amber-300 transition">
+                        <span className={`font-bold transition print-text-dark ${
+                          printTheme === 'light'
+                            ? 'text-stone-900 group-hover:text-amber-600'
+                            : 'text-stone-200 group-hover:text-amber-300'
+                        }`}>
                           {service.name}
                         </span>
                         {service.description && (
-                          <p className="text-[11px] text-stone-400 italic line-clamp-1 font-['Playfair_Display',serif]">
+                          <p className={`text-[11px] italic line-clamp-1 font-['Playfair_Display',serif] print-text-muted ${
+                            printTheme === 'light' ? 'text-stone-600' : 'text-stone-400'
+                          }`}>
                             {service.description}
                           </p>
                         )}
                       </div>
-                      <div className="shrink-0 font-black text-white font-mono text-sm tracking-wider">
+                      <div className={`shrink-0 font-black font-mono text-sm tracking-wider print-text-dark ${
+                        printTheme === 'light' ? 'text-stone-950' : 'text-white'
+                      }`}>
                         {curr}{service.currentMenuPrice}/-*
                       </div>
                     </div>
@@ -222,20 +281,30 @@ export default function MenuCardTab({ salonData }) {
             ))}
           </div>
 
-          {/* Master Stylist Tribute Page Footer (Matching Page 11 of PDF) */}
-          <div className="mt-14 pt-8 border-t-2 border-stone-800 text-center relative z-10 space-y-3">
-            <p className="text-xs sm:text-sm text-stone-300 italic max-w-lg mx-auto font-sans leading-relaxed">
+          {/* Master Stylist Tribute Page Footer */}
+          <div className={`mt-10 pt-6 border-t-2 text-center relative z-10 space-y-2 print:mt-6 print:pt-4 print-service-item print-border-light ${
+            printTheme === 'light' ? 'border-stone-300' : 'border-stone-800'
+          }`}>
+            <p className={`text-xs sm:text-sm italic max-w-lg mx-auto font-sans leading-relaxed print-text-dark ${
+              printTheme === 'light' ? 'text-stone-700' : 'text-stone-300'
+            }`}>
               “Meet the hands behind your perfect look. Styled with passion, crafted with care.”
             </p>
-            <div className="text-sm font-bold text-amber-400 font-sans tracking-wide">
+            <div className={`text-sm font-bold font-sans tracking-wide ${
+              printTheme === 'light' ? 'text-amber-600' : 'text-amber-400'
+            }`}>
               {salonInfo.stylistName || 'Paresh Sharma'} • Master Hair Dresser
             </div>
 
-            <div className="pt-4 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-stone-400 text-xs font-sans">
-              <span className="font-bold tracking-widest text-amber-400/90">
+            <div className={`pt-3 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-sans print-border-light ${
+              printTheme === 'light' ? 'border-stone-200 text-stone-600' : 'border-stone-800/80 text-stone-400'
+            }`}>
+              <span className={`font-bold tracking-widest ${
+                printTheme === 'light' ? 'text-amber-600' : 'text-amber-400/90'
+              }`}>
                 ( * ) TERMS AND CONDITIONS APPLIED
               </span>
-              <span className="text-[11px] text-stone-400">
+              <span className="text-[11px] print-text-muted">
                 {salonInfo.gstEnabled && salonInfo.taxRatePercent > 0
                   ? salonInfo.taxInclusive !== false
                     ? `All prices inclusive of ${salonInfo.taxRatePercent}% GST. `

@@ -68,8 +68,26 @@ export default function StaffTab({
       </div>
 
       {/* Staff Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {staff.map((member) => {
+      {(!staff || staff.length === 0) ? (
+        <div className="bg-slate-900/80 backdrop-blur-xl border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
+            <Users className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-white">No Stylists Listed</h3>
+          <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+            Add your stylists and team members to accurately calculate hands-on direct labor costs per service minute.
+          </p>
+          <button
+            onClick={onAddStaff}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-xs rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] mt-2"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Add First Stylist</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {staff.map((member) => {
           const rates = calculateStaffLaborRate(member, capacity);
 
           return (
@@ -170,6 +188,7 @@ export default function StaffTab({
           );
         })}
       </div>
+      )}
 
       {/* Educational Guide: Facility Occupancy vs Stylist Hands-on Time */}
       <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">

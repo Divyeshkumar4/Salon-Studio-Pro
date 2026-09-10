@@ -12,6 +12,7 @@ import {
   Coffee,
   Sparkles,
   Search,
+  X,
 } from 'lucide-react';
 import { calculateTotalOverheads, calculateHourlyOverheadRate, normalizeExpenseAmount } from '../utils/pricingCalculations';
 
@@ -179,8 +180,18 @@ export default function ExpensesTab({
             placeholder="Search expense, e.g. Rent, Power, Cleaning..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition shadow-inner min-h-[42px]"
+            className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition shadow-inner min-h-[42px]"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
+              title="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-scroll scrollbar-none">
@@ -217,7 +228,23 @@ export default function ExpensesTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {filteredExpenses.map((expense) => {
+              {filteredExpenses.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center py-12 text-slate-400 bg-slate-900/40">
+                    <p className="font-semibold text-sm">No overhead expenses found matching your criteria.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setFilterCategory('all');
+                      }}
+                      className="mt-3 text-xs text-sky-400 hover:underline font-bold cursor-pointer"
+                    >
+                      Reset all filters
+                    </button>
+                  </td>
+                </tr>
+              ) : filteredExpenses.map((expense) => {
                 const monthly = normalizeExpenseAmount(expense.amount, expense.frequency);
                 const daily = monthly / (capacity.workingDaysPerMonth || 26);
                 const rawAmount = Number(expense.amount) || 0;

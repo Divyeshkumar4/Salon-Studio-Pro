@@ -19,9 +19,11 @@ export default function InlinePriceInput({
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef(null);
   const isCancelledRef = useRef(false);
+  const lastCommittedRef = useRef(value);
 
   // Sync with incoming value when NOT currently focused by the user
   useEffect(() => {
+    lastCommittedRef.current = value;
     if (!isFocused) {
       setLocalValue(value !== undefined && value !== null ? String(value) : '');
     }
@@ -40,7 +42,8 @@ export default function InlinePriceInput({
     if (!isNaN(parsed) && parsed >= min) {
       const rounded = Math.round(parsed);
       setLocalValue(String(rounded));
-      if (rounded !== value) {
+      if (rounded !== lastCommittedRef.current) {
+        lastCommittedRef.current = rounded;
         onUpdate(rounded);
       }
     } else {
