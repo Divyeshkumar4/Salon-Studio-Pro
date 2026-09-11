@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Sparkles,
   AlertOctagon,
@@ -27,6 +27,222 @@ import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 
+const SimpleServiceCard = React.memo(function SimpleServiceCard({
+  service,
+  curr,
+  onUpdateServicePrice,
+  onSelectServiceDetail,
+  onEditService,
+  onDeleteService,
+  onFilterStatus,
+}) {
+  const { eco } = service;
+  const isLoss = eco.healthStatus === 'loss';
+  const isLow = eco.healthStatus === 'low-margin';
+
+  return (
+    <div
+      className={`rounded-2xl p-4 sm:p-5 border transition-all flex flex-col justify-between shadow-lg relative group optimize-card-render ${
+        isLoss
+          ? 'bg-gradient-to-b from-rose-950/30 to-slate-900 border-rose-600/40 hover:border-rose-500/70 shadow-rose-950/20'
+          : isLow
+          ? 'bg-slate-900 border-amber-500/30 hover:border-amber-400/60 shadow-amber-950/10'
+          : 'bg-slate-900 border-slate-800 hover:border-slate-700/90'
+      }`}
+    >
+      <div>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 uppercase tracking-wider">
+                {service.category}
+              </span>
+              {service.isVariableLength && (
+                <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
+                  Length Tiers*
+                </span>
+              )}
+            </div>
+            <h3
+              className="font-bold text-base text-white mt-2 cursor-pointer hover:text-amber-300 transition flex items-center gap-1.5 group break-words"
+              onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
+              title="Click to view full breakdown"
+            >
+              <span className="truncate">{service.name}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 transition shrink-0" />
+            </h3>
+          </div>
+
+          {/* Status Emoji Badge */}
+          <button
+            type="button"
+            onClick={() => onFilterStatus && onFilterStatus(isLoss ? 'loss' : isLow ? 'thin' : 'healthy')}
+            className="shrink-0 cursor-pointer"
+            title={`Filter by ${isLoss ? 'Losses' : isLow ? 'Thin margin' : 'Profitable'}`}
+          >
+            {isLoss ? (
+              <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1 transition">
+                <span>🔴 Loss</span>
+              </span>
+            ) : isLow ? (
+              <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition">
+                <span>🟡 Thin</span>
+              </span>
+            ) : (
+              <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition">
+                <span>🟢 Profit</span>
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 flex-wrap">
+          <div className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <span>{service.durationMinutes} mins</span>
+          </div>
+          <span>•</span>
+          <span className="truncate max-w-[140px]">{eco.assignedStaffName}</span>
+        </div>
+
+        {/* Simple Cost Breakdown in Plain Everyday Language */}
+        <div className="bg-slate-950/90 p-3.5 rounded-xl sm:rounded-2xl border border-slate-800/80 my-3.5 space-y-1.5 text-xs">
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1 truncate mr-2">
+              <FlaskConical className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              <span className="truncate">Creams & Products:</span>
+            </span>
+            <span className="font-mono text-slate-200 shrink-0">{curr}{eco.productCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1 truncate mr-2">
+              <Scissors className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="truncate">Hairdresser Pay:</span>
+            </span>
+            <span className="font-mono text-slate-200 shrink-0">{curr}{eco.laborCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1 truncate mr-2">
+              <Building2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="truncate">Shop Rent & Bills:</span>
+            </span>
+            <span className="font-mono text-slate-200 shrink-0">{curr}{eco.overheadCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between pt-1.5 border-t border-slate-800 font-bold text-slate-200">
+            <span>Total Cost:</span>
+            <span className="font-mono text-amber-400">{curr}{eco.baseCost.toFixed(0)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Price & Action Area */}
+      <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
+            <div className="mt-0.5">
+              <InlinePriceInput
+                value={service.currentMenuPrice}
+                onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+                currency={curr}
+                ariaLabel={`Menu price for ${service.name}`}
+              />
+            </div>
+          </div>
+
+          <div className="text-right">
+            <span className="text-[11px] text-amber-400 font-bold block">
+              Fair Offer Price:
+            </span>
+            <div className="text-lg sm:text-xl font-black text-amber-400 font-mono mt-0.5">
+              {curr}{eco.recommendedPrice}/-
+            </div>
+          </div>
+        </div>
+
+        {/* Clear Outcome Banner */}
+        <div
+          className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
+            isLoss
+              ? 'bg-rose-950/50 text-rose-300 border border-rose-600/30'
+              : isLow
+              ? 'bg-amber-950/40 text-amber-300 border border-amber-600/30'
+              : 'bg-slate-950/80 text-slate-300 border border-slate-800'
+          }`}
+        >
+          <span className="truncate mr-2">
+            {isLoss ? 'You lose:' : isLow ? 'Thin profit:' : 'You pocket:'}
+          </span>
+          <strong
+            className={`font-mono text-xs sm:text-sm shrink-0 ${
+              isLoss
+                ? 'text-rose-400 font-black'
+                : isLow
+                ? 'text-amber-400 font-black'
+                : 'text-emerald-400 font-bold'
+            }`}
+          >
+            {isLoss
+              ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
+              : isLow
+              ? `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}% thin)`
+              : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
+          </strong>
+        </div>
+
+        {/* Single-Click Fix Button */}
+        {service.currentMenuPrice !== eco.recommendedPrice && (
+          <button
+            onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
+            className="w-full py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1 active:scale-95 min-h-[40px] cursor-pointer"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Update Price to {curr}{eco.recommendedPrice}</span>
+          </button>
+        )}
+
+        {/* Action Toolbar: Details, Edit Recipe, Delete */}
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+          <button
+            type="button"
+            onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
+            className="flex-1 py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+            title="View detailed breakdown & what-if simulator"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+            <span>Details</span>
+          </button>
+
+          {onEditService && (
+            <button
+              type="button"
+              onClick={() => onEditService(service)}
+              className="flex-1 py-1.5 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+              title="Edit service timing & ingredients"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              <span>Edit</span>
+            </button>
+          )}
+
+          {onDeleteService && (
+            <button
+              type="button"
+              onClick={() => onDeleteService(service.id, service.name)}
+              className="py-1.5 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[34px] min-w-[34px] cursor-pointer"
+              title="Delete service"
+              aria-label={`Delete ${service.name}`}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export default function SimpleModeView({
   salonData,
   analytics,
@@ -49,6 +265,10 @@ export default function SimpleModeView({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'thin' | 'healthy'
 
+  // Progressive rendering batch size for smooth performance on lower-spec hardware
+  const INITIAL_BATCH = 24;
+  const [displayLimit, setDisplayLimit] = useState(INITIAL_BATCH);
+
   // Evaluate services economics
   const evaluatedServices = useMemo(() => {
     return services.map((s) => ({
@@ -68,6 +288,11 @@ export default function SimpleModeView({
     return ['all', ...Array.from(cats)];
   }, [services]);
 
+  // Reset pagination limit when filters change
+  useEffect(() => {
+    setDisplayLimit(INITIAL_BATCH);
+  }, [searchTerm, selectedCategory, activeHealthFilter]);
+
   // Filtered services
   const filteredServices = useMemo(() => {
     return evaluatedServices.filter((s) => {
@@ -85,6 +310,11 @@ export default function SimpleModeView({
       return true;
     });
   }, [evaluatedServices, activeHealthFilter, selectedCategory, searchTerm]);
+
+  // Progressive visible slice to minimize DOM nodes and paint time on low-spec PCs
+  const visibleServices = useMemo(() => {
+    return filteredServices.slice(0, displayLimit);
+  }, [filteredServices, displayLimit]);
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -453,220 +683,46 @@ export default function SimpleModeView({
               </button>
             </div>
           ) : (
-            filteredServices.map((service) => {
-              const { eco } = service;
-              const isLoss = eco.healthStatus === 'loss';
-              const isLow = eco.healthStatus === 'low-margin';
-
-              return (
-                <div
-                  key={service.id}
-                  className={`rounded-2xl sm:rounded-3xl p-5 border transition-all duration-150 flex flex-col justify-between shadow-lg relative ${
-                    isLoss
-                      ? 'bg-gradient-to-b from-rose-950/30 via-slate-900/90 to-slate-950 border-rose-500/40'
-                      : isLow
-                      ? 'bg-gradient-to-b from-amber-950/15 via-slate-900/90 to-slate-950 border-amber-500/30'
-                      : 'bg-slate-900/80 border-slate-800/90 hover:border-slate-700'
-                  }`}
-                >
-                  <div>
-                    {/* Header */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 uppercase tracking-wider">
-                            {service.category}
-                          </span>
-                          {service.isVariableLength && (
-                            <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
-                              Length Tiers*
-                            </span>
-                          )}
-                        </div>
-                        <h3
-                          className="font-bold text-base text-white mt-2 cursor-pointer hover:text-amber-300 transition flex items-center gap-1.5 group break-words"
-                          onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-                          title="Click to view full breakdown"
-                        >
-                          <span className="truncate">{service.name}</span>
-                          <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 transition shrink-0" />
-                        </h3>
-                      </div>
-
-                      {/* Status Emoji Badge */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (isLoss) setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss');
-                          else if (isLow) setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin');
-                          else setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy');
-                        }}
-                        className="shrink-0 cursor-pointer"
-                        title={`Filter by ${isLoss ? 'Losses' : isLow ? 'Thin margin' : 'Profitable'}`}
-                      >
-                        {isLoss ? (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1 transition">
-                            <span>🔴 Loss</span>
-                          </span>
-                        ) : isLow ? (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition">
-                            <span>🟡 Thin</span>
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition">
-                            <span>🟢 Profit</span>
-                          </span>
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 flex-wrap">
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-500" />
-                        <span>{service.durationMinutes} mins</span>
-                      </div>
-                      <span>•</span>
-                      <span className="truncate max-w-[140px]">{eco.assignedStaffName}</span>
-                    </div>
-
-                    {/* Simple Cost Breakdown in Plain Everyday Language */}
-                    <div className="bg-slate-950/70 p-3.5 rounded-xl sm:rounded-2xl border border-slate-800/80 my-3.5 space-y-1.5 text-xs">
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1 truncate mr-2">
-                          <FlaskConical className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                          <span className="truncate">Creams & Products:</span>
-                        </span>
-                        <span className="font-mono text-slate-200 shrink-0">{curr}{eco.productCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1 truncate mr-2">
-                          <Scissors className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span className="truncate">Hairdresser Pay:</span>
-                        </span>
-                        <span className="font-mono text-slate-200 shrink-0">{curr}{eco.laborCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1 truncate mr-2">
-                          <Building2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                          <span className="truncate">Shop Rent & Bills:</span>
-                        </span>
-                        <span className="font-mono text-slate-200 shrink-0">{curr}{eco.overheadCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between pt-1.5 border-t border-slate-800 font-bold text-slate-200">
-                        <span>Total Cost:</span>
-                        <span className="font-mono text-amber-400">{curr}{eco.baseCost.toFixed(0)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Price & Action Area */}
-                  <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
-                        <div className="mt-0.5">
-                          <InlinePriceInput
-                            value={service.currentMenuPrice}
-                            onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
-                            currency={curr}
-                            ariaLabel={`Menu price for ${service.name}`}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="text-[11px] text-amber-400 font-bold block">
-                          Fair Offer Price:
-                        </span>
-                        <div className="text-lg sm:text-xl font-black text-amber-400 font-mono mt-0.5">
-                          {curr}{eco.recommendedPrice}/-
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Clear Outcome Banner */}
-                    <div
-                      className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
-                        isLoss
-                          ? 'bg-rose-950/50 text-rose-300 border border-rose-600/30'
-                          : isLow
-                          ? 'bg-amber-950/40 text-amber-300 border border-amber-600/30'
-                          : 'bg-slate-950/80 text-slate-300 border border-slate-800'
-                      }`}
-                    >
-                      <span className="truncate mr-2">
-                        {isLoss ? 'You lose:' : isLow ? 'Thin profit:' : 'You pocket:'}
-                      </span>
-                      <strong
-                        className={`font-mono text-xs sm:text-sm shrink-0 ${
-                          isLoss
-                            ? 'text-rose-400 font-black'
-                            : isLow
-                            ? 'text-amber-400 font-black'
-                            : 'text-emerald-400 font-bold'
-                        }`}
-                      >
-                        {isLoss
-                          ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
-                          : isLow
-                          ? `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}% thin)`
-                          : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
-                      </strong>
-                    </div>
-
-                    {/* Single-Click Fix Button */}
-                    {service.currentMenuPrice !== eco.recommendedPrice && (
-                      <button
-                        onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-                        className="w-full py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition flex items-center justify-center gap-1 active:scale-95 min-h-[40px] cursor-pointer"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Update Price to {curr}{eco.recommendedPrice}</span>
-                      </button>
-                    )}
-
-                    {/* Action Toolbar: Details, Edit Recipe, Delete */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
-                      <button
-                        type="button"
-                        onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-                        className="flex-1 py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
-                        title="View detailed breakdown & what-if simulator"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Details</span>
-                      </button>
-
-                      {onEditService && (
-                        <button
-                          type="button"
-                          onClick={() => onEditService(service)}
-                          className="flex-1 py-1.5 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs font-semibold transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
-                          title="Edit service timing & ingredients"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                          <span>Edit</span>
-                        </button>
-                      )}
-
-                      {onDeleteService && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteService(service.id, service.name)}
-                          className="py-1.5 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[34px] min-w-[34px] cursor-pointer"
-                          title="Delete service"
-                          aria-label={`Delete ${service.name}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+            visibleServices.map((service) => (
+              <SimpleServiceCard
+                key={service.id}
+                service={service}
+                curr={curr}
+                onUpdateServicePrice={onUpdateServicePrice}
+                onSelectServiceDetail={onSelectServiceDetail}
+                onEditService={onEditService}
+                onDeleteService={onDeleteService}
+                onFilterStatus={setActiveHealthFilter}
+              />
+            ))
           )}
         </div>
+
+        {/* Progressive Loading Controls for low-spec devices */}
+        {filteredServices.length > displayLimit && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-slate-800/80">
+            <span className="text-xs text-slate-400 font-medium">
+              Showing <strong className="text-white font-bold">{visibleServices.length}</strong> of{' '}
+              <strong className="text-white font-bold">{filteredServices.length}</strong> services
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDisplayLimit((prev) => prev + INITIAL_BATCH)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer"
+              >
+                Load Next {Math.min(INITIAL_BATCH, filteredServices.length - displayLimit)} Services
+              </button>
+              <button
+                type="button"
+                onClick={() => setDisplayLimit(filteredServices.length)}
+                className="px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold rounded-xl transition cursor-pointer"
+              >
+                Show All ({filteredServices.length})
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

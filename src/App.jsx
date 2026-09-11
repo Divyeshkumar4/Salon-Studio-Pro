@@ -24,6 +24,7 @@ import SettingsModal from './components/modals/SettingsModal';
 import BackupModal from './components/modals/BackupModal';
 import HowItWorksModal from './components/modals/HowItWorksModal';
 import AuthModal from './components/modals/AuthModal';
+import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
@@ -51,9 +52,15 @@ export default function App() {
   const [salonData, setSalonData] = useState(() => loadSalonData());
   const [lastSaved, setLastSaved] = useState(Date.now());
 
-  // 2. Active View Navigation
+  // 2. Active View Navigation with React 19 startTransition support
   const [activeTab, setActiveTab] = useState('overview');
   const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
+
+  const handleTabChange = useCallback((tab) => {
+    React.startTransition(() => {
+      setActiveTab(tab);
+    });
+  }, []);
 
   // 3. Modals State
   const [selectedServiceDetail, setSelectedServiceDetail] = useState(null);
@@ -75,10 +82,20 @@ export default function App() {
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
 
+  // In-App Accessible Confirm Delete Modal State (Prevents browser dialog blocking)
+  const [deleteConfirmation, setDeleteConfirmation] = useState({
+    isOpen: false,
+    type: null, // 'expense' | 'service' | 'staff' | 'product'
+    id: null,
+    name: '',
+  });
+
   // 3.1 Supabase Cloud Auth & Sync State
   const [currentUser, setCurrentUser] = useState(null);
   const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'error'
   const isSyncingFromCloudRef = React.useRef(false);
+  const lastSavedLocalStrRef = React.useRef('');
+  const lastSyncedCloudStrRef = React.useRef('');
 
   // 3.2 Listen to Supabase Auth State Changes
   useEffect(() => {
@@ -118,10 +135,15 @@ export default function App() {
           if (cloudRecord.userMode) {
             setUserMode(cloudRecord.userMode);
           }
+          lastSyncedCloudStrRef.current = JSON.stringify({
+            salonData: cloudRecord.salonData,
+            userMode: cloudRecord.userMode || 'simple',
+          });
           setSyncStatus('synced');
         } else {
           // First login or new account: automatically migrate current local salonData to cloud
           await saveCloudSalonData(currentUser.id, salonData, userMode);
+          lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
           if (isMounted) setSyncStatus('synced');
         }
       } catch (err) {
@@ -137,31 +159,54 @@ export default function App() {
     };
   }, [currentUser?.id]);
 
-  // 4. Continuous Auto-Save to LocalStorage & Debounced Cloud Sync
+  // 4. Continuous Auto-Save to LocalStorage (Debounced 300ms to eliminate typing stutter on budget PCs)
   useEffect(() => {
-    // 4.1 Always save to LocalStorage immediately for instant local persistence
-    saveSalonData(salonData);
-    setLastSaved(Date.now());
+    const timer = setTimeout(() => {
+      try {
+        const serialized = JSON.stringify(salonData);
+        if (serialized !== lastSavedLocalStrRef.current) {
+          saveSalonData(salonData);
+          lastSavedLocalStrRef.current = serialized;
+          setLastSaved(Date.now());
+        }
+      } catch (err) {
+        console.error('Local auto-save error:', err);
+      }
+    }, 300);
 
-    // 4.2 If hydrated from cloud just now, skip redundant re-upload
+    return () => clearTimeout(timer);
+  }, [salonData]);
+
+  // 4.1 Debounced Cloud Sync (Debounced 2000ms with dirty payload check to prevent UI jank & network storms)
+  useEffect(() => {
+    // If hydrated from cloud just now, skip redundant re-upload
     if (isSyncingFromCloudRef.current) {
       isSyncingFromCloudRef.current = false;
       return;
     }
 
-    // 4.3 If authenticated with Supabase, debounce cloud save by 1.5s
-    if (!currentUser || !isSupabaseConfigured) return;
+    if (!currentUser?.id || !isSupabaseConfigured) return;
 
-    setSyncStatus('syncing');
     const timer = setTimeout(async () => {
       try {
+        const currentPayload = JSON.stringify({ salonData, userMode });
+        if (currentPayload === lastSyncedCloudStrRef.current) {
+          return;
+        }
+
+        setSyncStatus('syncing');
         const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
-        setSyncStatus(ok ? 'synced' : 'error');
+        if (ok) {
+          lastSyncedCloudStrRef.current = currentPayload;
+          setSyncStatus('synced');
+        } else {
+          setSyncStatus('error');
+        }
       } catch (err) {
         console.error('Cloud auto-save error:', err);
         setSyncStatus('error');
       }
-    }, 1500);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [salonData, userMode, currentUser?.id]);
@@ -296,18 +341,14 @@ export default function App() {
     });
   }, []);
 
-  const handleDeleteService = useCallback((serviceId, serviceName) => {
-    const message = serviceName
-      ? `Are you sure you want to delete "${serviceName}" from your menu?`
-      : 'Are you sure you want to delete this service from your menu?';
-    if (window.confirm(message)) {
-      setSalonData((prev) => ({
-        ...prev,
-        services: prev.services.filter((s) => s.id !== serviceId),
-      }));
-      return true;
-    }
-    return false;
+  const handleDeleteService = useCallback((serviceId, serviceName = '') => {
+    setDeleteConfirmation({
+      isOpen: true,
+      type: 'service',
+      id: serviceId,
+      name: serviceName || 'Selected Service',
+    });
+    return true;
   }, []);
 
   // --- Handlers for Expenses ---
@@ -324,13 +365,13 @@ export default function App() {
     });
   }, []);
 
-  const handleDeleteExpense = useCallback((expenseId) => {
-    if (window.confirm('Are you sure you want to remove this overhead expense?')) {
-      setSalonData((prev) => ({
-        ...prev,
-        expenses: prev.expenses.filter((e) => e.id !== expenseId),
-      }));
-    }
+  const handleDeleteExpense = useCallback((expenseId, expenseName = '') => {
+    setDeleteConfirmation({
+      isOpen: true,
+      type: 'expense',
+      id: expenseId,
+      name: expenseName || 'Selected Expense',
+    });
   }, []);
 
   // --- Handlers for Staff ---
@@ -347,26 +388,13 @@ export default function App() {
     });
   }, []);
 
-  const handleDeleteStaff = useCallback((staffId) => {
-    if (window.confirm('Are you sure you want to remove this stylist?')) {
-      setSalonData((prev) => {
-        const remainingStaff = prev.staff.filter((s) => s.id !== staffId);
-        const nextDefaultStaff =
-          prev.salonInfo?.defaultCostingStaffId === staffId ? 'blended' : prev.salonInfo?.defaultCostingStaffId;
-        const updatedServices = prev.services.map((srv) =>
-          srv.preferredStaffId === staffId ? { ...srv, preferredStaffId: 'blended' } : srv
-        );
-        return {
-          ...prev,
-          staff: remainingStaff,
-          salonInfo: {
-            ...prev.salonInfo,
-            defaultCostingStaffId: nextDefaultStaff,
-          },
-          services: updatedServices,
-        };
-      });
-    }
+  const handleDeleteStaff = useCallback((staffId, staffName = '') => {
+    setDeleteConfirmation({
+      isOpen: true,
+      type: 'staff',
+      id: staffId,
+      name: staffName || 'Selected Stylist',
+    });
   }, []);
 
   // --- Handlers for Products ---
@@ -383,18 +411,61 @@ export default function App() {
     });
   }, []);
 
-  const handleDeleteProduct = useCallback((productId) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+  const handleDeleteProduct = useCallback((productId, productName = '') => {
+    setDeleteConfirmation({
+      isOpen: true,
+      type: 'product',
+      id: productId,
+      name: productName || 'Selected Product',
+    });
+  }, []);
+
+  // --- Unified Delete Action Confirmer (Non-blocking, never suppressed by browser) ---
+  const handleConfirmDelete = useCallback(() => {
+    const { type, id } = deleteConfirmation;
+    if (!type || !id) return;
+
+    if (type === 'expense') {
       setSalonData((prev) => ({
         ...prev,
-        products: prev.products.filter((p) => p.id !== productId),
+        expenses: prev.expenses.filter((e) => e.id !== id),
+      }));
+    } else if (type === 'service') {
+      setSalonData((prev) => ({
+        ...prev,
+        services: prev.services.filter((s) => s.id !== id),
+      }));
+    } else if (type === 'staff') {
+      setSalonData((prev) => {
+        const remainingStaff = prev.staff.filter((s) => s.id !== id);
+        const nextDefaultStaff =
+          prev.salonInfo?.defaultCostingStaffId === id ? 'blended' : prev.salonInfo?.defaultCostingStaffId;
+        const updatedServices = prev.services.map((srv) =>
+          srv.preferredStaffId === id ? { ...srv, preferredStaffId: 'blended' } : srv
+        );
+        return {
+          ...prev,
+          staff: remainingStaff,
+          salonInfo: {
+            ...prev.salonInfo,
+            defaultCostingStaffId: nextDefaultStaff,
+          },
+          services: updatedServices,
+        };
+      });
+    } else if (type === 'product') {
+      setSalonData((prev) => ({
+        ...prev,
+        products: prev.products.filter((p) => p.id !== id),
         services: prev.services.map((srv) => ({
           ...srv,
-          materials: (srv.materials || []).filter((m) => m.productId !== productId),
+          materials: (srv.materials || []).filter((m) => m.productId !== id),
         })),
       }));
     }
-  }, []);
+
+    setDeleteConfirmation({ isOpen: false, type: null, id: null, name: '' });
+  }, [deleteConfirmation]);
 
   // --- Global Settings & Backup Handlers ---
   const handleSaveSettings = useCallback((updatedConfig) => {
@@ -476,12 +547,61 @@ export default function App() {
     setSyncStatus('syncing');
     try {
       const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+      if (ok) {
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
+      }
       setSyncStatus(ok ? 'synced' : 'error');
     } catch (err) {
       console.error('Manual force sync error:', err);
       setSyncStatus('error');
     }
   }, [currentUser, salonData, userMode]);
+
+  const handleCloudBackupNow = useCallback(async () => {
+    if (!currentUser?.id || !isSupabaseConfigured) return false;
+    setSyncStatus('syncing');
+    try {
+      const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+      if (ok) {
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
+        setSyncStatus('synced');
+        return true;
+      }
+      setSyncStatus('error');
+      return false;
+    } catch (err) {
+      console.error('Manual cloud backup error:', err);
+      setSyncStatus('error');
+      return false;
+    }
+  }, [currentUser?.id, salonData, userMode]);
+
+  const handleCloudRestoreNow = useCallback(async () => {
+    if (!currentUser?.id || !isSupabaseConfigured) return false;
+    setSyncStatus('syncing');
+    try {
+      const cloudRecord = await loadCloudSalonData(currentUser.id);
+      if (cloudRecord && cloudRecord.salonData) {
+        isSyncingFromCloudRef.current = true;
+        setSalonData(cloudRecord.salonData);
+        if (cloudRecord.userMode) {
+          setUserMode(cloudRecord.userMode);
+        }
+        lastSyncedCloudStrRef.current = JSON.stringify({
+          salonData: cloudRecord.salonData,
+          userMode: cloudRecord.userMode || 'simple',
+        });
+        setSyncStatus('synced');
+        return true;
+      }
+      setSyncStatus('synced');
+      return false;
+    } catch (err) {
+      console.error('Manual cloud restore error:', err);
+      setSyncStatus('error');
+      return false;
+    }
+  }, [currentUser?.id]);
 
   const handleSignOut = useCallback(async () => {
     if (!supabase) return;
@@ -501,7 +621,7 @@ export default function App() {
       <Navbar
         salonData={salonData}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenBackup={() => setIsBackupOpen(true)}
         onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
@@ -519,7 +639,7 @@ export default function App() {
       {/* Main Tab Navigation */}
       <TabNavigation
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         lossCount={analytics.lossCount}
         userMode={userMode}
       />
@@ -557,7 +677,7 @@ export default function App() {
               onDeleteService={handleDeleteService}
               onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
               onSaveAsService={handleSaveService}
-              onNavigateToTab={(tabId) => setActiveTab(tabId)}
+              onNavigateToTab={(tabId) => handleTabChange(tabId)}
             />
           ) : (
             <OverviewTab
@@ -752,6 +872,14 @@ export default function App() {
           salonData={salonData}
           onRestoreData={handleRestoreData}
           onResetDefaults={handleResetDefaults}
+          currentUser={currentUser}
+          syncStatus={syncStatus}
+          onCloudBackupNow={handleCloudBackupNow}
+          onCloudRestoreNow={handleCloudRestoreNow}
+          onOpenAuth={() => {
+            setIsBackupOpen(false);
+            setIsAuthOpen(true);
+          }}
         />
       )}
 
@@ -773,6 +901,34 @@ export default function App() {
           onSignOut={handleSignOut}
         />
       )}
+
+      {/* In-App Accessible & Browser-Safe Delete Confirmation Modal */}
+      <ConfirmDeleteModal
+        isOpen={deleteConfirmation.isOpen}
+        onClose={() => setDeleteConfirmation({ isOpen: false, type: null, id: null, name: '' })}
+        onConfirm={handleConfirmDelete}
+        title={
+          deleteConfirmation.type === 'expense'
+            ? 'Remove Overhead Expense'
+            : deleteConfirmation.type === 'staff'
+            ? 'Remove Team Stylist'
+            : deleteConfirmation.type === 'product'
+            ? 'Delete Product / Material'
+            : 'Delete Salon Service'
+        }
+        itemType={deleteConfirmation.type}
+        itemName={deleteConfirmation.name}
+        message={
+          deleteConfirmation.type === 'expense'
+            ? 'Are you sure you want to remove this overhead expense from your monthly salon budget?'
+            : deleteConfirmation.type === 'staff'
+            ? 'Are you sure you want to remove this stylist? Services mapped to them will default to team blended labor rate.'
+            : deleteConfirmation.type === 'product'
+            ? 'Are you sure you want to delete this product? It will be removed from all service material recipes.'
+            : 'Are you sure you want to remove this service from your salon menu?'
+        }
+        confirmText="Yes, Delete"
+      />
     </div>
   );
 }

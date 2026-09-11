@@ -66,7 +66,8 @@ export async function loadCloudSalonData(userId) {
 }
 
 /**
- * Upserts salon data to Supabase for the current authenticated user.
+ * Upserts complete salon data to Supabase for the current authenticated user.
+ * Explicitly serializes 100% of settings, capacity, expenses, staff, products, and services.
  */
 export async function saveCloudSalonData(userId, salonData, userMode = 'simple') {
   if (!isSupabaseConfigured || !supabase || !userId) {
@@ -74,9 +75,18 @@ export async function saveCloudSalonData(userId, salonData, userMode = 'simple')
   }
 
   try {
+    // Explicit full-fidelity payload ensuring no nested configuration is ever dropped
     const payload = {
       user_id: userId,
-      salon_data: salonData,
+      salon_data: {
+        ...salonData,
+        salonInfo: salonData.salonInfo || {},
+        capacity: salonData.capacity || {},
+        expenses: Array.isArray(salonData.expenses) ? salonData.expenses : [],
+        staff: Array.isArray(salonData.staff) ? salonData.staff : [],
+        products: Array.isArray(salonData.products) ? salonData.products : [],
+        services: Array.isArray(salonData.services) ? salonData.services : [],
+      },
       user_mode: userMode,
       updated_at: new Date().toISOString(),
     };

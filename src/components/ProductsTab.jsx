@@ -181,8 +181,8 @@ export default function ProductsTab({
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => onDeleteProduct(product.id)}
-                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[34px] min-w-[34px] flex items-center justify-center"
+                          onClick={() => onDeleteProduct(product.id, product.name)}
+                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[34px] min-w-[34px] flex items-center justify-center cursor-pointer"
                           title="Delete product"
                           aria-label={`Delete ${product.name}`}
                         >

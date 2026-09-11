@@ -109,6 +109,18 @@ input[type="range"]::-webkit-slider-thumb:active {
   animation: shimmer 2.5s infinite;
 }
 
+/* Low-spec PC & laptop rendering optimization: skip off-screen layout & paint */
+.optimize-card-render {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 240px;
+  contain: layout style paint;
+}
+
+.optimize-row-render {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 52px;
+}
+
 /* Print styles for customer menu card & internal cost audit */
 @media print {
   @page {

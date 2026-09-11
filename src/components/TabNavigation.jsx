@@ -118,25 +118,34 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   ];
 
   const tabs = isSimple ? simpleTabs : proTabs;
+  const scrollRafRef = useRef(null);
 
-  // Check scroll positions & progress
+  // Check scroll positions & progress throttled with requestAnimationFrame
   const updateScrollStatus = useCallback(() => {
-    const el = navRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    const hasOverflow = maxScroll > 8;
-    setIsOverflowing(hasOverflow);
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const el = navRef.current;
+      if (!el) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      const hasOverflow = maxScroll > 8;
 
-    if (hasOverflow) {
-      setCanScrollLeft(el.scrollLeft > 5);
-      setCanScrollRight(el.scrollLeft < maxScroll - 5);
-      const progress = Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100));
-      setScrollProgress(progress);
-    } else {
-      setCanScrollLeft(false);
-      setCanScrollRight(false);
-      setScrollProgress(0);
-    }
+      setIsOverflowing((prev) => (prev !== hasOverflow ? hasOverflow : prev));
+
+      if (hasOverflow) {
+        const canLeft = el.scrollLeft > 5;
+        const canRight = el.scrollLeft < maxScroll - 5;
+        const progress = Math.round(Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100)));
+
+        setCanScrollLeft((prev) => (prev !== canLeft ? canLeft : prev));
+        setCanScrollRight((prev) => (prev !== canRight ? canRight : prev));
+        setScrollProgress((prev) => (Math.abs(prev - progress) >= 2 ? progress : prev));
+      } else {
+        setCanScrollLeft(false);
+        setCanScrollRight(false);
+        setScrollProgress(0);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -145,26 +154,25 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
 
     updateScrollStatus();
     el.addEventListener('scroll', updateScrollStatus, { passive: true });
-    window.addEventListener('resize', updateScrollStatus);
+    window.addEventListener('resize', updateScrollStatus, { passive: true });
 
-    // Mouse wheel horizontal translation for desktop users
+    // Smooth horizontal translation for mouse wheel users with passive listener
     const handleWheel = (e) => {
-      if (e.deltaY !== 0 && el.scrollWidth > el.clientWidth) {
-        // If user is scrolling vertically over horizontal tabs, scroll horizontally
-        e.preventDefault();
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
         el.scrollLeft += e.deltaY;
       }
     };
-    el.addEventListener('wheel', handleWheel, { passive: false });
+    el.addEventListener('wheel', handleWheel, { passive: true });
 
     return () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
       el.removeEventListener('scroll', updateScrollStatus);
       el.removeEventListener('wheel', handleWheel);
       window.removeEventListener('resize', updateScrollStatus);
     };
   }, [updateScrollStatus, tabs]);
 
-  // Center active tab whenever activeTab changes
+  // Center active tab ONLY when activeTab changes and is outside visible boundary
   useEffect(() => {
     if (!navRef.current) return;
     const container = navRef.current;
@@ -173,10 +181,19 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
       const targetLeft = activeEl.offsetLeft;
       const targetWidth = activeEl.offsetWidth;
       const containerWidth = container.offsetWidth;
-      container.scrollTo({
-        left: targetLeft - containerWidth / 2 + targetWidth / 2,
-        behavior: 'smooth',
-      });
+      const scrollLeft = container.scrollLeft;
+
+      // Only scroll if active tab is obscured or outside comfortable reading zone
+      const isPartiallyHidden =
+        targetLeft < scrollLeft + 30 ||
+        targetLeft + targetWidth > scrollLeft + containerWidth - 30;
+
+      if (isPartiallyHidden) {
+        container.scrollTo({
+          left: Math.max(0, targetLeft - containerWidth / 2 + targetWidth / 2),
+          behavior: 'smooth',
+        });
+      }
     }
   }, [activeTab]);
 
@@ -194,19 +211,8 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
     el.scrollLeft = (newProgress / 100) * maxScroll;
   };
 
-  const handleTabClick = (tabId, e) => {
+  const handleTabClick = (tabId) => {
     setActiveTab(tabId);
-    if (e?.currentTarget && navRef.current) {
-      const container = navRef.current;
-      const target = e.currentTarget;
-      const targetLeft = target.offsetLeft;
-      const targetWidth = target.offsetWidth;
-      const containerWidth = container.offsetWidth;
-      container.scrollTo({
-        left: targetLeft - containerWidth / 2 + targetWidth / 2,
-        behavior: 'smooth',
-      });
-    }
   };
 
   return (

@@ -125,8 +125,8 @@ export default function StaffTab({
                   </button>
                   {staff.length > 1 && (
                     <button
-                      onClick={() => onDeleteStaff(member.id)}
-                      className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[36px] min-w-[36px] flex items-center justify-center"
+                      onClick={() => onDeleteStaff(member.id, member.name)}
+                      className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
                       title="Delete stylist"
                       aria-label={`Delete ${member.name}`}
                     >

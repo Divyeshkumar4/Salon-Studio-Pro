@@ -26,6 +26,317 @@ import {
 import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 
+const ServiceCard = React.memo(function ServiceCard({
+  service,
+  curr,
+  onUpdateServicePrice,
+  onSelectServiceDetail,
+  onEditService,
+  onDeleteService,
+}) {
+  const { eco } = service;
+  const isLoss = eco.healthStatus === 'loss';
+  const isLow = eco.healthStatus === 'low-margin';
+
+  return (
+    <div
+      className={`rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xl relative group optimize-card-render ${
+        isLoss
+          ? 'bg-gradient-to-b from-rose-950/30 to-slate-900 border-rose-600/40 hover:border-rose-500/70 shadow-rose-950/20'
+          : isLow
+          ? 'bg-slate-900 border-amber-500/30 hover:border-amber-400/60 shadow-amber-950/10'
+          : 'bg-slate-900 border-slate-800 hover:border-slate-700/90 hover:shadow-black/40'
+      }`}
+    >
+      {/* Top Card Header */}
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
+              {service.category}
+            </span>
+            <h3 className="font-bold text-base text-white mt-2 group-hover:text-rose-400 transition truncate" title={service.name}>
+              {service.name}
+            </h3>
+          </div>
+
+          {/* Health Status Pill */}
+          <div className="shrink-0">
+            {isLoss ? (
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 shadow-sm">
+                <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
+                <span>Loss</span>
+              </span>
+            ) : isLow ? (
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+                <span>Thin</span>
+              </span>
+            ) : (
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Healthy</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Time & Stylist info */}
+        <div className="flex items-center gap-3 text-xs text-slate-400 mt-2">
+          <span className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
+            {service.durationMinutes} mins
+          </span>
+          <span>•</span>
+          <span className="truncate">Stylist: {eco.assignedStaffName}</span>
+        </div>
+
+        {/* Plain English Cost Breakdown */}
+        <div className="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800/80 my-3.5 space-y-2 text-xs shadow-inner">
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <FlaskConical className="w-3.5 h-3.5 text-rose-400" />
+              Creams & Products:
+            </span>
+            <span className="font-mono font-medium text-slate-200">{curr}{eco.productCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-amber-400" />
+              Stylist Wage:
+            </span>
+            <span className="font-mono font-medium text-slate-200">{curr}{eco.laborCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-sky-400" />
+              Rent & AC Share:
+            </span>
+            <span className="font-mono font-medium text-slate-200">{curr}{eco.overheadCost.toFixed(0)}</span>
+          </div>
+          <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
+            <span>Total Salon Cost:</span>
+            <span className="font-mono text-white text-sm">{curr}{eco.baseCost.toFixed(0)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Pricing Action Area */}
+      <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] text-slate-400 font-medium block">Current Price:</span>
+            <div className="mt-1">
+              <InlinePriceInput
+                value={service.currentMenuPrice}
+                onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+                currency={curr}
+                ariaLabel={`Menu price for ${service.name}`}
+              />
+            </div>
+          </div>
+
+          <div className="text-right">
+            <span className="text-[11px] text-amber-400 font-bold block">
+              Suggested Offer:
+            </span>
+            <div className="text-xl font-black text-amber-400 font-mono mt-0.5">
+              {curr}{eco.recommendedPrice}/-
+            </div>
+          </div>
+        </div>
+
+        {/* Net Profit Human Explainer */}
+        <div
+          className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
+            isLoss
+              ? 'bg-rose-950/50 text-rose-300 border border-rose-800/60'
+              : isLow
+              ? 'bg-amber-950/30 text-amber-300 border border-amber-800/40'
+              : 'bg-slate-950/80 text-slate-300 border border-slate-800/80'
+          }`}
+        >
+          <span>{isLoss ? 'Loss per client:' : 'Net profit kept:'}</span>
+          <strong
+            className={`font-mono text-sm ${
+              isLoss ? 'text-rose-400 font-black' : isLow ? 'text-amber-400 font-black' : 'text-emerald-400 font-black'
+            }`}
+          >
+            {isLoss
+              ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
+              : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
+          </strong>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex items-center gap-2 pt-1">
+          {service.currentMenuPrice !== eco.recommendedPrice && (
+            <button
+              onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
+              className="flex-1 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Use {curr}{eco.recommendedPrice}</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => onSelectServiceDetail(service)}
+            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
+            title="Inspect chemicals and recipe"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => onEditService(service)}
+            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
+            title="Edit service details"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => onDeleteService(service.id, service.name)}
+            className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
+            title="Delete service"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+const ServiceTableRow = React.memo(function ServiceTableRow({
+  service,
+  curr,
+  onUpdateServicePrice,
+  onSelectServiceDetail,
+  onEditService,
+  onDeleteService,
+}) {
+  const { eco } = service;
+  const isLoss = eco.healthStatus === 'loss';
+  const isLow = eco.healthStatus === 'low-margin';
+
+  return (
+    <tr
+      className={`hover:bg-slate-800/40 transition-colors group optimize-row-render ${
+        isLoss ? 'bg-rose-950/15' : ''
+      }`}
+    >
+      <td className="py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
+        <button
+          onClick={() => onSelectServiceDetail(service)}
+          className="font-bold text-slate-100 hover:text-rose-400 transition text-left flex flex-col"
+        >
+          <span className="text-xs sm:text-sm">{service.name}</span>
+          <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5">
+            {service.category} • {eco.assignedStaffName}
+          </span>
+        </button>
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300">
+        {service.durationMinutes} mins
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+        {curr}{eco.productCost.toFixed(1)}
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+        {curr}{eco.laborCost.toFixed(1)}
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+        {curr}{eco.overheadCost.toFixed(1)}
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap font-bold text-white font-mono">
+        {curr}{eco.baseCost.toFixed(1)}
+      </td>
+
+      <td className="py-3.5 px-3 text-center whitespace-nowrap">
+        <InlinePriceInput
+          value={service.currentMenuPrice}
+          onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
+          currency={curr}
+          className="px-2 py-1"
+          inputClassName="w-16 text-xs sm:text-sm"
+          ariaLabel={`Menu price for ${service.name}`}
+        />
+      </td>
+
+      <td className="py-3.5 px-3 text-center whitespace-nowrap">
+        <div className="font-black text-amber-400 font-mono text-xs sm:text-base">
+          {curr}{eco.recommendedPrice}
+        </div>
+      </td>
+
+      <td className="py-3.5 px-3 whitespace-nowrap">
+        {isLoss ? (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
+            <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
+            <span>Loss (-{curr}{Math.abs(eco.currentNetProfit).toFixed(0)})</span>
+          </span>
+        ) : isLow ? (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span>Thin (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Profit (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
+          </span>
+        )}
+      </td>
+
+      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1.5">
+          {service.currentMenuPrice !== eco.recommendedPrice && (
+            <button
+              onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
+              title="Update to recommended price"
+              className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition text-xs font-bold flex items-center gap-1 min-h-[34px] shadow-sm"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline text-[11px]">Apply</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => onSelectServiceDetail(service)}
+            title="Inspect complete chemical & labor recipe"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => onEditService(service)}
+            title="Edit Service Details"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => onDeleteService(service.id, service.name)}
+            title="Delete Service"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+});
+
 export default function ServicesTab({
   salonData,
   onUpdateServicePrice,
@@ -105,6 +416,17 @@ export default function ServicesTab({
   const lowMarginCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin').length;
   const healthyCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy').length;
 
+  const INITIAL_BATCH = 24;
+  const [displayLimit, setDisplayLimit] = useState(INITIAL_BATCH);
+
+  useEffect(() => {
+    setDisplayLimit(INITIAL_BATCH);
+  }, [searchTerm, selectedCategory, healthFilter, sortBy]);
+
+  const visibleServices = useMemo(() => {
+    return filteredServices.slice(0, displayLimit);
+  }, [filteredServices, displayLimit]);
+
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Controls */}
@@ -128,66 +450,31 @@ export default function ServicesTab({
           <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner">
             <button
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
                 viewMode === 'cards'
-                  ? 'bg-rose-500 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-rose-600 text-white shadow-md'
                   : 'text-slate-400 hover:text-white'
               }`}
-              title="Friendly visual cards view"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span>Cards</span>
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
                 viewMode === 'table'
-                  ? 'bg-rose-500 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-rose-600 text-white shadow-md'
                   : 'text-slate-400 hover:text-white'
               }`}
-              title="Dense spreadsheet table view"
             >
               <TableIcon className="w-3.5 h-3.5" />
               <span>Table</span>
             </button>
           </div>
 
-          {lossCount > 0 && lowMarginCount > 0 && onApplyAllBelowTargetPrices && (
-            <button
-              onClick={onApplyAllBelowTargetPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-purple-500 via-rose-500 to-amber-500 hover:from-purple-400 hover:to-amber-400 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-purple-950/40 min-h-[38px] active:scale-95 cursor-pointer"
-              title="Elevate both loss-making and low-margin services to target profit margin"
-            >
-              <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
-              <span>Fix All {lossCount + lowMarginCount} Below Target</span>
-            </button>
-          )}
-
-          {lossCount > 0 && (
-            <button
-              onClick={onApplyAllRecommendedPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-rose-500 to-rose-400 hover:from-rose-400 hover:to-rose-300 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95 cursor-pointer"
-              title="Automatically update prices so no service runs at a loss"
-            >
-              <Sparkles className="w-4 h-4 text-white shrink-0" />
-              <span>Fix {lossCount} Loss {lossCount === 1 ? 'Item' : 'Items'}</span>
-            </button>
-          )}
-
-          {lowMarginCount > 0 && (
-            <button
-              onClick={onApplyThinRecommendedPrices}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 min-h-[38px] active:scale-95 cursor-pointer"
-              title="Boost thin margin services up to target profit margin"
-            >
-              <Sparkles className="w-4 h-4 text-slate-950 shrink-0" />
-              <span>Fix {lowMarginCount} Thin {lowMarginCount === 1 ? 'Item' : 'Items'}</span>
-            </button>
-          )}
-
           <button
             onClick={onAddNewService}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 min-h-[38px] active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 shrink-0 min-h-[40px] active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
@@ -195,8 +482,59 @@ export default function ServicesTab({
         </div>
       </div>
 
-      {/* Filter Toolbar */}
-      <div className="space-y-3">
+      {/* Portfolio Fixer Bar */}
+      {(lossCount > 0 || lowMarginCount > 0) && (
+        <div className="bg-gradient-to-r from-rose-950/60 via-amber-950/40 to-slate-900 border border-rose-500/40 p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-black text-white text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                <span>Profit Safeguard Recommendations</span>
+                {lossCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    {lossCount} Below Cost
+                  </span>
+                )}
+                {lowMarginCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    {lowMarginCount} Thin Margins
+                  </span>
+                )}
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 max-w-2xl">
+                Automatically raise underpriced services to their mathematically verified break-even prices while preserving your already-healthy menu prices.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            {lossCount > 0 && (
+              <button
+                onClick={onApplyAllRecommendedPrices}
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-rose-950/40 flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
+              >
+                <Check className="w-4 h-4" />
+                <span>Fix {lossCount} Loss Services</span>
+              </button>
+            )}
+
+            {lowMarginCount > 0 && (
+              <button
+                onClick={onApplyThinRecommendedPrices}
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-amber-950/40 flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
+              >
+                <Check className="w-4 h-4" />
+                <span>Optimize {lowMarginCount} Thin Services</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Search & Filter Bar */}
+      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 p-4 rounded-2xl shadow-xl shadow-black/20 space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
@@ -304,199 +642,62 @@ export default function ServicesTab({
 
       {/* ================= VIEW 1: FRIENDLY VISUAL CARDS VIEW (DEFAULT) ================= */}
       {viewMode === 'cards' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {filteredServices.length === 0 ? (
-            <div className="col-span-full text-center py-16 text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
-              <p className="font-semibold text-sm">No services found matching your search.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedCategory('all');
-                  setHealthFilter('all');
-                }}
-                className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
-              >
-                Reset all filters
-              </button>
-            </div>
-          ) : (
-            filteredServices.map((service) => {
-              const { eco } = service;
-              const isLoss = eco.healthStatus === 'loss';
-              const isLow = eco.healthStatus === 'low-margin';
-
-              return (
-                <div
-                  key={service.id}
-                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xl relative group backdrop-blur-xl ${
-                    isLoss
-                      ? 'bg-gradient-to-b from-rose-950/25 to-slate-900/90 border-rose-600/40 hover:border-rose-500/70 shadow-rose-950/20'
-                      : isLow
-                      ? 'bg-slate-900/90 border-amber-500/30 hover:border-amber-400/60 shadow-amber-950/10'
-                      : 'bg-slate-900/85 border-slate-800/80 hover:border-slate-700/90 hover:shadow-black/40'
-                  }`}
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {filteredServices.length === 0 ? (
+              <div className="col-span-full text-center py-16 text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
+                <p className="font-semibold text-sm">No services found matching your search.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setSelectedCategory('all');
+                    setHealthFilter('all');
+                  }}
+                  className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
                 >
-                  {/* Top Card Header */}
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
-                          {service.category}
-                        </span>
-                        <h3 className="font-bold text-base text-white mt-2 group-hover:text-rose-400 transition truncate" title={service.name}>
-                          {service.name}
-                        </h3>
-                      </div>
+                  Reset all filters
+                </button>
+              </div>
+            ) : (
+              visibleServices.map((service) => (
+                <ServiceCard
+                  key={service.id}
+                  service={service}
+                  curr={curr}
+                  onUpdateServicePrice={onUpdateServicePrice}
+                  onSelectServiceDetail={onSelectServiceDetail}
+                  onEditService={onEditService}
+                  onDeleteService={onDeleteService}
+                />
+              ))
+            )}
+          </div>
 
-                      {/* Health Status Pill */}
-                      <div className="shrink-0">
-                        {isLoss ? (
-                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 shadow-sm">
-                            <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-                            <span>Loss</span>
-                          </span>
-                        ) : isLow ? (
-                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                            <span>Thin</span>
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Healthy</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Time & Stylist info */}
-                    <div className="flex items-center gap-3 text-xs text-slate-400 mt-2">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-500" />
-                        {service.durationMinutes} mins
-                      </span>
-                      <span>•</span>
-                      <span className="truncate">Stylist: {eco.assignedStaffName}</span>
-                    </div>
-
-                    {/* Plain English Cost Breakdown */}
-                    <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80 my-3.5 space-y-2 text-xs shadow-inner">
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1.5">
-                          <FlaskConical className="w-3.5 h-3.5 text-rose-400" />
-                          Creams & Products:
-                        </span>
-                        <span className="font-mono font-medium text-slate-200">{curr}{eco.productCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-amber-400" />
-                          Stylist Wage:
-                        </span>
-                        <span className="font-mono font-medium text-slate-200">{curr}{eco.laborCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between text-slate-400">
-                        <span className="flex items-center gap-1.5">
-                          <Building2 className="w-3.5 h-3.5 text-sky-400" />
-                          Rent & AC Share:
-                        </span>
-                        <span className="font-mono font-medium text-slate-200">{curr}{eco.overheadCost.toFixed(0)}</span>
-                      </div>
-                      <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
-                        <span>Total Salon Cost:</span>
-                        <span className="font-mono text-white text-sm">{curr}{eco.baseCost.toFixed(0)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Pricing Action Area */}
-                  <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] text-slate-400 font-medium block">Current Price:</span>
-                        <div className="mt-1">
-                          <InlinePriceInput
-                            value={service.currentMenuPrice}
-                            onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
-                            currency={curr}
-                            ariaLabel={`Menu price for ${service.name}`}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <span className="text-[11px] text-amber-400 font-bold block">
-                          Suggested Offer:
-                        </span>
-                        <div className="text-xl font-black text-amber-400 font-mono mt-0.5">
-                          {curr}{eco.recommendedPrice}/-
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Net Profit Human Explainer */}
-                    <div
-                      className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
-                        isLoss
-                          ? 'bg-rose-950/50 text-rose-300 border border-rose-800/60'
-                          : isLow
-                          ? 'bg-amber-950/30 text-amber-300 border border-amber-800/40'
-                          : 'bg-slate-950/80 text-slate-300 border border-slate-800/80'
-                      }`}
-                    >
-                      <span>{isLoss ? 'Loss per client:' : 'Net profit kept:'}</span>
-                      <strong
-                        className={`font-mono text-sm ${
-                          isLoss ? 'text-rose-400 font-black' : isLow ? 'text-amber-400 font-black' : 'text-emerald-400 font-black'
-                        }`}
-                      >
-                        {isLoss
-                          ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
-                          : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
-                      </strong>
-                    </div>
-
-                    {/* Buttons */}
-                    <div className="flex items-center gap-2 pt-1">
-                      {service.currentMenuPrice !== eco.recommendedPrice && (
-                        <button
-                          onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-                          className="flex-1 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Use {curr}{eco.recommendedPrice}</span>
-                        </button>
-                      )}
-
-                      <button
-                        onClick={() => onSelectServiceDetail(service)}
-                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
-                        title="Inspect chemicals and recipe"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={() => onEditService(service)}
-                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
-                        title="Edit service details"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={() => onDeleteService(service.id, service.name)}
-                        className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
-                        title="Delete service"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+          {/* Progressive Load / Pagination Controls for High Performance */}
+          {filteredServices.length > displayLimit && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400 shadow-lg">
+              <span>
+                Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
+                <strong className="text-white">{filteredServices.length}</strong> services (optimized for smooth performance)
+              </span>
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={() => setDisplayLimit((prev) => prev + 24)}
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 font-bold transition min-h-[38px] active:scale-95"
+                >
+                  Load Next 24 Services
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDisplayLimit(filteredServices.length)}
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition min-h-[38px] active:scale-95"
+                >
+                  Show All ({filteredServices.length})
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -540,133 +741,50 @@ export default function ServicesTab({
                       </button>
                     </td>
                   </tr>
-                ) : filteredServices.map((service) => {
-                    const { eco } = service;
-                    const isLoss = eco.healthStatus === 'loss';
-                    const isLow = eco.healthStatus === 'low-margin';
-
-                    return (
-                      <tr
-                        key={service.id}
-                        className={`hover:bg-slate-800/40 transition-colors group ${
-                          isLoss ? 'bg-rose-950/15' : ''
-                        }`}
-                      >
-                      <td className="py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
-                        <button
-                          onClick={() => onSelectServiceDetail(service)}
-                          className="font-bold text-slate-100 hover:text-rose-400 transition text-left flex flex-col"
-                        >
-                          <span className="text-xs sm:text-sm">{service.name}</span>
-                          <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5">
-                            {service.category} • {eco.assignedStaffName}
-                          </span>
-                        </button>
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300">
-                        {service.durationMinutes} mins
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
-                        {curr}{eco.productCost.toFixed(1)}
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
-                        {curr}{eco.laborCost.toFixed(1)}
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
-                        {curr}{eco.overheadCost.toFixed(1)}
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap font-bold text-white font-mono">
-                        {curr}{eco.baseCost.toFixed(1)}
-                      </td>
-
-                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        <InlinePriceInput
-                          value={service.currentMenuPrice}
-                          onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
-                          currency={curr}
-                          className="px-2 py-1"
-                          inputClassName="w-16 text-xs sm:text-sm"
-                          ariaLabel={`Menu price for ${service.name}`}
-                        />
-                      </td>
-
-                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                        <div className="font-black text-amber-400 font-mono text-xs sm:text-base">
-                          {curr}{eco.recommendedPrice}
-                        </div>
-                      </td>
-
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        {isLoss ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
-                            <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-                            <span>Loss (-{curr}{Math.abs(eco.currentNetProfit).toFixed(0)})</span>
-                          </span>
-                        ) : isLow ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                            <span>Thin (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Profit (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {service.currentMenuPrice !== eco.recommendedPrice && (
-                            <button
-                              onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-                              title="Update to recommended price"
-                              className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition text-xs font-bold flex items-center gap-1 min-h-[34px] shadow-sm"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              <span className="hidden xl:inline text-[11px]">Apply</span>
-                            </button>
-                          )}
-
-                          <button
-                            onClick={() => onSelectServiceDetail(service)}
-                            title="Inspect complete chemical & labor recipe"
-                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </button>
-
-                          <button
-                            onClick={() => onEditService(service)}
-                            title="Edit Service Details"
-                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-
-                          <button
-                            onClick={() => onDeleteService(service.id, service.name)}
-                            title="Delete Service"
-                            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                ) : (
+                  visibleServices.map((service) => (
+                    <ServiceTableRow
+                      key={service.id}
+                      service={service}
+                      curr={curr}
+                      onUpdateServicePrice={onUpdateServicePrice}
+                      onSelectServiceDetail={onSelectServiceDetail}
+                      onEditService={onEditService}
+                      onDeleteService={onDeleteService}
+                    />
+                  ))
+                )}
               </tbody>
             </table>
           </div>
+
+          {/* Progressive Load / Pagination Controls for Table View */}
+          {filteredServices.length > displayLimit && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-slate-950/80 border-t border-slate-800 text-xs text-slate-400">
+              <span>
+                Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
+                <strong className="text-white">{filteredServices.length}</strong> services
+              </span>
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={() => setDisplayLimit((prev) => prev + 24)}
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 font-bold transition min-h-[38px] active:scale-95"
+                >
+                  Load Next 24 Rows
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDisplayLimit(filteredServices.length)}
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition min-h-[38px] active:scale-95"
+                >
+                  Show All ({filteredServices.length})
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
-

@@ -99,72 +99,74 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
   return (
     <div className="space-y-6">
       {/* Sub-tools Navigation Header */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 shadow-xl shadow-black/20">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <h2 className="text-xl font-black text-white tracking-tight">
-                Salon Business Specialist & Strategic Tools
-              </h2>
+      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/20 space-y-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-              Advanced strategic financial tools used by high-profit salon owners to preserve margins and grow client spend.
-            </p>
+            <h2 className="text-xl font-black text-white tracking-tight">
+              Salon Business Specialist & Strategic Tools
+            </h2>
           </div>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+            Advanced strategic financial tools used by high-profit salon owners to preserve margins and grow client spend.
+          </p>
+        </div>
 
-          {/* Subtool Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto touch-scroll scrollbar-none w-full lg:w-auto pb-1 lg:pb-0">
-            <button
-              onClick={() => setActiveSubTool('discount')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] border ${
-                activeSubTool === 'discount'
-                  ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40'
-                  : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
-              }`}
-            >
-              <Percent className="w-3.5 h-3.5" />
-              <span>Discount Margin Protector</span>
-            </button>
+        {/* Subtool Grid Tabs - Always 100% visible on all desktop, tablet, and mobile screens */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 pt-2 border-t border-slate-800/80">
+          <button
+            type="button"
+            onClick={() => setActiveSubTool('discount')}
+            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+              activeSubTool === 'discount'
+                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40'
+                : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
+            }`}
+          >
+            <Percent className="w-4 h-4 text-rose-400 shrink-0" />
+            <span className="truncate">Discount Protector</span>
+          </button>
 
-            <button
-              onClick={() => setActiveSubTool('length')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] border ${
-                activeSubTool === 'length'
-                  ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-950/40'
-                  : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
-              }`}
-            >
-              <Scissors className="w-3.5 h-3.5" />
-              <span>Hair Length Matrix (*)</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveSubTool('length')}
+            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+              activeSubTool === 'length'
+                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-950/40'
+                : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
+            }`}
+          >
+            <Scissors className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="truncate">Hair Length Matrix</span>
+          </button>
 
-            <button
-              onClick={() => setActiveSubTool('combo')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] border ${
-                activeSubTool === 'combo'
-                  ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-950/40'
-                  : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
-              }`}
-            >
-              <Package className="w-3.5 h-3.5" />
-              <span>Combo Package Builder</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveSubTool('combo')}
+            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+              activeSubTool === 'combo'
+                ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-950/40'
+                : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
+            }`}
+          >
+            <Package className="w-4 h-4 text-sky-400 shrink-0" />
+            <span className="truncate">Combo Package Builder</span>
+          </button>
 
-            <button
-              onClick={() => setActiveSubTool('target')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] border ${
-                activeSubTool === 'target'
-                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-950/40'
-                  : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
-              }`}
-            >
-              <Target className="w-3.5 h-3.5" />
-              <span>Monthly Target Planner</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveSubTool('target')}
+            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+              activeSubTool === 'target'
+                ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-950/40'
+                : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
+            }`}
+          >
+            <Target className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="truncate">Monthly Target Planner</span>
+          </button>
         </div>
       </div>
 
@@ -280,6 +282,17 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <strong className="text-slate-300">Consultant Recommendation:</strong> Instead of discounting cash by {curr}{Math.round(discountEco.impact.originalPrice - discountEco.impact.discountedPrice)}, offer a <em>Value-Add Perk</em> like "Complimentary Cuticle Sealer Treatment" or "Hair Spa Upgrade". The product cost to you is only ~₹25, but the client perceives ₹300+ in value!
                 </p>
               </div>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setActiveSubTool('length')}
+                  className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer shadow-md"
+                >
+                  <span>Next: Hair Length Matrix</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -386,6 +399,24 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <span className="font-black text-sm font-mono text-emerald-400">
                     +{curr}{lengthAdjustedResult.recommendedNetProfit.toFixed(0)} ({lengthAdjustedResult.recommendedNetMarginPercent.toFixed(0)}%)
                   </span>
+                </div>
+
+                <div className="pt-2 flex justify-between items-center">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTool('discount')}
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-rose-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>← Discount Protector</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTool('combo')}
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Next: Combo Builder</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -526,25 +557,39 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 </div>
               </div>
 
-              {onApplyComboAsService && (
+              <div className="space-y-2 pt-1">
+                {onApplyComboAsService && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onApplyComboAsService({
+                        name: comboName,
+                        category: 'Packages & Combos',
+                        durationMinutes: comboEconomics.totalDuration,
+                        currentMenuPrice: comboEconomics.discountedOfferPrice,
+                        targetMarginPercent: 35,
+                        preferredStaffId: salonData.salonInfo?.defaultCostingStaffId || 'blended',
+                        materials: comboEconomics.consolidatedMaterials || [],
+                        description: `Includes: ${comboEconomics.chosen.map((c) => c.serviceName).join(', ')}`,
+                      });
+                    }}
+                    className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-950/40 active:scale-95 cursor-pointer"
+                  >
+                    Save Package to Salon Menu
+                  </button>
+                )}
+
                 <button
-                  onClick={() => {
-                    onApplyComboAsService({
-                      name: comboName,
-                      category: 'Packages & Combos',
-                      durationMinutes: comboEconomics.totalDuration,
-                      currentMenuPrice: comboEconomics.discountedOfferPrice,
-                      targetMarginPercent: 35,
-                      preferredStaffId: salonData.salonInfo?.defaultCostingStaffId || 'blended',
-                      materials: comboEconomics.consolidatedMaterials || [],
-                      description: `Includes: ${comboEconomics.chosen.map((c) => c.serviceName).join(', ')}`,
-                    });
-                  }}
-                  className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-950/40 active:scale-95"
+                  type="button"
+                  onClick={() => setActiveSubTool('target')}
+                  className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-black text-xs sm:text-sm rounded-xl transition shadow-md shadow-emerald-950/40 flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
+                  title="Move to Monthly Target Planner"
                 >
-                  Save Package to Salon Menu
+                  <Target className="w-4 h-4" />
+                  <span>Go to Monthly Target Planner</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
-              )}
+              </div>
             </div>
           </div>
         </div>
@@ -651,6 +696,16 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
                   💡 <em>Feasibility Check:</em> With {capacity.hairStations} hair styling chairs, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily comfortably achieves your <strong>₹{targetOwnerProfit.toLocaleString('en-IN')} monthly take-home profit</strong>!
                 </p>
+
+                <div className="pt-3 border-t border-slate-800/80 flex justify-start">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTool('combo')}
+                    className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>← Back to Combo Package Builder</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -103,9 +103,13 @@ export default function AuthModal({
     setLoading(true);
 
     try {
+      const siteOrigin = typeof window !== 'undefined' ? window.location.origin : '';
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
+        options: {
+          emailRedirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
+        },
       });
 
       if (error) {
@@ -144,7 +148,10 @@ export default function AuthModal({
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+      const siteOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
+      });
       if (error) throw error;
       setSuccessMsg('Password reset instructions have been sent to your email.');
     } catch (err) {

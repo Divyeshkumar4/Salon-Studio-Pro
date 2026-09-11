@@ -284,8 +284,8 @@ export default function ExpensesTab({
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => onDeleteExpense(expense.id)}
-                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+                          onClick={() => onDeleteExpense(expense.id, expense.name)}
+                          className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50 cursor-pointer"
                           title="Delete expense"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

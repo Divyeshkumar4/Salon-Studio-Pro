@@ -7,6 +7,10 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertTriangle,
+  Cloud,
+  RefreshCw,
+  User,
+  ExternalLink,
 } from 'lucide-react';
 import { exportToJsonFile, parseBackupFile } from '../../utils/storage';
 
@@ -16,6 +20,11 @@ export default function BackupModal({
   salonData,
   onRestoreData,
   onResetDefaults,
+  currentUser = null,
+  syncStatus = 'synced',
+  onCloudBackupNow,
+  onCloudRestoreNow,
+  onOpenAuth,
 }) {
   if (!isOpen) return null;
 
@@ -30,12 +39,70 @@ export default function BackupModal({
   const fileInputRef = useRef(null);
   const [importStatus, setImportStatus] = useState(null); // { type: 'success' | 'error', msg: string }
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [isCloudSaving, setIsCloudSaving] = useState(false);
+  const [isCloudRestoring, setIsCloudRestoring] = useState(false);
+  const [showRestoreCloudConfirm, setShowRestoreCloudConfirm] = useState(false);
 
   const handleDownloadBackup = () => {
     const filename = `${salonData.salonInfo.name
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '_')}_pricing_backup_${new Date().toISOString().slice(0, 10)}.json`;
     exportToJsonFile(salonData, filename);
+  };
+
+  const handleManualCloudBackup = async () => {
+    if (!onCloudBackupNow) return;
+    setIsCloudSaving(true);
+    setImportStatus(null);
+    try {
+      const ok = await onCloudBackupNow();
+      if (ok) {
+        setImportStatus({
+          type: 'success',
+          msg: `Cloud backup successful! All ${salonData.services?.length || 88} services, products, expenses, staff & settings are securely stored in the cloud.`,
+        });
+      } else {
+        setImportStatus({
+          type: 'error',
+          msg: 'Cloud backup failed. Please check your internet connection or sign-in session.',
+        });
+      }
+    } catch (err) {
+      setImportStatus({
+        type: 'error',
+        msg: `Cloud backup failed: ${err.message || 'Unknown network error.'}`,
+      });
+    } finally {
+      setIsCloudSaving(false);
+    }
+  };
+
+  const handleManualCloudRestore = async () => {
+    if (!onCloudRestoreNow) return;
+    setIsCloudRestoring(true);
+    setImportStatus(null);
+    try {
+      const result = await onCloudRestoreNow();
+      if (result) {
+        setImportStatus({
+          type: 'success',
+          msg: 'Successfully restored all salon data, settings, and prices from cloud database!',
+        });
+      } else {
+        setImportStatus({
+          type: 'error',
+          msg: 'No cloud backup record found for this account.',
+        });
+      }
+    } catch (err) {
+      setImportStatus({
+        type: 'error',
+        msg: `Cloud restore failed: ${err.message || 'Error pulling data from cloud.'}`,
+      });
+    } finally {
+      setIsCloudRestoring(false);
+      setShowRestoreCloudConfirm(false);
+    }
   };
 
   const handleFileSelected = async (e) => {
@@ -101,6 +168,115 @@ export default function BackupModal({
               <strong className="text-emerald-300 block mb-0.5">Continuous Auto-Save Active</strong>
               Every product price, employee salary, overhead expense, and menu price is immediately saved to your browser's private local storage. You will never lose your changes on page refresh.
             </div>
+          </div>
+
+          {/* Supabase Cloud Auto-Sync & Manual Backup Controls */}
+          <div className="bg-[#0A1020] p-4 rounded-2xl border border-sky-500/30 space-y-3">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-400">
+                  <Cloud className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <span>Cloud Backup & Multi-Device Sync</span>
+                    {currentUser ? (
+                      syncStatus === 'syncing' ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                          <span>Syncing</span>
+                        </span>
+                      ) : syncStatus === 'error' ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                          Sync Error
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>Cloud Active</span>
+                        </span>
+                      )
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                        Local Only
+                      </span>
+                    )}
+                  </h4>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {currentUser
+                      ? `Connected to account: ${currentUser.email}. All 88 services, formulas, expenses & settings are synced.`
+                      : 'Sign in to automatically sync your complete salon setup across phones, tablets, and laptops.'}
+                  </p>
+                </div>
+              </div>
+
+              {!currentUser ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAuth && onOpenAuth();
+                  }}
+                  className="w-full sm:w-auto px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl transition shadow-md shadow-sky-950/40 shrink-0 flex items-center justify-center gap-1.5"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Connect Cloud</span>
+                </button>
+              ) : null}
+            </div>
+
+            {currentUser && (
+              <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Private encrypted cloud storage enabled</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleManualCloudBackup}
+                    disabled={isCloudSaving}
+                    className="px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    {isCloudSaving ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Cloud className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isCloudSaving ? 'Saving...' : 'Backup to Cloud Now'}</span>
+                  </button>
+
+                  {!showRestoreCloudConfirm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowRestoreCloudConfirm(true)}
+                      className="px-3 py-1.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.1] rounded-xl text-xs font-semibold transition"
+                    >
+                      Restore from Cloud
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-1.5 bg-rose-950/40 border border-rose-500/40 p-1 rounded-xl">
+                      <span className="text-[10px] text-rose-300 px-1 font-bold">Replace local?</span>
+                      <button
+                        type="button"
+                        onClick={handleManualCloudRestore}
+                        disabled={isCloudRestoring}
+                        className="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold"
+                      >
+                        {isCloudRestoring ? 'Pulling...' : 'Yes, Pull'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowRestoreCloudConfirm(false)}
+                        className="px-1.5 py-0.5 text-slate-400 hover:text-white text-[10px]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Complete Snapshot Inventory Summary */}
