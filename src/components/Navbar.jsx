@@ -226,37 +226,23 @@ export default function Navbar({
           {/* --- A. Tablet & Desktop Actions (>= 768px) --- */}
           <div className="hidden md:flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
             
-            {/* 1. Mathematical Health Warning (Only displayed if calculation invariants warn) */}
-            {integrity && !integrity.isHealthy && (
-              <button
-                type="button"
-                onClick={() => alert(`Mathematical Invariant Warning:\n\n${integrity.errors.join('\n')}`)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold animate-pulse cursor-pointer shadow-sm"
-                title="Click to inspect calculation warnings"
-              >
-                <AlertOctagon className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                <span className="hidden xl:inline">Math Warning ({integrity.errors.length})</span>
-                <span className="xl:hidden">Warning</span>
-              </button>
-            )}
-
-            {/* 2. Unified Cloud Sync & Account Status Pill */}
+            {/* 1. Cloud Sync & Account Status Pill (Standalone Box) */}
             {currentUser && syncStatus === 'error' ? (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold cursor-pointer shadow-sm"
+                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold cursor-pointer shadow-sm min-h-[36px]"
                 title="Cloud sync issue. Click to inspect account."
               >
                 <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0" />
                 <span>Sync Error</span>
               </button>
             ) : currentUser ? (
-              /* Signed In User Pill with Audit Popover */
+              /* Signed In User Pill with Account Popover */
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px]"
+                className="group relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95"
                 title={`Signed in as ${currentUser.email}. Click to manage account.`}
               >
                 {syncStatus === 'syncing' ? (
@@ -273,14 +259,7 @@ export default function Navbar({
                   </span>
                 )}
 
-                <span className="text-slate-700 select-none hidden xl:inline">•</span>
-
-                <span className="hidden xl:flex items-center gap-1 text-slate-400 group-hover:text-emerald-300 transition text-[11px]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400/80 shrink-0" />
-                  <span>Math Safe</span>
-                </span>
-
-                {/* Popover Audit Tooltip */}
+                {/* Popover Cloud Account Tooltip */}
                 <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none text-left">
                   <div className="font-bold text-white mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -294,13 +273,13 @@ export default function Navbar({
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>Costing Engine:</span>
+                      <span>Sync Status:</span>
                       <span className="text-emerald-400 font-medium">
-                        {verifiedServicesCount} Services Verified
+                        {syncStatus === 'syncing' ? 'Syncing...' : 'Connected'}
                       </span>
                     </div>
                     <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
-                      All pricing formulas locked. Click to view account.
+                      Click to manage account or sign out.
                     </div>
                   </div>
                 </div>
@@ -318,13 +297,6 @@ export default function Navbar({
                 <span className="hidden lg:inline text-amber-300 font-bold">Cloud Sync</span>
                 <span className="lg:hidden text-amber-300 font-bold">Sync</span>
 
-                <span className="text-slate-700 select-none hidden xl:inline">•</span>
-
-                <span className="hidden xl:flex items-center gap-1 text-slate-400 group-hover:text-amber-200 transition text-[11px] font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400/80 shrink-0" />
-                  <span>Math Safe</span>
-                </span>
-
                 {/* Popover Audit Tooltip */}
                 <div className="absolute right-0 top-full mt-2 w-72 p-3.5 bg-slate-900/98 backdrop-blur-xl border border-amber-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 text-left pointer-events-none">
                   <div className="font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
@@ -339,6 +311,56 @@ export default function Navbar({
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">
                       Free
                     </span>
+                  </div>
+                </div>
+              </button>
+            )}
+
+            {/* 2. Standalone Math Verification Box */}
+            {integrity && !integrity.isHealthy ? (
+              <button
+                type="button"
+                onClick={() => alert(`Mathematical Invariant Warning:\n\n${integrity.errors.join('\n')}`)}
+                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold animate-pulse cursor-pointer shadow-sm min-h-[36px] shrink-0"
+                title="Click to inspect calculation warnings"
+              >
+                <AlertOctagon className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                <span className="hidden xl:inline">Math Warning ({integrity.errors.length})</span>
+                <span className="xl:hidden">Warning</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveTab('formulas')}
+                className="group relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 shadow-sm"
+                title={`Costing math is 100% verified (${verifiedServicesCount} Services Verified). Click to view TDABC formulas.`}
+                aria-label="Math Safe - 100% Verified"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                <span className="text-slate-200 group-hover:text-emerald-300 font-semibold transition text-xs">
+                  Math Safe
+                </span>
+
+                {/* Popover Math Audit Tooltip */}
+                <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none text-left">
+                  <div className="font-bold text-white mb-2 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Costing Engine: Safe</span>
+                  </div>
+                  <div className="space-y-1.5 text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between">
+                      <span>Services Verified:</span>
+                      <span className="text-emerald-400 font-medium">
+                        {verifiedServicesCount} Services
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Zero-Loss Guard:</span>
+                      <span className="text-emerald-400 font-medium">100% Active</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
+                      All TDABC pricing formulas verified. Click to view formulas proof.
+                    </div>
                   </div>
                 </div>
               </button>
