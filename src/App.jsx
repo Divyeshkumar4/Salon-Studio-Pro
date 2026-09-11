@@ -656,11 +656,43 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'overview' && (
-          userMode === 'simple' ? (
-            <SimpleModeView
+        <div key={`${activeTab}_${userMode}`} className="animate-fade-in">
+          {activeTab === 'overview' && (
+            userMode === 'simple' ? (
+              <SimpleModeView
+                salonData={salonData}
+                analytics={analytics}
+                onUpdateServicePrice={handleUpdateServicePrice}
+                onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+                onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
+                onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
+                onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
+                onAddNewService={() => {
+                  setServiceToEdit(null);
+                  setIsServiceModalOpen(true);
+                }}
+                onEditService={(srv) => {
+                  setServiceToEdit(srv);
+                  setIsServiceModalOpen(true);
+                }}
+                onDeleteService={handleDeleteService}
+                onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
+                onSaveAsService={handleSaveService}
+                onNavigateToTab={(tabId) => handleTabChange(tabId)}
+              />
+            ) : (
+              <OverviewTab
+                salonData={salonData}
+                analytics={analytics}
+                onNavigateToServices={handleNavigateToServices}
+                onOpenSettings={() => setIsSettingsOpen(true)}
+              />
+            )
+          )}
+
+          {activeTab === 'services' && (
+            <ServicesTab
               salonData={salonData}
-              analytics={analytics}
               onUpdateServicePrice={handleUpdateServicePrice}
               onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
               onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
@@ -675,96 +707,66 @@ export default function App() {
                 setIsServiceModalOpen(true);
               }}
               onDeleteService={handleDeleteService}
-              onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
-              onSaveAsService={handleSaveService}
-              onNavigateToTab={(tabId) => handleTabChange(tabId)}
+              initialHealthFilter={servicesHealthFilter}
             />
-          ) : (
-            <OverviewTab
+          )}
+
+          {activeTab === 'expenses' && (
+            <ExpensesTab
               salonData={salonData}
-              analytics={analytics}
-              onNavigateToServices={handleNavigateToServices}
-              onOpenSettings={() => setIsSettingsOpen(true)}
+              onAddExpense={() => {
+                setExpenseToEdit(null);
+                setIsExpenseModalOpen(true);
+              }}
+              onEditExpense={(exp) => {
+                setExpenseToEdit(exp);
+                setIsExpenseModalOpen(true);
+              }}
+              onDeleteExpense={handleDeleteExpense}
             />
-          )
-        )}
+          )}
 
-        {activeTab === 'services' && (
-          <ServicesTab
-            salonData={salonData}
-            onUpdateServicePrice={handleUpdateServicePrice}
-            onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
-            onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
-            onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
-            onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
-            onAddNewService={() => {
-              setServiceToEdit(null);
-              setIsServiceModalOpen(true);
-            }}
-            onEditService={(srv) => {
-              setServiceToEdit(srv);
-              setIsServiceModalOpen(true);
-            }}
-            onDeleteService={handleDeleteService}
-            initialHealthFilter={servicesHealthFilter}
-          />
-        )}
+          {activeTab === 'staff' && (
+            <StaffTab
+              salonData={salonData}
+              onAddStaff={() => {
+                setStaffToEdit(null);
+                setIsStaffModalOpen(true);
+              }}
+              onEditStaff={(st) => {
+                setStaffToEdit(st);
+                setIsStaffModalOpen(true);
+              }}
+              onDeleteStaff={handleDeleteStaff}
+            />
+          )}
 
-        {activeTab === 'expenses' && (
-          <ExpensesTab
-            salonData={salonData}
-            onAddExpense={() => {
-              setExpenseToEdit(null);
-              setIsExpenseModalOpen(true);
-            }}
-            onEditExpense={(exp) => {
-              setExpenseToEdit(exp);
-              setIsExpenseModalOpen(true);
-            }}
-            onDeleteExpense={handleDeleteExpense}
-          />
-        )}
+          {activeTab === 'products' && (
+            <ProductsTab
+              salonData={salonData}
+              onAddProduct={() => {
+                setProductToEdit(null);
+                setIsProductModalOpen(true);
+              }}
+              onEditProduct={(prod) => {
+                setProductToEdit(prod);
+                setIsProductModalOpen(true);
+              }}
+              onDeleteProduct={handleDeleteProduct}
+            />
+          )}
 
-        {activeTab === 'staff' && (
-          <StaffTab
-            salonData={salonData}
-            onAddStaff={() => {
-              setStaffToEdit(null);
-              setIsStaffModalOpen(true);
-            }}
-            onEditStaff={(st) => {
-              setStaffToEdit(st);
-              setIsStaffModalOpen(true);
-            }}
-            onDeleteStaff={handleDeleteStaff}
-          />
-        )}
+          {activeTab === 'tools' && (
+            <BusinessToolsTab
+              salonData={salonData}
+              onApplyComboAsService={handleApplyComboAsService}
+            />
+          )}
 
-        {activeTab === 'products' && (
-          <ProductsTab
-            salonData={salonData}
-            onAddProduct={() => {
-              setProductToEdit(null);
-              setIsProductModalOpen(true);
-            }}
-            onEditProduct={(prod) => {
-              setProductToEdit(prod);
-              setIsProductModalOpen(true);
-            }}
-            onDeleteProduct={handleDeleteProduct}
-          />
-        )}
+          {activeTab === 'formulas' && <FormulasTab salonData={salonData} />}
 
-        {activeTab === 'tools' && (
-          <BusinessToolsTab
-            salonData={salonData}
-            onApplyComboAsService={handleApplyComboAsService}
-          />
-        )}
-
-        {activeTab === 'formulas' && <FormulasTab salonData={salonData} />}
-
-        {activeTab === 'menucard' && <MenuCardTab salonData={salonData} />}
+          {activeTab === 'menucard' && <MenuCardTab salonData={salonData} />}
+        </div>
       </main>
 
       {/* Footer */}
