@@ -227,76 +227,76 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
         isLoss ? 'bg-rose-950/15' : ''
       }`}
     >
-      <td className="py-3.5 px-4 sticky left-0 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
+      <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
         <button
           onClick={() => onSelectServiceDetail(service)}
           className="font-bold text-slate-100 hover:text-rose-400 transition text-left flex flex-col"
         >
-          <span className="text-xs sm:text-sm">{service.name}</span>
-          <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5">
+          <span className="text-xs sm:text-sm truncate max-w-[125px] sm:max-w-none">{service.name}</span>
+          <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 truncate max-w-[125px] sm:max-w-none">
             {service.category} • {eco.assignedStaffName}
           </span>
         </button>
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 text-xs sm:text-sm">
         {service.durationMinutes} mins
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
         {curr}{eco.productCost.toFixed(1)}
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
         {curr}{eco.laborCost.toFixed(1)}
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap text-slate-300 font-mono">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
         {curr}{eco.overheadCost.toFixed(1)}
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap font-bold text-white font-mono">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm">
         {curr}{eco.baseCost.toFixed(1)}
       </td>
 
-      <td className="py-3.5 px-3 text-center whitespace-nowrap">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">
         <InlinePriceInput
           value={service.currentMenuPrice}
           onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
           currency={curr}
-          className="px-2 py-1"
-          inputClassName="w-16 text-xs sm:text-sm"
+          className="px-1.5 py-1 sm:px-2"
+          inputClassName="w-14 sm:w-16 text-xs sm:text-sm"
           ariaLabel={`Menu price for ${service.name}`}
         />
       </td>
 
-      <td className="py-3.5 px-3 text-center whitespace-nowrap">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">
         <div className="font-black text-amber-400 font-mono text-xs sm:text-base">
           {curr}{eco.recommendedPrice}
         </div>
       </td>
 
-      <td className="py-3.5 px-3 whitespace-nowrap">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">
         {isLoss ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
-            <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
+            <AlertOctagon className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-rose-400" />
             <span>Loss (-{curr}{Math.abs(eco.currentNetProfit).toFixed(0)})</span>
           </span>
         ) : isLow ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
+            <AlertCircle className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-400" />
             <span>Thin (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
+            <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-emerald-400" />
             <span>Profit (+{curr}{eco.currentNetProfit.toFixed(0)})</span>
           </span>
         )}
       </td>
 
-      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-        <div className="flex items-center justify-end gap-1.5">
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1 sm:gap-1.5">
           {service.currentMenuPrice !== eco.recommendedPrice && (
             <button
               onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
@@ -705,22 +705,28 @@ export default function ServicesTab({
       {/* ================= VIEW 2: COMPACT TABLE VIEW ================= */}
       {viewMode === 'table' && (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+          {/* Horizontal Scroll Hint Banner for Mobile */}
+          <div className="md:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+            <span>👉 Swipe table to view all costs, quotes & actions</span>
+            <span className="text-amber-400 font-bold font-mono">10 Cols ↔</span>
+          </div>
+
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
                 <tr>
-                  <th className="py-3.5 px-4 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[200px]">
+                  <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-slate-950 z-20 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[200px]">
                     Service & Category
                   </th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Time</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Creams & Products</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Stylist Wage</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Rent/AC Share</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap font-bold text-slate-200">Total Salon Cost</th>
-                  <th className="py-3.5 px-3 text-center whitespace-nowrap">Current Price</th>
-                  <th className="py-3.5 px-3 text-center whitespace-nowrap text-amber-400">Suggested Offer</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Profit Status</th>
-                  <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Time</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Creams & Products</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Stylist Wage</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Rent/AC Share</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-slate-200">Total Salon Cost</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">Current Price</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap text-amber-400">Suggested Offer</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Profit Status</th>
+                  <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

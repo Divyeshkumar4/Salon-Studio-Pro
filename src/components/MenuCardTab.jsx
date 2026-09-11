@@ -10,6 +10,9 @@ import {
   Award,
   Moon,
   Sun,
+  LayoutGrid,
+  Table as TableIcon,
+  Clock,
 } from 'lucide-react';
 import { calculateServiceEconomics } from '../utils/pricingCalculations';
 import SalonLogo from './SalonLogo';
@@ -20,6 +23,7 @@ export default function MenuCardTab({ salonData }) {
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'audit'
   const [printTheme, setPrintTheme] = useState('dark'); // 'dark' | 'light'
+  const [auditViewType, setAuditViewType] = useState('auto'); // 'auto' | 'cards' | 'table'
 
   // Pre-calculate economics for audit view
   const evaluatedServices = useMemo(() => {
@@ -320,78 +324,223 @@ export default function MenuCardTab({ salonData }) {
       {/* ================= MODE 2: INTERNAL COST & MARGIN AUDIT LEDGER ================= */}
       {viewMode === 'audit' && (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-          <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex justify-between items-center text-xs">
-            <span className="font-bold text-white tracking-wide flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-400" />
-              <span>PRIVATE & CONFIDENTIAL: Master Salon Cost & Margin Audit Sheet</span>
-            </span>
-            <span className="text-slate-400 font-mono font-medium">
-              {evaluatedServices.length} Total Services
-            </span>
+          <div className="p-3.5 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <SalonLogo size={28} />
+              <div>
+                <span className="font-bold text-white tracking-wide flex items-center gap-1.5 truncate">
+                  <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="truncate">Master Salon Cost & Margin Audit Sheet</span>
+                </span>
+                <span className="text-[11px] text-slate-400 font-mono block">
+                  {evaluatedServices.length} Total Services Verified
+                </span>
+              </div>
+            </div>
+
+            {/* Sub-view switcher: Cards vs Full Spreadsheet Table */}
+            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner">
+              <button
+                type="button"
+                onClick={() => setAuditViewType('cards')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  (auditViewType === 'cards' || auditViewType === 'auto')
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Mobile Cards view"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuditViewType('table')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  auditViewType === 'table'
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Full Table Spreadsheet view"
+              >
+                <TableIcon className="w-3.5 h-3.5" />
+                <span>Table</span>
+              </button>
+            </div>
           </div>
 
-          <div className="overflow-x-auto touch-scroll">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
-                <tr>
-                  <th className="py-3.5 px-3 sticky left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[180px]">Service Name</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Time</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Product</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Labor</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Overhead</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap font-bold text-slate-200">Base Cost</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap font-bold text-white">Menu Price</th>
-                  <th className="py-3.5 px-2 text-amber-400 font-bold whitespace-nowrap">Rec. Quote</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Net Profit</th>
-                  <th className="py-3.5 px-2 whitespace-nowrap">Margin %</th>
-                  <th className="py-3.5 px-3 whitespace-nowrap">Health Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                {evaluatedServices.map((service) => (
-                  <tr key={service.id} className="hover:bg-slate-800/40 transition">
-                    <td className="py-3 px-3 font-sans font-bold text-slate-100 whitespace-nowrap sticky left-0 bg-slate-900/95 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[180px]">
-                      {service.name}
-                    </td>
-                    <td className="py-3 px-2 whitespace-nowrap">{service.durationMinutes}m</td>
-                    <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.productCost.toFixed(0)}</td>
-                    <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.laborCost.toFixed(0)}</td>
-                    <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.overheadCost.toFixed(0)}</td>
-                    <td className="py-3 px-2 whitespace-nowrap font-black text-white">{curr}{service.eco.baseCost.toFixed(0)}</td>
-                    <td className="py-3 px-2 whitespace-nowrap font-black">{curr}{service.currentMenuPrice}</td>
-                    <td className="py-3 px-2 text-amber-400 font-black whitespace-nowrap">{curr}{service.eco.recommendedPrice}</td>
-                    <td
-                      className={`py-3 px-2 font-black whitespace-nowrap ${
-                        service.eco.currentNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+          {/* VIEW A: Audit Cards (Optimized for Mobile Screens < 768px or user preference) */}
+          {(auditViewType === 'cards' || auditViewType === 'auto') && (
+            <div className={`${auditViewType === 'auto' ? 'md:hidden' : ''} p-3.5 sm:p-4 space-y-3`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {evaluatedServices.map((service) => {
+                  const isLoss = service.eco.healthStatus === 'loss';
+                  const isLow = service.eco.healthStatus === 'low-margin';
+
+                  return (
+                    <div
+                      key={service.id}
+                      className={`p-4 rounded-2xl border transition shadow-md flex flex-col justify-between ${
+                        isLoss
+                          ? 'bg-rose-950/20 border-rose-600/40'
+                          : isLow
+                          ? 'bg-amber-950/20 border-amber-500/30'
+                          : 'bg-slate-950/80 border-slate-800'
                       }`}
                     >
-                      {curr}{service.eco.currentNetProfit.toFixed(0)}
-                    </td>
-                    <td
-                      className={`py-3 px-2 font-black whitespace-nowrap ${
-                        service.eco.currentNetMarginPercent >= 30
-                          ? 'text-emerald-400'
-                          : service.eco.currentNetMarginPercent >= 15
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
-                      }`}
-                    >
-                      {service.eco.currentNetMarginPercent.toFixed(1)}%
-                    </td>
-                    <td className="py-3 px-3 font-sans uppercase text-[10px] font-bold whitespace-nowrap">
-                      {service.eco.healthStatus === 'loss' ? (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">LOSS</span>
-                      ) : service.eco.healthStatus === 'low-margin' ? (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">THIN</span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SAFE</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
+                              {service.category}
+                            </span>
+                            <h4 className="font-bold text-sm text-white mt-1 truncate" title={service.name}>
+                              {service.name}
+                            </h4>
+                          </div>
+                          <div className="shrink-0">
+                            {isLoss ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                                LOSS
+                              </span>
+                            ) : isLow ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                                THIN
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                SAFE
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-1">
+                          <Clock className="w-3.5 h-3.5 text-slate-500" />
+                          <span>{service.durationMinutes} mins chair duration</span>
+                        </div>
+
+                        {/* Cost Breakdown Pill Grid */}
+                        <div className="grid grid-cols-3 gap-1.5 my-2.5 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono">
+                          <div className="text-center p-1 rounded bg-slate-950/70">
+                            <span className="text-[9px] text-slate-400 block font-sans">Creams</span>
+                            <span className="font-bold text-slate-200">{curr}{service.eco.productCost.toFixed(0)}</span>
+                          </div>
+                          <div className="text-center p-1 rounded bg-slate-950/70">
+                            <span className="text-[9px] text-slate-400 block font-sans">Labor</span>
+                            <span className="font-bold text-slate-200">{curr}{service.eco.laborCost.toFixed(0)}</span>
+                          </div>
+                          <div className="text-center p-1 rounded bg-slate-950/70">
+                            <span className="text-[9px] text-slate-400 block font-sans">Overhead</span>
+                            <span className="font-bold text-slate-200">{curr}{service.eco.overheadCost.toFixed(0)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pricing Comparison */}
+                      <div className="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span className="text-slate-400">Total Base Cost:</span>
+                          <span className="font-black text-white font-mono">{curr}{service.eco.baseCost.toFixed(0)}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-slate-300">
+                          <span className="text-slate-400">Current Rate Card:</span>
+                          <span className="font-black text-white font-mono">{curr}{service.currentMenuPrice}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-amber-300">
+                          <span className="text-amber-400/90">Recommended Quote:</span>
+                          <span className="font-black text-amber-400 font-mono">{curr}{service.eco.recommendedPrice}</span>
+                        </div>
+                        <div className={`flex justify-between items-center pt-1 border-t border-slate-800 font-bold ${
+                          service.eco.currentNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        }`}>
+                          <span>{service.eco.currentNetProfit >= 0 ? 'Net Profit Kept:' : 'Loss per Client:'}</span>
+                          <span className="font-mono">
+                            {service.eco.currentNetProfit >= 0 ? `+${curr}${service.eco.currentNetProfit.toFixed(0)}` : `-${curr}${Math.abs(service.eco.currentNetProfit).toFixed(0)}`}
+                            {' '}({service.eco.currentNetMarginPercent.toFixed(1)}%)
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* VIEW B: Full Spreadsheet Table (Desktop default or toggled on mobile) */}
+          {(auditViewType === 'table' || auditViewType === 'auto') && (
+            <div className={`${auditViewType === 'auto' ? 'hidden md:block' : ''}`}>
+              {/* Horizontal Scroll Hint Banner for Mobile */}
+              <div className="md:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+                <span>👉 Swipe table horizontally to view all columns</span>
+                <span className="text-amber-400 font-bold font-mono">11 Cols ↔</span>
+              </div>
+
+              <div className="overflow-x-auto touch-scroll">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                    <tr>
+                      <th className="py-3.5 px-3 sm:sticky sm:left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">Service Name</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Time</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Product</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Labor</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Overhead</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap font-bold text-slate-200">Base Cost</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap font-bold text-white">Menu Price</th>
+                      <th className="py-3.5 px-2 text-amber-400 font-bold whitespace-nowrap">Rec. Quote</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Net Profit</th>
+                      <th className="py-3.5 px-2 whitespace-nowrap">Margin %</th>
+                      <th className="py-3.5 px-3 whitespace-nowrap">Health Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                    {evaluatedServices.map((service) => (
+                      <tr key={service.id} className="hover:bg-slate-800/40 transition">
+                        <td className="py-3 px-3 font-sans font-bold text-slate-100 whitespace-nowrap sm:sticky sm:left-0 bg-slate-900/95 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">
+                          {service.name}
+                        </td>
+                        <td className="py-3 px-2 whitespace-nowrap">{service.durationMinutes}m</td>
+                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.productCost.toFixed(0)}</td>
+                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.laborCost.toFixed(0)}</td>
+                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.overheadCost.toFixed(0)}</td>
+                        <td className="py-3 px-2 whitespace-nowrap font-black text-white">{curr}{service.eco.baseCost.toFixed(0)}</td>
+                        <td className="py-3 px-2 whitespace-nowrap font-black">{curr}{service.currentMenuPrice}</td>
+                        <td className="py-3 px-2 text-amber-400 font-black whitespace-nowrap">{curr}{service.eco.recommendedPrice}</td>
+                        <td
+                          className={`py-3 px-2 font-black whitespace-nowrap ${
+                            service.eco.currentNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                          }`}
+                        >
+                          {curr}{service.eco.currentNetProfit.toFixed(0)}
+                        </td>
+                        <td
+                          className={`py-3 px-2 font-black whitespace-nowrap ${
+                            service.eco.currentNetMarginPercent >= 30
+                              ? 'text-emerald-400'
+                              : service.eco.currentNetMarginPercent >= 15
+                              ? 'text-amber-400'
+                              : 'text-rose-400'
+                          }`}
+                        >
+                          {service.eco.currentNetMarginPercent.toFixed(1)}%
+                        </td>
+                        <td className="py-3 px-3 font-sans uppercase text-[10px] font-bold whitespace-nowrap">
+                          {service.eco.healthStatus === 'loss' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">LOSS</span>
+                          ) : service.eco.healthStatus === 'low-margin' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">THIN</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SAFE</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

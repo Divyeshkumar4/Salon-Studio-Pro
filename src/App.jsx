@@ -59,6 +59,7 @@ export default function App() {
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
+    setIsEstimatorOpen(false);
   }, []);
 
   // 3. Modals State
@@ -505,6 +506,7 @@ export default function App() {
 
   const handleSetUserMode = useCallback((newMode) => {
     setUserMode(newMode);
+    setIsEstimatorOpen(false);
     try {
       localStorage.setItem('salon_pricing_user_mode', newMode);
     } catch (e) {}
@@ -656,6 +658,7 @@ export default function App() {
             <QuickPriceEstimator
               salonData={salonData}
               onSaveAsService={handleSaveService}
+              onClose={() => setIsEstimatorOpen(false)}
             />
           </div>
         )}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Scissors,
   CheckCircle2,
@@ -115,7 +116,10 @@ export default function Navbar({
   const verifiedServicesCount = integrity?.verifiedServicesCount || salonData?.services?.length || 88;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070a12]/95 backdrop-blur-2xl border-b border-white/[0.08] shadow-xl shadow-black/50 text-slate-100 no-print transition-all w-full overflow-visible">
+    <header
+      style={{ backgroundColor: '#070a12' }}
+      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-slate-950/95 sm:bg-[#070a12]/95 backdrop-blur-2xl border-b border-white/[0.08] shadow-xl shadow-black/50 text-slate-100 no-print transition-all w-full overflow-visible"
+    >
       {/* Top ambient luxury hairline glow */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-500/25 to-transparent pointer-events-none" />
 
@@ -125,18 +129,18 @@ export default function Navbar({
           {/* ============================================================ */}
           {/* ZONE 1: BRAND IDENTITY & EMBLEM */}
           {/* ============================================================ */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink sm:shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
-              className="flex items-center gap-2 sm:gap-3 text-left cursor-pointer group border-none bg-transparent p-0 min-w-0 transition active:scale-[0.98]"
+              className="flex items-center gap-1.5 sm:gap-3 text-left cursor-pointer group border-none bg-transparent p-0 min-w-0 transition active:scale-[0.98]"
               title="Return to Home Overview"
               aria-label="Salon Home Overview"
             >
               {/* Luxury Emblem Icon with Glow */}
               <div className="relative shrink-0 flex items-center justify-center">
-                <div className="scale-[0.8] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
-                  <SalonLogo size={36} />
+                <div className="scale-[0.85] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
+                  <SalonLogo size={34} />
                 </div>
                 <div className="absolute inset-0 rounded-2xl bg-amber-400/15 blur-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
               </div>
@@ -144,7 +148,7 @@ export default function Navbar({
               {/* Salon Name & Stylist Subtext */}
               <div className="min-w-0 truncate sm:overflow-visible">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-xs sm:text-base lg:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-amber-200 font-['Cinzel',serif] whitespace-nowrap block truncate sm:overflow-visible">
+                  <span className="font-extrabold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-amber-200 font-['Cinzel',serif] whitespace-nowrap block truncate sm:overflow-visible">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
                   <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/10 text-amber-300 border border-amber-500/25 uppercase tracking-widest shrink-0 shadow-sm">
@@ -630,26 +634,27 @@ export default function Navbar({
       {/* MOBILE NAVIGATION DRAWER & OFF-CANVAS SHEET (< 768px) */}
       {/* Detached fixed overlay to guarantee zero sticky-header layout jank */}
       {/* ============================================================ */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden overflow-hidden">
+      {mobileMenuOpen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-start">
           {/* Backdrop Overlay */}
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 bg-black/90 backdrop-blur-md transition-opacity"
             aria-hidden="true"
           />
 
           {/* Drawer Slide-down Panel */}
           <div
             ref={drawerRef}
-            className="relative z-10 w-full max-h-[88dvh] bg-[#070a12]/98 backdrop-blur-2xl border-b border-slate-800 shadow-2xl shadow-black flex flex-col animate-in slide-in-from-top duration-200 ease-out"
+            style={{ backgroundColor: '#070a12' }}
+            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#070a12] bg-slate-950 border-b border-slate-800 shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
           >
             {/* Drawer Header Bar */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/80 shrink-0">
-              <div className="flex items-center gap-2">
-                <SalonLogo size={24} />
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 shrink-0 bg-[#070a12]">
+              <div className="flex items-center gap-2.5">
+                <SalonLogo size={28} />
                 <div>
-                  <span className="font-extrabold text-xs sm:text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 to-amber-200 font-['Cinzel',serif]">
+                  <span className="font-extrabold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 to-amber-200 font-['Cinzel',serif]">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
                   <span className="text-[10px] text-slate-400 block -mt-0.5">
@@ -660,15 +665,15 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition active:scale-95 cursor-pointer"
+                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition active:scale-95 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                 aria-label="Close menu"
               >
-                <X className="w-4 h-4 text-rose-400" />
+                <X className="w-5 h-5 text-rose-400" />
               </button>
             </div>
 
             {/* Scrollable Content inside Drawer */}
-            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1">
+            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#070a12]">
               
               {/* 1. Cloud Account & Sync Status Card */}
               <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800 shadow-md space-y-2.5">
@@ -1034,7 +1039,8 @@ export default function Navbar({
             </div>
 
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

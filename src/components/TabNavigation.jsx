@@ -464,7 +464,10 @@ export default function TabNavigation({
   };
 
   return (
-    <div className="bg-[#070a12]/95 border-b border-white/[0.08] sticky top-[56px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible">
+    <div
+      style={{ backgroundColor: '#070a12' }}
+      className="bg-slate-950/95 sm:bg-[#070a12]/95 border-b border-white/[0.08] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
+    >
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-1.5 sm:gap-3 h-12 sm:h-14">
           
