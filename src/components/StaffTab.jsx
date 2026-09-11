@@ -30,13 +30,13 @@ export default function StaffTab({
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
               <Users className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-black text-white tracking-tight">
+            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
               Salon Stylists & Labor Cost Engine
             </h2>
           </div>
@@ -45,13 +45,13 @@ export default function StaffTab({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
-          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner">
+          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Team Blended Labor</span>
             <span className="text-sm font-black text-amber-400 font-mono">
               {curr}{blendedRate.minuteRate.toFixed(2)}/min <span className="text-xs text-slate-400 font-normal">({curr}{blendedRate.hourlyRate.toFixed(0)}/h)</span>
             </span>
           </div>
-          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner">
+          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Total Base Payroll</span>
             <span className="text-sm font-black text-white font-mono">
               {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}<span className="text-xs text-slate-400 font-normal">/mo</span>
@@ -59,7 +59,7 @@ export default function StaffTab({
           </div>
           <button
             onClick={onAddStaff}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 shrink-0 min-h-[42px] active:scale-95"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-amber-950/40 shrink-0 min-h-[40px] active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Stylist</span>

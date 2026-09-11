@@ -229,14 +229,14 @@ export default function ServiceDetailModal({
               <span>Chemicals & Consumables Recipe ({eco.materialsBreakdown.length} items)</span>
             </h4>
             <div className="bg-[#060911] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
-              <table className="w-full text-left text-xs min-w-[340px]">
+              <table className="w-full text-left text-[11px] sm:text-xs min-w-[280px]">
                 <thead className="bg-[#0B101D] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
                   <tr>
-                    <th className="py-2.5 px-3.5">Product Item</th>
-                    <th className="py-2.5 px-2.5">Quantity</th>
-                    <th className="py-2.5 px-2.5">Unit Cost</th>
-                    <th className="py-2.5 px-2.5 text-center">Wastage</th>
-                    <th className="py-2.5 px-3.5 text-right">Cost</th>
+                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5">Product Item</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Quantity</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Unit Cost</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center">Wastage</th>
+                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right">Cost</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.04] font-mono text-slate-300">
@@ -249,19 +249,19 @@ export default function ServiceDetailModal({
                   ) : (
                     eco.materialsBreakdown.map((item, idx) => (
                       <tr key={idx}>
-                        <td className="py-2.5 px-3.5 font-sans font-medium text-slate-200 whitespace-nowrap">
+                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 font-sans font-medium text-slate-200 whitespace-nowrap">
                           {item.name}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 whitespace-nowrap">
                           {item.quantity} {item.unit}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 whitespace-nowrap">
                           {curr}{item.unitCost.toFixed(2)}/{item.unit}
                         </td>
-                        <td className="py-2.5 px-2.5 text-center text-slate-400 whitespace-nowrap">
+                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center text-slate-400 whitespace-nowrap">
                           {item.wastagePercent}%
                         </td>
-                        <td className="py-2.5 px-3.5 text-right font-bold text-white whitespace-nowrap">
+                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right font-bold text-white whitespace-nowrap">
                           {curr}{item.totalItemCost.toFixed(2)}
                         </td>
                       </tr>
