@@ -58,9 +58,7 @@ export default function App() {
   const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
 
   const handleTabChange = useCallback((tab) => {
-    React.startTransition(() => {
-      setActiveTab(tab);
-    });
+    setActiveTab(tab);
   }, []);
 
   // 3. Modals State

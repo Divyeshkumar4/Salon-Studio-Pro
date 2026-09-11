@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import {
   LayoutDashboard,
   Tag,
@@ -38,7 +38,7 @@ export default function TabNavigation({
   // Active Tab Sliding Indicator metrics
   const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 });
 
-  const simpleTabs = [
+  const simpleTabs = useMemo(() => [
     {
       id: 'overview',
       label: 'Live Menu & Pricing',
@@ -83,9 +83,9 @@ export default function TabNavigation({
       icon: Calculator,
       badge: null,
     },
-  ];
+  ], [lossCount]);
 
-  const proTabs = [
+  const proTabs = useMemo(() => [
     {
       id: 'overview',
       label: 'Dashboard & Capacity',
@@ -145,37 +145,43 @@ export default function TabNavigation({
       badge: 'Print / PDF',
       badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     },
-  ];
+  ], [lossCount]);
 
   const tabs = isSimple ? simpleTabs : proTabs;
   const currentTabIndex = Math.max(0, tabs.findIndex((t) => t.id === activeTab));
   const activeTabObj = tabs[currentTabIndex] || tabs[0];
 
-  // Synchronize exact scroll metrics
+  // Synchronize exact scroll metrics with equality bail-outs
   const syncScrollState = useCallback(() => {
     const el = navRef.current;
     if (!el) return;
     const current = Math.max(0, el.scrollLeft);
     const totalMax = Math.max(0, el.scrollWidth - el.clientWidth);
-    setScrollLeft(current);
-    setMaxScroll(totalMax);
-    setCanScrollLeft(current > 4);
-    setCanScrollRight(totalMax > 4 && current < totalMax - 4);
+    setScrollLeft((prev) => (Math.abs(prev - current) > 1 ? current : prev));
+    setMaxScroll((prev) => (Math.abs(prev - totalMax) > 1 ? totalMax : prev));
+    setCanScrollLeft((prev) => (prev !== (current > 4) ? current > 4 : prev));
+    setCanScrollRight((prev) => {
+      const nextCanRight = totalMax > 4 && current < totalMax - 4;
+      return prev !== nextCanRight ? nextCanRight : prev;
+    });
   }, []);
 
-  // Update sliding indicator pill behind active tab
+  // Update sliding indicator pill behind active tab with equality bail-out
   const updateIndicator = useCallback(() => {
     const el = navRef.current;
     if (!el) return;
     const activeBtn = el.querySelector(`[data-tab-id="${activeTab}"]`);
     if (activeBtn) {
-      setIndicator({
-        left: activeBtn.offsetLeft,
-        width: activeBtn.offsetWidth,
-        opacity: 1,
+      const left = activeBtn.offsetLeft;
+      const width = activeBtn.offsetWidth;
+      setIndicator((prev) => {
+        if (prev.left === left && prev.width === width && prev.opacity === 1) {
+          return prev;
+        }
+        return { left, width, opacity: 1 };
       });
     } else {
-      setIndicator((prev) => ({ ...prev, opacity: 0 }));
+      setIndicator((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
     }
   }, [activeTab]);
 
@@ -500,6 +506,7 @@ export default function TabNavigation({
 
                 return (
                   <button
+                    type="button"
                     key={tab.id}
                     data-tab-id={tab.id}
                     id={`tab-${tab.id}`}
@@ -509,7 +516,7 @@ export default function TabNavigation({
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => setActiveTab(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`relative z-10 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 ${
+                    className={`relative z-20 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 ${
                       isActive
                         ? isSimple
                           ? 'text-emerald-300 font-extrabold'
@@ -560,7 +567,7 @@ export default function TabNavigation({
                 aria-valuemax={100}
                 aria-label="Mobile tab scrubber"
                 title="Tap or drag along track to scrub through salon workspaces"
-                className="sm:hidden absolute bottom-0 inset-x-2 h-3.5 -mb-0.5 flex items-center cursor-pointer touch-none z-20 group/scrubber focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/50 rounded-full"
+                className="sm:hidden absolute bottom-0 inset-x-2 h-3.5 -mb-0.5 flex items-center cursor-pointer touch-none z-10 group/scrubber focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400/50 rounded-full"
               >
                 {/* Scrubber Track Background */}
                 <div className="w-full h-1 bg-slate-900/90 rounded-full border border-slate-800/80 overflow-hidden relative group-hover/scrubber:h-1.5 transition-all shadow-inner">
