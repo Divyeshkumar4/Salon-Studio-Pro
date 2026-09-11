@@ -14,6 +14,9 @@ import {
   X,
   ChevronRight,
   MoreVertical,
+  Cloud,
+  User,
+  RefreshCw,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo';
 
@@ -30,6 +33,9 @@ export default function Navbar({
   userMode = 'simple',
   setUserMode,
   integrity,
+  currentUser,
+  syncStatus = 'synced',
+  onOpenAuth,
 }) {
   const { salonInfo } = salonData;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -137,11 +143,55 @@ export default function Navbar({
               <span>Quick Quote</span>
             </button>
 
-            {/* Auto-save status */}
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Auto-Saved</span>
+            {/* Auto-save & Cloud Sync status */}
+            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium">
+              {currentUser ? (
+                syncStatus === 'syncing' ? (
+                  <span className="flex items-center gap-1.5 text-amber-400">
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    <span>Syncing...</span>
+                  </span>
+                ) : syncStatus === 'error' ? (
+                  <span className="flex items-center gap-1.5 text-rose-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+                    <span>Sync Error</span>
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Cloud Synced</span>
+                  </span>
+                )
+              ) : (
+                <span className="flex items-center gap-1.5 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Auto-Saved</span>
+                </span>
+              )}
             </div>
+
+            {/* Cloud Account / Login Button */}
+            <button
+              onClick={onOpenAuth}
+              title={currentUser ? `Logged in as ${currentUser.email}. Manage cloud account.` : 'Sign in to sync your salon data across all devices.'}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition min-h-[38px] ${
+                currentUser
+                  ? 'bg-slate-900 hover:bg-slate-800 text-emerald-300 border-emerald-500/30 hover:border-emerald-500/50'
+                  : 'bg-slate-900 hover:bg-slate-800 text-sky-300 border-sky-500/30 hover:border-sky-500/50'
+              }`}
+            >
+              {currentUser ? (
+                <>
+                  <User className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="max-w-[110px] truncate">{currentUser.email?.split('@')[0]}</span>
+                </>
+              ) : (
+                <>
+                  <Cloud className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Cloud Login</span>
+                </>
+              )}
+            </button>
 
             {/* Mathematical Invariant Safety Badge */}
             {integrity && (
@@ -426,6 +476,38 @@ export default function Navbar({
                 </div>
               </button>
 
+              {/* Supabase Cloud Account / Login */}
+              <button
+                onClick={() => {
+                  onOpenAuth();
+                  setMobileMenuOpen(false);
+                }}
+                className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition col-span-2 ${
+                  currentUser
+                    ? 'bg-slate-900/90 border-emerald-500/40 hover:bg-slate-800'
+                    : 'bg-gradient-to-r from-rose-950/40 to-slate-900 border-rose-500/30 hover:border-rose-500/50'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  currentUser ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+                }`}>
+                  {currentUser ? <User className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-white truncate flex items-center justify-between">
+                    <span>{currentUser ? 'Cloud Account Active' : 'Sign In / Cloud Sync'}</span>
+                    {currentUser && (
+                      <span className="text-[10px] text-emerald-400 font-semibold px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30">
+                        {syncStatus === 'syncing' ? 'Syncing...' : 'Synced'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    {currentUser ? currentUser.email : 'Auto-save your salon across all devices'}
+                  </div>
+                </div>
+              </button>
+
               {/* Backup & Restore Button */}
               <button
                 onClick={() => {
@@ -449,7 +531,7 @@ export default function Navbar({
           <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
             <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Auto-saved to device</span>
+              <span>{currentUser ? 'Cloud & Device Synced' : 'Auto-saved to device'}</span>
             </div>
 
             {integrity && (

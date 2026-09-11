@@ -23,8 +23,11 @@ import AddEditStaffModal from './components/modals/AddEditStaffModal';
 import SettingsModal from './components/modals/SettingsModal';
 import BackupModal from './components/modals/BackupModal';
 import HowItWorksModal from './components/modals/HowItWorksModal';
+import AuthModal from './components/modals/AuthModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
+import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
+import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 
 export default function App() {
   // 0. User Persona Mode ('simple' by default for everyday users, 'pro' for deep accountants)
@@ -70,12 +73,98 @@ export default function App() {
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
-  // 4. Continuous Auto-Save to LocalStorage
+  // 3.1 Supabase Cloud Auth & Sync State
+  const [currentUser, setCurrentUser] = useState(null);
+  const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'error'
+  const isSyncingFromCloudRef = React.useRef(false);
+
+  // 3.2 Listen to Supabase Auth State Changes
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setCurrentUser(session?.user || null);
+    }).catch((err) => {
+      console.error('Error fetching Supabase session:', err);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCurrentUser(session?.user || null);
+    });
+
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, []);
+
+  // 3.3 When user logs in: fetch their cloud salon data or migrate local data to cloud
+  useEffect(() => {
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    let isMounted = true;
+
+    async function syncOnLogin() {
+      setSyncStatus('syncing');
+      try {
+        const cloudRecord = await loadCloudSalonData(currentUser.id);
+        if (!isMounted) return;
+
+        if (cloudRecord && cloudRecord.salonData) {
+          // Cloud data exists: hydrate local state
+          isSyncingFromCloudRef.current = true;
+          setSalonData(cloudRecord.salonData);
+          if (cloudRecord.userMode) {
+            setUserMode(cloudRecord.userMode);
+          }
+          setSyncStatus('synced');
+        } else {
+          // First login or new account: automatically migrate current local salonData to cloud
+          await saveCloudSalonData(currentUser.id, salonData, userMode);
+          if (isMounted) setSyncStatus('synced');
+        }
+      } catch (err) {
+        console.error('Cloud synchronization error on login:', err);
+        if (isMounted) setSyncStatus('error');
+      }
+    }
+
+    syncOnLogin();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser?.id]);
+
+  // 4. Continuous Auto-Save to LocalStorage & Debounced Cloud Sync
+  useEffect(() => {
+    // 4.1 Always save to LocalStorage immediately for instant local persistence
     saveSalonData(salonData);
     setLastSaved(Date.now());
-  }, [salonData]);
+
+    // 4.2 If hydrated from cloud just now, skip redundant re-upload
+    if (isSyncingFromCloudRef.current) {
+      isSyncingFromCloudRef.current = false;
+      return;
+    }
+
+    // 4.3 If authenticated with Supabase, debounce cloud save by 1.5s
+    if (!currentUser || !isSupabaseConfigured) return;
+
+    setSyncStatus('syncing');
+    const timer = setTimeout(async () => {
+      try {
+        const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+        setSyncStatus(ok ? 'synced' : 'error');
+      } catch (err) {
+        console.error('Cloud auto-save error:', err);
+        setSyncStatus('error');
+      }
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [salonData, userMode, currentUser?.id]);
 
   // 5. Global Mathematical Analytics & Invariant Verification
   const analytics = useMemo(() => {
@@ -382,6 +471,30 @@ export default function App() {
     } catch (e) {}
   }, [userMode]);
 
+  const handleForceSync = useCallback(async () => {
+    if (!currentUser || !isSupabaseConfigured) return;
+    setSyncStatus('syncing');
+    try {
+      const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+      setSyncStatus(ok ? 'synced' : 'error');
+    } catch (err) {
+      console.error('Manual force sync error:', err);
+      setSyncStatus('error');
+    }
+  }, [currentUser, salonData, userMode]);
+
+  const handleSignOut = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      await supabase.auth.signOut();
+      setCurrentUser(null);
+      setSyncStatus('synced');
+      setIsAuthOpen(false);
+    } catch (err) {
+      console.error('Sign out error:', err);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-hidden">
       {/* Top Sticky Header */}
@@ -398,6 +511,9 @@ export default function App() {
         userMode={userMode}
         setUserMode={handleSetUserMode}
         integrity={integrity}
+        currentUser={currentUser}
+        syncStatus={syncStatus}
+        onOpenAuth={() => setIsAuthOpen(true)}
       />
 
       {/* Main Tab Navigation */}
@@ -644,6 +760,17 @@ export default function App() {
           isOpen={isHowItWorksOpen}
           onClose={() => setIsHowItWorksOpen(false)}
           currency={salonData.salonInfo.currency}
+        />
+      )}
+
+      {isAuthOpen && (
+        <AuthModal
+          isOpen={isAuthOpen}
+          onClose={() => setIsAuthOpen(false)}
+          currentUser={currentUser}
+          syncStatus={syncStatus}
+          onForceSync={handleForceSync}
+          onSignOut={handleSignOut}
         />
       )}
     </div>
