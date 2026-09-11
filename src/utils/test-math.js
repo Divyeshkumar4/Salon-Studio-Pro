@@ -91,6 +91,8 @@ assert(hairCutEco.durationMinutes === 35, 'Hair Cut Duration is 35 minutes');
 assert(Math.abs(hairCutEco.productCost - 32.32) < 0.05, 'Hair Cut Product Cost (₹32.32)');
 assert(Math.abs(hairCutEco.laborCost - 104.70) < 0.05, 'Hair Cut Direct Labor Cost (₹104.70)');
 assert(Math.abs(hairCutEco.overheadCost - 62.41) < 0.05, 'Hair Cut Overhead Cost (₹62.41)');
+assert(hairCutEco.laborMinuteRate > 0 && Math.abs(hairCutEco.laborMinuteRate - 2.99) < 0.05, 'Hair Cut Stylist Labor Minute Rate Expose Check');
+assert(hairCutEco.overheadMinuteRate > 0 && Math.abs(hairCutEco.overheadMinuteRate - 1.78) < 0.05, 'Hair Cut Overhead Minute Rate Expose Check');
 assert(Math.abs(hairCutEco.baseCost - 199.43) < 0.05, 'Hair Cut Base Break-even Cost (₹199.43)');
 assert(hairCutEco.recommendedPrice === 400, 'Hair Cut Recommended Price rounded (₹400)');
 assert(hairCutEco.currentMenuPrice === 500, 'Hair Cut Current Menu Price (₹500)');

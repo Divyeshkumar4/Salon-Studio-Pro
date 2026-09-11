@@ -379,7 +379,9 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
     productCost: totalProductCost,
     materialsBreakdown: detailedBreakdown,
     laborCost: baseLaborCost,
+    laborMinuteRate: staffRates.minuteRate,
     overheadCost,
+    overheadMinuteRate: overheadRates.minuteRate,
     baseCost, // Product + Base Labor + Overhead
 
     // Pricing Model Details

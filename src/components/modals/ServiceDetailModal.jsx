@@ -206,18 +206,18 @@ export default function ServiceDetailModal({
                 title={`Salon Overheads: ${curr}${eco.overheadCost.toFixed(1)} (${overheadPct.toFixed(0)}%)`}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
-                Products: {curr}{eco.productCost.toFixed(1)} ({prodPct.toFixed(0)}%)
+                Products: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5" title={`Stylist Labor Rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                Labor: {curr}{eco.laborCost.toFixed(1)} ({laborPct.toFixed(0)}%)
+                Labor: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}% • {curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/min)
               </span>
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5" title={`Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
-                Overhead: {curr}{eco.overheadCost.toFixed(1)} ({overheadPct.toFixed(0)}%)
+                Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
               </span>
             </div>
           </div>

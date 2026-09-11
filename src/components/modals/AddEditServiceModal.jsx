@@ -102,8 +102,9 @@ export default function AddEditServiceModal({
   }, [allProducts]);
 
   // Compute live TDABC Service Economics for current inputs
-  const totalMins = Math.max(1, Number(durationMinutes) || 30);
-  const handsOnMins = Math.min(totalMins, Math.max(1, Number(handsOnMinutes) || totalMins));
+  const totalMins = Number(durationMinutes) > 0 ? Number(durationMinutes) : 30;
+  const rawHands = handsOnMinutes === '' ? totalMins : Number(handsOnMinutes);
+  const handsOnMins = Math.min(totalMins, Math.max(0, Number.isFinite(rawHands) ? rawHands : totalMins));
   const cleanPrice = Math.max(0, Number(currentMenuPrice) || 0);
   const cleanMargin = Math.max(5, Math.min(90, Number(targetMarginPercent) || 35));
 
@@ -168,37 +169,77 @@ export default function AddEditServiceModal({
     return 1;
   };
 
-  // Handlers for Timing & Financials
+  // Handlers for Timing & Financials - completely decoupled & clearable
   const handleDurationChange = (val) => {
-    const num = Math.max(1, Number(val) || 0);
-    setDurationMinutes(num);
-    if (handsOnMinutes > num || handsOnMinutes === durationMinutes) {
-      setHandsOnMinutes(num);
+    setDurationMinutes(val);
+  };
+
+  const handleDurationBlur = () => {
+    const num = Number(durationMinutes);
+    if (!durationMinutes || isNaN(num) || num < 1) {
+      setDurationMinutes(30);
+    } else {
+      setDurationMinutes(Math.round(num));
     }
   };
 
   const handleHandsOnChange = (val) => {
-    const num = Math.max(1, Math.min(Number(durationMinutes) || 30, Number(val) || 0));
-    setHandsOnMinutes(num);
+    setHandsOnMinutes(val);
+  };
+
+  const handleHandsOnBlur = () => {
+    const dur = Math.max(1, Number(durationMinutes) || 30);
+    const num = Number(handsOnMinutes);
+    if (handsOnMinutes === '' || isNaN(num) || num < 0) {
+      setHandsOnMinutes(dur);
+    } else {
+      setHandsOnMinutes(Math.round(num));
+    }
+  };
+
+  const handleMatchChairTime = () => {
+    const dur = Math.max(1, Number(durationMinutes) || 30);
+    setHandsOnMinutes(dur);
   };
 
   const handleMarginChange = (val) => {
-    const num = Number(val);
     setTargetMarginPercent(val);
-    setAutoSyncPrice(true);
-    const updatedSim = {
-      ...simulatedService,
-      targetMarginPercent: Math.max(5, Math.min(90, num || 35)),
-    };
-    const updatedEco = calculateServiceEconomics(updatedSim, salonData);
-    if (updatedEco?.recommendedPrice) {
-      setCurrentMenuPrice(updatedEco.recommendedPrice);
+    if (val !== '' && !isNaN(Number(val))) {
+      setAutoSyncPrice(true);
+    }
+  };
+
+  const handleMarginBlur = () => {
+    const num = Number(targetMarginPercent);
+    if (targetMarginPercent === '' || isNaN(num) || num < 5) {
+      setTargetMarginPercent(salonInfo.defaultTargetMargin || 35);
+    } else if (num > 90) {
+      setTargetMarginPercent(90);
+    } else {
+      setTargetMarginPercent(Math.round(num));
     }
   };
 
   const handlePriceChange = (val) => {
     setCurrentMenuPrice(val);
     setAutoSyncPrice(false);
+  };
+
+  const handlePriceBlur = () => {
+    if (currentMenuPrice === '' || isNaN(Number(currentMenuPrice))) {
+      setCurrentMenuPrice(eco?.recommendedPrice || 0);
+    }
+  };
+
+  const toggleAutoPrice = () => {
+    if (!autoSyncPrice) {
+      setAutoSyncPrice(true);
+      if (eco?.recommendedPrice !== undefined) {
+        setCurrentMenuPrice(eco.recommendedPrice);
+      }
+    } else {
+      setAutoSyncPrice(false);
+    }
   };
 
   const handleApplyRecommended = () => {
@@ -227,11 +268,27 @@ export default function AddEditServiceModal({
     e?.preventDefault();
     if (!invProductId || !Number(invQuantity) || Number(invQuantity) <= 0) return;
 
-    setMaterials((prev) => [
-      ...prev,
+    const nextMaterials = [
+      ...materials,
       { productId: invProductId, quantity: Number(invQuantity) },
-    ]);
+    ];
+    setMaterials(nextMaterials);
     setIsAddIngredientModalOpen(false);
+
+    if (autoSyncPrice) {
+      const updatedSim = {
+        ...simulatedService,
+        materials: nextMaterials.map((m) => ({
+          productId: m.productId,
+          quantity: Math.max(0, Number(m.quantity) || 0),
+        })),
+      };
+      const updatedEco = calculateServiceEconomics(updatedSim, salonData);
+      if (updatedEco?.recommendedPrice !== undefined) {
+        setCurrentMenuPrice(updatedEco.recommendedPrice);
+      }
+    }
+
     setTimeout(() => {
       materialsEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 60);
@@ -260,18 +317,49 @@ export default function AddEditServiceModal({
     onSaveProduct?.(newProd);
     setLocalAddedProducts((prev) => [...prev, newProd]);
 
-    setMaterials((prev) => [
-      ...prev,
+    const nextMaterials = [
+      ...materials,
       { productId: newProdId, quantity: Math.max(0.1, Number(customQuantity) || 1) },
-    ]);
+    ];
+    setMaterials(nextMaterials);
     setIsAddIngredientModalOpen(false);
+
+    if (autoSyncPrice) {
+      const updatedSim = {
+        ...simulatedService,
+        materials: nextMaterials.map((m) => ({
+          productId: m.productId,
+          quantity: Math.max(0, Number(m.quantity) || 0),
+        })),
+      };
+      const updatedEco = calculateServiceEconomics(updatedSim, salonData);
+      if (updatedEco?.recommendedPrice !== undefined) {
+        setCurrentMenuPrice(updatedEco.recommendedPrice);
+      }
+    }
+
     setTimeout(() => {
       materialsEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 60);
   };
 
   const handleRemoveMaterial = (index) => {
-    setMaterials(materials.filter((_, i) => i !== index));
+    const nextMaterials = materials.filter((_, i) => i !== index);
+    setMaterials(nextMaterials);
+
+    // Automatically recalculate recommended price and adjust current price as per margin %
+    const updatedSim = {
+      ...simulatedService,
+      materials: nextMaterials.map((m) => ({
+        productId: m.productId,
+        quantity: Math.max(0, Number(m.quantity) || 0),
+      })),
+    };
+    const updatedEco = calculateServiceEconomics(updatedSim, salonData);
+    if (updatedEco?.recommendedPrice !== undefined) {
+      setCurrentMenuPrice(updatedEco.recommendedPrice);
+      setAutoSyncPrice(true);
+    }
   };
 
   const handleMaterialChange = (index, field, value) => {
@@ -292,14 +380,31 @@ export default function AddEditServiceModal({
       updated[index] = { ...updated[index], [field]: value };
     }
     setMaterials(updated);
+
+    if (autoSyncPrice && field === 'quantity') {
+      const updatedSim = {
+        ...simulatedService,
+        materials: updated.map((m) => ({
+          productId: m.productId,
+          quantity: Math.max(0, Number(m.quantity) || 0),
+        })),
+      };
+      const updatedEco = calculateServiceEconomics(updatedSim, salonData);
+      if (updatedEco?.recommendedPrice !== undefined) {
+        setCurrentMenuPrice(updatedEco.recommendedPrice);
+      }
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    const totalMins = Number(durationMinutes) || 30;
-    const handsOn = Math.min(totalMins, Math.max(1, Number(handsOnMinutes) || totalMins));
+    const totalMins = Math.max(1, Math.round(Number(durationMinutes) || 30));
+    const rawHands = handsOnMinutes === '' ? totalMins : Number(handsOnMinutes);
+    const handsOn = Math.min(totalMins, Math.max(0, Math.round(Number.isFinite(rawHands) ? rawHands : totalMins)));
+    const menuPrice = Math.max(0, Number(currentMenuPrice) || 0);
+    const margin = Math.max(5, Math.min(90, Number(targetMarginPercent) || 35));
 
     onSave({
       id: serviceToEdit?.id || `srv-${Date.now()}`,
@@ -308,13 +413,15 @@ export default function AddEditServiceModal({
       description: description.trim(),
       durationMinutes: totalMins,
       handsOnMinutes: handsOn,
-      currentMenuPrice: Number(currentMenuPrice) || 0,
-      targetMarginPercent: Number(targetMarginPercent) || 35,
+      currentMenuPrice: menuPrice,
+      targetMarginPercent: margin,
       preferredStaffId,
-      materials: materials.map((m) => ({
-        productId: m.productId,
-        quantity: Number(m.quantity) || 0,
-      })),
+      materials: materials
+        .filter((m) => m.productId && Number(m.quantity) > 0)
+        .map((m) => ({
+          productId: m.productId,
+          quantity: Number(m.quantity),
+        })),
     });
     onClose();
   };
@@ -357,9 +464,10 @@ export default function AddEditServiceModal({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
-          {/* Identity Section */}
+        {/* Form Container */}
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden min-h-0">
+          <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
+            {/* Identity Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-medium text-slate-400 block mb-1.5">Service Name *</label>
@@ -424,6 +532,7 @@ export default function AddEditServiceModal({
 
           {/* Timing & Financials Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            {/* Chair Time */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-400 block">Chair Time (m)</label>
@@ -431,40 +540,59 @@ export default function AddEditServiceModal({
               </div>
               <input
                 type="number"
-                min="5"
-                max="480"
-                step="5"
+                min="1"
+                step="1"
                 value={durationMinutes}
                 onChange={(e) => handleDurationChange(e.target.value)}
+                onBlur={handleDurationBlur}
+                placeholder="30"
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
               />
               <span className="text-[10px] text-slate-500 block mt-1">Total chair occupancy</span>
             </div>
 
+            {/* Hands-On Time */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label
-                  className="text-xs font-medium text-slate-400 block"
-                  title="Stylist hands-on time (e.g. cutting/application). Processing/waiting time is chair time minus hands-on."
+                  className="text-xs font-medium text-slate-400 block truncate"
+                  title="Stylist hands-on time (cutting, application). Remaining time is processing/waiting."
                 >
                   Hands-On (m)
                 </label>
-                <Scissors className="w-3 h-3 text-slate-500" />
+                {Number(handsOnMinutes) !== Number(durationMinutes) && (
+                  <button
+                    type="button"
+                    onClick={handleMatchChairTime}
+                    className="text-[9px] text-rose-400 hover:text-rose-300 font-bold transition cursor-pointer shrink-0"
+                    title="Match total chair time (100% active stylist)"
+                  >
+                    Full
+                  </button>
+                )}
               </div>
               <input
                 type="number"
-                min="1"
-                max={durationMinutes}
-                step="5"
+                min="0"
+                step="1"
                 value={handsOnMinutes}
                 onChange={(e) => handleHandsOnChange(e.target.value)}
+                onBlur={handleHandsOnBlur}
+                placeholder={String(durationMinutes || 30)}
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
               />
               <span className="text-[10px] text-slate-500 block mt-1">
-                {totalMins > handsOnMins ? `${totalMins - handsOnMins}m wait/proc` : '100% active stylist'}
+                {Number(handsOnMinutes) > Number(durationMinutes) ? (
+                  <span className="text-amber-400 font-medium">⚠️ Exceeds chair time</span>
+                ) : totalMins > handsOnMins ? (
+                  `${totalMins - handsOnMins}m wait/proc`
+                ) : (
+                  '100% active stylist'
+                )}
               </span>
             </div>
 
+            {/* Margin % */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-400 block">Margin %</label>
@@ -474,32 +602,41 @@ export default function AddEditServiceModal({
                 type="number"
                 min="5"
                 max="85"
+                step="1"
                 value={targetMarginPercent}
                 onChange={(e) => handleMarginChange(e.target.value)}
+                onBlur={handleMarginBlur}
+                placeholder="35"
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
               />
               <span className="text-[10px] text-slate-500 block mt-1">Target profit margin</span>
             </div>
 
+            {/* Price */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-400 block">Price ({curr})</label>
-                {autoSyncPrice ? (
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                    Auto
-                  </span>
-                ) : (
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
-                    Custom
-                  </span>
-                )}
+                <button
+                  type="button"
+                  onClick={toggleAutoPrice}
+                  className={`text-[9px] px-1.5 py-0.5 rounded font-bold border transition cursor-pointer flex items-center gap-0.5 ${
+                    autoSyncPrice
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30'
+                      : 'bg-amber-500/20 text-amber-300 border-amber-500/30 hover:bg-amber-500/30'
+                  }`}
+                  title={autoSyncPrice ? "Price locked to target margin (click to set custom price)" : "Custom price set (click to lock to target margin)"}
+                >
+                  {autoSyncPrice ? '⚡ Auto' : '✏️ Custom'}
+                </button>
               </div>
               <input
                 type="number"
                 min="0"
-                step="10"
+                step="1"
                 value={currentMenuPrice}
                 onChange={(e) => handlePriceChange(e.target.value)}
+                onBlur={handlePriceBlur}
+                placeholder={String(eco.recommendedPrice || 0)}
                 className={`w-full bg-[#060911] border text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none transition ${
                   isLoss
                     ? 'border-rose-500/80 bg-rose-500/[0.05] text-rose-300'
@@ -523,6 +660,7 @@ export default function AddEditServiceModal({
               </div>
             </div>
 
+            {/* Assigned Stylist */}
             <div className="col-span-2 sm:col-span-1 md:col-span-1">
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-slate-400 block">Assigned Stylist</label>
@@ -531,7 +669,7 @@ export default function AddEditServiceModal({
               <select
                 value={preferredStaffId}
                 onChange={(e) => setPreferredStaffId(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2 py-2 text-base sm:text-xs outline-none"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2 py-2 text-base sm:text-xs outline-none cursor-pointer"
               >
                 <option value="blended">🌟 Team Avg</option>
                 {staff.map((s) => (
@@ -581,18 +719,22 @@ export default function AddEditServiceModal({
                 <span className="text-[9px] text-slate-500 block">{materials.length} items in recipe</span>
               </div>
 
-              {/* Labor Cost */}
+              {/* Labor Cost with Stylist Per-Minute Rate */}
               <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
                 <span className="text-[10px] text-slate-400 font-medium block">Stylist Direct Pay</span>
                 <span className="text-sm font-bold text-white font-mono">{curr}{eco.laborCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-500 block">{handsOnMins}m hands-on</span>
+                <span className="text-[9px] text-slate-400 block mt-0.5" title={`Direct labor minute rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
+                  {handsOnMins}m @ <strong className="text-amber-400 font-mono font-semibold">{curr}{(eco.laborMinuteRate ?? (eco.laborCost / (handsOnMins || 1))).toFixed(2)}/min</strong>
+                </span>
               </div>
 
-              {/* Overhead Cost */}
+              {/* Overhead Cost with Facility Per-Minute Rate */}
               <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
                 <span className="text-[10px] text-slate-400 font-medium block">Rent & Shop Bills</span>
                 <span className="text-sm font-bold text-white font-mono">{curr}{eco.overheadCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-500 block">{totalMins}m chair</span>
+                <span className="text-[9px] text-slate-400 block mt-0.5" title={`Facility overhead minute rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
+                  {totalMins}m @ <strong className="text-sky-400 font-mono font-semibold">{curr}{(eco.overheadMinuteRate ?? (eco.overheadCost / (totalMins || 1))).toFixed(2)}/min</strong>
+                </span>
               </div>
 
               {/* Break-Even Floor */}
@@ -670,13 +812,13 @@ export default function AddEditServiceModal({
                   return (
                     <div
                       key={idx}
-                      className="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-[#060911] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
+                      className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#060911] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
                     >
                       {/* Product Selector */}
                       <select
                         value={mat.productId}
                         onChange={(e) => handleMaterialChange(idx, 'productId', e.target.value)}
-                        className="flex-1 min-w-[180px] bg-[#0D1424] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-rose-500"
+                        className="w-full sm:flex-1 min-w-0 bg-[#0D1424] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-rose-500"
                       >
                         {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
                           <option value={mat.productId}>Unknown Product ({mat.productId})</option>
@@ -688,40 +830,40 @@ export default function AddEditServiceModal({
                         ))}
                       </select>
 
-                      {/* Quantity Input & Unit */}
-                      <div className="flex items-center gap-1.5 w-auto shrink-0">
-                        <input
-                          type="number"
-                          step="any"
-                          min="0"
-                          value={mat.quantity}
-                          onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
-                          className="w-20 bg-[#0D1424] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-rose-500"
-                          placeholder="Qty"
-                        />
-                        <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
-                          {selectedProd?.unit || 'qty'}
-                        </span>
-                      </div>
+                      {/* Quantity, Cost & Delete Controls */}
+                      <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto shrink-0">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            value={mat.quantity}
+                            onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
+                            className="w-20 bg-[#0D1424] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-rose-500"
+                            placeholder="Qty"
+                          />
+                          <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
+                            {selectedProd?.unit || 'qty'}
+                          </span>
+                        </div>
 
-                      {/* Line Item Cost Preview */}
-                      <div
-                        className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/[0.04] text-[11px] font-mono font-bold text-slate-300 min-w-[75px] text-right border border-white/[0.04]"
-                        title="Calculated ingredient cost including wastage"
-                      >
-                        {curr}{itemCost.toFixed(2)}
-                      </div>
+                        <div
+                          className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/[0.04] text-[11px] font-mono font-bold text-slate-300 min-w-[70px] text-right border border-white/[0.04]"
+                          title="Calculated ingredient cost including wastage"
+                        >
+                          {curr}{itemCost.toFixed(2)}
+                        </div>
 
-                      {/* Delete Button */}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveMaterial(idx)}
-                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
-                        aria-label="Remove ingredient"
-                        title="Remove ingredient"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMaterial(idx)}
+                          className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
+                          aria-label="Remove ingredient"
+                          title="Remove ingredient"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -729,19 +871,20 @@ export default function AddEditServiceModal({
               </div>
             )}
           </div>
+          </div>
 
-          {/* Modal Footer */}
-          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
+          {/* Sticky Modal Footer */}
+          <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/60 min-h-[44px] flex items-center justify-center transition"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/60 min-h-[44px] flex items-center justify-center transition cursor-pointer"
             >
               Save Service
             </button>
