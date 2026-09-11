@@ -27,6 +27,7 @@ import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
+import MobileBottomNav from './components/MobileBottomNav';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 
@@ -81,6 +82,7 @@ export default function App() {
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
   // In-App Accessible Confirm Delete Modal State (Prevents browser dialog blocking)
   const [deleteConfirmation, setDeleteConfirmation] = useState({
@@ -616,7 +618,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-hidden">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-clip">
       {/* Top Sticky Header */}
       <Navbar
         salonData={salonData}
@@ -634,6 +636,10 @@ export default function App() {
         currentUser={currentUser}
         syncStatus={syncStatus}
         onOpenAuth={() => setIsAuthOpen(true)}
+        mobileMenuOpen={isMobileDrawerOpen}
+        onToggleMobileMenu={setIsMobileDrawerOpen}
+        onForceSync={handleForceSync}
+        onSignOut={handleSignOut}
       />
 
       {/* Main Tab Navigation */}
@@ -645,7 +651,7 @@ export default function App() {
       />
 
       {/* Main Content Viewport */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-safe">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-8 pb-safe">
         {/* Quick Estimator Accordion / Collapsible */}
         {isEstimatorOpen && (
           <div className="mb-6">
@@ -770,7 +776,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] py-5 bg-[#060911] text-slate-400 text-xs text-center no-print">
+      <footer className="border-t border-white/[0.06] py-5 pb-24 md:py-5 bg-[#060911] text-slate-400 text-xs text-center no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-medium text-slate-300">
             {salonData.salonInfo.name} • Precision Salon Costing & Profitability Engine
@@ -780,6 +786,21 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      {/* Mobile Bottom Navigation Dock (< 768px) */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        userMode={userMode}
+        currentUser={currentUser}
+        syncStatus={syncStatus}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
+        isEstimatorOpen={isEstimatorOpen}
+        onToggleMobileDrawer={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
+        isMobileDrawerOpen={isMobileDrawerOpen}
+        lossCount={analytics.lossCount}
+      />
 
       {/* Modals */}
       {selectedServiceDetail && (

@@ -18,9 +18,13 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   const isSimple = userMode === 'simple';
   const navRef = useRef(null);
   const jumpMenuRef = useRef(null);
+  const sliderTrackRef = useRef(null);
 
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [maxScroll, setMaxScroll] = useState(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [isSliderDragging, setIsSliderDragging] = useState(false);
   const [isJumpOpen, setIsJumpOpen] = useState(false);
 
   const simpleTabs = [
@@ -133,73 +137,82 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   ];
 
   const tabs = isSimple ? simpleTabs : proTabs;
+  const totalTabs = tabs.length;
   const currentTabIndex = Math.max(0, tabs.findIndex((t) => t.id === activeTab));
   const activeTabObj = tabs[currentTabIndex] || tabs[0];
 
-  // Drag-to-scroll refs
+  // Drag-to-scroll refs for mouse drag on the tab strip
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
   const dragDistanceRef = useRef(0);
-  const scrollRafRef = useRef(null);
 
-  // Update left/right scroll arrow visibility
-  const updateScrollStatus = useCallback(() => {
-    if (scrollRafRef.current) return;
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = null;
-      const el = navRef.current;
-      if (!el) return;
-      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-      const hasOverflow = maxScroll > 4;
-
-      if (hasOverflow) {
-        setCanScrollLeft(el.scrollLeft > 6);
-        setCanScrollRight(el.scrollLeft < maxScroll - 6);
-      } else {
-        setCanScrollLeft(false);
-        setCanScrollRight(false);
-      }
-    });
+  // Sync scroll status with exact scrollLeft and maxScroll bounds
+  const syncScrollState = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const currentScroll = Math.max(0, el.scrollLeft);
+    const totalMax = Math.max(0, el.scrollWidth - el.clientWidth);
+    setScrollLeft(currentScroll);
+    setMaxScroll(totalMax);
+    setCanScrollLeft(currentScroll > 4);
+    setCanScrollRight(totalMax > 4 && currentScroll < totalMax - 4);
   }, []);
 
-  // Listen for scroll, resize, and mouse wheel
+  // Allow vertical mouse wheel on laptop/desktop to scroll tabs horizontally smoothly
   useEffect(() => {
     const el = navRef.current;
     if (!el) return;
 
-    updateScrollStatus();
-    const settleTimer = setTimeout(updateScrollStatus, 150);
-
-    el.addEventListener('scroll', updateScrollStatus, { passive: true });
-    window.addEventListener('resize', updateScrollStatus, { passive: true });
-
-    let ro = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => {
-        updateScrollStatus();
-      });
-      ro.observe(el);
-      if (el.parentElement) ro.observe(el.parentElement);
-    }
-
-    // Smooth horizontal translation for vertical mouse wheel
     const handleWheel = (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
-        el.scrollLeft += e.deltaY;
+      const totalMax = el.scrollWidth - el.clientWidth;
+      if (totalMax <= 2) return;
+
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const atStart = el.scrollLeft <= 1 && e.deltaY < 0;
+        const atEnd = el.scrollLeft >= totalMax - 1 && e.deltaY > 0;
+        if (!atStart && !atEnd) {
+          e.preventDefault();
+          el.scrollLeft += e.deltaY * 0.85;
+          syncScrollState();
+        }
       }
     };
-    el.addEventListener('wheel', handleWheel, { passive: true });
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+    };
+  }, [syncScrollState]);
+
+  // Listen for scroll, resize, and container layout changes
+  useEffect(() => {
+    syncScrollState();
+    const timer1 = setTimeout(syncScrollState, 50);
+    const timer2 = setTimeout(syncScrollState, 200);
+    const timer3 = setTimeout(syncScrollState, 500);
+
+    window.addEventListener('resize', syncScrollState, { passive: true });
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && navRef.current) {
+      ro = new ResizeObserver(() => {
+        syncScrollState();
+      });
+      ro.observe(navRef.current);
+      if (navRef.current.parentElement) {
+        ro.observe(navRef.current.parentElement);
+      }
+    }
 
     return () => {
-      clearTimeout(settleTimer);
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
       if (ro) ro.disconnect();
-      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
-      el.removeEventListener('scroll', updateScrollStatus);
-      el.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('resize', updateScrollStatus);
+      window.removeEventListener('resize', syncScrollState);
     };
-  }, [updateScrollStatus, tabs]);
+  }, [syncScrollState, tabs]);
 
   // Center active tab smoothly whenever activeTab changes
   useEffect(() => {
@@ -215,8 +228,10 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
         left: Math.max(0, targetLeft - containerWidth / 2 + targetWidth / 2),
         behavior: 'smooth',
       });
+      setTimeout(syncScrollState, 100);
+      setTimeout(syncScrollState, 350);
     }
-  }, [activeTab]);
+  }, [activeTab, syncScrollState]);
 
   // Close jump menu on click outside or Escape
   useEffect(() => {
@@ -243,9 +258,9 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
     };
   }, [isJumpOpen]);
 
-  // Pointer drag-to-scroll implementation (100% reliable, never swallows clicks)
+  // Pointer drag-to-scroll on the tab strip
   const handlePointerDown = (e) => {
-    if (e.button !== 0) return; // Primary mouse button only
+    if (e.button !== 0) return;
     const el = navRef.current;
     if (!el) return;
 
@@ -259,6 +274,7 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
       const deltaX = moveEvent.pageX - startXRef.current;
       dragDistanceRef.current = Math.abs(deltaX);
       navRef.current.scrollLeft = scrollLeftStartRef.current - deltaX;
+      syncScrollState();
     };
 
     const handleWindowPointerUp = () => {
@@ -276,40 +292,84 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
   const scrollByAmount = (amount) => {
     if (!navRef.current) return;
     navRef.current.scrollBy({ left: amount, behavior: 'smooth' });
+    setTimeout(syncScrollState, 50);
+    setTimeout(syncScrollState, 150);
+    setTimeout(syncScrollState, 300);
   };
 
   const handleTabClick = (tabId) => {
-    // Only switch if this wasn't an intentional drag (> 8px movement)
+    // Only switch if this wasn't an intentional scroll drag (> 8px movement)
     if (dragDistanceRef.current > 8) {
       return;
     }
     setActiveTab(tabId);
   };
 
-  const handlePrevTab = () => {
-    if (currentTabIndex > 0) {
-      setActiveTab(tabs[currentTabIndex - 1].id);
-    }
-  };
+  // Slider derived metrics
+  const hasOverflow = maxScroll > 2;
+  const scrollRatio = hasOverflow ? Math.min(1, Math.max(0, scrollLeft / maxScroll)) : 0;
+  const thumbWidthPercent = hasOverflow ? 24 : 100;
+  const thumbLeftPercent = hasOverflow ? scrollRatio * (100 - thumbWidthPercent) : 0;
 
-  const handleNextTab = () => {
-    if (currentTabIndex < tabs.length - 1) {
-      setActiveTab(tabs[currentTabIndex + 1].id);
-    }
+  // Continuous slider pointer drag handler — smoothly scrolls the tab bar without switching active tab
+  const handleSliderPointerDown = (e) => {
+    if (e.button !== 0) return; // Left click / primary touch only
+    const el = navRef.current;
+    const track = sliderTrackRef.current;
+    if (!el || !track) return;
+
+    const totalMax = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (totalMax <= 0) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const trackWidth = trackRect.width;
+    const thumbWidthPx = (thumbWidthPercent / 100) * trackWidth;
+    const availableTrack = Math.max(1, trackWidth - thumbWidthPx);
+
+    setIsSliderDragging(true);
+
+    const applyScrollFromClientX = (clientX) => {
+      const clickX = clientX - trackRect.left;
+      const centeredLeft = Math.max(0, Math.min(availableTrack, clickX - thumbWidthPx / 2));
+      const ratio = centeredLeft / availableTrack;
+      const targetScroll = ratio * totalMax;
+      el.scrollLeft = targetScroll;
+      setScrollLeft(targetScroll);
+      setMaxScroll(totalMax);
+      setCanScrollLeft(targetScroll > 4);
+      setCanScrollRight(totalMax > 4 && targetScroll < totalMax - 4);
+    };
+
+    applyScrollFromClientX(e.clientX);
+
+    const handlePointerMove = (moveEvent) => {
+      applyScrollFromClientX(moveEvent.clientX);
+    };
+
+    const handlePointerUp = () => {
+      setIsSliderDragging(false);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('pointercancel', handlePointerUp, { passive: true });
   };
 
   return (
-    <div className="bg-[#070a12]/95 border-b border-slate-800/80 sticky top-[56px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none">
+    <div className="bg-[#070a12]/95 border-b border-slate-800/80 sticky top-[56px] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible">
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-1 sm:gap-3 h-12 sm:h-13">
-          {/* Main Tab Carousel Strip */}
+          {/* Main Tab Strip Carousel */}
           <div className="relative flex-1 min-w-0 flex items-center">
             {/* Left Scroll Chevron Button (Floating with fade) */}
             {canScrollLeft && (
               <div className="absolute left-0 top-0 bottom-0 flex items-center z-20 pr-3 bg-gradient-to-r from-[#070a12] via-[#070a12]/90 to-transparent">
                 <button
                   type="button"
-                  onClick={() => scrollByAmount(-260)}
+                  onClick={() => scrollByAmount(-240)}
                   aria-label="Scroll tabs left"
                   title="Scroll tabs left"
                   className="p-1.5 sm:p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-rose-400 border border-slate-700/80 shadow-lg shadow-black/60 transition shrink-0 active:scale-90 cursor-pointer backdrop-blur-md"
@@ -322,8 +382,12 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
             {/* Tab Navigation List */}
             <nav
               ref={navRef}
+              id="salon-workspaces-nav"
+              onScroll={syncScrollState}
               onPointerDown={handlePointerDown}
-              className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto py-1 scrollbar-none touch-scroll w-full cursor-grab active:cursor-grabbing select-none scroll-smooth"
+              className={`flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto overflow-y-hidden py-1 scrollbar-none touch-scroll w-full cursor-grab active:cursor-grabbing select-none ${
+                isSliderDragging || isDraggingRef.current ? 'scroll-auto' : 'scroll-smooth'
+              }`}
               aria-label="Salon Workspaces"
               role="tablist"
             >
@@ -375,7 +439,7 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
               <div className="absolute right-0 top-0 bottom-0 flex items-center z-20 pl-3 bg-gradient-to-l from-[#070a12] via-[#070a12]/90 to-transparent">
                 <button
                   type="button"
-                  onClick={() => scrollByAmount(260)}
+                  onClick={() => scrollByAmount(240)}
                   aria-label="Scroll tabs right"
                   title="Scroll tabs right"
                   className="p-1.5 sm:p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 shadow-lg shadow-black/60 transition shrink-0 active:scale-90 cursor-pointer backdrop-blur-md"
@@ -384,29 +448,99 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
                 </button>
               </div>
             )}
+
+            {/* Subtle hairline scroll indicator along bottom edge of tab strip */}
+            {hasOverflow && (
+              <div className="absolute bottom-0.5 inset-x-2 h-[2px] bg-slate-800/60 rounded-full overflow-hidden pointer-events-none">
+                <div
+                  className={`h-full transition-all duration-75 rounded-full ${
+                    isSimple ? 'bg-emerald-500/50' : 'bg-rose-500/50'
+                  }`}
+                  style={{
+                    width: `${thumbWidthPercent}%`,
+                    marginLeft: `${thumbLeftPercent}%`,
+                  }}
+                />
+              </div>
+            )}
           </div>
 
-          {/* Right Zone: Integrated Workspace Stepper & Jump Controller */}
-          <div className="shrink-0 flex items-center gap-1 sm:gap-1.5 pl-1.5 sm:pl-3 border-l border-slate-800/80">
-            {/* Prev Workspace Button */}
-            <button
-              type="button"
-              onClick={handlePrevTab}
-              disabled={currentTabIndex === 0}
-              className="p-1.5 sm:px-2 sm:py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-20 disabled:cursor-not-allowed border border-slate-800 transition active:scale-95 shrink-0 cursor-pointer shadow-sm flex items-center gap-1"
-              title={currentTabIndex > 0 ? `Previous: ${tabs[currentTabIndex - 1].label}` : 'At first workspace'}
-              aria-label="Previous workspace tab"
-            >
-              <ChevronLeft className="w-3.5 h-3.5 text-rose-400" />
-              <span className="hidden xl:inline text-[11px]">Prev</span>
-            </button>
+          {/* Right Zone: Integrated Slider & Quick Workspace Jump Selector (Same Box / Same Row) */}
+          <div className="shrink-0 flex items-center gap-1 sm:gap-2 pl-1 sm:pl-2.5 border-l border-slate-800/80">
+            {/* Integrated Tab Bar Scroll Slider */}
+            <div className="flex items-center gap-1 bg-slate-900/80 p-0.5 sm:p-1 rounded-xl border border-slate-800 shadow-inner">
+              {/* Left Nudge Arrow Button */}
+              <button
+                type="button"
+                onClick={() => scrollByAmount(-220)}
+                disabled={!canScrollLeft}
+                title={canScrollLeft ? 'Scroll tabs left' : 'Already at beginning'}
+                aria-label="Scroll tabs left"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed border border-slate-700/60 text-slate-300 hover:text-white transition-all active:scale-95 shrink-0 cursor-pointer flex items-center justify-center"
+              >
+                <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              </button>
+
+              {/* Mini Slider Track */}
+              <div
+                ref={sliderTrackRef}
+                onPointerDown={handleSliderPointerDown}
+                role="slider"
+                aria-controls="salon-workspaces-nav"
+                aria-orientation="horizontal"
+                aria-valuenow={Math.round(scrollRatio * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Scroll tabs navigation bar"
+                title="Slide or click to scroll tabs"
+                className="relative w-14 sm:w-20 md:w-28 h-5 flex items-center cursor-pointer group/slider touch-none px-0.5"
+              >
+                {/* Visual Track Groove */}
+                <div className="w-full h-1.5 rounded-full bg-slate-950 border border-slate-800/90 relative overflow-hidden group-hover/slider:border-slate-700 transition-colors shadow-inner">
+                  {/* Subtle dark track indicator */}
+                  <div
+                    className="h-full bg-slate-700/80 transition-all duration-75"
+                    style={{ width: `${Math.max(0, Math.min(100, (scrollRatio * 100) + (thumbWidthPercent / 2)))}%` }}
+                  />
+                </div>
+
+                {/* Draggable Sleek Luxury Slider Thumb Pill */}
+                <div
+                  style={{
+                    left: `${thumbLeftPercent}%`,
+                    width: `${thumbWidthPercent}%`,
+                  }}
+                  className={`absolute top-1/2 -translate-y-1/2 h-2.5 rounded-full flex items-center justify-center select-none shadow-sm cursor-grab active:cursor-grabbing transition-all ${
+                    isSliderDragging
+                      ? isSimple
+                        ? 'duration-0 bg-slate-600 border border-emerald-400 shadow-md ring-2 ring-emerald-500/20 scale-105'
+                        : 'duration-0 bg-slate-600 border border-rose-400 shadow-md ring-2 ring-rose-500/20 scale-105'
+                      : 'duration-100 bg-slate-800 hover:bg-slate-700 border border-slate-500/80 hover:border-slate-400'
+                  }`}
+                >
+                  <span className="w-1 h-1 rounded-full bg-slate-400/80 pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Right Nudge Arrow Button */}
+              <button
+                type="button"
+                onClick={() => scrollByAmount(220)}
+                disabled={!canScrollRight}
+                title={canScrollRight ? 'Scroll tabs right' : 'Already at end'}
+                aria-label="Scroll tabs right"
+                className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-20 disabled:cursor-not-allowed border border-slate-700/60 text-slate-300 hover:text-white transition-all active:scale-95 shrink-0 cursor-pointer flex items-center justify-center"
+              >
+                <ChevronRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              </button>
+            </div>
 
             {/* Workspace Index Pill & Quick Jump Selector */}
             <div className="relative" ref={jumpMenuRef}>
               <button
                 type="button"
                 onClick={() => setIsJumpOpen(!isJumpOpen)}
-                className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-xs font-bold transition border cursor-pointer min-h-[30px] sm:min-h-[32px] ${
+                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-xs font-bold transition border cursor-pointer min-h-[30px] sm:min-h-[32px] ${
                   isJumpOpen
                     ? 'bg-slate-800 text-amber-300 border-amber-500/50 shadow-md'
                     : 'bg-slate-900/90 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
@@ -479,35 +613,8 @@ export default function TabNavigation({ activeTab, setActiveTab, lossCount = 0, 
                 </div>
               )}
             </div>
-
-            {/* Next Workspace Button */}
-            <button
-              type="button"
-              onClick={handleNextTab}
-              disabled={currentTabIndex === tabs.length - 1}
-              className="p-1.5 sm:px-2 sm:py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-20 disabled:cursor-not-allowed border border-slate-800 transition active:scale-95 shrink-0 cursor-pointer shadow-sm flex items-center gap-1"
-              title={currentTabIndex < tabs.length - 1 ? `Next: ${tabs[currentTabIndex + 1].label}` : 'At last workspace'}
-              aria-label="Next workspace tab"
-            >
-              <span className="hidden xl:inline text-[11px]">Next</span>
-              <ChevronRight className="w-3.5 h-3.5 text-rose-400" />
-            </button>
           </div>
         </div>
-      </div>
-
-      {/* Ambient Workspace Progress Indicator (2px luxury micro-bar) */}
-      <div className="w-full h-[2px] bg-slate-900/90 relative overflow-hidden" title={`Workspace ${currentTabIndex + 1} of ${tabs.length}`}>
-        <div
-          className={`h-full transition-all duration-300 ease-out ${
-            isSimple
-              ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 shadow-sm shadow-emerald-500/50'
-              : 'bg-gradient-to-r from-rose-600 via-amber-400 to-rose-500 shadow-sm shadow-rose-500/50'
-          }`}
-          style={{
-            width: `${((currentTabIndex + 1) / tabs.length) * 100}%`,
-          }}
-        />
       </div>
     </div>
   );
