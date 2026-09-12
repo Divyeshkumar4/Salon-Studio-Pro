@@ -12,6 +12,12 @@ import {
   TrendingUp,
   Users,
   PackagePlus,
+  Coins,
+  ShieldCheck,
+  ArrowRight,
+  ChevronDown,
+  Info,
+  Percent,
 } from 'lucide-react';
 import { calculateServiceEconomics } from '../../utils/pricingCalculations';
 
@@ -200,6 +206,24 @@ export default function AddEditServiceModal({
   const handleMatchChairTime = () => {
     const dur = Math.max(1, Number(durationMinutes) || 30);
     setHandsOnMinutes(dur);
+  };
+
+  const handleQuickDuration = (mins) => {
+    const targetDur = Math.max(1, Number(mins) || 30);
+    const prevDur = Number(durationMinutes) || 30;
+    const prevHands = handsOnMinutes === '' ? prevDur : Number(handsOnMinutes);
+    setDurationMinutes(targetDur);
+    // If hands-on matched full duration, keep them matching
+    if (prevHands === prevDur || handsOnMinutes === '') {
+      setHandsOnMinutes(targetDur);
+    } else if (prevHands > targetDur) {
+      setHandsOnMinutes(targetDur);
+    }
+  };
+
+  const handleQuickMargin = (pct) => {
+    setTargetMarginPercent(pct);
+    setAutoSyncPrice(true);
   };
 
   const handleMarginChange = (val) => {
@@ -434,30 +458,48 @@ export default function AddEditServiceModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#0B101E] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
-              <Scissors className="w-5 h-5" />
+        {/* Modal Header */}
+        <div className="p-3.5 sm:p-5 bg-[#080D1A] border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+              <Scissors className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                {serviceToEdit ? 'Edit Salon Service' : 'Add New Salon Service'}
-              </h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Configure chair timing, consumables recipe, and pricing margins
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm sm:text-lg font-bold text-white truncate">
+                  {serviceToEdit ? 'Edit Salon Service' : 'Add New Salon Service'}
+                </h3>
+                {isLoss ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 animate-pulse">
+                    <AlertTriangle className="w-3 h-3 text-rose-400" />
+                    Below Cost ({curr}{(eco.baseCost - cleanPrice).toFixed(0)} loss)
+                  </span>
+                ) : isLowMargin ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <TrendingUp className="w-3 h-3 text-amber-400" />
+                    Thin Margin ({eco.currentNetMarginPercent.toFixed(0)}%)
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-400" />
+                    Profitable ({eco.currentNetMarginPercent.toFixed(0)}%)
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5 truncate hidden sm:block">
+                Time-Driven Activity-Based Costing (TDABC) & Precision Profit Engine
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -466,428 +508,598 @@ export default function AddEditServiceModal({
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden min-h-0">
-          <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
-            {/* Identity Section */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Service Name *</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Keratin Smooth, Bridal Makeup"
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
-              />
-            </div>
+          <div className="p-3 sm:p-5 flex-1 overflow-y-auto touch-scroll space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+            
+            {/* LEFT COLUMN: Service Details, Timing, Staff & Recipe (7 cols on desktop) */}
+            <div className="lg:col-span-7 space-y-4">
+              
+              {/* Card 1: Service Identity */}
+              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 block mb-1.5">Service Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Keratin Smooth, Hair Cut"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                    />
+                  </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-400 block">Category *</label>
-                <select
-                  value=""
-                  onChange={(e) => {
-                    if (e.target.value) setCategory(e.target.value);
-                  }}
-                  className="text-[11px] bg-slate-800 text-amber-300 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
-                  title="Pick existing category"
-                >
-                  <option value="" disabled>
-                    ▼ Pick Category
-                  </option>
-                  {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
-                    <option key={cat} value={cat} className="bg-slate-900 text-white">
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <input
-                type="text"
-                required
-                list="service-category-list"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g. Hair, Hair Color, Facial, Waxing"
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
-              />
-              <datalist id="service-category-list">
-                {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-medium text-slate-400 block mb-1.5">Description (Optional)</label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Short client notes, technique summary or steps"
-              className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
-            />
-          </div>
-
-          {/* Timing & Financials Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {/* Chair Time */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-400 block">Chair Time (m)</label>
-                <Clock className="w-3 h-3 text-slate-500" />
-              </div>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={durationMinutes}
-                onChange={(e) => handleDurationChange(e.target.value)}
-                onBlur={handleDurationBlur}
-                placeholder="30"
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
-              />
-              <span className="text-[10px] text-slate-500 block mt-1">Total chair occupancy</span>
-            </div>
-
-            {/* Hands-On Time */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  className="text-xs font-medium text-slate-400 block truncate"
-                  title="Stylist hands-on time (cutting, application). Remaining time is processing/waiting."
-                >
-                  Hands-On (m)
-                </label>
-                {Number(handsOnMinutes) !== Number(durationMinutes) && (
-                  <button
-                    type="button"
-                    onClick={handleMatchChairTime}
-                    className="text-[9px] text-rose-400 hover:text-rose-300 font-bold transition cursor-pointer shrink-0"
-                    title="Match total chair time (100% active stylist)"
-                  >
-                    Full
-                  </button>
-                )}
-              </div>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={handsOnMinutes}
-                onChange={(e) => handleHandsOnChange(e.target.value)}
-                onBlur={handleHandsOnBlur}
-                placeholder={String(durationMinutes || 30)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
-              />
-              <span className="text-[10px] text-slate-500 block mt-1">
-                {Number(handsOnMinutes) > Number(durationMinutes) ? (
-                  <span className="text-amber-400 font-medium">⚠️ Exceeds chair time</span>
-                ) : totalMins > handsOnMins ? (
-                  `${totalMins - handsOnMins}m wait/proc`
-                ) : (
-                  '100% active stylist'
-                )}
-              </span>
-            </div>
-
-            {/* Margin % */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-400 block">Margin %</label>
-                <span className="text-[10px] text-rose-400 font-semibold font-mono">{targetMarginPercent}%</span>
-              </div>
-              <input
-                type="number"
-                min="5"
-                max="85"
-                step="1"
-                value={targetMarginPercent}
-                onChange={(e) => handleMarginChange(e.target.value)}
-                onBlur={handleMarginBlur}
-                placeholder="35"
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
-              />
-              <span className="text-[10px] text-slate-500 block mt-1">Target profit margin</span>
-            </div>
-
-            {/* Price */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-400 block">Price ({curr})</label>
-                <button
-                  type="button"
-                  onClick={toggleAutoPrice}
-                  className={`text-[9px] px-1.5 py-0.5 rounded font-bold border transition cursor-pointer flex items-center gap-0.5 ${
-                    autoSyncPrice
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30'
-                      : 'bg-amber-500/20 text-amber-300 border-amber-500/30 hover:bg-amber-500/30'
-                  }`}
-                  title={autoSyncPrice ? "Price locked to target margin (click to set custom price)" : "Custom price set (click to lock to target margin)"}
-                >
-                  {autoSyncPrice ? '⚡ Auto' : '✏️ Custom'}
-                </button>
-              </div>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={currentMenuPrice}
-                onChange={(e) => handlePriceChange(e.target.value)}
-                onBlur={handlePriceBlur}
-                placeholder={String(eco.recommendedPrice || 0)}
-                className={`w-full bg-[#060911] border text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none transition ${
-                  isLoss
-                    ? 'border-rose-500/80 bg-rose-500/[0.05] text-rose-300'
-                    : autoSyncPrice
-                    ? 'border-emerald-500/50 focus:border-emerald-500'
-                    : 'border-white/[0.08] focus:border-rose-500/80'
-                }`}
-              />
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500">Rec: {curr}{eco.recommendedPrice}</span>
-                {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
-                  <button
-                    type="button"
-                    onClick={handleApplyRecommended}
-                    className="text-[10px] text-rose-400 hover:text-rose-300 font-bold underline cursor-pointer"
-                    title="Reset to recommended price for target margin"
-                  >
-                    Use Rec
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Assigned Stylist */}
-            <div className="col-span-2 sm:col-span-1 md:col-span-1">
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-400 block">Assigned Stylist</label>
-                <Users className="w-3 h-3 text-slate-500" />
-              </div>
-              <select
-                value={preferredStaffId}
-                onChange={(e) => setPreferredStaffId(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2 py-2 text-base sm:text-xs outline-none cursor-pointer"
-              >
-                <option value="blended">🌟 Team Avg</option>
-                {staff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              <span className="text-[10px] text-slate-500 block mt-1 truncate">
-                {preferredStaffId === 'blended'
-                  ? 'Blended salon rate'
-                  : staff.find((s) => s.id === preferredStaffId)?.role || 'Stylist'}
-              </span>
-            </div>
-          </div>
-
-          {/* Live TDABC Economic Metrics HUD */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[#080E1C] border border-white/[0.08] shadow-inner space-y-3">
-            <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-slate-400 flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Live TDABC Cost & Margin Engine</span>
-              </span>
-              {isLoss ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 animate-pulse">
-                  <AlertTriangle className="w-3 h-3 text-rose-400" />
-                  Below Cost ({curr}{(eco.baseCost - cleanPrice).toFixed(0)} loss)
-                </span>
-              ) : isLowMargin ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3 text-amber-400" />
-                  Thin Margin ({eco.currentNetMarginPercent.toFixed(0)}%)
-                </span>
-              ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  Profitable ({eco.currentNetMarginPercent.toFixed(0)}% margin)
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {/* Product Cost */}
-              <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
-                <span className="text-[10px] text-slate-400 font-medium block">Creams & Products</span>
-                <span className="text-sm font-bold text-white font-mono">{curr}{eco.productCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-500 block">{materials.length} items in recipe</span>
-              </div>
-
-              {/* Labor Cost with Stylist Per-Minute Rate */}
-              <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
-                <span className="text-[10px] text-slate-400 font-medium block">Stylist Direct Pay</span>
-                <span className="text-sm font-bold text-white font-mono">{curr}{eco.laborCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-400 block mt-0.5" title={`Direct labor minute rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
-                  {handsOnMins}m @ <strong className="text-amber-400 font-mono font-semibold">{curr}{(eco.laborMinuteRate ?? (eco.laborCost / (handsOnMins || 1))).toFixed(2)}/min</strong>
-                </span>
-              </div>
-
-              {/* Overhead Cost with Facility Per-Minute Rate */}
-              <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
-                <span className="text-[10px] text-slate-400 font-medium block">Rent & Shop Bills</span>
-                <span className="text-sm font-bold text-white font-mono">{curr}{eco.overheadCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-400 block mt-0.5" title={`Facility overhead minute rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
-                  {totalMins}m @ <strong className="text-sky-400 font-mono font-semibold">{curr}{(eco.overheadMinuteRate ?? (eco.overheadCost / (totalMins || 1))).toFixed(2)}/min</strong>
-                </span>
-              </div>
-
-              {/* Break-Even Floor */}
-              <div className="p-2.5 rounded-xl bg-[#050811] border border-amber-500/20 bg-amber-500/[0.03]">
-                <span className="text-[10px] text-amber-300/80 font-medium block">Break-Even Floor</span>
-                <span className="text-sm font-black text-amber-300 font-mono">{curr}{eco.baseCost.toFixed(1)}</span>
-                <span className="text-[9px] text-slate-500 block">Absolute zero-loss cost</span>
-              </div>
-            </div>
-
-            {/* Live Profit Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.05] text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400 text-[11px]">Recommended ({targetMarginPercent}% target):</span>
-                <span className="font-bold text-white font-mono text-xs">{curr}{eco.recommendedPrice}</span>
-                {Number(currentMenuPrice) !== eco.recommendedPrice && (
-                  <button
-                    type="button"
-                    onClick={handleApplyRecommended}
-                    className="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
-                  >
-                    <Sparkles className="w-2.5 h-2.5" />
-                    Apply {curr}{eco.recommendedPrice}
-                  </button>
-                )}
-              </div>
-
-              <div className="text-[11px]">
-                <span className="text-slate-400">Net Take-Home at {curr}{currentMenuPrice}: </span>
-                <span
-                  className={`font-mono font-bold ${
-                    eco.currentNetProfit < 0 ? 'text-rose-400' : 'text-emerald-400'
-                  }`}
-                >
-                  {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)} ({eco.currentNetMarginPercent.toFixed(0)}%)
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Chemical & Consumables Recipe Builder */}
-          <div className="pt-4 border-t border-white/[0.06] space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <FlaskConical className="w-4 h-4 text-rose-400" />
-                  <span>Chemical & Consumable Recipe</span>
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/[0.06] text-slate-300 border border-white/[0.06]">
-                  {materials.length} {materials.length === 1 ? 'item' : 'items'} • {curr}{eco.productCost.toFixed(2)}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleOpenAddIngredientModal}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Ingredient</span>
-              </button>
-            </div>
-
-            {materials.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-[#060911]/60 border border-dashed border-white/[0.08] text-center text-xs text-slate-400 space-y-1">
-                <p className="font-medium text-slate-300">No product ingredients added</p>
-                <p className="text-[11px] text-slate-500">
-                  Pure labor service (standard haircut / blowdry). Click "+ Add Ingredient" if creams, dyes, or disposables are consumed.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                {materials.map((mat, idx) => {
-                  const selectedProd = productMap.get(mat.productId);
-                  const itemCost = getMaterialCost(mat.productId, mat.quantity);
-                  return (
-                    <div
-                      key={idx}
-                      className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#060911] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
-                    >
-                      {/* Product Selector */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium text-slate-300 block">Category *</label>
                       <select
-                        value={mat.productId}
-                        onChange={(e) => handleMaterialChange(idx, 'productId', e.target.value)}
-                        className="w-full sm:flex-1 min-w-0 bg-[#0D1424] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-rose-500"
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) setCategory(e.target.value);
+                        }}
+                        className="text-[10px] bg-slate-800 text-amber-300 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
+                        title="Pick existing category"
                       >
-                        {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
-                          <option value={mat.productId}>Unknown Product ({mat.productId})</option>
-                        )}
-                        {allProducts.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name} ({p.unit} @ {curr}{p.costPerUnit.toFixed(2)})
+                        <option value="" disabled>▼ Pick</option>
+                        {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
+                          <option key={cat} value={cat} className="bg-slate-900 text-white">
+                            {cat}
                           </option>
                         ))}
                       </select>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      list="service-category-list"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      placeholder="e.g. Hair, Facial"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                    />
+                    <datalist id="service-category-list">
+                      {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
+                        <option key={cat} value={cat} />
+                      ))}
+                    </datalist>
+                  </div>
+                </div>
 
-                      {/* Quantity, Cost & Delete Controls */}
-                      <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto shrink-0">
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            step="any"
-                            min="0"
-                            value={mat.quantity}
-                            onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
-                            className="w-20 bg-[#0D1424] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-rose-500"
-                            placeholder="Qty"
-                          />
-                          <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
-                            {selectedProd?.unit || 'qty'}
-                          </span>
-                        </div>
+                <div>
+                  <label className="text-xs font-medium text-slate-400 block mb-1.5">Description (Optional)</label>
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Short client notes, technique summary or steps"
+                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
+                  />
+                </div>
+              </div>
 
-                        <div
-                          className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/[0.04] text-[11px] font-mono font-bold text-slate-300 min-w-[70px] text-right border border-white/[0.04]"
-                          title="Calculated ingredient cost including wastage"
+              {/* Card 2: Chair Timing & Stylist Allocation */}
+              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-inner">
+                <div className="flex items-center justify-between border-b border-white/[0.05] pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-sky-400" />
+                    <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                      Chair Occupancy & Stylist Timing
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-300">
+                    <strong className="text-sky-300">{totalMins}m</strong> Chair • <strong className="text-amber-300">{handsOnMins}m</strong> Active
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Chair Occupancy Duration */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-medium text-slate-300 block" title="Total client visit duration occupying a physical chair/station">
+                        Total Chair Time (mins)
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-mono">{durationMinutes} mins</span>
+                    </div>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={durationMinutes}
+                      onChange={(e) => handleDurationChange(e.target.value)}
+                      onBlur={handleDurationBlur}
+                      placeholder="30"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-sky-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                    />
+                    
+                    {/* Quick Duration Preset Chips */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {[15, 30, 45, 60, 90, 120].map((mins) => (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => handleQuickDuration(mins)}
+                          className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
+                            Number(durationMinutes) === mins
+                              ? 'bg-sky-500/25 text-sky-200 border border-sky-500/40 shadow-sm'
+                              : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
+                          }`}
                         >
-                          {curr}{itemCost.toFixed(2)}
-                        </div>
+                          {mins}m
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-[10px] text-slate-500 block">
+                      Shop rent, electricity & overheads apply to full {durationMinutes || 30}m chair time.
+                    </span>
+                  </div>
 
+                  {/* Hands-On Stylist Time */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-medium text-slate-300 block truncate" title="Active hands-on time by stylist (cutting, applying). Remaining time is chemical processing/waiting.">
+                        Hands-On Stylist Time
+                      </label>
+                      {Number(handsOnMinutes) !== Number(durationMinutes) && (
                         <button
                           type="button"
-                          onClick={() => handleRemoveMaterial(idx)}
-                          className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
-                          aria-label="Remove ingredient"
-                          title="Remove ingredient"
+                          onClick={handleMatchChairTime}
+                          className="text-[10px] text-amber-400 hover:text-amber-300 font-bold transition cursor-pointer shrink-0"
+                          title="Set hands-on time equal to full chair time"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          Match Chair
                         </button>
-                      </div>
+                      )}
                     </div>
-                  );
-                })}
-                <div ref={materialsEndRef} />
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={handsOnMinutes}
+                      onChange={(e) => handleHandsOnChange(e.target.value)}
+                      onBlur={handleHandsOnBlur}
+                      placeholder={String(durationMinutes || 30)}
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-amber-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                    />
+                    
+                    {/* Quick Active Presets */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleMatchChairTime}
+                        className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
+                          handsOnMins === totalMins
+                            ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
+                            : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
+                        }`}
+                      >
+                        100% Active
+                      </button>
+                      {totalMins >= 60 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setHandsOnMinutes(Math.round(totalMins * 0.5))}
+                            className="px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05] transition cursor-pointer"
+                          >
+                            50% Active
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setHandsOnMinutes(Math.round(totalMins * 0.75))}
+                            className="px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05] transition cursor-pointer"
+                          >
+                            75% Active
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-slate-500 block">
+                      {Number(handsOnMinutes) > Number(durationMinutes) ? (
+                        <span className="text-amber-400 font-medium">⚠️ Hands-on exceeds chair time</span>
+                      ) : totalMins > handsOnMins ? (
+                        <span className="text-sky-400 font-medium">{totalMins - handsOnMins}m wait/processing (stylist free)</span>
+                      ) : (
+                        '100% active hands-on stylist work'
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Assigned Stylist & Commission */}
+                <div className="pt-2 border-t border-white/[0.05] space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-slate-300 block flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Assigned Stylist & Commission Rate</span>
+                    </label>
+                    <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                      {eco.commissionPercent}% Commission
+                    </span>
+                  </div>
+
+                  <select
+                    value={preferredStaffId}
+                    onChange={(e) => setPreferredStaffId(e.target.value)}
+                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2.5 text-base sm:text-xs outline-none cursor-pointer"
+                  >
+                    <option value="blended">
+                      🌟 Salon Team Average ({eco.isBlendedLabor ? eco.commissionPercent.toFixed(1) : (staff.length > 0 ? (staff.reduce((sum, s) => sum + (Number(s.commissionPercent) || 0), 0) / staff.length).toFixed(1) : 0)}% comm)
+                    </option>
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.commissionPercent || 0}% comm)
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#0B101D] p-2.5 rounded-xl border border-white/[0.04]">
+                    <span className="text-slate-400">
+                      Role: <strong className="text-slate-200 font-medium">{preferredStaffId === 'blended' ? 'Blended Salon Team' : staff.find((s) => s.id === preferredStaffId)?.role || 'Stylist'}</strong>
+                    </span>
+                    <span className="text-slate-400 font-mono">
+                      Wage: <strong className="text-amber-300">{curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/min</strong> • Comm: <strong className="text-amber-300">{eco.commissionPercent}%</strong>
+                    </span>
+                  </div>
+                </div>
               </div>
-            )}
-          </div>
+
+              {/* Card 3: Chemical & Consumables Recipe */}
+              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FlaskConical className="w-4 h-4 text-rose-400" />
+                    <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                      Chemical & Consumable Recipe
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/[0.06] text-slate-300 border border-white/[0.06]">
+                      {materials.length} {materials.length === 1 ? 'item' : 'items'} • {curr}{eco.productCost.toFixed(2)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleOpenAddIngredientModal}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Ingredient</span>
+                  </button>
+                </div>
+
+                {materials.length === 0 ? (
+                  <div className="p-4 rounded-2xl bg-[#0B101D] border border-dashed border-white/[0.08] text-center text-xs text-slate-400 space-y-1">
+                    <p className="font-medium text-slate-300">No chemical recipe attached</p>
+                    <p className="text-[11px] text-slate-500">
+                      Standard service with zero chemical consumption. Click "+ Add Ingredient" if creams, dyes, or disposables are used.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    {materials.map((mat, idx) => {
+                      const selectedProd = productMap.get(mat.productId);
+                      const itemCost = getMaterialCost(mat.productId, mat.quantity);
+                      return (
+                        <div
+                          key={idx}
+                          className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#0B101D] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
+                        >
+                          {/* Product Selector */}
+                          <select
+                            value={mat.productId}
+                            onChange={(e) => handleMaterialChange(idx, 'productId', e.target.value)}
+                            className="w-full sm:flex-1 min-w-0 bg-[#060A14] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-rose-500"
+                          >
+                            {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
+                              <option value={mat.productId}>Unknown Product ({mat.productId})</option>
+                            )}
+                            {allProducts.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.unit} @ {curr}{p.costPerUnit.toFixed(2)})
+                              </option>
+                            ))}
+                          </select>
+
+                          {/* Quantity & Cost Controls */}
+                          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto shrink-0">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={mat.quantity}
+                                onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
+                                className="w-20 bg-[#060A14] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-rose-500"
+                                placeholder="Qty"
+                              />
+                              <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
+                                {selectedProd?.unit || 'qty'}
+                              </span>
+                            </div>
+
+                            <div
+                              className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white/[0.04] text-[11px] font-mono font-bold text-slate-300 min-w-[70px] text-right border border-white/[0.04]"
+                              title="Calculated ingredient cost including wastage"
+                            >
+                              {curr}{itemCost.toFixed(2)}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveMaterial(idx)}
+                              className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition shrink-0 cursor-pointer"
+                              aria-label="Remove ingredient"
+                              title="Remove ingredient"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div ref={materialsEndRef} />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: The Live Financial Command Center (5 cols on desktop) */}
+            <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-0">
+              
+              {/* Card A: Pricing & Margin Controller */}
+              <div className="bg-[#080E1C] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">
+                      Price & Margin Controller
+                    </span>
+                  </div>
+                  
+                  {/* Mode Toggle */}
+                  <button
+                    type="button"
+                    onClick={toggleAutoPrice}
+                    className={`text-[10px] px-2.5 py-1 rounded-lg font-bold border transition cursor-pointer flex items-center gap-1 ${
+                      autoSyncPrice
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
+                    }`}
+                    title={autoSyncPrice ? "Price locked to target margin (click for custom)" : "Custom price set (click to lock to target margin)"}
+                  >
+                    {autoSyncPrice ? '⚡ Auto-Calculate' : '✏️ Custom Price'}
+                  </button>
+                </div>
+
+                {/* Selling Price Display & Input */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-slate-300 block">Menu Price ({curr})</label>
+                    <span className="text-[10px] text-slate-400 font-mono">Customer Rate</span>
+                  </div>
+                  
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-bold text-lg">
+                      {curr}
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={currentMenuPrice}
+                      onChange={(e) => handlePriceChange(e.target.value)}
+                      onBlur={handlePriceBlur}
+                      placeholder={String(eco.recommendedPrice || 0)}
+                      className={`w-full bg-[#050811] border text-white rounded-xl pl-8 pr-4 py-2.5 text-xl sm:text-2xl font-black font-mono outline-none transition ${
+                        isLoss
+                          ? 'border-rose-500/80 bg-rose-500/[0.05] text-rose-300'
+                          : autoSyncPrice
+                          ? 'border-emerald-500/50 focus:border-emerald-500 text-emerald-300'
+                          : 'border-white/[0.08] focus:border-rose-500/80'
+                      }`}
+                    />
+                  </div>
+
+                  {/* Recommended Comparison & 1-Click Apply */}
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#050811] p-2 rounded-xl border border-white/[0.04]">
+                    <span className="text-slate-400">
+                      Recommended Price: <strong className="text-amber-400 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
+                    </span>
+                    {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
+                      <button
+                        type="button"
+                        onClick={handleApplyRecommended}
+                        className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer"
+                      >
+                        Apply {curr}{eco.recommendedPrice}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Target Profit Margin Controller */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-slate-300 block">Target Profit Margin (%)</label>
+                    <span className="text-xs font-bold text-rose-400 font-mono">{targetMarginPercent}% Margin</span>
+                  </div>
+
+                  <input
+                    type="number"
+                    min="5"
+                    max="90"
+                    step="1"
+                    value={targetMarginPercent}
+                    onChange={(e) => handleMarginChange(e.target.value)}
+                    onBlur={handleMarginBlur}
+                    placeholder="35"
+                    className="w-full bg-[#050811] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-sm font-bold font-mono outline-none"
+                  />
+
+                  {/* Quick Margin Chips */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {[25, 30, 35, 40, 50].map((marginVal) => (
+                      <button
+                        key={marginVal}
+                        type="button"
+                        onClick={() => handleQuickMargin(marginVal)}
+                        className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
+                          Number(targetMarginPercent) === marginVal
+                            ? 'bg-rose-500/25 text-rose-200 border border-rose-500/40 shadow-sm'
+                            : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
+                        }`}
+                      >
+                        {marginVal}%
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="text-[10px] text-slate-500 block leading-tight">
+                    Price = Base Cost ÷ (100% - {targetMarginPercent}% Margin - {eco.commissionPercent}% Comm)
+                  </span>
+                </div>
+              </div>
+
+              {/* Card B: TDABC 4-Pillar Cost Breakdown */}
+              <div className="bg-[#080E1C] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+                <div className="flex items-center justify-between border-b border-white/[0.05] pb-2">
+                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <Coins className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Cost Anatomy per Client</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    Base Floor: <strong className="text-amber-300">{curr}{eco.baseCost.toFixed(1)}</strong>
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {/* Creams & Products */}
+                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                    <span className="text-[10px] text-slate-400 font-medium block">Creams & Products</span>
+                    <span className="text-sm font-bold text-white font-mono">{curr}{eco.productCost.toFixed(1)}</span>
+                    <span className="text-[9px] text-slate-500 block mt-0.5 truncate">{materials.length} recipe items</span>
+                  </div>
+
+                  {/* Stylist Base Wage */}
+                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                    <span className="text-[10px] text-slate-400 font-medium block">Stylist Time Pay</span>
+                    <span className="text-sm font-bold text-white font-mono">{curr}{eco.laborCost.toFixed(1)}</span>
+                    <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Direct labor minute rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
+                      {handsOnMins}m @ <strong className="text-amber-400 font-mono">{curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/m</strong>
+                    </span>
+                  </div>
+
+                  {/* Rent & Shop Bills */}
+                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                    <span className="text-[10px] text-slate-400 font-medium block">Rent & Shop Bills</span>
+                    <span className="text-sm font-bold text-white font-mono">{curr}{eco.overheadCost.toFixed(1)}</span>
+                    <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Shop overhead rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
+                      {totalMins}m @ <strong className="text-sky-400 font-mono">{curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/m</strong>
+                    </span>
+                  </div>
+
+                  {/* Stylist Commission */}
+                  <div className="p-2.5 rounded-xl bg-[#050811] border border-amber-500/20 bg-amber-500/[0.03]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-amber-300 font-medium block">Stylist Comm</span>
+                      <span className="text-[9px] font-bold text-amber-400 font-mono">
+                        {eco.commissionPercent}%
+                      </span>
+                    </div>
+                    <span className="text-sm font-bold text-amber-300 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+                    <span className="text-[9px] text-slate-400 block mt-0.5 truncate">
+                      Cut of {curr}{cleanPrice} price
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card C: Cash Flow Waterfall & Salon Profit Kept */}
+              <div className="bg-[#060A14] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+                <div className="space-y-1.5 text-xs font-mono">
+                  <div className="flex justify-between items-center text-slate-400 text-[11px]">
+                    <span>Base Break-Even (Products + Time + Rent):</span>
+                    <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-amber-400 text-[11px]">
+                    <span>+ Stylist Commission ({eco.commissionPercent}%):</span>
+                    <span className="text-amber-300">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-400 text-[11px] pt-1 border-t border-white/[0.05]">
+                    <span>= Total Cost to Salon on this client:</span>
+                    <span className="text-white font-bold">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
+                  </div>
+                </div>
+
+                {/* Main Net Profit Result Card */}
+                <div className={`p-3 rounded-xl border flex items-center justify-between ${
+                  eco.currentNetProfit < 0
+                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                }`}>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
+                      Net Profit Kept in Pocket
+                    </span>
+                    <span className="text-lg sm:text-xl font-black font-mono mt-0.5 block">
+                      {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-base sm:text-lg font-black font-mono ${
+                      eco.currentNetProfit < 0 ? 'text-rose-400' : 'text-emerald-400'
+                    }`}>
+                      {eco.currentNetMarginPercent.toFixed(1)}%
+                    </span>
+                    <span className="text-[9px] text-slate-400 block">
+                      {eco.currentNetProfit < 0 ? 'Loss on client' : 'Net margin rate'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Stylist Total Earnings Summary */}
+                <div className="p-2.5 rounded-xl bg-[#0B101D] border border-white/[0.04] flex items-center justify-between text-[11px]">
+                  <span className="text-slate-400">Stylist Total Take-Home:</span>
+                  <span className="font-mono text-amber-300 font-bold">
+                    {curr}{(eco.laborCost + eco.currentCommissionAmt).toFixed(1)}{' '}
+                    <span className="text-[9px] text-slate-400 font-normal">
+                      ({curr}{eco.laborCost.toFixed(0)} wage + {curr}{eco.currentCommissionAmt.toFixed(0)} comm)
+                    </span>
+                  </span>
+                </div>
+              </div>
+
+            </div>
           </div>
 
-          {/* Sticky Modal Footer */}
-          <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/60 min-h-[44px] flex items-center justify-center transition cursor-pointer"
-            >
-              Save Service
-            </button>
+          {/* Modal Footer / Sticky Action Bar on Mobile */}
+          <div className="p-3 sm:p-4 bg-[#080D1A] border-t border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+            {/* Quick Live Recap (Left) */}
+            <div className="min-w-0 flex items-center gap-2">
+              <span className="text-xs text-slate-400 hidden sm:inline">Price:</span>
+              <span className="text-sm sm:text-base font-black text-white font-mono">{curr}{cleanPrice}</span>
+              <span className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-md ${
+                eco.currentNetProfit < 0
+                  ? 'bg-rose-500/20 text-rose-300'
+                  : 'bg-emerald-500/20 text-emerald-300'
+              }`}>
+                {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(0)} ({eco.currentNetMarginPercent.toFixed(0)}%)
+              </span>
+            </div>
+
+            {/* Action Buttons (Right) */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3.5 sm:px-4 py-2 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[40px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 sm:px-6 py-2 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/60 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
+              >
+                Save Service
+              </button>
+            </div>
           </div>
         </form>
       </div>
