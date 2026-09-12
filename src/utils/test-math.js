@@ -1,6 +1,7 @@
 import {
   calculateTotalOverheads,
   calculateHourlyOverheadRate,
+  calculateTotalBillableHours,
   calculateStaffLaborRate,
   calculateBlendedSalonLaborRate,
   calculateProductCost,
@@ -513,6 +514,151 @@ assert(postTaxDiscount.discountedProfit < preTaxDiscount.discountedProfit, 'Post
 assert(postTaxDiscount.isLoss === false, 'Service remains profitable after 20% discount even with 18% GST');
 
 // -------------------------------------------------------------
+// Test 26: Five Core Engine & Capacity Audit Refinements
+// -------------------------------------------------------------
+console.log('\n--- TEST 26: FIVE CORE ENGINE & CAPACITY AUDIT REFINEMENTS ---');
+
+// 1. High and Low-commission variable cost ratio in CVP (clamp 0.05 - 0.75)
+const highCommSalonData = {
+  ...defaultSalonData,
+  staff: [
+    {
+      id: 'hc-1',
+      name: 'High Comm Stylist',
+      role: 'Partner',
+      monthlyBaseSalary: 35000,
+      commissionPercent: 50,
+      isDirectService: true,
+      workingHoursPerDay: 10,
+      daysPerMonth: 26,
+    },
+  ],
+};
+const highCommPlan = calculateMonthlyTargetPlan(highCommSalonData, 125000, 650);
+assert(highCommPlan.variableCostRatio > 0.50 && highCommPlan.variableCostRatio <= 0.75, 'High-commission variable cost ratio is dynamically preserved (>0.50 and <=0.75)');
+assert(highCommPlan.variableCostRatio !== 0.18, 'High-commission variable cost ratio does not silently fallback to default 0.18');
+assert(Math.abs((highCommPlan.contributionMarginRatio + highCommPlan.variableCostRatio) - 1) < 0.001, 'High-commission CVP contribution margin + variable cost equals 100%');
+
+// Low variable cost salon (commission 5%, no materials cost, ratio ~ 0.05 - 0.07)
+const lowCommSalonData = {
+  ...defaultSalonData,
+  services: [
+    {
+      id: 'srv-low-var',
+      name: 'Low Var Service',
+      currentMenuPrice: 1000,
+      materials: [],
+    },
+  ],
+  staff: [
+    {
+      id: 'lc-1',
+      name: 'Low Comm Stylist',
+      role: 'Junior',
+      monthlyBaseSalary: 20000,
+      commissionPercent: 6,
+      isDirectService: true,
+      workingHoursPerDay: 8,
+      daysPerMonth: 26,
+    },
+  ],
+};
+const lowCommPlan = calculateMonthlyTargetPlan(lowCommSalonData, 125000, 650);
+assert(lowCommPlan.variableCostRatio >= 0.05 && lowCommPlan.variableCostRatio < 0.08, 'Low variable cost ratio (6%) is dynamically preserved in [0.05, 0.75] clamp');
+assert(lowCommPlan.variableCostRatio !== 0.18, 'Low variable cost ratio does not silently fallback to default 0.18');
+
+// 2. Capacity & Total Stations with 0 hair styling chairs (skin clinics, lash bars)
+const skinClinicSalonData = {
+  ...defaultSalonData,
+  capacity: {
+    ...defaultSalonData.capacity,
+    hairStations: 0,
+    treatmentRooms: 3,
+  },
+};
+const skinClinicPlan = calculateMonthlyTargetPlan(skinClinicSalonData, 125000, 650);
+assert(skinClinicPlan.totalStations === 3, 'Target plan calculates total stations correctly with 0 hair stations and 3 treatment rooms');
+assert(skinClinicPlan.clientsPerChairDay === Number((skinClinicPlan.dailyClients / 3).toFixed(1)), 'Clients per chair/station daily divides by treatment rooms when hair stations is 0');
+
+const skinBillableHours = calculateTotalBillableHours({ hairStations: 0, treatmentRooms: 2, workingDaysPerMonth: 26, operatingHoursPerDay: 10, chairUtilizationPercent: 65 });
+assert(skinBillableHours === (2 * 26 * 10 * 0.65), 'calculateTotalBillableHours calculates accurately with 0 hair stations and 2 treatment rooms');
+
+const zeroAllPlan = calculateMonthlyTargetPlan(
+  { ...defaultSalonData, capacity: { ...defaultSalonData.capacity, hairStations: 0, treatmentRooms: 0 } },
+  125000,
+  650
+);
+assert(zeroAllPlan.totalStations === 1, 'Target plan safely falls back to 1 total station when both hairStations and treatmentRooms are 0');
+
+// SettingsModal capacity sanitization invariant
+const sanitizeCapacity = (hair, rooms) => {
+  const parsedHair = Number.isFinite(Number(hair)) ? Math.max(0, Number(hair)) : 0;
+  const parsedRooms = Number.isFinite(Number(rooms)) ? Math.max(0, Number(rooms)) : 0;
+  const safeHair = (parsedHair + parsedRooms >= 1) ? parsedHair : 1;
+  return { hairStations: safeHair, treatmentRooms: parsedRooms, totalStations: safeHair + parsedRooms };
+};
+assert(sanitizeCapacity(0, 3).totalStations === 3 && sanitizeCapacity(0, 3).hairStations === 0, 'Modal allows 0 hair stations when treatment rooms exist');
+assert(sanitizeCapacity(0, 0).totalStations === 1 && sanitizeCapacity(0, 0).hairStations === 1, 'Modal safely falls back to 1 chair when both are 0');
+assert(sanitizeCapacity(4, 0).totalStations === 4 && sanitizeCapacity(4, 0).treatmentRooms === 0, 'Modal preserves 0 treatment rooms when hair chairs exist');
+
+// 3. Mathematical Invariant divisor clamp alignment (100% and >100% deduction clamp to 0.05)
+const extremeMarginSalonData = {
+  ...defaultSalonData,
+  salonInfo: {
+    ...defaultSalonData.salonInfo,
+    pricingModel: 'margin',
+  },
+  services: [
+    {
+      id: 'ext-margin-1',
+      name: 'Extreme Deduction Service',
+      category: 'Special',
+      durationMinutes: 60,
+      handsOnMinutes: 60,
+      currentMenuPrice: 1000,
+      targetMarginPercent: 80,
+      preferredStaffId: 'st-high',
+      materials: [],
+    },
+    {
+      id: 'ext-margin-2',
+      name: 'Over 100% Deduction Service',
+      category: 'Special',
+      durationMinutes: 60,
+      handsOnMinutes: 60,
+      currentMenuPrice: 1000,
+      targetMarginPercent: 90,
+      preferredStaffId: 'st-high',
+      materials: [],
+    },
+  ],
+  staff: [
+    {
+      id: 'st-high',
+      name: 'Commission Stylist',
+      role: 'Master Stylist',
+      monthlyBaseSalary: 30000,
+      commissionPercent: 20,
+      isDirectService: true,
+      workingHoursPerDay: 10,
+      daysPerMonth: 26,
+    },
+  ],
+};
+const extremeIntegrity = verifyMathematicalIntegrity(extremeMarginSalonData);
+assert(extremeIntegrity.isHealthy, 'verifyMathematicalIntegrity passes when deduction reaches or exceeds 100% via divisor clamp');
+assert(extremeIntegrity.errors.length === 0, 'Zero margin inversion errors under extreme deduction (clamped divisor 0.05)');
+
+// 4. Negative combo package net profit under steep discount
+const lossCombo = calculateComboEconomics(
+  [defaultSalonData.services[0].id, defaultSalonData.services[1].id],
+  defaultSalonData,
+  80
+);
+assert(lossCombo.comboNetProfit < 0, 'Steep 80% discount combo produces a negative net profit');
+assert(lossCombo.comboMarginPercent < 0, 'Steep 80% discount combo produces a negative margin percentage');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -520,6 +666,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 25 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 26 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

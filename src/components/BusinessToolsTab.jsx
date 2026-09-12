@@ -28,8 +28,9 @@ import {
 } from '../utils/pricingCalculations';
 
 export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
-  const { salonInfo, services, capacity, expenses, staff } = salonData;
+  const { salonInfo = {}, services = [], capacity = {}, expenses = [], staff = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
+  const totalStations = Math.max(1, (Number(capacity?.hairStations) || 0) + (Number(capacity?.treatmentRooms) || 0));
 
   const [activeSubTool, setActiveSubTool] = useState('discount'); // 'discount' | 'length' | 'combo' | 'target'
 
@@ -549,12 +550,21 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                     {curr}{comboEconomics.discountedOfferPrice}/-
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-xs text-emerald-400 font-medium pt-1.5 border-t border-sky-900/50">
-                  <span>Net Salon Profit:</span>
-                  <span className="font-mono font-bold">
-                    +{curr}{comboEconomics.comboNetProfit.toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
-                  </span>
-                </div>
+                {comboEconomics.comboNetProfit >= -0.01 ? (
+                  <div className="flex justify-between items-center text-xs text-emerald-400 font-medium pt-1.5 border-t border-sky-900/50">
+                    <span>Net Salon Profit:</span>
+                    <span className="font-mono font-bold">
+                      +{curr}{Math.max(0, comboEconomics.comboNetProfit).toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex justify-between items-center text-xs text-rose-400 font-medium pt-1.5 border-t border-rose-900/50">
+                    <span className="flex items-center gap-1 font-semibold">⚠️ Net Salon Loss:</span>
+                    <span className="font-mono font-bold">
+                      -{curr}{Math.abs(comboEconomics.comboNetProfit).toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2 pt-1">
@@ -671,7 +681,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <div className="text-2xl font-black text-white mt-1 font-mono">
                     {curr}{Math.round(targetPlan.dailyRevenue).toLocaleString('en-IN')}
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">Across {capacity.workingDaysPerMonth} working days</span>
+                  <span className="text-[11px] text-slate-400 block mt-0.5">Across {capacity?.workingDaysPerMonth || 26} working days</span>
                 </div>
               </div>
 
@@ -694,7 +704,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-                  💡 <em>Feasibility Check:</em> With {capacity.hairStations} hair styling chairs, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily comfortably achieves your <strong>₹{targetOwnerProfit.toLocaleString('en-IN')} monthly take-home profit</strong>!
+                  💡 <em>Feasibility Check:</em> With {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily comfortably achieves your <strong>₹{targetOwnerProfit.toLocaleString('en-IN')} monthly take-home profit</strong>!
                 </p>
 
                 <div className="pt-3 border-t border-slate-800/80 flex justify-start">

@@ -17,7 +17,7 @@ export default function SettingsModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const { salonInfo, capacity } = salonData;
+  const { salonInfo = {}, capacity = {} } = salonData || {};
 
   const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
   const [tagline, setTagline] = useState(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
@@ -36,12 +36,12 @@ export default function SettingsModal({
   );
   const [taxInclusive, setTaxInclusive] = useState(salonInfo.taxInclusive !== false);
 
-  const [hairStations, setHairStations] = useState(capacity.hairStations || 4);
-  const [washStations, setWashStations] = useState(capacity.washStations || 2);
-  const [treatmentRooms, setTreatmentRooms] = useState(capacity.treatmentRooms || 1);
-  const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState(capacity.workingDaysPerMonth || 26);
-  const [operatingHoursPerDay, setOperatingHoursPerDay] = useState(capacity.operatingHoursPerDay || 10);
-  const [chairUtilizationPercent, setChairUtilizationPercent] = useState(capacity.chairUtilizationPercent || 65);
+  const [hairStations, setHairStations] = useState(capacity?.hairStations !== undefined ? capacity.hairStations : 4);
+  const [washStations, setWashStations] = useState(capacity?.washStations !== undefined ? capacity.washStations : 2);
+  const [treatmentRooms, setTreatmentRooms] = useState(capacity?.treatmentRooms !== undefined ? capacity.treatmentRooms : 1);
+  const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState(capacity?.workingDaysPerMonth || 26);
+  const [operatingHoursPerDay, setOperatingHoursPerDay] = useState(capacity?.operatingHoursPerDay || 10);
+  const [chairUtilizationPercent, setChairUtilizationPercent] = useState(capacity?.chairUtilizationPercent || 65);
 
   // Smart Occupancy Calculator Wizard state
   const [showOccWizard, setShowOccWizard] = useState(false);
@@ -50,6 +50,10 @@ export default function SettingsModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const parsedHair = Number.isFinite(Number(hairStations)) ? Math.max(0, Number(hairStations)) : 0;
+    const parsedRooms = Number.isFinite(Number(treatmentRooms)) ? Math.max(0, Number(treatmentRooms)) : 0;
+    const safeHairStations = (parsedHair + parsedRooms >= 1) ? parsedHair : 1;
+
     onSaveSettings({
       salonInfo: {
         ...salonInfo,
@@ -68,9 +72,9 @@ export default function SettingsModal({
       applyStaffToAllServices: applyStaffToAllServices ? defaultCostingStaffId : undefined,
       capacity: {
         ...capacity,
-        hairStations: Number(hairStations) || 1,
+        hairStations: safeHairStations,
         washStations: Number(washStations) || 1,
-        treatmentRooms: Number(treatmentRooms) || 0,
+        treatmentRooms: parsedRooms,
         workingDaysPerMonth: Number(workingDaysPerMonth) || 26,
         operatingHoursPerDay: Number(operatingHoursPerDay) || 10,
         chairUtilizationPercent: Number(chairUtilizationPercent) || 60,
@@ -395,7 +399,7 @@ export default function SettingsModal({
                 <label className="text-xs font-medium text-slate-400 block mb-1.5">Hair Styling Chairs</label>
                 <input
                   type="number"
-                  min="1"
+                  min="0"
                   max="50"
                   value={hairStations}
                   onChange={(e) => setHairStations(e.target.value)}
@@ -551,7 +555,7 @@ export default function SettingsModal({
                   </div>
 
                   {(() => {
-                    const totalStations = (Number(hairStations) || 1) + (Number(treatmentRooms) || 0);
+                    const totalStations = Math.max(1, (Number(hairStations) || 0) + (Number(treatmentRooms) || 0));
                     const dailyAvailMinutes = totalStations * (Number(operatingHoursPerDay) || 10) * 60;
                     const dailyClientMinutes = wizardDailyClients * wizardAvgMins;
                     const computedOcc = Math.min(95, Math.max(15, Math.round((dailyClientMinutes / Math.max(1, dailyAvailMinutes)) * 100)));

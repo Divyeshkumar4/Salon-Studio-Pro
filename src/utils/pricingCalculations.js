@@ -751,7 +751,7 @@ export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 1
       : 0.08;
     if (totalRev > 0) {
       const derivedRatio = (totalMatCost / totalRev) + avgComm;
-      if (Number.isFinite(derivedRatio) && derivedRatio >= 0.08 && derivedRatio <= 0.50) {
+      if (Number.isFinite(derivedRatio) && derivedRatio >= 0.05 && derivedRatio <= 0.75) {
         variableCostRatio = derivedRatio;
       }
     }
@@ -763,8 +763,8 @@ export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 1
   const dailyRevenue = requiredRevenue / workingDays;
   const totalClientsMonth = Math.ceil(requiredRevenue / ticketSize);
   const dailyClients = Math.ceil(totalClientsMonth / workingDays);
-  const stations = Math.max(1, Number(capacity.hairStations) || 4);
-  const clientsPerChairDay = Number((dailyClients / stations).toFixed(1));
+  const totalStations = Math.max(1, (Number(capacity.hairStations) || 0) + (Number(capacity.treatmentRooms) || 0));
+  const clientsPerChairDay = Number((dailyClients / totalStations).toFixed(1));
 
   return {
     monthlyFixedCommitment: totalCommitment,
@@ -775,6 +775,7 @@ export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 1
     totalClientsMonth,
     dailyClients,
     clientsPerChairDay,
+    totalStations,
   };
 }
 
@@ -847,7 +848,8 @@ export function verifyMathematicalIntegrity(salonData) {
     // Verify mathematical price inversion formula:
     if (eco.pricingModel === 'margin') {
       const deduction = (eco.targetMarginPercent + eco.commissionPercent) / 100;
-      const expectedBaseCost = eco.rawRecommendedPrice * (1 - deduction);
+      const divisor = Math.max(0.05, 1 - deduction);
+      const expectedBaseCost = eco.rawRecommendedPrice * divisor;
       const diff = Math.abs(expectedBaseCost - eco.baseCost);
       if (diff > 0.01) {
         errors.push(`Service ${s.name}: margin inversion failed with diff ${diff}`);

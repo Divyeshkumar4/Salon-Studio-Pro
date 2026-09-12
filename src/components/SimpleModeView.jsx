@@ -258,8 +258,9 @@ export default function SimpleModeView({
   onSaveAsService,
   onNavigateToTab,
 }) {
-  const { salonInfo, capacity, services } = salonData;
+  const { salonInfo = {}, capacity = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
+  const totalStations = Math.max(1, (Number(capacity?.hairStations) || 0) + (Number(capacity?.treatmentRooms) || 0));
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -372,7 +373,7 @@ export default function SimpleModeView({
               ~{analytics.breakEvenServicesPerDay}
               <span className="text-xs font-normal text-slate-400 ml-1">clients/day</span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Across {capacity.hairStations} chairs</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Across {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}</span>
           </div>
 
           <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
