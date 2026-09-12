@@ -22,6 +22,7 @@ import {
   Flame,
   ShieldCheck,
   Trash2,
+  Coins,
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
@@ -129,9 +130,23 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             </span>
             <span className="font-mono text-slate-200 shrink-0">{curr}{eco.overheadCost.toFixed(0)}</span>
           </div>
+          {eco.commissionPercent > 0 && (
+            <div className="flex justify-between text-slate-400">
+              <span className="flex items-center gap-1 truncate mr-2">
+                <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="truncate">Stylist Comm ({eco.commissionPercent}%):</span>
+              </span>
+              <span className="font-mono text-amber-400 shrink-0">{curr}{eco.currentCommissionAmt.toFixed(0)}</span>
+            </div>
+          )}
           <div className="flex justify-between pt-1.5 border-t border-slate-800 font-bold text-slate-200">
             <span>Total Cost:</span>
-            <span className="font-mono text-amber-400">{curr}{eco.baseCost.toFixed(0)}</span>
+            <span
+              className="font-mono text-white"
+              title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)}${eco.commissionPercent > 0 ? ` + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}` : ''}`}
+            >
+              {curr}{eco.totalCurrentCost.toFixed(0)}
+            </span>
           </div>
         </div>
       </div>

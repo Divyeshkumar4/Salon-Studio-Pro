@@ -114,9 +114,23 @@ const ServiceCard = React.memo(function ServiceCard({
             </span>
             <span className="font-mono font-medium text-slate-200">{curr}{eco.overheadCost.toFixed(0)}</span>
           </div>
+          {eco.commissionPercent > 0 && (
+            <div className="flex justify-between text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <Coins className="w-3.5 h-3.5 text-amber-400" />
+                Stylist Comm ({eco.commissionPercent}%):
+              </span>
+              <span className="font-mono font-medium text-amber-400">{curr}{eco.currentCommissionAmt.toFixed(0)}</span>
+            </div>
+          )}
           <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
             <span>Total Salon Cost:</span>
-            <span className="font-mono text-white text-sm">{curr}{eco.baseCost.toFixed(0)}</span>
+            <span
+              className="font-mono text-white text-sm"
+              title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)}${eco.commissionPercent > 0 ? ` + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}` : ''}`}
+            >
+              {curr}{eco.totalCurrentCost.toFixed(0)}
+            </span>
           </div>
         </div>
       </div>
@@ -255,8 +269,16 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
         {curr}{eco.overheadCost.toFixed(1)}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm">
-        {curr}{eco.baseCost.toFixed(1)}
+      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-amber-400 font-mono text-xs sm:text-sm">
+        {curr}{eco.currentCommissionAmt.toFixed(1)}
+        <span className="text-[10px] text-slate-400 block">({eco.commissionPercent}%)</span>
+      </td>
+
+      <td
+        className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm"
+        title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)} + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}
+      >
+        {curr}{eco.totalCurrentCost.toFixed(1)}
       </td>
 
       <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">
@@ -708,7 +730,7 @@ export default function ServicesTab({
           {/* Horizontal Scroll Hint Banner for Mobile */}
           <div className="md:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
             <span>👉 Swipe table to view all costs, quotes & actions</span>
-            <span className="text-amber-400 font-bold font-mono">10 Cols ↔</span>
+            <span className="text-amber-400 font-bold font-mono">11 Cols ↔</span>
           </div>
 
           <div className="overflow-x-auto touch-scroll">
@@ -722,6 +744,7 @@ export default function ServicesTab({
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Creams & Products</th>
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Stylist Wage</th>
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Rent/AC Share</th>
+                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-amber-400">Stylist Comm</th>
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-slate-200">Total Salon Cost</th>
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">Current Price</th>
                   <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap text-amber-400">Suggested Offer</th>
@@ -732,7 +755,7 @@ export default function ServicesTab({
               <tbody className="divide-y divide-slate-800/60">
                 {filteredServices.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="text-center py-12 text-slate-400 bg-slate-900/40">
+                    <td colSpan={11} className="text-center py-12 text-slate-400 bg-slate-900/40">
                       <p className="font-semibold text-sm">No services found matching your search.</p>
                       <button
                         type="button"

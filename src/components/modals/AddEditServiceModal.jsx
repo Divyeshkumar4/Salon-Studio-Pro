@@ -462,7 +462,7 @@ export default function AddEditServiceModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0B101E] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#0B101E] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] lg:h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
         <div className="p-3.5 sm:p-5 bg-[#080D1A] border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
@@ -508,10 +508,10 @@ export default function AddEditServiceModal({
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden min-h-0">
-          <div className="p-3 sm:p-5 flex-1 overflow-y-auto touch-scroll space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          <div className="p-3 sm:p-5 flex-1 overflow-y-auto lg:overflow-hidden min-h-0 space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6">
             
             {/* LEFT COLUMN: Service Details, Timing, Staff & Recipe (7 cols on desktop) */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className="lg:col-span-7 space-y-4 lg:overflow-y-auto lg:h-full lg:pr-3 touch-scroll min-h-0">
               
               {/* Card 1: Service Identity */}
               <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
@@ -841,7 +841,7 @@ export default function AddEditServiceModal({
             </div>
 
             {/* RIGHT COLUMN: The Live Financial Command Center (5 cols on desktop) */}
-            <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-0">
+            <div className="lg:col-span-5 space-y-4 lg:overflow-y-auto lg:h-full lg:pr-2 touch-scroll min-h-0">
               
               {/* Card A: Pricing & Margin Controller */}
               <div className="bg-[#080E1C] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">

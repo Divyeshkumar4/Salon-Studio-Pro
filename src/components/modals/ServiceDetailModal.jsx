@@ -12,6 +12,7 @@ import {
   Info,
   Scissors,
   Trash2,
+  Coins,
 } from 'lucide-react';
 import { calculateServiceEconomics, applyRounding } from '../../utils/pricingCalculations';
 
@@ -56,10 +57,12 @@ export default function ServiceDetailModal({
 
   const eco = calculateServiceEconomics(simulatedService, salonData);
 
-  // Percentages of base cost
-  const prodPct = eco.baseCost > 0 ? (eco.productCost / eco.baseCost) * 100 : 0;
-  const laborPct = eco.baseCost > 0 ? (eco.laborCost / eco.baseCost) * 100 : 0;
-  const overheadPct = eco.baseCost > 0 ? (eco.overheadCost / eco.baseCost) * 100 : 0;
+  // Percentages of total salon cost per client (including commission)
+  const totalCost = eco.totalCurrentCost > 0 ? eco.totalCurrentCost : (eco.baseCost > 0 ? eco.baseCost : 1);
+  const prodPct = (eco.productCost / totalCost) * 100;
+  const laborPct = (eco.laborCost / totalCost) * 100;
+  const overheadPct = (eco.overheadCost / totalCost) * 100;
+  const commPct = (eco.currentCommissionAmt / totalCost) * 100;
 
   const handleApplyRecommended = () => {
     const clampedHandsOn = service.handsOnMinutes !== undefined
@@ -157,9 +160,11 @@ export default function ServiceDetailModal({
           {/* Top Quick Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-[#060911] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">True Break-Even Cost</span>
-              <span className="text-lg font-bold text-white font-mono">{curr}{eco.baseCost.toFixed(1)}</span>
-              <span className="text-[10px] text-slate-500 block mt-0.5">Floor price</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Total Salon Cost</span>
+              <span className="text-lg font-bold text-white font-mono">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5" title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)} + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}>
+                Base: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
+              </span>
             </div>
 
             <div className="bg-[#060911] p-3.5 rounded-2xl border border-white/[0.06]">
@@ -186,8 +191,8 @@ export default function ServiceDetailModal({
           {/* Cost Composition Visual Bar */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">Base Cost Anatomy ({curr}{eco.baseCost.toFixed(1)})</span>
-              <span className="text-slate-400">100% Floor Allocation</span>
+              <span className="font-semibold text-slate-200">Cost Anatomy per Client ({curr}{eco.totalCurrentCost.toFixed(1)})</span>
+              <span className="text-slate-400 font-mono text-[11px]">Base Floor: {curr}{eco.baseCost.toFixed(1)}</span>
             </div>
             <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
               <div
@@ -205,6 +210,13 @@ export default function ServiceDetailModal({
                 className="bg-sky-500 hover:opacity-80 transition cursor-pointer"
                 title={`Salon Overheads: ${curr}${eco.overheadCost.toFixed(1)} (${overheadPct.toFixed(0)}%)`}
               />
+              {eco.currentCommissionAmt > 0 && (
+                <div
+                  style={{ width: `${commPct}%` }}
+                  className="bg-amber-400 hover:opacity-80 transition cursor-pointer"
+                  title={`Stylist Commission (${eco.commissionPercent}%): ${curr}${eco.currentCommissionAmt.toFixed(1)} (${commPct.toFixed(0)}%)`}
+                />
+              )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
               <span className="flex items-center gap-1.5">
@@ -219,6 +231,55 @@ export default function ServiceDetailModal({
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
                 Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
               </span>
+              {eco.commissionPercent > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                  Commission ({eco.commissionPercent}%): <strong className="text-amber-400 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</strong> ({commPct.toFixed(0)}%)
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Cash Flow Waterfall & Salon Profit Kept */}
+          <div className="bg-[#060911] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+            <div className="space-y-1.5 text-xs font-mono">
+              <div className="flex justify-between items-center text-slate-400 text-[11px]">
+                <span>Base Break-Even (Products + Time + Rent):</span>
+                <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
+              </div>
+              <div className="flex justify-between items-center text-amber-400 text-[11px]">
+                <span>+ Stylist Commission ({eco.commissionPercent}% of {curr}{tempCurrentPrice}):</span>
+                <span className="text-amber-300">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+              </div>
+              <div className="flex justify-between items-center text-slate-300 text-[11px] pt-1.5 border-t border-white/[0.06] font-bold">
+                <span>= Total Cost to Salon on this client:</span>
+                <span className="text-white text-sm">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
+              </div>
+            </div>
+
+            <div className={`p-2.5 rounded-xl border flex items-center justify-between ${
+              eco.currentNetProfit < 0
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            }`}>
+              <div>
+                <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
+                  Current Net Profit Kept
+                </span>
+                <span className="text-base sm:text-lg font-black font-mono mt-0.5 block">
+                  {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
+                </span>
+              </div>
+              <div className="text-right">
+                <span className={`text-sm sm:text-base font-black font-mono ${
+                  eco.currentNetProfit < 0 ? 'text-rose-400' : 'text-emerald-400'
+                }`}>
+                  {eco.currentNetMarginPercent.toFixed(1)}%
+                </span>
+                <span className="text-[9px] text-slate-400 block">
+                  {eco.currentNetProfit < 0 ? 'Loss on client' : 'Net margin rate'}
+                </span>
+              </div>
             </div>
           </div>
 
