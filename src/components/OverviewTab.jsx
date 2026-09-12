@@ -17,7 +17,12 @@ import {
 } from 'lucide-react';
 import { calculateHourlyOverheadRate, calculateServiceEconomics } from '../utils/pricingCalculations';
 
-export default function OverviewTab({ salonData, analytics, onNavigateToServices, onOpenSettings }) {
+export default function OverviewTab({
+  salonData,
+  analytics,
+  onNavigateToServices,
+  onOpenSettings,
+}) {
   const { salonInfo, capacity } = salonData;
   const curr = salonInfo.currency || '₹';
 

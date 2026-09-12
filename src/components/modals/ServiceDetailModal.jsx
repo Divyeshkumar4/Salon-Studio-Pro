@@ -14,7 +14,14 @@ import {
   Trash2,
   Coins,
 } from 'lucide-react';
-import { calculateServiceEconomics, applyRounding } from '../../utils/pricingCalculations';
+import {
+  calculateServiceEconomics,
+  applyRounding,
+  calculateLengthAdjustedPricing,
+  HAIR_LENGTH_TIERS,
+  HAIR_DENSITY_TIERS,
+  isHairVariableService,
+} from '../../utils/pricingCalculations';
 
 export default function ServiceDetailModal({
   service,
@@ -38,6 +45,11 @@ export default function ServiceDetailModal({
   const { salonInfo } = salonData;
   const curr = salonInfo.currency || '₹';
 
+  // Hair Length & Thickness preview state
+  const isVariable = isHairVariableService(service);
+  const [lengthKey, setLengthKey] = useState('medium');
+  const [densityKey, setDensityKey] = useState('normal');
+
   // Local state for interactive what-if experimentation inside the modal
   const [tempMargin, setTempMargin] = useState(service.targetMarginPercent || salonInfo.defaultTargetMargin || 35);
   const [tempDuration, setTempDuration] = useState(service.durationMinutes || 30);
@@ -56,6 +68,11 @@ export default function ServiceDetailModal({
   };
 
   const eco = calculateServiceEconomics(simulatedService, salonData);
+
+  const lengthEco = React.useMemo(() => {
+    if (!isVariable) return null;
+    return calculateLengthAdjustedPricing(simulatedService, lengthKey, salonData, densityKey);
+  }, [isVariable, simulatedService, lengthKey, densityKey, salonData]);
 
   // Percentages of total salon cost per client (including commission)
   const totalCost = eco.totalCurrentCost > 0 ? eco.totalCurrentCost : (eco.baseCost > 0 ? eco.baseCost : 1);
@@ -332,6 +349,83 @@ export default function ServiceDetailModal({
               </table>
             </div>
           </div>
+
+          {/* Hair Length & Thickness Rates Simulator */}
+          {isVariable && lengthEco && (
+            <div className="bg-[#0B101D] p-4 sm:p-5 rounded-2xl border border-amber-500/25 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Scissors className="w-3.5 h-3.5" />
+                  <span>Hair Length & Density Price Scaling</span>
+                </h4>
+                <span className="text-[10px] text-slate-400 font-mono">2D Multiplier</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] text-slate-400 block mb-1">Hair Length</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {Object.entries(HAIR_LENGTH_TIERS).map(([k, t]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setLengthKey(k)}
+                        className={`p-2 rounded-xl text-left text-xs transition border cursor-pointer ${
+                          lengthKey === k
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-bold'
+                            : 'bg-slate-900/80 text-slate-400 border-white/[0.06] hover:text-white'
+                        }`}
+                      >
+                        <div className="text-[11px] font-bold text-white truncate">{t.shortLabel}</div>
+                        <div className="text-[9px] text-slate-400">{t.productMultiplier}x product</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[11px] text-slate-400 block mb-1">Hair Thickness</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {Object.entries(HAIR_DENSITY_TIERS).map(([k, t]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setDensityKey(k)}
+                        className={`p-2 rounded-xl text-left text-xs transition border cursor-pointer ${
+                          densityKey === k
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-bold'
+                            : 'bg-slate-900/80 text-slate-400 border-white/[0.06] hover:text-white'
+                        }`}
+                      >
+                        <div className="text-[11px] font-bold text-white truncate">{t.shortLabel}</div>
+                        <div className="text-[9px] text-slate-400">{k === 'thick' ? '+30% chem' : 'Standard'}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#060911] p-3 rounded-xl border border-white/[0.06] flex items-center justify-between text-xs">
+                <div>
+                  <span className="text-slate-400 text-[11px]">
+                    Quote for <strong>{HAIR_LENGTH_TIERS[lengthKey]?.shortLabel}</strong> with{' '}
+                    <strong>{HAIR_DENSITY_TIERS[densityKey]?.shortLabel}</strong>:
+                  </span>
+                  <div className="text-slate-400 text-[10px] mt-0.5">
+                    {lengthEco.durationMinutes} mins • Chemical Cost: {curr}{lengthEco.productCost.toFixed(0)}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-black font-mono text-amber-400">
+                    {curr}{lengthEco.recommendedPrice}/-
+                  </div>
+                  <div className="text-[10px] text-emerald-400 font-bold">
+                    +{curr}{lengthEco.recommendedNetProfit.toFixed(0)} Profit ({lengthEco.recommendedNetMarginPercent.toFixed(0)}%)
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Interactive Simulation Controls */}
           <div className="bg-[#060911] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-4">

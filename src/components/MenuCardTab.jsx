@@ -13,15 +13,21 @@ import {
   LayoutGrid,
   Table as TableIcon,
   Clock,
+  Layers,
 } from 'lucide-react';
-import { calculateServiceEconomics } from '../utils/pricingCalculations';
+import {
+  calculateServiceEconomics,
+  calculateLengthAdjustedPricing,
+  HAIR_LENGTH_TIERS,
+  isHairVariableService,
+} from '../utils/pricingCalculations';
 import SalonLogo from './SalonLogo';
 
 export default function MenuCardTab({ salonData }) {
   const { salonInfo, services } = salonData;
   const curr = salonInfo.currency || '₹';
 
-  const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'audit'
+  const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'lengthRates' | 'audit'
   const [printTheme, setPrintTheme] = useState('dark'); // 'dark' | 'light'
   const [auditViewType, setAuditViewType] = useState('auto'); // 'auto' | 'cards' | 'table'
 
@@ -32,6 +38,11 @@ export default function MenuCardTab({ salonData }) {
       eco: calculateServiceEconomics(s, salonData),
     }));
   }, [services, salonData]);
+
+  // Hair length variable services for specialized length rate card
+  const lengthVariableServices = useMemo(() => {
+    return evaluatedServices.filter((s) => isHairVariableService(s));
+  }, [evaluatedServices]);
 
   // Group services by category for the customer card
   const groupedCategories = useMemo(() => {
@@ -123,7 +134,7 @@ export default function MenuCardTab({ salonData }) {
           <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner">
             <button
               onClick={() => setViewMode('customer')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
                 viewMode === 'customer'
                   ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
                   : 'text-slate-400 hover:text-white'
@@ -132,8 +143,18 @@ export default function MenuCardTab({ salonData }) {
               Client Menu Card
             </button>
             <button
+              onClick={() => setViewMode('lengthRates')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
+                viewMode === 'lengthRates'
+                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Hair Length Rates
+            </button>
+            <button
               onClick={() => setViewMode('audit')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
                 viewMode === 'audit'
                   ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
                   : 'text-slate-400 hover:text-white'
@@ -144,7 +165,7 @@ export default function MenuCardTab({ salonData }) {
           </div>
 
             {/* Print Theme Switcher (Dark vs Light) */}
-            {viewMode === 'customer' && (
+            {(viewMode === 'customer' || viewMode === 'lengthRates') && (
               <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Select PDF print theme">
                 <button
                   type="button"
@@ -321,7 +342,134 @@ export default function MenuCardTab({ salonData }) {
         </div>
       )}
 
-      {/* ================= MODE 2: INTERNAL COST & MARGIN AUDIT LEDGER ================= */}
+      {/* ================= MODE 2: HAIR LENGTH & THICKNESS TIERED RATE CARD ================= */}
+      {viewMode === 'lengthRates' && (
+        <div
+          className={`text-neutral-100 rounded-3xl p-5 sm:p-8 md:p-12 border-2 border-stone-800/90 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden print-menu-card-container ${
+            printTheme === 'light' ? 'bg-white text-stone-900 border-stone-300' : 'bg-[#05070e]'
+          }`}
+        >
+          {/* Subtle Textured Background Vignette */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.03)_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none print:hidden" />
+
+          {/* Header matching Shiv Unisex Salon */}
+          <div className="text-center pb-6 border-b-2 border-amber-500/30 space-y-2 relative z-10 print:pb-3">
+            <div className="mx-auto flex justify-center mb-1">
+              <SalonLogo size={56} />
+            </div>
+
+            <div className="space-y-0.5">
+              <h1
+                className={`text-2xl sm:text-4xl font-black tracking-widest uppercase font-['Cinzel',serif] ${
+                  printTheme === 'light' ? 'text-stone-950' : 'text-white'
+                }`}
+              >
+                {salonInfo.name || 'SHIV UNISEX SALON'}
+              </h1>
+              <div className="text-sm sm:text-base font-extrabold tracking-widest text-amber-500 uppercase font-sans">
+                Official Hair Length & Thickness Tiered Rate Card
+              </div>
+            </div>
+
+            <p className="text-xs italic text-stone-400 font-sans">
+              Precision Chemical Pricing Based on Hair Length & Density Profile
+            </p>
+          </div>
+
+          {/* Length & Density Table */}
+          <div className="mt-6 relative z-10 space-y-4">
+            <div className="overflow-x-auto touch-scroll rounded-2xl border border-stone-800/80">
+              <table className="w-full text-left text-xs min-w-[620px]">
+                <thead
+                  className={`text-[11px] uppercase font-sans font-bold border-b ${
+                    printTheme === 'light'
+                      ? 'bg-stone-100 text-stone-700 border-stone-300'
+                      : 'bg-stone-950 text-stone-400 border-stone-800'
+                  }`}
+                >
+                  <tr>
+                    <th className="py-3 px-3.5">Service / Treatment</th>
+                    <th className="py-3 px-3 text-center">Short (Bob)</th>
+                    <th className="py-3 px-3 text-center text-amber-400">Medium (Base)</th>
+                    <th className="py-3 px-3 text-center">Long (Mid-Back)</th>
+                    <th className="py-3 px-3 text-center">Extra Long (Waist)</th>
+                    <th className="py-3 px-3.5 text-right text-rose-400">Thick Hair (+30%)</th>
+                  </tr>
+                </thead>
+                <tbody
+                  className={`divide-y font-mono ${
+                    printTheme === 'light'
+                      ? 'divide-stone-200 text-stone-800'
+                      : 'divide-stone-900 text-stone-300'
+                  }`}
+                >
+                  {lengthVariableServices.map((s) => {
+                    const shortPrice = calculateLengthAdjustedPricing(s, 'short', salonData, 'normal').recommendedPrice;
+                    const medPrice = calculateLengthAdjustedPricing(s, 'medium', salonData, 'normal').recommendedPrice;
+                    const longPrice = calculateLengthAdjustedPricing(s, 'long', salonData, 'normal').recommendedPrice;
+                    const xlPrice = calculateLengthAdjustedPricing(s, 'extraLong', salonData, 'normal').recommendedPrice;
+                    const thickPrice = calculateLengthAdjustedPricing(s, 'medium', salonData, 'thick').recommendedPrice;
+
+                    return (
+                      <tr
+                        key={s.id}
+                        className={printTheme === 'light' ? 'hover:bg-stone-50' : 'hover:bg-stone-900/40'}
+                      >
+                        <td className="py-3 px-3.5 font-sans font-bold whitespace-nowrap">
+                          <div className={printTheme === 'light' ? 'text-stone-900' : 'text-white'}>
+                            {s.name}
+                          </div>
+                          <div className="text-[10px] text-stone-500 font-normal">
+                            Base: {s.durationMinutes}m • {s.category}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-center whitespace-nowrap">
+                          {curr}{shortPrice}/-
+                        </td>
+                        <td className="py-3 px-3 text-center whitespace-nowrap font-black text-amber-500 text-sm">
+                          {curr}{medPrice}/-
+                        </td>
+                        <td className="py-3 px-3 text-center whitespace-nowrap font-bold">
+                          {curr}{longPrice}/-
+                        </td>
+                        <td className="py-3 px-3 text-center whitespace-nowrap font-bold">
+                          {curr}{xlPrice}/-
+                        </td>
+                        <td className="py-3 px-3.5 text-right whitespace-nowrap font-bold text-rose-400">
+                          {curr}{thickPrice}/-
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Note & Paresh Sharma Signature */}
+            <div
+              className={`p-4 rounded-xl border text-xs font-sans space-y-2 ${
+                printTheme === 'light'
+                  ? 'bg-stone-50 border-stone-200 text-stone-600'
+                  : 'bg-stone-950/80 border-stone-800 text-stone-400'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+                <span className="font-bold text-amber-500 uppercase tracking-wider">
+                  Stylist Consultation & Hair Diagnosis Note:
+                </span>
+                <span className="font-semibold text-stone-300">
+                  {salonInfo.stylistName || 'Paresh Sharma'} • Lead Hair Stylist
+                </span>
+              </div>
+              <p className="leading-relaxed">
+                Chemical treatment prices are calibrated using exact chemical volume (grams/ml) and required stylist processing time. Hair length is measured from crown to tips. Extra product bowls required for very coarse, high-density, or heavily textured hair are charged at calibrated rates.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODE 3: INTERNAL COST & MARGIN AUDIT LEDGER ================= */}
       {viewMode === 'audit' && (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
           <div className="p-3.5 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs">

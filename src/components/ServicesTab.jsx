@@ -22,9 +22,11 @@ import {
   Building2,
   Coins,
   X,
+  Scissors,
+  Award,
 } from 'lucide-react';
 import InlinePriceInput from './InlinePriceInput';
-import { calculateServiceEconomics } from '../utils/pricingCalculations';
+import { calculateServiceEconomics, isHairVariableService } from '../utils/pricingCalculations';
 
 const ServiceCard = React.memo(function ServiceCard({
   service,
@@ -33,10 +35,12 @@ const ServiceCard = React.memo(function ServiceCard({
   onSelectServiceDetail,
   onEditService,
   onDeleteService,
+  onOpenHairLengthModal,
 }) {
   const { eco } = service;
   const isLoss = eco.healthStatus === 'loss';
   const isLow = eco.healthStatus === 'low-margin';
+  const isVariable = isHairVariableService(service);
 
   return (
     <div
@@ -182,6 +186,18 @@ const ServiceCard = React.memo(function ServiceCard({
           </strong>
         </div>
 
+        {/* Length & Thickness Rates Direct Launcher */}
+        {isVariable && onOpenHairLengthModal && (
+          <button
+            type="button"
+            onClick={() => onOpenHairLengthModal(service)}
+            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-amber-500/15 hover:from-amber-500/25 hover:to-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm group/btn active:scale-98"
+          >
+            <Scissors className="w-3.5 h-3.5 text-amber-400 group-hover/btn:rotate-12 transition-transform" />
+            <span>Length & Thickness Rates (8 Tiers)</span>
+          </button>
+        )}
+
         {/* Buttons */}
         <div className="flex items-center gap-2 pt-1">
           {service.currentMenuPrice !== eco.recommendedPrice && (
@@ -230,10 +246,12 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
   onSelectServiceDetail,
   onEditService,
   onDeleteService,
+  onOpenHairLengthModal,
 }) {
   const { eco } = service;
   const isLoss = eco.healthStatus === 'loss';
   const isLow = eco.healthStatus === 'low-margin';
+  const isVariable = isHairVariableService(service);
 
   return (
     <tr
@@ -242,15 +260,30 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
       }`}
     >
       <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[200px] bg-slate-900/95 group-hover:bg-slate-850">
-        <button
-          onClick={() => onSelectServiceDetail(service)}
-          className="font-bold text-slate-100 hover:text-rose-400 transition text-left flex flex-col"
-        >
-          <span className="text-xs sm:text-sm truncate max-w-[125px] sm:max-w-none">{service.name}</span>
-          <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5 truncate max-w-[125px] sm:max-w-none">
-            {service.category} • {eco.assignedStaffName}
-          </span>
-        </button>
+        <div className="flex flex-col">
+          <button
+            onClick={() => onSelectServiceDetail(service)}
+            className="font-bold text-slate-100 hover:text-rose-400 transition text-left truncate max-w-[125px] sm:max-w-none text-xs sm:text-sm cursor-pointer"
+          >
+            {service.name}
+          </button>
+          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+            <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate max-w-[125px] sm:max-w-none">
+              {service.category} • {eco.assignedStaffName}
+            </span>
+            {isVariable && onOpenHairLengthModal && (
+              <button
+                type="button"
+                onClick={() => onOpenHairLengthModal(service)}
+                className="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-[9px] font-bold transition flex items-center gap-1 cursor-pointer"
+                title="View & Calculate Hair Length & Density Rates"
+              >
+                <Scissors className="w-2.5 h-2.5 text-amber-400" />
+                <span>Length Rates</span>
+              </button>
+            )}
+          </div>
+        </div>
       </td>
 
       <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 text-xs sm:text-sm">
@@ -366,6 +399,8 @@ export default function ServicesTab({
   onApplyThinRecommendedPrices,
   onApplyAllBelowTargetPrices,
   onSelectServiceDetail,
+  onOpenHairLengthModal,
+  onAddLengthVariantsToMenu,
   onAddNewService,
   onEditService,
   onDeleteService,
@@ -468,6 +503,19 @@ export default function ServicesTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
+          {/* Hair Length & Thickness Rates Button */}
+          {onOpenHairLengthModal && (
+            <button
+              type="button"
+              onClick={() => onOpenHairLengthModal(null)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-bold transition min-h-[38px] shadow-sm cursor-pointer active:scale-95"
+              title="Open Hair Length & Thickness Rates Matrix"
+            >
+              <Scissors className="w-3.5 h-3.5 text-amber-400" />
+              <span>Hair Length Rates</span>
+            </button>
+          )}
+
           {/* Card vs Table View Switcher */}
           <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner">
             <button
@@ -496,7 +544,7 @@ export default function ServicesTab({
 
           <button
             onClick={onAddNewService}
-            className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 shrink-0 min-h-[40px] active:scale-95"
+            className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 shrink-0 min-h-[40px] active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
@@ -691,6 +739,7 @@ export default function ServicesTab({
                   onSelectServiceDetail={onSelectServiceDetail}
                   onEditService={onEditService}
                   onDeleteService={onDeleteService}
+                  onOpenHairLengthModal={onOpenHairLengthModal}
                 />
               ))
             )}
@@ -780,6 +829,7 @@ export default function ServicesTab({
                       onSelectServiceDetail={onSelectServiceDetail}
                       onEditService={onEditService}
                       onDeleteService={onDeleteService}
+                      onOpenHairLengthModal={onOpenHairLengthModal}
                     />
                   ))
                 )}

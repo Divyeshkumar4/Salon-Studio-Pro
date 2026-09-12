@@ -16,6 +16,9 @@ import {
   verifyMathematicalIntegrity,
   applyRounding,
   getEffectiveTaxRate,
+  HAIR_DENSITY_TIERS,
+  isHairVariableService,
+  calculateFullHairMatrix,
 } from './pricingCalculations.js';
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData } from './storage.js';
@@ -659,6 +662,115 @@ assert(lossCombo.comboNetProfit < 0, 'Steep 80% discount combo produces a negati
 assert(lossCombo.comboMarginPercent < 0, 'Steep 80% discount combo produces a negative margin percentage');
 
 // -------------------------------------------------------------
+// Test 27: Hair Density & Thickness Multipliers
+// -------------------------------------------------------------
+console.log('\n--- TEST 27: HAIR DENSITY & THICKNESS MULTIPLIERS ---');
+assert(HAIR_DENSITY_TIERS.normal.productMultiplier === 1.0, 'Normal hair density has 1.0x product multiplier');
+assert(HAIR_DENSITY_TIERS.normal.timeMultiplier === 1.0, 'Normal hair density has 1.0x time multiplier');
+assert(HAIR_DENSITY_TIERS.thick.productMultiplier === 1.30, 'Thick hair density scales chemical product usage by +30% (1.30x)');
+assert(HAIR_DENSITY_TIERS.thick.timeMultiplier === 1.20, 'Thick hair density scales styling hands-on time by +20% (1.20x)');
+
+// Find a chemical service with recipe materials (e.g. Keratin Spa or similar)
+const keratinService = defaultSalonData.services.find(
+  (s) => s.name.toLowerCase().includes('keratin') && Array.isArray(s.materials) && s.materials.length > 0
+) || defaultSalonData.services[10];
+
+const normalMedium = calculateLengthAdjustedPricing(keratinService, 'medium', defaultSalonData, 'normal');
+const thickMedium = calculateLengthAdjustedPricing(keratinService, 'medium', defaultSalonData, 'thick');
+
+assert(Math.abs(thickMedium.productCost - (normalMedium.productCost * 1.30)) < 0.05, 'Thick hair product cost is exactly 1.30x normal hair product cost');
+assert(thickMedium.durationMinutes === Math.round(normalMedium.durationMinutes * 1.20), 'Thick hair chair duration scales by 1.20x');
+assert(thickMedium.baseCost > normalMedium.baseCost, 'Thick hair base cost is strictly higher due to higher product and time requirements');
+assert(thickMedium.recommendedPrice > normalMedium.recommendedPrice, 'Thick hair recommended price protects salon net margin');
+
+// Variable service detection
+assert(isHairVariableService(keratinService) === true, 'Keratin service is identified as hair length/thickness variable');
+assert(isHairVariableService({ name: 'Curtain Bangs Cut', category: 'Hair' }) === false, 'Curtain Bangs fixed cut is excluded from length/thickness variation');
+assert(isHairVariableService({ name: 'Beard Trim & Shape', category: 'Beard' }) === false, 'Beard trim is excluded from length/thickness variation');
+
+// -------------------------------------------------------------
+// Test 28: Full Hair Matrix (8 Tiers) Mathematical Invariants
+// -------------------------------------------------------------
+console.log('\n--- TEST 28: FULL 8-TIER HAIR MATRIX INVARIANTS ---');
+const matrixResult = calculateFullHairMatrix(keratinService, defaultSalonData);
+assert(matrixResult.matrix.length === 8, 'Matrix generates exactly 8 length x density combinations');
+
+const shortNormal = matrixResult.matrix.find((m) => m.lengthKey === 'short' && m.densityKey === 'normal');
+const medNormal = matrixResult.matrix.find((m) => m.lengthKey === 'medium' && m.densityKey === 'normal');
+const longNormal = matrixResult.matrix.find((m) => m.lengthKey === 'long' && m.densityKey === 'normal');
+const xlNormal = matrixResult.matrix.find((m) => m.lengthKey === 'extraLong' && m.densityKey === 'normal');
+
+assert(shortNormal.recommendedPrice < medNormal.recommendedPrice, 'Short hair price < Medium hair price');
+assert(medNormal.recommendedPrice < longNormal.recommendedPrice, 'Medium hair price < Long hair price');
+assert(longNormal.recommendedPrice < xlNormal.recommendedPrice, 'Long hair price < Extra Long hair price');
+
+// Monotonicity between normal and thick at every length tier
+['short', 'medium', 'long', 'extraLong'].forEach((len) => {
+  const norm = matrixResult.matrix.find((m) => m.lengthKey === len && m.densityKey === 'normal');
+  const thk = matrixResult.matrix.find((m) => m.lengthKey === len && m.densityKey === 'thick');
+  assert(thk.recommendedPrice > norm.recommendedPrice, `Thick hair price > Normal hair price for ${len} length`);
+  assert(thk.baseCost > norm.baseCost, `Thick hair base cost > Normal hair base cost for ${len} length`);
+  assert(thk.recommendedNetMarginPercent >= 0, `Thick hair produces non-negative net margin for ${len} length`);
+});
+
+// -------------------------------------------------------------
+// Test 29: Length & Thickness Engine Rigorous Domain Verification
+// -------------------------------------------------------------
+console.log('\n--- TEST 29: LENGTH & THICKNESS ENGINE RIGOROUS VERIFICATION ---');
+
+// 1. Pure styling service without chemical materials (Blow dry, Ironing)
+const thermalBlowDryService = {
+  id: 'srv-test-blowdry',
+  name: 'Thermal Ironing & Blow Dry',
+  category: 'Styling',
+  durationMinutes: 40,
+  handsOnMinutes: 40,
+  currentMenuPrice: 800,
+  targetMarginPercent: 40,
+  materials: [],
+};
+const blowDryNormal = calculateLengthAdjustedPricing(thermalBlowDryService, 'medium', defaultSalonData, 'normal');
+const blowDryThickLong = calculateLengthAdjustedPricing(thermalBlowDryService, 'long', defaultSalonData, 'thick');
+
+assert(blowDryNormal.productCost === 0, 'Zero materials service has exactly 0 product cost');
+assert(blowDryThickLong.productCost === 0, 'Thick long styling service without chemicals retains 0 product cost');
+assert(blowDryThickLong.durationMinutes === Math.round(40 * 1.25 * 1.20), 'Thick long styling duration scales time accurately (60 mins)');
+assert(blowDryThickLong.recommendedPrice > blowDryNormal.recommendedPrice, 'Thick long styling price scales to recover extra stylist time and chair overhead');
+
+// 2. 1-Click Menu Variant Generator Invariants
+const lengthKeys = ['short', 'medium', 'long', 'extraLong'];
+const generatedVariants = lengthKeys.map((lKey) => {
+  const tierEco = calculateLengthAdjustedPricing(keratinService, lKey, defaultSalonData, 'normal');
+  return {
+    ...keratinService,
+    id: `srv-generated-${lKey}`,
+    name: `${keratinService.name} (${tierEco.lengthShortLabel})`,
+    durationMinutes: tierEco.durationMinutes,
+    handsOnMinutes: tierEco.handsOnMinutes,
+    currentMenuPrice: tierEco.recommendedPrice,
+    materials: (keratinService.materials || []).map((m) => ({
+      ...m,
+      quantity: Math.round((Number(m.quantity) || 0) * tierEco.productMultiplier * 10) / 10,
+    })),
+    isVariableLength: false,
+  };
+});
+assert(generatedVariants.length === 4, '1-Click generator produces exactly 4 standalone length variants');
+assert(generatedVariants.every((v) => v.currentMenuPrice > 0), 'All generated variants have positive menu prices');
+assert(generatedVariants.every((v) => v.isVariableLength === false), 'Generated variants have isVariableLength=false to prevent recursion');
+assert(
+  generatedVariants[0].currentMenuPrice < generatedVariants[1].currentMenuPrice &&
+    generatedVariants[1].currentMenuPrice < generatedVariants[2].currentMenuPrice &&
+    generatedVariants[2].currentMenuPrice < generatedVariants[3].currentMenuPrice,
+  'Generated menu variant prices are strictly monotonic (Short < Medium < Long < Extra Long)'
+);
+
+// 3. Combined Extra Long + Thick Density Extreme Edge Case
+const extremeTier = calculateLengthAdjustedPricing(keratinService, 'extraLong', defaultSalonData, 'thick');
+assert(extremeTier.recommendedNetMarginPercent >= 0, 'Extra Long + Thick extreme tier maintains non-negative net margin');
+assert(Number.isFinite(extremeTier.recommendedPrice) && extremeTier.recommendedPrice > 0, 'Extreme tier price is finite numeric and positive');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -666,6 +778,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 26 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 29 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

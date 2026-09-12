@@ -69,7 +69,7 @@ export function exportToJsonFile(data, filename = 'shiv_unisex_salon_pricing_bac
 
   // Comprehensive, all-inclusive snapshot
   const exportPayload = {
-    app: 'SalonPrice Pro',
+    app: 'Salon Studio Pro',
     appEdition: 'Shiv Unisex Salon Precision Edition',
     exportVersion: '2.0',
     exportTimestamp: new Date().toISOString(),

@@ -544,39 +544,164 @@ export function calculateDiscountImpact(baseCost, originalPrice, discountPercent
 }
 
 /**
- * Professional Salon Specialist: Hair Length & Density Multiplier
- * For treatments marked with an asterisk (*), calculates variations for Short, Medium, Long, Extra Long
+ * Professional Salon Specialist: Hair Length & Density Multipliers
+ * Hair Length Tiers: Short, Medium, Long, Extra Long
+ * Hair Density Tiers: Normal Density vs Thick / Coarse / Dense Hair
  */
 export const HAIR_LENGTH_TIERS = {
-  short: { label: 'Short (Neck / Bob)', productMultiplier: 0.75, timeMultiplier: 0.85 },
-  medium: { label: 'Medium (Shoulder Length)', productMultiplier: 1.0, timeMultiplier: 1.0 },
-  long: { label: 'Long (Mid-Back)', productMultiplier: 1.45, timeMultiplier: 1.25 },
-  extraLong: { label: 'Extra Long / Thick (Waist Length)', productMultiplier: 1.85, timeMultiplier: 1.5 },
+  short: { label: 'Short (Neck / Bob)', shortLabel: 'Short', productMultiplier: 0.75, timeMultiplier: 0.85 },
+  medium: { label: 'Medium (Shoulder Length)', shortLabel: 'Medium', productMultiplier: 1.0, timeMultiplier: 1.0 },
+  long: { label: 'Long (Mid-Back)', shortLabel: 'Long', productMultiplier: 1.45, timeMultiplier: 1.25 },
+  extraLong: { label: 'Extra Long / Thick (Waist Length)', shortLabel: 'Extra Long', productMultiplier: 1.85, timeMultiplier: 1.5 },
 };
 
-export function calculateLengthAdjustedPricing(baseService = {}, lengthKey, salonData = {}) {
+export const HAIR_DENSITY_TIERS = {
+  normal: {
+    label: 'Normal Density',
+    shortLabel: 'Normal',
+    productMultiplier: 1.0,
+    timeMultiplier: 1.0,
+    description: 'Standard hair thickness & density',
+  },
+  thick: {
+    label: 'Thick / Dense / Coarse',
+    shortLabel: 'Thick / Dense',
+    productMultiplier: 1.30,
+    timeMultiplier: 1.20,
+    description: '+30% product chemicals, +20% styling / ironing time',
+  },
+};
+
+/**
+ * Checks whether a service is variable across hair length and thickness.
+ */
+export function isHairVariableService(service = {}) {
+  if (!service) return false;
+  if (service.isVariableLength === true) return true;
+  const cat = (service.category || '').toLowerCase();
+  const name = (service.name || '').toLowerCase();
+
+  // Non-variable single-charge or fixed-length items
+  if (name.includes('curtain bangs') || name.includes('pen stick')) return false;
+  if (name.includes('short length') || name.includes('medium length') || name.includes('long length')) return false;
+
+  if (cat.includes('treatment') || cat.includes('color') || cat.includes('hair spa') || cat === 'hair') {
+    return true;
+  }
+
+  if (
+    name.includes('kera') ||
+    name.includes('rebonding') ||
+    name.includes('straightening') ||
+    name.includes('botox') ||
+    name.includes('plast') ||
+    name.includes('blow dry') ||
+    name.includes('ironing') ||
+    name.includes('steampod') ||
+    name.includes('tongs') ||
+    name.includes('spa') ||
+    name.includes('color') ||
+    name.includes('balayage') ||
+    name.includes('highlight')
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Calculates length and density adjusted economics.
+ * Defaults densityKey to 'normal' for 100% backward compatibility.
+ */
+export function calculateLengthAdjustedPricing(baseService = {}, lengthKey = 'medium', salonData = {}, densityKey = 'normal') {
   const service = baseService || {};
-  const tier = HAIR_LENGTH_TIERS[lengthKey] || HAIR_LENGTH_TIERS.medium;
+  const lengthTier = HAIR_LENGTH_TIERS[lengthKey] || HAIR_LENGTH_TIERS.medium;
+  const densityTier = HAIR_DENSITY_TIERS[densityKey] || HAIR_DENSITY_TIERS.normal;
+
+  const totalProductMultiplier = lengthTier.productMultiplier * densityTier.productMultiplier;
+  const totalTimeMultiplier = lengthTier.timeMultiplier * densityTier.timeMultiplier;
 
   const adjustedMaterials = (service.materials || []).map((m) => ({
     ...m,
-    quantity: (Number(m?.quantity) || 0) * tier.productMultiplier,
+    quantity: (Number(m?.quantity) || 0) * totalProductMultiplier,
   }));
 
-  const adjustedDuration = Math.round((Number(service.durationMinutes) || 30) * tier.timeMultiplier);
+  const adjustedDuration = Math.round((Number(service.durationMinutes) || 30) * totalTimeMultiplier);
   const adjustedHandsOn = service.handsOnMinutes !== undefined
-    ? Math.min(adjustedDuration, Math.round(Number(service.handsOnMinutes) * tier.timeMultiplier))
+    ? Math.min(adjustedDuration, Math.round(Number(service.handsOnMinutes) * totalTimeMultiplier))
     : undefined;
 
+  const densitySuffix = densityKey === 'thick' ? ' [Thick Hair]' : '';
   const virtualService = {
     ...service,
     durationMinutes: adjustedDuration,
     ...(adjustedHandsOn !== undefined ? { handsOnMinutes: adjustedHandsOn } : {}),
     materials: adjustedMaterials,
-    name: `${service.name || 'Service'} - ${tier.label}`,
+    name: `${service.name || 'Service'} - ${lengthTier.label}${densitySuffix}`,
   };
 
-  return calculateServiceEconomics(virtualService, salonData);
+  const eco = calculateServiceEconomics(virtualService, salonData);
+  return {
+    ...eco,
+    lengthKey,
+    densityKey,
+    lengthLabel: lengthTier.label,
+    lengthShortLabel: lengthTier.shortLabel,
+    densityLabel: densityTier.label,
+    densityShortLabel: densityTier.shortLabel,
+    productMultiplier: totalProductMultiplier,
+    timeMultiplier: totalTimeMultiplier,
+  };
+}
+
+/**
+ * Generates the full 2D Hair Matrix (4 Lengths x 2 Densities = 8 Variants)
+ * with complete TDABC costing and profit metrics for each.
+ */
+export function calculateFullHairMatrix(baseService = {}, salonData = {}) {
+  const service = baseService || {};
+  const lengthKeys = ['short', 'medium', 'long', 'extraLong'];
+  const densityKeys = ['normal', 'thick'];
+
+  const matrix = [];
+  lengthKeys.forEach((lKey) => {
+    densityKeys.forEach((dKey) => {
+      const eco = calculateLengthAdjustedPricing(service, lKey, salonData, dKey);
+      matrix.push({
+        id: `${service.id || 'srv'}_${lKey}_${dKey}`,
+        lengthKey: lKey,
+        densityKey: dKey,
+        lengthLabel: HAIR_LENGTH_TIERS[lKey].label,
+        lengthShortLabel: HAIR_LENGTH_TIERS[lKey].shortLabel,
+        densityLabel: HAIR_DENSITY_TIERS[dKey].label,
+        densityShortLabel: HAIR_DENSITY_TIERS[dKey].shortLabel,
+        productMultiplier: eco.productMultiplier,
+        timeMultiplier: eco.timeMultiplier,
+        durationMinutes: eco.durationMinutes,
+        handsOnMinutes: eco.handsOnMinutes,
+        productCost: eco.productCost,
+        laborCost: eco.laborCost,
+        overheadCost: eco.overheadCost,
+        baseCost: eco.baseCost,
+        recommendedPrice: eco.recommendedPrice,
+        clientDisplayPrice: eco.clientDisplayPrice,
+        recommendedNetProfit: eco.recommendedNetProfit,
+        recommendedNetMarginPercent: eco.recommendedNetMarginPercent,
+        materialsBreakdown: eco.materialsBreakdown,
+        assignedStaffName: eco.assignedStaffName,
+        commissionPercent: eco.commissionPercent,
+      });
+    });
+  });
+
+  return {
+    serviceId: service.id,
+    serviceName: service.name,
+    category: service.category,
+    currentMenuPrice: Number(service.currentMenuPrice) || 0,
+    matrix,
+  };
 }
 
 /**
@@ -905,4 +1030,6 @@ export function verifyMathematicalIntegrity(salonData) {
     verifiedServicesCount: services.length,
   };
 }
+
+
 

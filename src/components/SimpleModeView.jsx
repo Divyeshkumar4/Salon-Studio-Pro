@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
-import { calculateServiceEconomics } from '../utils/pricingCalculations';
+import { calculateServiceEconomics, isHairVariableService } from '../utils/pricingCalculations';
 
 const SimpleServiceCard = React.memo(function SimpleServiceCard({
   service,
@@ -36,10 +36,12 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
   onEditService,
   onDeleteService,
   onFilterStatus,
+  onOpenHairLengthModal,
 }) {
   const { eco } = service;
   const isLoss = eco.healthStatus === 'loss';
   const isLow = eco.healthStatus === 'low-margin';
+  const isVariable = isHairVariableService(service);
 
   return (
     <div
@@ -217,6 +219,18 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </button>
         )}
 
+        {/* Rates for Short, Long & Thick Hair */}
+        {isVariable && onOpenHairLengthModal && (
+          <button
+            type="button"
+            onClick={() => onOpenHairLengthModal(service)}
+            className="w-full py-2 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-98"
+          >
+            <Scissors className="w-3.5 h-3.5 text-amber-400" />
+            <span>Short, Long & Thick Hair Rates</span>
+          </button>
+        )}
+
         {/* Action Toolbar: Details, Edit Recipe, Delete */}
         <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
           <button
@@ -266,6 +280,8 @@ export default function SimpleModeView({
   onApplyThinRecommendedPrices,
   onApplyAllBelowTargetPrices,
   onSelectServiceDetail,
+  onOpenHairLengthModal,
+  onAddLengthVariantsToMenu,
   onAddNewService,
   onEditService,
   onDeleteService,
@@ -664,6 +680,20 @@ export default function SimpleModeView({
             </div>
           </div>
 
+          {/* Quick Guidance & Length Tools for Everyday Salon Owners */}
+          <div className="flex items-center gap-2 flex-wrap pt-1">
+            {onOpenHairLengthModal && (
+              <button
+                type="button"
+                onClick={() => onOpenHairLengthModal(null)}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              >
+                <Scissors className="w-3.5 h-3.5 text-amber-400" />
+                <span>Hair Length & Thickness Rates</span>
+              </button>
+            )}
+          </div>
+
           {/* Categories Horizontal Scroll */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none">
             {categories.map((cat) => (
@@ -709,6 +739,7 @@ export default function SimpleModeView({
                 onEditService={onEditService}
                 onDeleteService={onDeleteService}
                 onFilterStatus={setActiveHealthFilter}
+                onOpenHairLengthModal={onOpenHairLengthModal}
               />
             ))
           )}

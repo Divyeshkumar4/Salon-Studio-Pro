@@ -25,6 +25,7 @@ import BackupModal from './components/modals/BackupModal';
 import HowItWorksModal from './components/modals/HowItWorksModal';
 import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
+import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -82,6 +83,9 @@ export default function App() {
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+
+  const [isHairLengthModalOpen, setIsHairLengthModalOpen] = useState(false);
+  const [hairLengthModalService, setHairLengthModalService] = useState(null);
 
   // In-App Accessible Confirm Delete Modal State (Prevents browser dialog blocking)
   const [deleteConfirmation, setDeleteConfirmation] = useState({
@@ -350,6 +354,29 @@ export default function App() {
       name: serviceName || 'Selected Service',
     });
     return true;
+  }, []);
+
+  const handleOpenHairLengthModal = useCallback((service = null) => {
+    setHairLengthModalService(service);
+    setIsHairLengthModalOpen(true);
+  }, []);
+
+  const handleAddLengthVariantsToMenu = useCallback((newVariants) => {
+    if (!Array.isArray(newVariants) || newVariants.length === 0) return;
+    setSalonData((prev) => ({
+      ...prev,
+      services: [...newVariants, ...prev.services],
+    }));
+    try {
+      confetti({
+        particleCount: 70,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#f59e0b', '#10b981', '#f43f5e', '#38bdf8'],
+      });
+    } catch (e) {
+      // Confetti fallback
+    }
   }, []);
 
   // --- Handlers for Expenses ---
@@ -674,6 +701,8 @@ export default function App() {
                 onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
                 onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
                 onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
+                onOpenHairLengthModal={handleOpenHairLengthModal}
+                onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
                 onAddNewService={() => {
                   setServiceToEdit(null);
                   setIsServiceModalOpen(true);
@@ -705,6 +734,8 @@ export default function App() {
               onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
               onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
               onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
+              onOpenHairLengthModal={handleOpenHairLengthModal}
+              onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
               onAddNewService={() => {
                 setServiceToEdit(null);
                 setIsServiceModalOpen(true);
@@ -923,6 +954,20 @@ export default function App() {
           syncStatus={syncStatus}
           onForceSync={handleForceSync}
           onSignOut={handleSignOut}
+        />
+      )}
+
+      {isHairLengthModalOpen && (
+        <HairLengthMatrixModal
+          isOpen={isHairLengthModalOpen}
+          onClose={() => {
+            setIsHairLengthModalOpen(false);
+            setHairLengthModalService(null);
+          }}
+          service={hairLengthModalService}
+          salonData={salonData}
+          onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
+          onUpdateServicePrice={handleUpdateServicePrice}
         />
       )}
 
