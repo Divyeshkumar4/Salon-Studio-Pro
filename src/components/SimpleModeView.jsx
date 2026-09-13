@@ -289,8 +289,8 @@ export default function SimpleModeView({
   onEditService,
   onDeleteService,
   onOpenHowItWorks,
-  onSaveAsService,
   onNavigateToTab,
+  hideEstimator = false,
 }) {
   const { salonInfo = {}, capacity = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
@@ -568,18 +568,22 @@ export default function SimpleModeView({
         </div>
       )}
 
-      {/* 3. Quick 10-Second Estimator (Prominently Featured for Everyday Users) */}
+      {/* 3. Quick 10-Second Quote (Prominently Featured for Everyday Users).
+          Hidden while the Quote overlay panel is open to avoid showing two
+          identical quoters stacked on the same phone screen. */}
+      {!hideEstimator && (
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-            <span>⚡ Instant 10-Second Price Estimator</span>
+            <span>⚡ Instant 10-Second Price Quote</span>
             <span className="text-xs text-slate-400 font-normal hidden sm:inline">
               (Quote any custom client treatment accurately on the floor)
             </span>
           </h2>
         </div>
-        <QuickPriceEstimator salonData={salonData} onSaveAsService={onSaveAsService} />
+        <QuickPriceEstimator salonData={salonData} />
       </div>
+      )}
 
       {/* 4. Friendly Service Price Checker & Menu */}
       <div className="space-y-4">

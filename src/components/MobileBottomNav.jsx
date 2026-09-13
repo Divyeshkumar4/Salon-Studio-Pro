@@ -33,8 +33,15 @@ export default function MobileBottomNav({
   lossCount = 0,
 }) {
   const isSimple = userMode === 'simple';
-  const isOverviewActive = activeTab === 'overview' || activeTab === 'services';
-  const isRateCardActive = activeTab === 'menucard';
+  // Quote is an exclusive overlay: while it is open no destination tab shows
+  // active, so exactly one bottom-bar item is highlighted at a time.
+  const isQuoteOpen = Boolean(isEstimatorOpen);
+  // Primary workspace differs by mode: Simple users live in Live Menu
+  // (overview); Pro users live in the Service Pricing Matrix (services).
+  // Previously Pro tapped "Pricing" but landed on Dashboard (overview).
+  const primaryTabId = isSimple ? 'overview' : 'services';
+  const isPrimaryActive = !isQuoteOpen && activeTab === primaryTabId;
+  const isRateCardActive = !isQuoteOpen && activeTab === 'menucard';
 
   const baseBtn =
     'flex-1 flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 rounded-2xl transition-all duration-150 min-h-[64px] cursor-pointer active:scale-90 select-none focus-visible:outline-2 focus-visible:outline-indigo-400';
@@ -49,20 +56,20 @@ export default function MobileBottomNav({
     >
       {/* Thumb-comfort top padding so 5 targets breathe on 320px phones */}
       <div className="max-w-md mx-auto px-2 pt-1.5 pb-1.5 flex items-stretch justify-around gap-1">
-        {/* 1. Live Menu / Dashboard */}
+        {/* 1. Primary workspace: Live Menu (Simple) / Pricing Matrix (Pro) */}
         <button
           type="button"
-          onClick={() => setActiveTab('overview')}
+          onClick={() => setActiveTab(primaryTabId)}
           className={`${baseBtn} ${
-            isOverviewActive
+            isPrimaryActive
               ? 'text-white font-bold bg-indigo-500/20 ring-1 ring-indigo-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
-          aria-label={isSimple ? 'Live Menu and Pricing' : 'Dashboard and Pricing'}
-          aria-current={isOverviewActive ? 'page' : undefined}
+          aria-label={isSimple ? 'Live Menu and Pricing' : 'Service Pricing Matrix'}
+          aria-current={isPrimaryActive ? 'page' : undefined}
         >
           <span className="relative">
-            <LayoutDashboard className={`w-[22px] h-[22px] ${isOverviewActive ? 'text-indigo-200' : 'text-slate-400'}`} />
+            <LayoutDashboard className={`w-[22px] h-[22px] ${isPrimaryActive ? 'text-indigo-200' : 'text-slate-400'}`} />
             {lossCount > 0 && (
               <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#060b16] animate-pulse">
                 {lossCount > 99 ? '99+' : lossCount}
@@ -70,27 +77,30 @@ export default function MobileBottomNav({
             )}
           </span>
           <span className={labelCls}>{isSimple ? 'Menu' : 'Pricing'}</span>
-          {isOverviewActive ? activeDot : <span className="w-5 h-1 mt-1" />}
+          {isPrimaryActive ? activeDot : <span className="w-5 h-1 mt-1" />}
         </button>
 
-        {/* 2. Quick Quote — action toggle, NOT a destination.
-            Never shows the active dot so at most one nav dot is visible. */}
+        {/* 2. Quick Quote — exclusive overlay destination. While open it owns
+            the active dot and the Menu/Rate Card dots are suppressed. */}
         <button
           type="button"
           onClick={onToggleEstimator}
           className={`${baseBtn} ${
-            isEstimatorOpen
+            isQuoteOpen
               ? 'text-slate-950 font-black bg-amber-400 ring-1 ring-amber-300'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
-          aria-label="Quick Price Estimator"
-          aria-expanded={isEstimatorOpen}
+          aria-label="Quick Price Quote (overlay)"
+          aria-expanded={isQuoteOpen}
+          aria-current={isQuoteOpen ? 'page' : undefined}
         >
-          <span className={`p-1 rounded-xl ${isEstimatorOpen ? 'bg-black/10' : ''}`}>
-            <Zap className={`w-[22px] h-[22px] ${isEstimatorOpen ? 'text-slate-950' : 'text-slate-400'}`} />
+          <span className={`p-1 rounded-xl ${isQuoteOpen ? 'bg-black/10' : ''}`}>
+            <Zap className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-slate-400'}`} />
           </span>
           <span className={labelCls}>Quote</span>
-          <span className="w-5 h-1 mt-1" aria-hidden="true" />
+          {isQuoteOpen
+            ? <span className="w-5 h-1 rounded-full mt-1 bg-slate-950" />
+            : <span className="w-5 h-1 mt-1" aria-hidden="true" />}
         </button>
 
         {/* 3. Rate Card */}

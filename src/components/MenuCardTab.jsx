@@ -28,7 +28,9 @@ export default function MenuCardTab({ salonData }) {
   const curr = salonInfo.currency || '₹';
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'lengthRates' | 'audit'
-  const [printTheme, setPrintTheme] = useState('dark'); // 'dark' | 'light'
+  // Ink-saver white is the print default: dark luxury looks premium on screen
+  // but wastes ink and washes out on paper/PDF without background graphics.
+  const [printTheme, setPrintTheme] = useState('light'); // 'dark' | 'light'
   const [auditViewType, setAuditViewType] = useState('auto'); // 'auto' | 'cards' | 'table'
 
   // Pre-calculate economics for audit view
@@ -561,7 +563,7 @@ export default function MenuCardTab({ salonData }) {
                   return (
                     <div
                       key={service.id}
-                      className={`p-4 rounded-2xl border transition shadow-md flex flex-col justify-between ${
+                      className={`optimize-card-render p-4 rounded-2xl border transition shadow-md flex flex-col justify-between ${
                         isLoss
                           ? 'bg-rose-950/20 border-rose-600/40'
                           : isLow

@@ -617,7 +617,7 @@ export default function Navbar({
       {/* Detached fixed overlay to guarantee zero sticky-header layout jank */}
       {/* ============================================================ */}
       {mobileMenuOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-start">
+        <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-start no-print">
           {/* Backdrop Overlay */}
           <div
             onClick={() => setMobileMenuOpen(false)}

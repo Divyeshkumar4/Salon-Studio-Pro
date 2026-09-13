@@ -87,8 +87,9 @@ export default function OverviewTab({
         </div>
       )}
 
-      {/* Main KPI Grid with Luxury Styling */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* Main KPI Grid — 2 columns even on phones so Pro dashboard shows
+          4 KPIs in 2 rows instead of 4 tall stacked rows on 390px screens */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {/* KPI 1: Monthly Overheads */}
         <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5">
           <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">

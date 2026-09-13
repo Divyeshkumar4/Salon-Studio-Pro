@@ -432,6 +432,25 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     display: none !important;
   }
 
+  /* Rate-card printing: never print app chrome that slipped through —
+     modal/bottom-sheet overlays, drawers, sticky docks and toolbars. */
+  div.fixed,
+  nav.fixed {
+    display: none !important;
+  }
+
+  /* Reclaim page for the rate card: drop the mobile bottom-nav clearance
+     (main pb + footer pb) and edge padding so two columns fit A4. */
+  main {
+    padding-bottom: 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    padding-top: 0 !important;
+  }
+  footer {
+    display: none !important;
+  }
+
   .print-only {
     display: block !important;
   }
@@ -629,11 +648,11 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     box-shadow: inset 0 2px 0 0 #818cf8;
   }
 
-  /* --- Sticky salon tools (search + chips sit under the header;
-     top tab strip is hidden on phones so only 56px header offsets) --- */
+  /* --- Sticky salon tools (search + chips sit under header + workspace
+     tab strip, both sticky on phones: 56px header + 52px strip) --- */
   .mobile-sticky-tools {
     position: sticky;
-    top: calc(56px + env(safe-area-inset-top, 0px));
+    top: calc(108px + env(safe-area-inset-top, 0px));
     z-index: 20;
     background: linear-gradient(180deg, #060b16 94%, rgba(6, 11, 22, 0.92) 78%, rgba(6, 11, 22, 0));
     -webkit-backdrop-filter: blur(12px);
@@ -673,12 +692,22 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     min-height: 44px !important;
   }
 
-  /* --- Service cards: chair-side readability on small screens --- */
+  /* --- Service cards: chair-side readability + denser information on
+     390px phones (iPhone 13 Pro). Tighter padding shows more services
+     per screen without shrinking below 44px touch targets. --- */
   .pro-card {
     border-radius: 16px;
   }
   .mobile-service-grid {
     gap: 12px !important;
+  }
+  .mobile-service-grid .pro-card {
+    padding: 12px !important;
+  }
+  .mobile-service-grid .pro-card .pro-panel {
+    padding: 10px !important;
+    margin-top: 10px !important;
+    margin-bottom: 10px !important;
   }
   /* Card CTAs: 48px one-thumb, full-width primary fix */
   .mobile-service-grid .pro-card button {

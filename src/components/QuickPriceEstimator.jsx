@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { Calculator, Sparkles, Clock, FlaskConical, Users, Check, ArrowRight, Zap, Edit3, X } from 'lucide-react';
+import { Sparkles, Clock, FlaskConical, Users, Check, Zap, X, Copy } from 'lucide-react';
 import { calculateHourlyOverheadRate, calculateStaffLaborRate, calculateBlendedSalonLaborRate, applyRounding, getEffectiveTaxRate } from '../utils/pricingCalculations';
 
-export default function QuickPriceEstimator({ salonData, onSaveAsService, onClose }) {
+/**
+ * QuickPriceEstimator — quote ONLY. It never creates or mutates salon
+ * services on any device. Staff read the fair client quote chair-side and
+ * optionally copy it; adding menu items stays in Add/Edit Service flows.
+ */
+export default function QuickPriceEstimator({ salonData, onClose }) {
   const { salonInfo, capacity, expenses, staff } = salonData;
   const curr = salonInfo.currency || '₹';
 
-  const [estName, setEstName] = useState('Custom Service');
   const [estMinutes, setEstMinutes] = useState(45);
   const [estProductCost, setEstProductCost] = useState(80);
   const [estStaffId, setEstStaffId] = useState(salonInfo.defaultCostingStaffId || 'blended');
   const [estProfitLevel, setEstProfitLevel] = useState(35); // 25, 35, 50
-  const [isSaved, setIsSaved] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
   const overheadRates = calculateHourlyOverheadRate(expenses, capacity);
   const staffRates = estStaffId === 'blended'
@@ -71,57 +75,57 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
   const commPct = Math.min(100, Math.max(0, (commissionAmt / safeBase) * 100));
   const profitPct = Math.max(0, 100 - (prodPct + laborPct + overheadPct + commPct));
 
-  return (
-    <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
+  const handleCopyQuote = async () => {
+    const text = `Salon Quote: ${curr}${recommendedPrice}/- (${estMinutes} mins, products ~${curr}${estProductCost})`;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+    } catch (e) {
+      // Clipboard unavailable (older browsers) — still show feedback.
+    }
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 1400);
+  };
 
-      {/* Header & Custom Title Input */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800 relative z-10">
+  return (
+    <div className="no-print bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
+
+      {/* Header — quote only, never adds to menu */}
+      <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800 relative z-10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
             <Zap className="w-5 h-5 text-white" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                Quick Price Estimator
+                Quick Price Quote
               </h3>
               <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 font-semibold border border-indigo-500/25 uppercase tracking-wider">
                 Instant
               </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold border border-slate-700 uppercase tracking-wider">
+                Quote only
+              </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Price any custom service in seconds.
+              Tell the client a fair price in seconds. Nothing is added to your menu.
             </p>
           </div>
         </div>
 
-        {/* Service Name Input & Optional Close Button */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="flex items-center gap-2 bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 focus-within:border-amber-400 flex-1 sm:flex-initial min-h-[40px]">
-            <Edit3 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <input
-              type="text"
-              value={estName}
-              onChange={(e) => setEstName(e.target.value)}
-              placeholder="Name this service..."
-              enterKeyHint="done"
-              autoComplete="off"
-              maxLength={60}
-              className="bg-transparent text-base sm:text-sm font-semibold text-white focus:outline-none w-full sm:w-44 placeholder-slate-500"
-            />
-          </div>
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700/80 transition active:scale-95 cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0"
-              title="Close Quick Estimator"
-              aria-label="Close estimator"
-            >
-              <X className="w-4 h-4 text-rose-400" />
-            </button>
-          )}
-        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700/80 transition active:scale-95 cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0"
+            title="Close Quick Quote"
+            aria-label="Close quote"
+          >
+            <X className="w-4 h-4 text-rose-400" />
+          </button>
+        )}
       </div>
 
       {/* 4 Interactive Controls */}
@@ -354,47 +358,19 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
           </div>
         </div>
 
-        {onSaveAsService && (
-          <button
-            onClick={() => {
-              const defaultProd = salonData.products?.[0];
-              const effectiveUnitCost = defaultProd
-                ? (Number(defaultProd.costPerUnit) || 1) * (1 + (Number(defaultProd.wastagePercent) || 0) / 100)
-                : 1;
-              const estimatedQty = estProductCost > 0 && effectiveUnitCost > 0
-                ? Math.max(1, Math.round(estProductCost / effectiveUnitCost))
-                : 0;
-
-              onSaveAsService({
-                id: `srv-${Date.now()}`,
-                name: estName.trim() || `${estMinutes}-Min Custom Service`,
-                category: 'Custom Services',
-                durationMinutes: estMinutes,
-                handsOnMinutes: estMinutes,
-                currentMenuPrice: recommendedPrice,
-                targetMarginPercent: estProfitLevel,
-                preferredStaffId: estStaffId,
-                materials: estProductCost > 0 && defaultProd
-                  ? [{ productId: defaultProd.id, quantity: estimatedQty }]
-                  : [],
-                description: `Quick estimated service (${estMinutes} mins, ~${curr}${estProductCost} consumables)`,
-              });
-              setIsSaved(true);
-              setTimeout(() => {
-                setIsSaved(false);
-                if (onClose) onClose();
-              }, 1200);
-            }}
-            className={`mobile-tap-lg w-full sm:w-auto shrink-0 px-6 py-3 font-semibold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center gap-2 min-h-[52px] sm:min-h-[44px] active:scale-95 ${
-              isSaved
-                ? 'bg-emerald-500 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-            }`}
-          >
-            <Check className="w-4 h-4" />
-            <span>{isSaved ? 'Added to Menu' : 'Add to Live Salon Menu'}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleCopyQuote}
+          className={`mobile-tap-lg w-full sm:w-auto shrink-0 px-6 py-3 font-semibold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center gap-2 min-h-[52px] sm:min-h-[44px] active:scale-95 ${
+            isCopied
+              ? 'bg-emerald-500 text-white'
+              : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+          }`}
+          title="Copy this quote to share with the client"
+        >
+          {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+          <span>{isCopied ? 'Quote Copied' : 'Copy Quote'}</span>
+        </button>
       </div>
     </div>
   );

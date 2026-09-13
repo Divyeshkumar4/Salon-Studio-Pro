@@ -32,7 +32,7 @@ export default function MobileSalonDock({
     <div
       className={`md:hidden -mx-3 px-3 pt-2 no-print ${
         needsAttention
-          ? 'sticky top-[calc(56px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent'
+          ? 'sticky top-[calc(108px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent'
           : 'relative z-0 pb-1 bg-transparent'
       }`}
     >

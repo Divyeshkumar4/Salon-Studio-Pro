@@ -64,6 +64,20 @@ export default function App() {
     setIsEstimatorOpen(false);
   }, []);
 
+  // When the Quote overlay opens (any device), bring it into view below the
+  // sticky header + tab strip so phone users never miss it behind old content.
+  useEffect(() => {
+    if (!isEstimatorOpen) return;
+    const timer = setTimeout(() => {
+      try {
+        document.getElementById('quick-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        // Non-critical: panel is still rendered inline above the tab content.
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [isEstimatorOpen]);
+
   // 3. Modals State
   const [selectedServiceDetail, setSelectedServiceDetail] = useState(null);
   const [serviceToEdit, setServiceToEdit] = useState(null);
@@ -670,10 +684,10 @@ export default function App() {
         onSignOut={handleSignOut}
       />
 
-      {/* Main Tab Navigation — desktop / tablet only.
-          Phones use the bottom thumb bar + More drawer instead, so there is
-          exactly one active destination at a time (no double-active tabs). */}
-      <div className="hidden md:block">
+      {/* Workspace tab strip — visible on ALL sizes so phone users can jump
+          to any tab in one tap without opening the More drawer. The bottom
+          thumb bar stays for Menu / Quote / Rate Card / Account / More. */}
+      <div>
         <TabNavigation
           activeTab={activeTab}
           setActiveTab={handleTabChange}
@@ -682,8 +696,9 @@ export default function App() {
         />
       </div>
 
-      {/* Main Content Viewport */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-28 md:pb-8 pb-safe">
+      {/* Main Content Viewport (footer already clears the fixed bottom bar,
+          so keep main bottom padding tight to show more content on phones) */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-6 md:pb-8 pb-safe">
         {/* Phones-only salon action dock (desktop untouched — md:hidden) */}
         <MobileSalonDock
           lossCount={analytics.lossCount}
@@ -693,12 +708,12 @@ export default function App() {
           onOpenQuote={() => setIsEstimatorOpen((v) => !v)}
           isEstimatorOpen={isEstimatorOpen}
         />
-        {/* Quick Estimator Accordion / Collapsible */}
+        {/* Quick Quote overlay panel — quote only, never printed. Auto-scrolls
+            into view on phones so it never hides behind the previous tab. */}
         {isEstimatorOpen && (
-          <div className="mb-6">
+          <div id="quick-estimator" className="mb-6 no-print scroll-mt-32">
             <QuickPriceEstimator
               salonData={salonData}
-              onSaveAsService={handleSaveService}
               onClose={() => setIsEstimatorOpen(false)}
             />
           </div>
@@ -727,7 +742,7 @@ export default function App() {
                 }}
                 onDeleteService={handleDeleteService}
                 onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
-                onSaveAsService={handleSaveService}
+                hideEstimator={isEstimatorOpen}
                 onNavigateToTab={(tabId) => handleTabChange(tabId)}
               />
             ) : (
