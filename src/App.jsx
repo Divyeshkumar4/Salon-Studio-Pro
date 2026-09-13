@@ -670,13 +670,17 @@ export default function App() {
         onSignOut={handleSignOut}
       />
 
-      {/* Main Tab Navigation */}
-      <TabNavigation
-        activeTab={activeTab}
-        setActiveTab={handleTabChange}
-        lossCount={analytics.lossCount}
-        userMode={userMode}
-      />
+      {/* Main Tab Navigation — desktop / tablet only.
+          Phones use the bottom thumb bar + More drawer instead, so there is
+          exactly one active destination at a time (no double-active tabs). */}
+      <div className="hidden md:block">
+        <TabNavigation
+          activeTab={activeTab}
+          setActiveTab={handleTabChange}
+          lossCount={analytics.lossCount}
+          userMode={userMode}
+        />
+      </div>
 
       {/* Main Content Viewport */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-28 md:pb-8 pb-safe">

@@ -25,7 +25,7 @@ export default function MobileSalonDock({
   const healthyPct = Math.round((healthyCount / total) * 100);
 
   return (
-    <div className="md:hidden sticky top-[calc(56px+53px+env(safe-area-inset-top,0px))] z-20 -mx-3 px-3 pt-2 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent no-print">
+    <div className="md:hidden sticky top-[calc(56px+env(safe-area-inset-top,0px))] z-20 -mx-3 px-3 pt-2 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent no-print">
       <div
         className={`rounded-2xl border p-3 shadow-lg backdrop-blur-xl ${
           needsFix

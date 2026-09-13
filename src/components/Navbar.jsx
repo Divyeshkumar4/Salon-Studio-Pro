@@ -147,8 +147,11 @@ export default function Navbar({
               {/* Salon Name & Stylist Subtext */}
               <div className="min-w-0 truncate sm:overflow-visible">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap block truncate sm:overflow-visible">
+                  <span className="hidden min-[420px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
+                  </span>
+                  <span className="min-[420px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate">
+                    SHIV SALON
                   </span>
                   <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
                     <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
@@ -577,44 +580,15 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* --- B. Mobile Actions Hub (< 768px) --- */}
+          {/* --- B. Mobile Actions Hub (< 768px) ---
+              Account lives in the bottom bar + More drawer, so the header
+              keeps only the drawer toggle to stop 320px crowding. */}
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {/* Direct Mobile Cloud Status Pill */}
-            {currentUser ? (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                title={`Signed in as ${currentUser.email}. Tap to manage.`}
-                className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold min-h-[30px] active:scale-95 cursor-pointer shadow-sm"
-                aria-label="Manage cloud account"
-              >
-                <User className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  syncStatus === 'syncing' ? 'bg-amber-400 animate-spin' :
-                  syncStatus === 'error' ? 'bg-rose-500' : 'bg-emerald-400 animate-pulse'
-                }`} />
-                <span className="max-w-[45px] xs:max-w-[60px] truncate font-medium">
-                  {currentUser.email?.split('@')[0]}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                title="Sign in to sync your salon data"
-                className="flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30 text-[11px] font-bold min-h-[30px] active:scale-95 cursor-pointer shadow-sm"
-                aria-label="Sign in"
-              >
-                <CloudOff className="w-3 h-3 text-amber-400 shrink-0" />
-                <span className="hidden xs:inline">Sync</span>
-              </button>
-            )}
-
             {/* Mobile Drawer Toggle Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
+              className="relative p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
               aria-label={mobileMenuOpen ? 'Close salon tools menu' : 'Open salon tools menu'}
               title="More options & salon settings"
             >
@@ -622,6 +596,15 @@ export default function Navbar({
                 <X className="w-4 h-4 text-rose-400 transition-transform rotate-90" />
               ) : (
                 <Menu className="w-4 h-4 text-amber-400" />
+              )}
+              {currentUser && !mobileMenuOpen && (
+                <span
+                  className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-[#060b16] ${
+                    syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                    syncStatus === 'error' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'
+                  }`}
+                  aria-hidden="true"
+                />
               )}
             </button>
           </div>

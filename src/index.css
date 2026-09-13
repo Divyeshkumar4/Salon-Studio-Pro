@@ -522,8 +522,9 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
      Compact paddings + tighter dock keep content above the fold
      on 667px (iPhone SE) screens without touching desktop.
      ========================================================== */
-  main {
+  html, body, #root, main {
     overflow-x: clip;
+    max-width: 100vw;
   }
   /* Never allow accidental horizontal page scroll from wide cards */
   .pro-card, .pro-panel {
@@ -628,10 +629,11 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     box-shadow: inset 0 2px 0 0 #818cf8;
   }
 
-  /* --- Sticky salon tools (search + chips stay under tabs) --- */
+  /* --- Sticky salon tools (search + chips sit under the header;
+     top tab strip is hidden on phones so only 56px header offsets) --- */
   .mobile-sticky-tools {
     position: sticky;
-    top: calc(56px + 53px + env(safe-area-inset-top, 0px));
+    top: calc(56px + env(safe-area-inset-top, 0px));
     z-index: 20;
     background: linear-gradient(180deg, #060b16 94%, rgba(6, 11, 22, 0.92) 78%, rgba(6, 11, 22, 0));
     -webkit-backdrop-filter: blur(12px);
@@ -736,7 +738,8 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     min-height: 48px;
   }
 
-  /* --- Estimator: thumb-first quoting while client waits --- */
+  /* --- Estimator: thumb-first quoting while client waits ---
+     Grid (not scroll) so every preset is visible with zero cutoff. */
   .mobile-preset-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -744,7 +747,11 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
   }
   .mobile-preset-grid > button {
     min-height: 48px !important;
+    min-width: 0 !important;
     font-size: 13px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* 5-item duration row (15/30/45/60/120) scrolls instead of squishing */
   .mobile-preset-scroll {

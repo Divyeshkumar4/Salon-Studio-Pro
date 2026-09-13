@@ -144,7 +144,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstMinutes(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
           />
-          <div className="mobile-preset-scroll flex items-center gap-1.5 pt-1">
+          <div className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[15, 30, 45, 60, 90, 120].map((m) => (
               <button
                 key={m}
@@ -181,7 +181,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstProductCost(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           />
-          <div className="mobile-preset-scroll flex items-center gap-1.5 pt-1">
+          <div className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[
               { label: '₹0', val: 0 },
               { label: '₹80', val: 80 },

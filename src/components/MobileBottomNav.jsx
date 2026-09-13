@@ -73,27 +73,24 @@ export default function MobileBottomNav({
           {isOverviewActive ? activeDot : <span className="w-5 h-1 mt-1" />}
         </button>
 
-        {/* 2. Quick Quote */}
+        {/* 2. Quick Quote — action toggle, NOT a destination.
+            Never shows the active dot so at most one nav dot is visible. */}
         <button
           type="button"
           onClick={onToggleEstimator}
           className={`${baseBtn} ${
             isEstimatorOpen
-              ? 'text-white font-bold bg-amber-500/20 ring-1 ring-amber-400/50'
+              ? 'text-slate-950 font-black bg-amber-400 ring-1 ring-amber-300'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
           aria-label="Quick Price Estimator"
           aria-expanded={isEstimatorOpen}
         >
-          <span className={`p-1 rounded-xl ${isEstimatorOpen ? 'bg-amber-500/25' : ''}`}>
-            <Zap className={`w-[22px] h-[22px] ${isEstimatorOpen ? 'text-amber-300' : 'text-slate-400'}`} />
+          <span className={`p-1 rounded-xl ${isEstimatorOpen ? 'bg-black/10' : ''}`}>
+            <Zap className={`w-[22px] h-[22px] ${isEstimatorOpen ? 'text-slate-950' : 'text-slate-400'}`} />
           </span>
           <span className={labelCls}>Quote</span>
-          {isEstimatorOpen ? (
-            <span className="w-5 h-1 rounded-full mt-1 bg-amber-400" />
-          ) : (
-            <span className="w-5 h-1 mt-1" />
-          )}
+          <span className="w-5 h-1 mt-1" aria-hidden="true" />
         </button>
 
         {/* 3. Rate Card */}
@@ -148,21 +145,21 @@ export default function MobileBottomNav({
           <span className="w-5 h-1 mt-1" />
         </button>
 
-        {/* 5. More */}
+        {/* 5. More — drawer toggle, NOT a destination. No active dot. */}
         <button
           type="button"
           onClick={onToggleMobileDrawer}
           className={`${baseBtn} ${
             isMobileDrawerOpen
-              ? 'text-white font-bold bg-indigo-500/20 ring-1 ring-indigo-400/40'
+              ? 'text-white font-bold bg-white/[0.08] ring-1 ring-white/20'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
           aria-label="More salon tools and workspaces"
           aria-expanded={isMobileDrawerOpen}
         >
-          <Menu className={`w-[22px] h-[22px] ${isMobileDrawerOpen ? 'text-indigo-200' : 'text-slate-400'}`} />
+          <Menu className={`w-[22px] h-[22px] ${isMobileDrawerOpen ? 'text-white' : 'text-slate-400'}`} />
           <span className={labelCls}>More</span>
-          {isMobileDrawerOpen ? activeDot : <span className="w-5 h-1 mt-1" />}
+          <span className="w-5 h-1 mt-1" aria-hidden="true" />
         </button>
       </div>
     </nav>
