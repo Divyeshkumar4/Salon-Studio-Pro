@@ -118,7 +118,7 @@ export default function Navbar({
   return (
     <header
       style={{ backgroundColor: '#060b16' }}
-      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-[#060b16]/95 backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
+      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-[#060b16] md:bg-[#060b16]/95 md:backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
     >
       {/* Subtle professional top hairline */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent pointer-events-none" />

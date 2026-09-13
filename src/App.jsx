@@ -92,7 +92,15 @@ export default function App() {
     if (!isEstimatorOpen) return;
     const timer = setTimeout(() => {
       try {
-        document.getElementById('quick-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        let behavior = 'smooth';
+        try {
+          if (window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            behavior = 'auto';
+          }
+        } catch (e) {
+          // Keep smooth scrolling on desktop browsers.
+        }
+        document.getElementById('quick-estimator')?.scrollIntoView({ behavior, block: 'start' });
       } catch (e) {
         // Non-critical: panel is still rendered inline above the tab content.
       }

@@ -172,6 +172,21 @@ export default function TabNavigation({
     });
   }, []);
 
+  // Coarse pointers (phones/tablets) and reduced-motion users get instant
+  // jumps instead of animated scrolls: a programmatic smooth scroll fighting
+  // an active finger drag can stall scrolling on budget GPUs until reload.
+  const instantScrollPreferred = useCallback(() => {
+    try {
+      if (typeof window === 'undefined' || !window.matchMedia) return false;
+      return (
+        window.matchMedia('(pointer: coarse)').matches ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+    } catch (e) {
+      return false;
+    }
+  }, []);
+
   // Scroll a tab button into the center of the visible strip
   const scrollTabIntoView = useCallback((tabId, behavior = 'smooth') => {
     const el = navRef.current;
@@ -186,15 +201,16 @@ export default function TabNavigation({
   // hidden after Specialist Tools feeling "stuck" off-screen)
   const handleSelectTab = useCallback((tabId) => {
     setActiveTab(tabId);
-    requestAnimationFrame(() => scrollTabIntoView(tabId));
-  }, [setActiveTab, scrollTabIntoView]);
+    const behavior = instantScrollPreferred() ? 'auto' : 'smooth';
+    requestAnimationFrame(() => scrollTabIntoView(tabId, behavior));
+  }, [setActiveTab, scrollTabIntoView, instantScrollPreferred]);
 
   // Visible arrow buttons: page the strip by ~70% of its width
   const scrollStripBy = useCallback((direction = 1) => {
     const el = navRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction * Math.max(200, el.clientWidth * 0.7), behavior: 'smooth' });
-  }, []);
+    el.scrollBy({ left: direction * Math.max(200, el.clientWidth * 0.7), behavior: instantScrollPreferred() ? 'auto' : 'smooth' });
+  }, [instantScrollPreferred]);
 
   // Update sliding indicator pill behind active tab with equality bail-out
   const updateIndicator = useCallback(() => {
@@ -238,7 +254,7 @@ export default function TabNavigation({
       const targetScroll = activeBtn.offsetLeft - (el.clientWidth / 2) + (activeBtn.offsetWidth / 2);
       el.scrollTo({
         left: Math.max(0, targetScroll),
-        behavior: 'smooth',
+        behavior: instantScrollPreferred() ? 'auto' : 'smooth',
       });
     }
 
@@ -255,7 +271,7 @@ export default function TabNavigation({
       cancelAnimationFrame(rAfId);
       clearTimeout(timerId);
     };
-  }, [activeTab, updateIndicator, syncScrollState, userMode]);
+  }, [activeTab, updateIndicator, syncScrollState, userMode, instantScrollPreferred]);
 
   // Horizontal mouse wheel scrolling over tab strip
   useEffect(() => {
@@ -340,7 +356,7 @@ export default function TabNavigation({
   return (
     <div
       style={{ backgroundColor: '#060b16' }}
-      className="relative bg-[#060b16]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-20 z-30 backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
+      className="relative bg-[#060b16] md:bg-[#060b16]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-20 z-30 md:backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center h-13 sm:h-14 py-1 gap-1">
@@ -399,7 +415,7 @@ export default function TabNavigation({
                     aria-controls={`panel-${tab.id}`}
                     tabIndex={0}
                     onClick={() => handleSelectTab(tab.id)}
-                    onFocus={() => scrollTabIntoView(tab.id, 'smooth')}
+                    onFocus={() => scrollTabIntoView(tab.id, instantScrollPreferred() ? 'auto' : 'smooth')}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     title={tab.label}
                     className={`relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
