@@ -484,7 +484,20 @@ export default function SettingsModal({
               </div>
 
               {/* 1-Click Everyday Salon Presets */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setChairUtilizationPercent(25)}
+                  className={`p-2.5 rounded-xl text-left border transition ${
+                    Number(chairUtilizationPercent) === 25
+                      ? 'bg-slate-500/20 border-slate-400 text-white shadow-sm'
+                      : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span className="block text-xs font-bold text-slate-200">🍂 Off-season (25%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">Monsoon / summer low footfall</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setChairUtilizationPercent(45)}
