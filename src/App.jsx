@@ -64,20 +64,6 @@ export default function App() {
     setIsEstimatorOpen(false);
   }, []);
 
-  // When the Quote overlay opens (any device), bring it into view below the
-  // sticky header + tab strip so phone users never miss it behind old content.
-  useEffect(() => {
-    if (!isEstimatorOpen) return;
-    const timer = setTimeout(() => {
-      try {
-        document.getElementById('quick-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (e) {
-        // Non-critical: panel is still rendered inline above the tab content.
-      }
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [isEstimatorOpen]);
-
   // 3. Modals State
   const [selectedServiceDetail, setSelectedServiceDetail] = useState(null);
   const [serviceToEdit, setServiceToEdit] = useState(null);
@@ -98,6 +84,21 @@ export default function App() {
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+
+  // When the Quote overlay opens (any device), bring it into view below the
+  // sticky header + tab strip so phone users never miss it behind old content.
+  // NOTE: must stay below the isEstimatorOpen useState above (TDZ crash risk).
+  useEffect(() => {
+    if (!isEstimatorOpen) return;
+    const timer = setTimeout(() => {
+      try {
+        document.getElementById('quick-estimator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        // Non-critical: panel is still rendered inline above the tab content.
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [isEstimatorOpen]);
 
   const [isHairLengthModalOpen, setIsHairLengthModalOpen] = useState(false);
   const [hairLengthModalService, setHairLengthModalService] = useState(null);
