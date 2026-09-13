@@ -14,6 +14,8 @@ import {
   Sliders,
   AlertTriangle,
   ChevronRight,
+  Users,
+  FlaskConical,
 } from 'lucide-react';
 import { calculateHourlyOverheadRate, calculateServiceEconomics } from '../utils/pricingCalculations';
 
@@ -377,113 +379,194 @@ export default function OverviewTab({
         </div>
       </div>
 
-      {/* Salon Industry Financial Health Benchmark Scorecard */}
-      <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-indigo-300" />
-              <span>Salon Financial Health vs Global Industry Benchmarks</span>
-            </h3>
-            <p className="text-xs text-slate-400">
-              Evaluated across your entire current menu pricing and operational cost structure.
-            </p>
-          </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-semibold border border-slate-700">
-            Professional Business Audit
-          </span>
-        </div>
+      {/* Salon Industry Financial Health Benchmark Scorecard — unified professional theme */}
+      {(() => {
+        const costStatus = (value, max) => {
+          if (value <= max) return 'success';
+          if (value <= max * 1.2) return 'warning';
+          return 'danger';
+        };
+        const profitStatus = (value, min) => {
+          if (value >= min + 5) return 'success';
+          if (value >= min) return 'warning';
+          return 'danger';
+        };
+        const tone = {
+          success: {
+            bar: 'bg-emerald-500',
+            badge: 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30',
+            dot: 'bg-emerald-400',
+            icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
+            label: 'On track',
+          },
+          warning: {
+            bar: 'bg-amber-500',
+            badge: 'bg-amber-500/12 text-amber-300 border-amber-500/30',
+            dot: 'bg-amber-400',
+            icon: <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
+            label: 'Watch',
+          },
+          danger: {
+            bar: 'bg-rose-500',
+            badge: 'bg-rose-500/12 text-rose-300 border-rose-500/30',
+            dot: 'bg-rose-400',
+            icon: <AlertOctagon className="w-3.5 h-3.5 text-rose-400 shrink-0" />,
+            label: 'Needs action',
+          },
+        };
+        const cards = [
+          {
+            key: 'cogs',
+            icon: <FlaskConical className="w-4 h-4 text-indigo-300" />,
+            title: 'Product Cost',
+            sub: 'Creams, colours & disposables',
+            direction: 'Lower is better',
+            value: analytics.cogsRatio,
+            targetLabel: 'Target 8–15%',
+            scaleMax: 24,
+            targetAt: 15,
+            status: costStatus(analytics.cogsRatio, 15),
+            advice:
+              analytics.cogsRatio <= 15
+                ? 'Portion control is working. Keep weighing bowls exact.'
+                : 'Creams are eating profit. Check bowl quantity, wastage & over-mixing.',
+          },
+          {
+            key: 'labor',
+            icon: <Users className="w-4 h-4 text-indigo-300" />,
+            title: 'Stylist Pay',
+            sub: 'Salaries + commissions',
+            direction: 'Lower is better',
+            value: analytics.laborRatio,
+            targetLabel: 'Target 30–40%',
+            scaleMax: 55,
+            targetAt: 40,
+            status: costStatus(analytics.laborRatio, 40),
+            advice:
+              analytics.laborRatio <= 20
+                ? 'Very lean pay cost. Great for profit — ensure good stylists stay rewarded.'
+                : analytics.laborRatio <= 40
+                  ? 'Pay is well balanced against menu prices. No change needed.'
+                  : 'Pay is high vs menu prices. Raise thin prices before adding staff.',
+          },
+          {
+            key: 'overhead',
+            icon: <Building2 className="w-4 h-4 text-indigo-300" />,
+            title: 'Shop Running Cost',
+            sub: 'Rent, power, bills per chair',
+            direction: 'Lower is better',
+            value: analytics.overheadRatio,
+            targetLabel: 'Target 20–30%',
+            scaleMax: 45,
+            targetAt: 30,
+            status: costStatus(analytics.overheadRatio, 30),
+            advice:
+              analytics.overheadRatio <= 30
+                ? 'Chairs are covering rent well. Fill gaps to push this even lower.'
+                : 'Rent load is heavy. Increase bookings per chair instead of raising all prices.',
+          },
+          {
+            key: 'profit',
+            icon: <TrendingUp className="w-4 h-4 text-indigo-300" />,
+            title: 'Profit You Keep',
+            sub: 'Net take-home per ₹100 billed',
+            direction: 'Higher is better',
+            value: analytics.profitRatio,
+            targetLabel: 'Target 15–30%+',
+            scaleMax: 60,
+            targetAt: 15,
+            status: profitStatus(analytics.profitRatio, 15),
+            advice:
+              analytics.profitRatio >= 20
+                ? 'Strong, bankable profit. Protect it — avoid flat discounts.'
+                : 'Loss services are eating take-home. Fix below-cost items first.',
+          },
+        ];
+        return (
+          <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-indigo-300" />
+                  <span>Salon Financial Health vs Industry Benchmarks</span>
+                </h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Full-menu view from your real rent, wages &amp; menu prices. One colour language: green = on track, amber = watch, red = fix now.
+                </p>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-200 font-semibold border border-indigo-500/30 whitespace-nowrap">
+                Professional Business Audit
+              </span>
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          {/* COGS */}
-          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-300">Product COGS Ratio</span>
-              <span className="text-slate-400">Target: 8% - 15%</span>
-            </div>
-            <div className="text-2xl font-black text-rose-400 font-mono">
-              {analytics.cogsRatio.toFixed(1)}%
-            </div>
-            <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-              <div
-                style={{ width: `${Math.min(100, (analytics.cogsRatio / 20) * 100)}%` }}
-                className={`h-full ${analytics.cogsRatio <= 15 ? 'bg-emerald-500' : 'bg-rose-500'}`}
-              />
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {analytics.cogsRatio <= 15
-                ? '✅ Excellent chemical inventory control & product yield.'
-                : '⚠️ Product usage is slightly high; review portion control & wastage.'}
-            </p>
-          </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+              {cards.map((c) => {
+                const t = tone[c.status];
+                const fillPct = Math.max(4, Math.min(100, (c.value / c.scaleMax) * 100));
+                const targetPct = Math.min(100, (c.targetAt / c.scaleMax) * 100);
+                return (
+                  <div key={c.key} className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="p-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/25 shrink-0">
+                          {c.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-bold text-white leading-tight truncate">{c.title}</div>
+                          <div className="text-[11px] text-slate-400 leading-tight truncate">{c.sub}</div>
+                        </div>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${t.badge}`}>
+                        {t.label}
+                      </span>
+                    </div>
 
-          {/* Labor */}
-          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-300">Stylist Labor Ratio</span>
-              <span className="text-slate-400">Target: 30% - 40%</span>
-            </div>
-            <div className="text-2xl font-black text-amber-400 font-mono">
-              {analytics.laborRatio.toFixed(1)}%
-            </div>
-            <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-              <div
-                style={{ width: `${Math.min(100, (analytics.laborRatio / 50) * 100)}%` }}
-                className={`h-full ${analytics.laborRatio <= 42 ? 'bg-emerald-500' : 'bg-amber-500'}`}
-              />
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {analytics.laborRatio <= 40
-                ? '✅ Healthy labor cost alignment with service revenue.'
-                : 'ℹ️ Stylist wages + commissions are high relative to low service prices.'}
-            </p>
-          </div>
+                    <div className="flex items-end justify-between gap-2">
+                      <div className="text-[26px] leading-none font-black text-white font-mono tabular-nums tracking-tight">
+                        {c.value.toFixed(1)}
+                        <span className="text-sm font-bold text-slate-400">%</span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[10px] font-bold text-slate-300 whitespace-nowrap">{c.targetLabel}</div>
+                        <div className="text-[10px] text-slate-500 whitespace-nowrap">{c.direction}</div>
+                      </div>
+                    </div>
 
-          {/* Overheads */}
-          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-300">Salon Overhead Ratio</span>
-              <span className="text-slate-400">Target: 20% - 30%</span>
-            </div>
-            <div className="text-2xl font-black text-sky-400 font-mono">
-              {analytics.overheadRatio.toFixed(1)}%
-            </div>
-            <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-              <div
-                style={{ width: `${Math.min(100, (analytics.overheadRatio / 40) * 100)}%` }}
-                className={`h-full ${analytics.overheadRatio <= 30 ? 'bg-emerald-500' : 'bg-sky-500'}`}
-              />
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {analytics.overheadRatio <= 30
-                ? '✅ Fixed overheads are efficiently covered by chair capacity.'
-                : 'ℹ️ Increase chair occupancy to spread rent over more services.'}
-            </p>
-          </div>
+                    <div className="relative pt-1">
+                      <div className="w-full bg-slate-800 h-2 rounded-full overflow-visible relative">
+                        <div style={{ width: `${fillPct}%` }} className={`h-2 rounded-full transition-all ${t.bar}`} />
+                        <div
+                          style={{ left: `${targetPct}%` }}
+                          className="absolute -top-1 -bottom-1 w-0.5 bg-white/70 rounded"
+                          title={`Target boundary: ${c.targetAt}%`}
+                        />
+                      </div>
+                      <div className="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>0%</span>
+                        <span>Target line ≤{c.key === 'profit' ? '≥' : ''}{c.targetAt}%</span>
+                        <span>{c.scaleMax}%</span>
+                      </div>
+                    </div>
 
-          {/* Net Profit */}
-          <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-300">Salon Net Margin Ratio</span>
-              <span className="text-slate-400">Target: 15% - 30%+</span>
+                    <p className="text-[11px] leading-relaxed text-slate-300 flex items-start gap-1.5 pt-1 border-t border-slate-800/70">
+                      {t.icon}
+                      <span>{c.advice}</span>
+                    </p>
+                  </div>
+                );
+              })}
             </div>
-            <div className="text-2xl font-black text-emerald-400 font-mono">
-              {analytics.profitRatio.toFixed(1)}%
-            </div>
-            <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-              <div
-                style={{ width: `${Math.min(100, (analytics.profitRatio / 40) * 100)}%` }}
-                className={`h-full ${analytics.profitRatio >= 15 ? 'bg-emerald-500' : 'bg-rose-500'}`}
-              />
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {analytics.profitRatio >= 20
-                ? '🏆 Outstanding business profitability for salon owners.'
-                : '⚠️ Several loss services are eroding your overall salon take-home profit.'}
+
+            <p className="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap pt-1">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> On track</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Watch — review this month</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-400 inline-block" /> Needs action — fix prices or costs</span>
+              <span className="text-slate-600">•</span>
+              <span>White vertical line = top of healthy range.</span>
             </p>
           </div>
-        </div>
-      </div>
+        );
+      })()}
     </div>
   );
 }

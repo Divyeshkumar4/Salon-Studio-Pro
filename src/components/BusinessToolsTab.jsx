@@ -139,7 +139,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
             }`}
           >
-            <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-amber-400'}`} />
+            <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-indigo-300'}`} />
             <span className="truncate">Hair Length Matrix</span>
           </button>
 
@@ -288,7 +288,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <button
                   type="button"
                   onClick={() => setActiveSubTool('length')}
-                  className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer shadow-md"
+                  className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-indigo-200 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer shadow-md"
                 >
                   <span>Next: Hair Length Matrix</span>
                   <ArrowRight className="w-4 h-4" />
@@ -304,11 +304,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Scissors className="w-5 h-5 text-amber-400" />
-              <span>Hair Length & Density Cost Adjuster (Asterisk `*` Resolver)</span>
+              <Scissors className="w-5 h-5 text-indigo-300" />
+              <span>Exact Price for Every Hair Length (Asterisk `*` Resolver)</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              In your price card, services like Kera-Smooth, Rebonding, and Global Color carry an asterisk (*). Use this tool to compute the exact product grams and time needed for longer or thicker hair!
+              Services like Kera-Smooth, Rebonding and Global Color carry an asterisk (*) because long / thick hair needs extra bowls + time. Pick length below — rate updates automatically.
             </p>
           </div>
 
@@ -340,7 +340,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               </div>
 
               <div>
-                <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-2">Client Hair Length Profile</label>
+                <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">How long is the client's hair?</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {Object.entries(HAIR_LENGTH_TIERS).map(([key, tier]) => (
                     <button
@@ -348,13 +348,13 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                       onClick={() => setSelectedLengthKey(key)}
                       className={`p-3 rounded-xl text-left text-xs transition border ${
                         selectedLengthKey === key
-                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/60 font-bold shadow-sm'
+                          ? 'bg-indigo-500/15 text-indigo-200 border-indigo-500/50 font-bold shadow-sm'
                           : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
                       }`}
                     >
                       <div className="text-xs text-white font-bold">{tier.label}</div>
                       <div className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                        Product: {tier.productMultiplier}x • Time: {tier.timeMultiplier}x
+                        Cream {tier.productMultiplier}x • Time {tier.timeMultiplier}x
                       </div>
                     </button>
                   ))}
