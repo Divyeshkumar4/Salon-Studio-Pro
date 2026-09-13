@@ -29,6 +29,7 @@ import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
 import MobileBottomNav from './components/MobileBottomNav';
+import MobileSalonDock from './components/mobile/MobileSalonDock';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 
@@ -678,7 +679,16 @@ export default function App() {
       />
 
       {/* Main Content Viewport */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-24 md:pb-8 pb-safe">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-28 md:pb-8 pb-safe">
+        {/* Phones-only salon action dock (desktop untouched — md:hidden) */}
+        <MobileSalonDock
+          lossCount={analytics.lossCount}
+          thinCount={analytics.lowMarginCount}
+          healthyCount={analytics.healthyCount}
+          onFixLosses={handleApplyAllRecommendedPrices}
+          onOpenQuote={() => setIsEstimatorOpen((v) => !v)}
+          isEstimatorOpen={isEstimatorOpen}
+        />
         {/* Quick Estimator Accordion / Collapsible */}
         {isEstimatorOpen && (
           <div className="mb-6">

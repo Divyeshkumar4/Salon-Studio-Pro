@@ -495,3 +495,129 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     border-color: #e5e7eb !important;
   }
 }
+
+/* ============================================================
+   MOBILE SALON REDESIGN — phones only (< 768px).
+   Desktop (md+) is intentionally untouched: every rule below
+   lives inside this max-width media query so PC layout,
+   spacing and workflows stay pixel-for-pixel identical.
+   Goals: one-thumb chair-side use, 48px targets, bottom-sheet
+   modals, sticky salon tools, snap-scrolling chips & tabs.
+   ============================================================ */
+@keyframes mobile-sheet-up {
+  from {
+    opacity: 0.4;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  /* --- Bottom-sheet modals: native app feel on phones --- */
+  div.fixed.inset-0.z-50 {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  div.fixed.inset-0.z-50 > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-bottom: none !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    animation: mobile-sheet-up 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
+  }
+  /* Drag-handle bar hint at top of every phone sheet */
+  div.fixed.inset-0.z-50 > div::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.4);
+    margin: 2px auto 12px auto;
+  }
+
+  /* --- Workspace tab strip: snap + roomy thumb targets --- */
+  #salon-workspaces-nav {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    gap: 6px !important;
+  }
+  #salon-workspaces-nav > button {
+    scroll-snap-align: center;
+    min-height: 48px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  /* --- Sticky salon tools (search + chips stay under tabs) --- */
+  .mobile-sticky-tools {
+    position: sticky;
+    top: calc(56px + 53px + env(safe-area-inset-top, 0px));
+    z-index: 20;
+    background: linear-gradient(180deg, #060b16 78%, rgba(6, 11, 22, 0));
+    padding-top: 8px;
+    padding-bottom: 10px;
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* --- Chip rows: snap scrolling, no accidental wrap --- */
+  .mobile-snap-row {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-snap-row > * {
+    scroll-snap-align: start;
+  }
+
+  /* --- Service cards: chair-side readability on small screens --- */
+  .pro-card {
+    border-radius: 16px;
+  }
+  .mobile-service-grid {
+    gap: 12px !important;
+  }
+
+  /* --- Tables become edge-to-edge swipe decks on phones --- */
+  .mobile-table-scroll {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* --- Estimator preset buttons: 3-up grid so 320px phones fit --- */
+  .mobile-preset-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px !important;
+  }
+  .mobile-preset-grid > button {
+    min-height: 48px !important;
+    font-size: 13px !important;
+  }
+
+  /* --- Phone tap comfort: key actions never below 44px --- */
+  .mobile-tap-lg {
+    min-height: 48px !important;
+  }
+
+  /* --- Phone hero: tighter, thumb-first --- */
+  .mobile-hero-tight {
+    padding: 16px !important;
+  }
+}

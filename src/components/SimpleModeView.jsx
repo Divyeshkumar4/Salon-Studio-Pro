@@ -354,7 +354,7 @@ export default function SimpleModeView({
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
       {/* 1. Friendly Welcome & Plain English Summary Hero */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+      <div className="mobile-hero-tight bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-200 border border-emerald-500/25 text-xs font-semibold">
@@ -611,7 +611,7 @@ export default function SimpleModeView({
 
         {/* Search, Filter Pills & Categories */}
         <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row items-center gap-2.5">
+          <div className="mobile-sticky-tools flex flex-col sm:flex-row items-center gap-2.5">
             {/* Search Input */}
             <div className="relative w-full flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -634,7 +634,7 @@ export default function SimpleModeView({
             </div>
 
             {/* Quick Health Chips */}
-            <div className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 touch-scroll scrollbar-none">
+            <div className="mobile-snap-row flex items-center gap-1.5 shrink-0 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 touch-scroll scrollbar-none">
               <button
                 onClick={() => setActiveHealthFilter('all')}
                 className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold transition border min-h-[38px] whitespace-nowrap ${
@@ -699,12 +699,12 @@ export default function SimpleModeView({
           </div>
 
           {/* Categories Horizontal Scroll */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none -mx-1 px-1">
+          <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none -mx-1 px-1">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[36px] inline-flex items-center active:scale-95 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[44px] sm:min-h-[36px] inline-flex items-center active:scale-95 ${
                   selectedCategory === cat
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
@@ -717,7 +717,7 @@ export default function SimpleModeView({
         </div>
 
         {/* Friendly Visual Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="mobile-service-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {filteredServices.length === 0 ? (
             <div className="col-span-full py-14 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-6">
               <p className="font-semibold text-sm text-slate-200">No services match these filters.</p>

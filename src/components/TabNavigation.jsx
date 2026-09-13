@@ -402,7 +402,7 @@ export default function TabNavigation({
                     onFocus={() => scrollTabIntoView(tab.id, 'smooth')}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     title={tab.label}
-                    className={`relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
+                    className={`relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
                       isActive
                         ? 'text-white font-bold'
                         : 'text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium'
