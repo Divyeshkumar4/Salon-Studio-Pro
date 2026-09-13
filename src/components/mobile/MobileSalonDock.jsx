@@ -9,6 +9,9 @@ import { AlertOctagon, CheckCircle2, Zap, ArrowRight } from 'lucide-react';
  *  2. One-tap "Fix losses" (same handler as desktop, shared state)
  *  3. One-tap "Quote" (opens the 10-second estimator)
  *
+ * Sticky ONLY when action is needed (loss / thin). When everything is
+ * healthy the card scrolls away naturally so it never hogs the screen.
+ *
  * Desktop is untouched: this component is never rendered on md+ screens.
  */
 export default function MobileSalonDock({
@@ -21,35 +24,42 @@ export default function MobileSalonDock({
 }) {
   const needsFix = lossCount > 0;
   const needsPolish = !needsFix && thinCount > 0;
+  const needsAttention = needsFix || needsPolish;
   const total = Math.max(1, lossCount + thinCount + healthyCount);
   const healthyPct = Math.round((healthyCount / total) * 100);
 
   return (
-    <div className="md:hidden sticky top-[calc(56px+env(safe-area-inset-top,0px))] z-20 -mx-3 px-3 pt-2 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent no-print">
+    <div
+      className={`md:hidden -mx-3 px-3 pt-2 no-print ${
+        needsAttention
+          ? 'sticky top-[calc(56px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent'
+          : 'relative z-0 pb-1 bg-transparent'
+      }`}
+    >
       <div
-        className={`rounded-2xl border p-3 shadow-lg backdrop-blur-xl ${
+        className={`rounded-2xl border shadow-lg backdrop-blur-xl ${
           needsFix
-            ? 'bg-rose-950/70 border-rose-500/40 shadow-rose-950/40'
+            ? 'p-3 bg-rose-950/70 border-rose-500/40 shadow-rose-950/40'
             : needsPolish
-              ? 'bg-amber-950/50 border-amber-500/30 shadow-amber-950/30'
-              : 'bg-emerald-950/40 border-emerald-500/25 shadow-emerald-950/30'
+              ? 'p-3 bg-amber-950/50 border-amber-500/30 shadow-amber-950/30'
+              : 'p-2.5 bg-emerald-950/40 border-emerald-500/25 shadow-emerald-950/30'
         }`}
       >
         <div className="flex items-center gap-3">
           {/* Status icon */}
           <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+            className={`rounded-2xl flex items-center justify-center shrink-0 border ${
               needsFix
-                ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
+                ? 'w-11 h-11 bg-rose-500/20 text-rose-200 border-rose-500/40'
                 : needsPolish
-                  ? 'bg-amber-500/15 text-amber-200 border-amber-500/30'
-                  : 'bg-emerald-500/15 text-emerald-200 border-emerald-500/30'
+                  ? 'w-11 h-11 bg-amber-500/15 text-amber-200 border-amber-500/30'
+                  : 'w-9 h-9 bg-emerald-500/15 text-emerald-200 border-emerald-500/30'
             }`}
           >
-            {needsFix || needsPolish ? (
+            {needsAttention ? (
               <AlertOctagon className="w-5 h-5" />
             ) : (
-              <CheckCircle2 className="w-5 h-5" />
+              <CheckCircle2 className="w-4 h-4" />
             )}
           </div>
 
@@ -115,15 +125,18 @@ export default function MobileSalonDock({
           </div>
         </div>
 
-        {/* Chair-side health meter: how much of menu protects profit */}
-        <div className="mt-2.5 flex items-center gap-2" aria-hidden="true">
-          <div className="h-1.5 flex-1 rounded-full bg-white/[0.08] overflow-hidden flex">
-            <div className="h-full bg-emerald-400/90 transition-all" style={{ width: `${healthyPct}%` }} />
-            <div className="h-full bg-amber-400/90" style={{ width: `${Math.round((thinCount / total) * 100)}%` }} />
-            <div className="h-full bg-rose-500/90" style={{ width: `${Math.round((lossCount / total) * 100)}%` }} />
+        {/* Health meter: only when action is needed. When 100% healthy the
+            text already says so — no sticky bar hogging the screen. */}
+        {needsAttention && (
+          <div className="mt-2.5 flex items-center gap-2" aria-hidden="true">
+            <div className="h-1.5 flex-1 rounded-full bg-white/[0.08] overflow-hidden flex">
+              <div className="h-full bg-emerald-400/90 transition-all" style={{ width: `${healthyPct}%` }} />
+              <div className="h-full bg-amber-400/90" style={{ width: `${Math.round((thinCount / total) * 100)}%` }} />
+              <div className="h-full bg-rose-500/90" style={{ width: `${Math.round((lossCount / total) * 100)}%` }} />
+            </div>
+            <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">{healthyPct}% safe</span>
           </div>
-          <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">{healthyPct}% safe</span>
-        </div>
+        )}
       </div>
     </div>
   );
