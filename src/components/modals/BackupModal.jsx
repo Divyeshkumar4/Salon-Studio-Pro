@@ -325,7 +325,7 @@ export default function BackupModal({
             </div>
             <button
               onClick={handleDownloadBackup}
-              className="w-full sm:w-auto px-4 py-2.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-sky-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-indigo-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
               Export JSON
             </button>
@@ -351,7 +351,7 @@ export default function BackupModal({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-amber-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-indigo-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
               Upload File
             </button>

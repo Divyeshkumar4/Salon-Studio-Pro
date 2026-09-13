@@ -101,7 +101,7 @@ export default function AddEditStaffModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Paresh Sharma, Rahul Verma"
-              className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 focus:ring-1 focus:ring-amber-400/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+              className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
             />
           </div>
 
@@ -112,7 +112,7 @@ export default function AddEditStaffModal({
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Master Stylist, Senior Colorist, Barber"
-              className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 focus:ring-1 focus:ring-amber-400/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+              className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
             />
           </div>
 
@@ -125,7 +125,7 @@ export default function AddEditStaffModal({
                 min="0"
                 value={monthlyBaseSalary}
                 onChange={(e) => setMonthlyBaseSalary(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
               />
             </div>
 
@@ -137,7 +137,7 @@ export default function AddEditStaffModal({
                 max="50"
                 value={commissionPercent}
                 onChange={(e) => setCommissionPercent(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export default function AddEditStaffModal({
                 max="31"
                 value={workingDaysPerMonth}
                 onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
               />
             </div>
 
@@ -163,7 +163,7 @@ export default function AddEditStaffModal({
                 max="16"
                 value={workingHoursPerDay}
                 onChange={(e) => setWorkingHoursPerDay(e.target.value)}
-                className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
+                className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"
               />
             </div>
           </div>
@@ -336,7 +336,7 @@ export default function AddEditStaffModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-amber-950/60 min-h-[44px] flex items-center justify-center transition"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-950/60 min-h-[44px] flex items-center justify-center transition"
             >
               Save Stylist
             </button>

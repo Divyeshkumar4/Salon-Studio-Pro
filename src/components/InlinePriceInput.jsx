@@ -98,7 +98,7 @@ export default function InlinePriceInput({
     <div
       className={`inline-flex items-center gap-1 bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
         isFocused
-          ? 'border-rose-500 ring-2 ring-rose-500/30 shadow-rose-950/40'
+          ? 'border-indigo-500 ring-2 ring-indigo-500/30 shadow-indigo-950/40'
           : 'border-slate-700/80 hover:border-slate-600'
       } ${className}`}
     >

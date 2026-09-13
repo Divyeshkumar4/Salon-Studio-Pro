@@ -117,11 +117,11 @@ export default function Navbar({
 
   return (
     <header
-      style={{ backgroundColor: '#070a12' }}
-      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-slate-950/95 sm:bg-[#070a12]/95 backdrop-blur-2xl border-b border-white/[0.08] shadow-xl shadow-black/50 text-slate-100 no-print transition-all w-full overflow-visible"
+      style={{ backgroundColor: '#060b16' }}
+      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-[#060b16]/95 backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
     >
-      {/* Top ambient luxury hairline glow */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-500/25 to-transparent pointer-events-none" />
+      {/* Subtle professional top hairline */}
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-20 gap-2 sm:gap-4 w-full">
@@ -137,28 +137,27 @@ export default function Navbar({
               title="Return to Home Overview"
               aria-label="Salon Home Overview"
             >
-              {/* Luxury Emblem Icon with Glow */}
+              {/* Professional Emblem Icon */}
               <div className="relative shrink-0 flex items-center justify-center">
                 <div className="scale-[0.85] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
                   <SalonLogo size={34} />
                 </div>
-                <div className="absolute inset-0 rounded-2xl bg-amber-400/15 blur-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
               </div>
 
               {/* Salon Name & Stylist Subtext */}
               <div className="min-w-0 truncate sm:overflow-visible">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-amber-200 font-['Cinzel',serif] whitespace-nowrap block truncate sm:overflow-visible">
+                  <span className="font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap block truncate sm:overflow-visible">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
-                  <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/10 text-amber-300 border border-amber-500/25 uppercase tracking-widest shrink-0 shadow-sm">
-                    <Sparkles className="w-2.5 h-2.5 text-amber-400" />
+                  <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
+                    <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
                     Studio Pro
                   </span>
                 </div>
                 {/* Stylist subtext visible on medium+ screens */}
                 <p className="text-[10px] sm:text-[11px] text-slate-400 hidden md:block tracking-wide whitespace-nowrap truncate sm:overflow-visible mt-0.5">
-                  <span className="text-amber-400 font-semibold">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Precision Profitability
+                  <span className="text-slate-200 font-medium">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Pricing Workspace
                 </p>
               </div>
             </button>
@@ -178,10 +177,10 @@ export default function Navbar({
                 style={{
                   transform: userMode === 'simple' ? 'translateX(0%)' : 'translateX(100%)',
                 }}
-                className={`absolute top-0.5 sm:top-1 bottom-0.5 sm:bottom-1 left-0.5 sm:left-1 w-[calc(50%-2px)] sm:w-[calc(50%-4px)] rounded-lg sm:rounded-xl transition-transform duration-200 ease-out shadow-md pointer-events-none ${
+                className={`absolute top-0.5 sm:top-1 bottom-0.5 sm:bottom-1 left-0.5 sm:left-1 w-[calc(50%-2px)] sm:w-[calc(50%-4px)] rounded-lg sm:rounded-xl transition-transform duration-200 ease-out pointer-events-none ${
                   userMode === 'simple'
-                    ? 'bg-emerald-500 shadow-emerald-950/60'
-                    : 'bg-gradient-to-r from-rose-600 to-rose-500 shadow-rose-950/60'
+                    ? 'bg-emerald-500'
+                    : 'bg-indigo-500'
                 }`}
               />
 
@@ -191,7 +190,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[32px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[28px] sm:min-h-[36px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
                     ? 'text-slate-950 font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -209,7 +208,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[32px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[28px] sm:min-h-[36px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
                     ? 'text-white font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -377,10 +376,10 @@ export default function Navbar({
             <button
               type="button"
               onClick={onToggleEstimator}
-              className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 border min-h-[36px] cursor-pointer active:scale-95 ${
+              className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 border min-h-[36px] cursor-pointer active:scale-95 ${
                 isEstimatorOpen
-                  ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40 font-black'
-                  : 'bg-slate-900 hover:bg-slate-800 text-rose-300 border-slate-800 hover:border-rose-500/30'
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-indigo-500/40'
               }`}
               title="Quickly quote any custom service in 10 seconds"
             >
@@ -393,10 +392,10 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setActiveTab('menucard')}
-              className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md min-h-[36px] cursor-pointer active:scale-95 ${
+              className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[36px] cursor-pointer active:scale-95 ${
                 activeTab === 'menucard'
-                  ? 'bg-amber-400 text-slate-950 shadow-amber-950/40 font-extrabold'
-                  : 'bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white shadow-rose-950/40'
+                  ? 'bg-white text-slate-950 font-bold'
+                  : 'bg-indigo-600 hover:bg-indigo-500 text-white'
               }`}
               title="View & print official customer rate card"
             >
@@ -413,9 +412,9 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setSettingsMenuOpen(!settingsMenuOpen)}
-                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl text-xs font-bold transition min-h-[36px] cursor-pointer border active:scale-95 ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 ${
                   settingsMenuOpen
-                    ? 'bg-slate-800 text-amber-300 border-amber-500/40 shadow-md'
+                    ? 'bg-slate-800 text-white border-indigo-500/50'
                     : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
                 }`}
                 title="Salon Settings, Backup, Cloud Account & Help"
@@ -423,14 +422,14 @@ export default function Navbar({
                 aria-expanded={settingsMenuOpen}
                 aria-haspopup="true"
               >
-                <Settings className={`w-3.5 h-3.5 text-amber-400 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
+                <Settings className={`w-3.5 h-3.5 text-indigo-300 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
                 <span className="hidden lg:inline">Settings</span>
-                <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-amber-300' : ''}`} />
+                <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-indigo-200' : ''}`} />
               </button>
 
               {/* Dropdown Menu Popover */}
               {settingsMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-[#0c101c]/98 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-2xl shadow-black/80 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-72 bg-[#0d1528]/98 backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-2xl shadow-black/80 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3.5 py-2 border-b border-slate-800/80">
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                       Salon Controls & Data
@@ -450,11 +449,11 @@ export default function Navbar({
                       }}
                       className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-200 shrink-0 group-hover:scale-105 transition">
                         <Settings className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-100 group-hover:text-amber-300 transition">
+                        <div className="text-xs font-bold text-slate-100 group-hover:text-indigo-200 transition">
                           Salon Settings
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
@@ -525,11 +524,11 @@ export default function Navbar({
                       }}
                       className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-200 shrink-0 group-hover:scale-105 transition">
                         <HelpCircle className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-100 group-hover:text-amber-300 transition">
+                        <div className="text-xs font-bold text-slate-100 group-hover:text-indigo-200 transition">
                           How Pricing Works
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
@@ -615,7 +614,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[32px] min-w-[32px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
+              className="p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
               aria-label={mobileMenuOpen ? 'Close salon tools menu' : 'Open salon tools menu'}
               title="More options & salon settings"
             >
@@ -646,15 +645,15 @@ export default function Navbar({
           {/* Drawer Slide-down Panel */}
           <div
             ref={drawerRef}
-            style={{ backgroundColor: '#070a12' }}
-            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#070a12] bg-slate-950 border-b border-slate-800 shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
+            style={{ backgroundColor: '#060b16' }}
+            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#060b16] border-b border-white/[0.06] shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
           >
             {/* Drawer Header Bar */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 shrink-0 bg-[#070a12]">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06] shrink-0 bg-[#060b16]">
               <div className="flex items-center gap-2.5">
                 <SalonLogo size={28} />
                 <div>
-                  <span className="font-extrabold text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-100 to-amber-200 font-['Cinzel',serif]">
+                  <span className="font-semibold text-sm tracking-wide text-white">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
                   <span className="text-[10px] text-slate-400 block -mt-0.5">
@@ -668,12 +667,12 @@ export default function Navbar({
                 className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition active:scale-95 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5 text-rose-400" />
+                <X className="w-5 h-5 text-slate-300" />
               </button>
             </div>
 
             {/* Scrollable Content inside Drawer */}
-            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#070a12]">
+            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#060b16]">
               
               {/* 1. Cloud Account & Sync Status Card */}
               <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800 shadow-md space-y-2.5">
@@ -776,7 +775,7 @@ export default function Navbar({
                     }}
                     className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-rose-500/40 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
                       <Calculator className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -794,7 +793,7 @@ export default function Navbar({
                     }}
                     className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
                       <FileText className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -812,7 +811,7 @@ export default function Navbar({
                     }}
                     className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
                       <Settings className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -848,7 +847,7 @@ export default function Navbar({
                     }}
                     className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 col-span-2 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
                       <HelpCircle className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -890,7 +889,7 @@ export default function Navbar({
                       }}
                       className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                         activeTab === 'services'
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
                           : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                       }`}
                     >
@@ -923,7 +922,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'staff'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -956,7 +955,7 @@ export default function Navbar({
                       }}
                       className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                         activeTab === 'products'
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
                           : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                       }`}
                     >
@@ -973,7 +972,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'formulas'
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -989,7 +988,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'menucard'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >

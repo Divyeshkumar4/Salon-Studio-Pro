@@ -24,9 +24,9 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
         className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 bg-gradient-to-r from-rose-950/30 via-[#0B101D] to-amber-950/20 border-b border-white/[0.06] flex items-start justify-between shrink-0">
+        <div className="p-4 sm:p-6 bg-[#0d1528] border-b border-white/[0.06] flex items-start justify-between shrink-0">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-950/60 ring-2 ring-rose-500/20 shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-950/60 ring-2 ring-indigo-500/20 shrink-0">
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <div>
@@ -163,7 +163,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
         <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-rose-950/60 transition min-h-[44px] flex items-center justify-center"
+            className="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-indigo-950/60 transition min-h-[44px] flex items-center justify-center"
           >
             Got it, Let's Start!
           </button>

@@ -159,7 +159,7 @@ export default function HairLengthMatrixModal({
               <select
                 value={selectedServiceId}
                 onChange={(e) => setSelectedServiceId(e.target.value)}
-                className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none cursor-pointer"
+                className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-white font-bold text-sm outline-none cursor-pointer"
               >
                 {variableServices.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -291,7 +291,7 @@ export default function HairLengthMatrixModal({
                   <span className="text-[10px] uppercase tracking-wider text-amber-400 font-bold block">
                     Recommended Rate
                   </span>
-                  <span className="text-3xl font-black font-mono text-amber-400">
+                  <span className="text-3xl font-black font-mono text-white tabular-nums">
                     {curr}{activeQuoteEco.recommendedPrice}/-
                   </span>
                   <span className="text-[10px] text-emerald-400 font-bold block mt-0.5">
@@ -397,7 +397,7 @@ export default function HairLengthMatrixModal({
                 <button
                   type="button"
                   onClick={handleCreateMenuVariants}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-amber-950/40 cursor-pointer active:scale-95"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-950/40 cursor-pointer active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add 4 Length Variants to Menu</span>

@@ -187,13 +187,13 @@ export default function FormulasTab({ salonData }) {
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* ================= HERO & PERSPECTIVE SWITCHER ================= */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-2xl shadow-black/40">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+      <div className="relative overflow-hidden pro-card rounded-2xl p-6 sm:p-7">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/[0.07] rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs font-bold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-200 text-xs font-bold tracking-wide uppercase">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
               <span>Salon Studio Pro • Pricing Master Guide</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
@@ -214,7 +214,7 @@ export default function FormulasTab({ salonData }) {
               onClick={() => setExplainMode('simple')}
               className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 min-h-[40px] ${
                 explainMode === 'simple'
-                  ? 'bg-rose-600 text-white shadow-lg shadow-rose-950/50 ring-1 ring-rose-400/30'
+                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-950/50 ring-1 ring-indigo-400/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -263,7 +263,7 @@ export default function FormulasTab({ salonData }) {
               </span>
               <button
                 onClick={() => setViewAllSimple(!viewAllSimple)}
-                className="text-[11px] text-rose-400 hover:text-rose-300 font-medium transition flex items-center gap-1"
+                className="text-[11px] text-indigo-300 hover:text-indigo-200 font-medium transition flex items-center gap-1"
               >
                 <span>{viewAllSimple ? '👁️ Focus Single Topic' : '📜 Show All Topics at Once'}</span>
               </button>
@@ -282,12 +282,12 @@ export default function FormulasTab({ salonData }) {
                     }}
                     className={`p-2.5 rounded-xl text-left transition-all border flex flex-col justify-between gap-1 min-h-[58px] ${
                       isSelected && !viewAllSimple
-                        ? 'bg-rose-500/20 border-rose-500/40 text-white shadow-md'
+                        ? 'bg-indigo-500/20 border-indigo-500/40 text-white shadow-md'
                         : 'bg-slate-950/60 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <Icon className={`w-4 h-4 ${isSelected && !viewAllSimple ? 'text-rose-400' : 'text-slate-500'}`} />
+                      <Icon className={`w-4 h-4 ${isSelected && !viewAllSimple ? 'text-indigo-300' : 'text-slate-500'}`} />
                       <span className="text-[10px] font-mono opacity-50">{idx + 1}/6</span>
                     </div>
                     <span className="text-xs font-bold leading-tight line-clamp-1">{topic.label.split('. ')[1]}</span>
@@ -299,10 +299,10 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 1: THE 3 COST PILLARS ================= */}
           {(viewAllSimple || activeTopic === 'pillars') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center font-black">
                     1
                   </div>
                   <div>
@@ -428,7 +428,7 @@ export default function FormulasTab({ salonData }) {
                 <div className="pt-4 border-t border-slate-800/80 flex justify-end">
                   <button
                     onClick={() => setActiveTopic('margin')}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-rose-950/40"
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-950/40"
                   >
                     <span>Next: True Margin vs Markup</span>
                     <ArrowRight className="w-4 h-4" />
@@ -440,10 +440,10 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 2: TRUE MARGIN VS MARKUP ================= */}
           {(viewAllSimple || activeTopic === 'margin') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center font-black">
                     2
                   </div>
                   <div>
@@ -455,35 +455,35 @@ export default function FormulasTab({ salonData }) {
                     </p>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/25 text-[11px] font-mono font-bold">
+                <span className="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-200 border border-indigo-500/25 text-[11px] font-mono font-bold">
                   Target Margin Model
                 </span>
               </div>
 
               {/* The Universal Formula */}
-              <div className="bg-slate-950/80 p-5 rounded-2xl border border-purple-500/20 space-y-4">
+              <div className="bg-slate-950/80 p-5 rounded-2xl border border-indigo-500/20 space-y-4">
                 <div className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 font-mono text-center space-y-2 text-xs sm:text-sm">
                   <div className="text-slate-400 text-xs uppercase tracking-wider">The Exact Safe Formula:</div>
-                  <div className="text-purple-300 font-bold text-base sm:text-lg">
+                  <div className="text-indigo-200 font-bold text-base sm:text-lg">
                     Recommended Price = Base Cost ÷ [ 1 − (Target Margin% + Stylist Commission%) ]
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800 space-y-1">
-                    <span className="text-purple-400 font-bold block">1. Combine Deductions</span>
+                    <span className="text-indigo-300 font-bold block">1. Combine Deductions</span>
                     <p className="text-slate-400 text-[11px]">
                       Add Desired Profit Margin (e.g. 35%) and Stylist Commission (e.g. 10%) = 45%.
                     </p>
                   </div>
                   <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800 space-y-1">
-                    <span className="text-purple-400 font-bold block">2. Find Remaining %</span>
+                    <span className="text-indigo-300 font-bold block">2. Find Remaining %</span>
                     <p className="text-slate-400 text-[11px]">
                       100% − 45% = 55% (0.55). This is the fraction that pays for your Base Cost.
                     </p>
                   </div>
                   <div className="p-3 bg-slate-900/60 rounded-xl border border-slate-800 space-y-1">
-                    <span className="text-purple-400 font-bold block">3. Divide to Protect Profit</span>
+                    <span className="text-indigo-300 font-bold block">3. Divide to Protect Profit</span>
                     <p className="text-slate-400 text-[11px]">
                       Base Cost ÷ 0.55. Exactly 35% of the total customer cash stays in your pocket!
                     </p>
@@ -507,7 +507,7 @@ export default function FormulasTab({ salonData }) {
                       type="number"
                       value={calcCost}
                       onChange={(e) => setCalcCost(Math.max(1, Number(e.target.value) || 0))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-black text-sm focus:outline-none focus:border-purple-500 font-mono"
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-black text-sm focus:outline-none focus:border-indigo-500 font-mono"
                     />
                   </div>
                   <div>
@@ -518,7 +518,7 @@ export default function FormulasTab({ salonData }) {
                       type="number"
                       value={calcPercent}
                       onChange={(e) => setCalcPercent(Math.max(1, Math.min(90, Number(e.target.value) || 0)))}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-black text-sm focus:outline-none focus:border-purple-500 font-mono"
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-black text-sm focus:outline-none focus:border-indigo-500 font-mono"
                     />
                   </div>
                 </div>
@@ -574,7 +574,7 @@ export default function FormulasTab({ salonData }) {
                   </button>
                   <button
                     onClick={() => setActiveTopic('inspector')}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-rose-950/40"
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-950/40"
                   >
                     <span>Next: Live Service Cost Checker</span>
                     <ArrowRight className="w-4 h-4" />
@@ -586,7 +586,7 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 3: LIVE SERVICE INSPECTOR ================= */}
           {(viewAllSimple || activeTopic === 'inspector') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-black">
@@ -611,13 +611,13 @@ export default function FormulasTab({ salonData }) {
                       placeholder="Search service..."
                       value={serviceSearch}
                       onChange={(e) => setServiceSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-rose-500"
+                      className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                   <select
                     value={selectedServiceId}
                     onChange={(e) => setSelectedServiceId(e.target.value)}
-                    className="bg-slate-950 text-white text-xs border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500 min-w-[150px]"
+                    className="bg-slate-950 text-white text-xs border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 min-w-[150px]"
                   >
                     {filteredServices.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -743,7 +743,7 @@ export default function FormulasTab({ salonData }) {
                   </button>
                   <button
                     onClick={() => setActiveTopic('traps')}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-rose-950/40"
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-950/40"
                   >
                     <span>Next: The 3 Profit Traps</span>
                     <ArrowRight className="w-4 h-4" />
@@ -755,7 +755,7 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 4: THE 3 PROFIT TRAPS ================= */}
           {(viewAllSimple || activeTopic === 'traps') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center font-black">
@@ -798,7 +798,7 @@ export default function FormulasTab({ salonData }) {
                       step="5"
                       value={simDiscountPercent}
                       onChange={(e) => setSimDiscountPercent(Number(e.target.value))}
-                      className="w-full accent-rose-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                      className="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
                     />
                     <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 font-mono text-xs space-y-1.5">
                       <div className="flex justify-between text-slate-400">
@@ -894,7 +894,7 @@ export default function FormulasTab({ salonData }) {
                       step="5"
                       value={simUtilization}
                       onChange={(e) => setSimUtilization(Number(e.target.value))}
-                      className="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                      className="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
                     />
                     <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 font-mono text-xs space-y-1.5">
                       <div className="flex justify-between text-slate-400">
@@ -929,7 +929,7 @@ export default function FormulasTab({ salonData }) {
                   </button>
                   <button
                     onClick={() => setActiveTopic('tour')}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-rose-950/40"
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-950/40"
                   >
                     <span>Next: Software Tour</span>
                     <ArrowRight className="w-4 h-4" />
@@ -941,7 +941,7 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 5: SOFTWARE TOUR ================= */}
           {(viewAllSimple || activeTopic === 'tour') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center font-black">
@@ -1031,7 +1031,7 @@ export default function FormulasTab({ salonData }) {
                   </button>
                   <button
                     onClick={() => setActiveTopic('faq')}
-                    className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-rose-950/40"
+                    className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-950/40"
                   >
                     <span>Next: Owner Q&A</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1043,10 +1043,10 @@ export default function FormulasTab({ salonData }) {
 
           {/* ================= TOPIC 6: OWNER FAQ ================= */}
           {(viewAllSimple || activeTopic === 'faq') && (
-            <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-6 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+            <div className="pro-card rounded-2xl p-6 sm:p-7 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center font-black">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center font-black">
                     6
                   </div>
                   <div>
@@ -1280,9 +1280,9 @@ export default function FormulasTab({ salonData }) {
 
           {/* Proof 4: Markup vs Margin Deficit */}
           {(advancedTab === 'all' || advancedTab === 'markup') && (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
-              <div className="flex items-center gap-2 text-purple-400 font-bold text-sm">
-                <span className="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center text-xs">4</span>
+            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
+                <span className="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-xs">4</span>
                 <span>Cost-Plus Markup Model & Margin Deficit Proof</span>
               </div>
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs space-y-2 text-slate-300">

@@ -455,14 +455,17 @@ export default function AddEditServiceModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Add or edit service"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto no-print"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0B101E] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] lg:h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] lg:h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
         <div className="p-3.5 sm:p-5 bg-[#080D1A] border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
@@ -524,7 +527,7 @@ export default function AddEditServiceModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Keratin Smooth, Hair Cut"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                   </div>
 
@@ -554,7 +557,7 @@ export default function AddEditServiceModal({
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       placeholder="e.g. Hair, Facial"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 focus:ring-1 focus:ring-rose-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                     <datalist id="service-category-list">
                       {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
@@ -571,7 +574,7 @@ export default function AddEditServiceModal({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Short client notes, technique summary or steps"
-                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
+                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
                   />
                 </div>
               </div>
@@ -607,7 +610,7 @@ export default function AddEditServiceModal({
                       onChange={(e) => handleDurationChange(e.target.value)}
                       onBlur={handleDurationBlur}
                       placeholder="30"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-sky-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
                     />
                     
                     {/* Quick Duration Preset Chips */}
@@ -657,7 +660,7 @@ export default function AddEditServiceModal({
                       onChange={(e) => handleHandsOnChange(e.target.value)}
                       onBlur={handleHandsOnBlur}
                       placeholder={String(durationMinutes || 30)}
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-amber-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
                     />
                     
                     {/* Quick Active Presets */}
@@ -719,7 +722,7 @@ export default function AddEditServiceModal({
                   <select
                     value={preferredStaffId}
                     onChange={(e) => setPreferredStaffId(e.target.value)}
-                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2.5 text-base sm:text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-base sm:text-xs outline-none cursor-pointer"
                   >
                     <option value="blended">
                       🌟 Salon Team Average ({eco.isBlendedLabor ? eco.commissionPercent.toFixed(1) : (staff.length > 0 ? (staff.reduce((sum, s) => sum + (Number(s.commissionPercent) || 0), 0) / staff.length).toFixed(1) : 0)}% comm)
@@ -757,7 +760,7 @@ export default function AddEditServiceModal({
                   <button
                     type="button"
                     onClick={handleOpenAddIngredientModal}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Ingredient</span>
@@ -785,7 +788,7 @@ export default function AddEditServiceModal({
                           <select
                             value={mat.productId}
                             onChange={(e) => handleMaterialChange(idx, 'productId', e.target.value)}
-                            className="w-full sm:flex-1 min-w-0 bg-[#060A14] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-rose-500"
+                            className="w-full sm:flex-1 min-w-0 bg-[#060A14] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-indigo-500"
                           >
                             {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
                               <option value={mat.productId}>Unknown Product ({mat.productId})</option>
@@ -806,7 +809,7 @@ export default function AddEditServiceModal({
                                 min="0"
                                 value={mat.quantity}
                                 onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
-                                className="w-20 bg-[#060A14] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-rose-500"
+                                className="w-20 bg-[#060A14] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-indigo-500"
                                 placeholder="Qty"
                               />
                               <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
@@ -892,7 +895,7 @@ export default function AddEditServiceModal({
                           ? 'border-rose-500/80 bg-rose-500/[0.05] text-rose-300'
                           : autoSyncPrice
                           ? 'border-emerald-500/50 focus:border-emerald-500 text-emerald-300'
-                          : 'border-white/[0.08] focus:border-rose-500/80'
+                          : 'border-white/[0.08] focus:border-indigo-500/80'
                       }`}
                     />
                   </div>
@@ -930,7 +933,7 @@ export default function AddEditServiceModal({
                     onChange={(e) => handleMarginChange(e.target.value)}
                     onBlur={handleMarginBlur}
                     placeholder="35"
-                    className="w-full bg-[#050811] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-sm font-bold font-mono outline-none"
+                    className="w-full bg-[#050811] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm font-bold font-mono outline-none"
                   />
 
                   {/* Quick Margin Chips */}
@@ -1003,7 +1006,7 @@ export default function AddEditServiceModal({
                         {eco.commissionPercent}%
                       </span>
                     </div>
-                    <span className="text-sm font-bold text-amber-300 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+                    <span className="text-sm font-bold text-slate-200 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate">
                       Cut of {curr}{cleanPrice} price
                     </span>
@@ -1020,7 +1023,7 @@ export default function AddEditServiceModal({
                   </div>
                   <div className="flex justify-between items-center text-amber-400 text-[11px]">
                     <span>+ Stylist Commission ({eco.commissionPercent}%):</span>
-                    <span className="text-amber-300">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+                    <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
                   </div>
                   <div className="flex justify-between items-center text-slate-400 text-[11px] pt-1 border-t border-white/[0.05]">
                     <span>= Total Cost to Salon on this client:</span>
@@ -1095,7 +1098,7 @@ export default function AddEditServiceModal({
               </button>
               <button
                 type="submit"
-                className="px-5 sm:px-6 py-2 bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-rose-950/60 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
+                className="px-5 sm:px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-950/60 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
               >
                 Save Service
               </button>
@@ -1145,7 +1148,7 @@ export default function AddEditServiceModal({
                   onClick={() => setIngredientAddMode('inventory')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     ingredientAddMode === 'inventory'
-                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                      ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/30'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -1157,7 +1160,7 @@ export default function AddEditServiceModal({
                   onClick={() => setIngredientAddMode('custom')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     ingredientAddMode === 'custom'
-                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                      ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/30'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -1185,7 +1188,7 @@ export default function AddEditServiceModal({
                           setInvQuantity(getDefaultQuantity(prod));
                         }
                       }}
-                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
+                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
                     >
                       <option value="">-- Choose an ingredient / consumable --</option>
                       {allProducts.map((p) => (
@@ -1225,7 +1228,7 @@ export default function AddEditServiceModal({
                         value={invQuantity}
                         onChange={(e) => setInvQuantity(e.target.value)}
                         placeholder="e.g. 15"
-                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none"
+                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none"
                       />
                       <span className="px-3 py-2.5 rounded-xl bg-white/[0.04] text-xs font-mono font-semibold text-slate-300 border border-white/[0.06]">
                         {invProductId ? productMap.get(invProductId)?.unit || 'qty' : 'unit'}
@@ -1251,7 +1254,7 @@ export default function AddEditServiceModal({
                       value={customName}
                       onChange={(e) => setCustomName(e.target.value)}
                       placeholder="e.g. Keratin Smoothing Infusion"
-                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none"
+                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none"
                     />
                   </div>
 
@@ -1263,7 +1266,7 @@ export default function AddEditServiceModal({
                         value={customBrand}
                         onChange={(e) => setCustomBrand(e.target.value)}
                         placeholder="e.g. L'Oréal, Matrix"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm outline-none"
                       />
                     </div>
 
@@ -1272,7 +1275,7 @@ export default function AddEditServiceModal({
                       <select
                         value={customCategory}
                         onChange={(e) => setCustomCategory(e.target.value)}
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-xs outline-none cursor-pointer"
+                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-xs outline-none cursor-pointer"
                       >
                         <option value="Hair Care">Hair Care</option>
                         <option value="Hair Color">Hair Color</option>
@@ -1294,7 +1297,7 @@ export default function AddEditServiceModal({
                         value={customPackSize}
                         onChange={(e) => setCustomPackSize(e.target.value)}
                         placeholder="e.g. 500"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
+                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
                       />
                     </div>
 
@@ -1303,7 +1306,7 @@ export default function AddEditServiceModal({
                       <select
                         value={customUnit}
                         onChange={(e) => setCustomUnit(e.target.value)}
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2 py-2 text-xs outline-none cursor-pointer"
+                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2 py-2 text-xs outline-none cursor-pointer"
                       >
                         <option value="ml">ml (liquid)</option>
                         <option value="g">g (cream/powder)</option>
@@ -1319,7 +1322,7 @@ export default function AddEditServiceModal({
                         value={customPackCost}
                         onChange={(e) => setCustomPackCost(e.target.value)}
                         placeholder="e.g. 1500"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
+                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
                       />
                     </div>
                   </div>
@@ -1334,7 +1337,7 @@ export default function AddEditServiceModal({
                         value={customQuantity}
                         onChange={(e) => setCustomQuantity(e.target.value)}
                         placeholder="e.g. 20"
-                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-rose-500/80 text-white rounded-xl px-3 py-2 text-sm font-mono font-bold outline-none"
+                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm font-mono font-bold outline-none"
                       />
                       <span className="px-3 py-2 rounded-xl bg-white/[0.04] text-xs font-mono font-semibold text-slate-300 border border-white/[0.06]">
                         {customUnit}
@@ -1372,7 +1375,7 @@ export default function AddEditServiceModal({
                   className={`px-5 py-2 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer ${
                     !invProductId || !Number(invQuantity) || Number(invQuantity) <= 0
                       ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
-                      : 'bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white shadow-rose-950/60'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-950/60'
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1386,7 +1389,7 @@ export default function AddEditServiceModal({
                   className={`px-5 py-2 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer ${
                     !customName.trim() || !Number(customPackSize) || !Number(customQuantity)
                       ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
-                      : 'bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white shadow-rose-950/60'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-950/60'
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />

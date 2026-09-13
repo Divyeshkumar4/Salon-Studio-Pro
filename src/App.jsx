@@ -645,7 +645,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] w-full overflow-x-clip">
+    <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col font-['Inter','Plus_Jakarta_Sans',sans-serif] w-full overflow-x-clip">
       {/* Top Sticky Header */}
       <Navbar
         salonData={salonData}

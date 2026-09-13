@@ -36,34 +36,35 @@ export default function MobileBottomNav({
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#070a12]/95 backdrop-blur-2xl border-t border-slate-800/90 shadow-2xl shadow-black/80 select-none no-print transition-all pb-[env(safe-area-inset-bottom,0px)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060b16]/95 backdrop-blur-xl border-t border-white/[0.06] select-none no-print transition-all pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Mobile Salon Navigation"
     >
       <div className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-around gap-1">
         {/* 1. Primary Workspace: Live Menu or Dashboard */}
         <button
           type="button"
-          onClick={() => setActiveTab(isSimple ? 'overview' : 'services')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 relative min-h-[46px] cursor-pointer active:scale-95 ${
+          onClick={() => setActiveTab('overview')}
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 relative min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isOverviewActive
-              ? isSimple
-                ? 'text-emerald-300 font-extrabold'
-                : 'text-rose-400 font-extrabold'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-white font-semibold bg-indigo-500/15'
+              : 'text-slate-300 hover:text-white'
           }`}
-          aria-label={isSimple ? 'Live Menu' : 'Dashboard Matrix'}
+          aria-label={isSimple ? 'Live Menu and Pricing' : 'Dashboard and Pricing'}
+          aria-current={isOverviewActive ? 'page' : undefined}
         >
           <div className="relative">
-            <LayoutDashboard className={`w-5 h-5 ${isOverviewActive ? (isSimple ? 'text-emerald-400' : 'text-rose-500') : 'text-slate-400'}`} />
+            <LayoutDashboard className={`w-5 h-5 ${isOverviewActive ? 'text-indigo-200' : 'text-slate-400'}`} />
             {lossCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 animate-pulse ring-2 ring-[#070a12]" />
+              <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#060b16]">
+                {lossCount > 99 ? '99+' : lossCount}
+              </span>
             )}
           </div>
           <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
             {isSimple ? 'Menu' : 'Pricing'}
           </span>
           {isOverviewActive && (
-            <span className={`w-4 h-0.5 rounded-full mt-1 ${isSimple ? 'bg-emerald-400' : 'bg-rose-500'}`} />
+            <span className="w-4 h-0.5 rounded-full mt-1 bg-indigo-400" />
           )}
         </button>
 
@@ -71,21 +72,21 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onToggleEstimator}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[46px] cursor-pointer active:scale-95 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isEstimatorOpen
-              ? 'text-amber-300 font-extrabold'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-white font-semibold bg-indigo-500/15'
+              : 'text-slate-300 hover:text-white'
           }`}
           aria-label="Quick Price Estimator"
         >
-          <div className={`p-1 rounded-lg transition ${isEstimatorOpen ? 'bg-amber-500/20 text-amber-300' : ''}`}>
-            <Zap className={`w-5 h-5 ${isEstimatorOpen ? 'text-amber-400 fill-amber-400/20' : 'text-amber-400/80'}`} />
+          <div className={`p-1 rounded-lg transition ${isEstimatorOpen ? 'bg-indigo-500/20 text-indigo-200' : ''}`}>
+            <Zap className={`w-5 h-5 ${isEstimatorOpen ? 'text-indigo-300' : 'text-slate-400'}`} />
           </div>
           <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
             Quote
           </span>
           {isEstimatorOpen && (
-            <span className="w-4 h-0.5 rounded-full mt-1 bg-amber-400" />
+            <span className="w-4 h-0.5 rounded-full mt-1 bg-indigo-400" />
           )}
         </button>
 
@@ -93,19 +94,20 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={() => setActiveTab('menucard')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[46px] cursor-pointer active:scale-95 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isRateCardActive
-              ? 'text-amber-300 font-extrabold'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-white font-semibold bg-indigo-500/15'
+              : 'text-slate-300 hover:text-white'
           }`}
           aria-label="Client Rate Card"
+          aria-current={isRateCardActive ? 'page' : undefined}
         >
-          <FileText className={`w-5 h-5 ${isRateCardActive ? 'text-amber-400' : 'text-slate-400'}`} />
+          <FileText className={`w-5 h-5 ${isRateCardActive ? 'text-indigo-300' : 'text-slate-400'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
             Rate Card
           </span>
           {isRateCardActive && (
-            <span className="w-4 h-0.5 rounded-full mt-1 bg-amber-400" />
+            <span className="w-4 h-0.5 rounded-full mt-1 bg-indigo-400" />
           )}
         </button>
 
@@ -113,21 +115,21 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenAuth}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[46px] cursor-pointer active:scale-95 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             currentUser
-              ? 'text-emerald-300'
-              : 'text-sky-300'
+              ? 'text-white bg-indigo-500/10'
+              : 'text-slate-300 hover:text-white'
           }`}
           aria-label={currentUser ? 'Cloud Account' : 'Sign In to Cloud'}
         >
           <div className="relative">
             {currentUser ? (
-              <User className="w-5 h-5 text-emerald-400" />
+              <User className="w-5 h-5 text-indigo-300" />
             ) : (
-              <Cloud className="w-5 h-5 text-sky-400" />
+              <Cloud className="w-5 h-5 text-slate-400" />
             )}
             {currentUser && (
-              <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-[#070a12] ${
+              <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-[#060b16] ${
                 syncStatus === 'syncing' ? 'bg-amber-400 animate-spin' :
                 syncStatus === 'error' ? 'bg-rose-500' : 'bg-emerald-400 animate-pulse'
               }`} />
@@ -142,19 +144,20 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onToggleMobileDrawer}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[46px] cursor-pointer active:scale-95 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isMobileDrawerOpen
-              ? 'text-rose-400 font-extrabold'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-white font-semibold bg-indigo-500/15'
+              : 'text-slate-300 hover:text-white'
           }`}
           aria-label="More salon tools and workspaces"
+          aria-expanded={isMobileDrawerOpen}
         >
-          <Menu className={`w-5 h-5 ${isMobileDrawerOpen ? 'text-rose-400' : 'text-slate-400'}`} />
+          <Menu className={`w-5 h-5 ${isMobileDrawerOpen ? 'text-indigo-300' : 'text-slate-400'}`} />
           <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
             More
           </span>
           {isMobileDrawerOpen && (
-            <span className="w-4 h-0.5 rounded-full mt-1 bg-rose-400" />
+            <span className="w-4 h-0.5 rounded-full mt-1 bg-indigo-400" />
           )}
         </button>
       </div>

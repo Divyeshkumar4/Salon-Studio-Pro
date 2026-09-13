@@ -114,18 +114,18 @@ export default function MenuCardTab({ salonData }) {
   return (
     <div className="space-y-6">
       {/* Action Bar (Hidden when printing) */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print">
+      <div className="pro-card rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+            <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-300">
               <Printer className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-black text-white tracking-tight">
-              Luxury Client Menu & Private Cost Audit
+            <h2 className="text-lg font-bold text-white tracking-tight">
+              Client Menu & Cost Audit
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Replicates the official Shiv Unisex Salon rate card styling with high-contrast luxury aesthetics and printable media formatting.
+            Clean client rate card plus private cost audit. Print or save as PDF.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export default function MenuCardTab({ salonData }) {
               onClick={() => setViewMode('customer')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
                 viewMode === 'customer'
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -146,7 +146,7 @@ export default function MenuCardTab({ salonData }) {
               onClick={() => setViewMode('lengthRates')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
                 viewMode === 'lengthRates'
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -156,7 +156,7 @@ export default function MenuCardTab({ salonData }) {
               onClick={() => setViewMode('audit')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
                 viewMode === 'audit'
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -172,20 +172,20 @@ export default function MenuCardTab({ salonData }) {
                   onClick={() => setPrintTheme('dark')}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
                     printTheme === 'dark'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                       : 'text-slate-400 hover:text-white'
                   }`}
-                  title="Official Shiv Unisex Salon Black & Gold"
+                  title="Dark premium print"
                 >
                   <Moon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Luxury Black</span>
+                  <span className="hidden sm:inline">Dark</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPrintTheme('light')}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
                     printTheme === 'light'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                       : 'text-slate-400 hover:text-white'
                   }`}
                   title="Ink-saver clean white paper print"
@@ -210,9 +210,9 @@ export default function MenuCardTab({ salonData }) {
 
             <button
               onClick={handlePrint}
-              className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-gradient-to-r from-amber-400 via-rose-500 to-amber-400 hover:from-amber-300 hover:to-rose-400 text-slate-950 text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-rose-950/40 transition active:scale-95 min-h-[38px] cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-indigo-950/40 transition active:scale-95 min-h-[38px] cursor-pointer"
             >
-              <Printer className="w-4 h-4 text-slate-950" />
+              <Printer className="w-4 h-4 text-white" />
               <span>Print / Save PDF</span>
             </button>
           </div>
@@ -220,84 +220,104 @@ export default function MenuCardTab({ salonData }) {
 
       {/* ================= MODE 1: CLIENT MENU CARD (SHIV UNISEX SALON EDITION) ================= */}
       {viewMode === 'customer' && (
-        <div className={`text-neutral-100 rounded-3xl p-5 sm:p-8 md:p-12 border-2 border-stone-800/90 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden print-menu-card-container ${
-          printTheme === 'light' ? 'bg-white text-stone-900 border-stone-300' : 'bg-[#05070e]'
+        <div className={`rounded-2xl p-5 sm:p-8 md:p-10 border shadow-2xl max-w-4xl mx-auto relative overflow-hidden print-menu-card-container ${
+          printTheme === 'light'
+            ? 'bg-white text-stone-900 border-stone-200'
+            : 'bg-[#0A0F1E] text-slate-200 border-white/[0.08]'
         }`}>
-          {/* Subtle Textured Background Vignette - hidden when printing */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.03)_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none print:hidden" />
+          {/* Calm gold vignette - hidden when printing */}
+          <div className={`absolute inset-0 pointer-events-none print:hidden ${
+            printTheme === 'light'
+              ? 'bg-[radial-gradient(ellipse_at_top,rgba(180,120,40,0.06)_0%,transparent_60%)]'
+              : 'bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.07)_0%,transparent_60%)]'
+          }`} />
 
-          {/* Elegant Salon Cover Header matching Shiv Unisex Salon Page 1 */}
-          <div className="text-center pb-8 border-b-2 border-amber-500/30 space-y-2 relative z-10 print:pb-4 print-category-header">
+          {/* Salon Cover Header */}
+          <div className={`text-center pb-7 space-y-2 relative z-10 print:pb-4 print-category-header border-b ${
+            printTheme === 'light' ? 'border-stone-200' : 'border-white/[0.07]'
+          }`}>
             <div className="mx-auto flex justify-center mb-1">
-              <SalonLogo size={64} />
+              <SalonLogo size={56} />
             </div>
 
-            <div className="space-y-0.5">
-              <h1 className={`text-3xl sm:text-5xl font-black tracking-widest uppercase font-['Cinzel',serif] print-text-dark ${
-                printTheme === 'light' ? 'text-stone-950' : 'text-white'
-              }`}>
-                {salonInfo.name || 'SHIV UNISEX'}
+            <div className="space-y-1">
+              <h1 className={`text-2xl sm:text-4xl font-bold uppercase print-text-dark ${
+                printTheme === 'light' ? 'text-stone-900' : 'text-white'
+              }`} style={{ letterSpacing: '0.22em' }}>
+                {salonInfo.name || 'SHIV UNISEX SALON'}
               </h1>
-              <div className="text-2xl sm:text-4xl font-extrabold tracking-wider text-rose-500 uppercase italic">
-                SALON
+              <div className={`text-[11px] sm:text-xs font-semibold uppercase print-text-muted ${
+                printTheme === 'light' ? 'text-amber-700' : 'text-amber-300/90'
+              }`} style={{ letterSpacing: '0.34em' }}>
+                Luxury Rate Card
               </div>
             </div>
 
-            <div className="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto my-2" />
+            <div className={`w-20 h-px mx-auto my-2 ${
+              printTheme === 'light'
+                ? 'bg-gradient-to-r from-transparent via-amber-600/60 to-transparent'
+                : 'bg-gradient-to-r from-transparent via-amber-400/60 to-transparent'
+            }`} />
 
-            <p className="text-xs sm:text-sm italic text-amber-500 font-sans tracking-wide">
+            <p className={`text-xs sm:text-[13px] italic tracking-wide ${
+              printTheme === 'light' ? 'text-stone-500' : 'text-slate-400'
+            }`}>
               "{salonInfo.tagline || 'Styled with Passion, Crafted with Care.'}"
             </p>
-            <p className={`text-xs uppercase tracking-widest font-sans font-semibold print-text-muted ${
-              printTheme === 'light' ? 'text-stone-600' : 'text-stone-400'
-            }`}>
-              Master Hair Dresser: <span className={`font-bold print-text-dark ${printTheme === 'light' ? 'text-stone-950' : 'text-white'}`}>{salonInfo.stylistName || 'Paresh Sharma'}</span>
+            <p className={`text-[11px] uppercase font-medium print-text-muted ${
+              printTheme === 'light' ? 'text-stone-500' : 'text-slate-500'
+            }`} style={{ letterSpacing: '0.18em' }}>
+              {salonInfo.stylistName || 'Paresh Sharma'} • Master Hair Dresser
             </p>
           </div>
 
           {/* Grouped Services Menu Flow */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 mt-8 relative z-10 print-menu-columns print:mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7 mt-7 relative z-10 print-menu-columns print:mt-4">
             {Object.entries(groupedCategories).map(([category, items]) => (
-              <div key={category} className="space-y-3 mb-6 print:mb-5 print:break-inside-auto">
-                {/* Category Header */}
-                <div className="flex items-center gap-3 border-b-2 border-rose-500/40 pb-1.5 print-category-header">
-                  <h3 className={`text-lg font-black uppercase tracking-widest font-['Cinzel',serif] ${
-                    printTheme === 'light' ? 'text-amber-600' : 'text-amber-400'
-                  }`}>
+              <div key={category} className="space-y-2.5 mb-5 print:mb-5 print:break-inside-auto">
+                {/* Category Header — single gold accent */}
+                <div className={`flex items-center gap-3 pb-2 print-category-header border-b ${
+                  printTheme === 'light' ? 'border-amber-700/25' : 'border-amber-400/20'
+                }`}>
+                  <h3 className={`text-[13px] font-bold uppercase print-text-dark ${
+                    printTheme === 'light' ? 'text-amber-800' : 'text-amber-300'
+                  }`} style={{ letterSpacing: '0.18em' }}>
                     {category}
                   </h3>
-                  <div className="h-0.5 flex-1 bg-gradient-to-r from-rose-500/40 to-transparent" />
+                  <div className={`h-px flex-1 ${
+                    printTheme === 'light'
+                      ? 'bg-gradient-to-r from-amber-700/25 to-transparent'
+                      : 'bg-gradient-to-r from-amber-400/25 to-transparent'
+                  }`} />
                 </div>
 
                 {/* Items in this Category */}
-                <div className="space-y-2 font-sans">
+                <div className="space-y-0">
                   {items.map((service) => (
                     <div
                       key={service.id}
-                      className={`flex items-baseline justify-between text-xs sm:text-sm group border-b pb-1.5 print-service-item print-border-light ${
-                        printTheme === 'light' ? 'border-stone-200' : 'border-stone-800/60'
+                      className={`flex items-baseline justify-between gap-3 text-[13px] sm:text-sm py-[7px] print-service-item print-border-light border-b ${
+                        printTheme === 'light' ? 'border-stone-100' : 'border-white/[0.05]'
                       }`}
                     >
-                      <div className="pr-3">
-                        <span className={`font-bold transition print-text-dark ${
-                          printTheme === 'light'
-                            ? 'text-stone-900 group-hover:text-amber-600'
-                            : 'text-stone-200 group-hover:text-amber-300'
+                      <div className="pr-2 min-w-0">
+                        <span className={`font-medium print-text-dark ${
+                          printTheme === 'light' ? 'text-stone-800' : 'text-slate-200'
                         }`}>
                           {service.name}
                         </span>
                         {service.description && (
-                          <p className={`text-[11px] italic line-clamp-1 font-['Playfair_Display',serif] print-text-muted ${
-                            printTheme === 'light' ? 'text-stone-600' : 'text-stone-400'
+                          <p className={`text-[11px] italic line-clamp-1 print-text-muted ${
+                            printTheme === 'light' ? 'text-stone-500' : 'text-slate-500'
                           }`}>
                             {service.description}
                           </p>
                         )}
                       </div>
-                      <div className={`shrink-0 font-black font-mono text-sm tracking-wider print-text-dark ${
-                        printTheme === 'light' ? 'text-stone-950' : 'text-white'
+                      <div className={`shrink-0 font-bold tabular-nums text-sm print-text-dark ${
+                        printTheme === 'light' ? 'text-stone-900' : 'text-white'
                       }`}>
-                        {curr}{service.currentMenuPrice}/-*
+                        {curr}{service.currentMenuPrice}
                       </div>
                     </div>
                   ))}
@@ -306,101 +326,108 @@ export default function MenuCardTab({ salonData }) {
             ))}
           </div>
 
-          {/* Master Stylist Tribute Page Footer */}
-          <div className={`mt-10 pt-6 border-t-2 text-center relative z-10 space-y-2 print:mt-6 print:pt-4 print-service-item print-border-light ${
-            printTheme === 'light' ? 'border-stone-300' : 'border-stone-800'
+          {/* Footer */}
+          <div className={`mt-8 pt-5 border-t text-center relative z-10 space-y-2 print:mt-6 print:pt-4 print-service-item print-border-light ${
+            printTheme === 'light' ? 'border-stone-200' : 'border-white/[0.07]'
           }`}>
-            <p className={`text-xs sm:text-sm italic max-w-lg mx-auto font-sans leading-relaxed print-text-dark ${
-              printTheme === 'light' ? 'text-stone-700' : 'text-stone-300'
+            <p className={`text-xs italic max-w-md mx-auto leading-relaxed print-text-dark ${
+              printTheme === 'light' ? 'text-stone-500' : 'text-slate-400'
             }`}>
-              “Meet the hands behind your perfect look. Styled with passion, crafted with care.”
+              Styled with passion, crafted with care.
             </p>
-            <div className={`text-sm font-bold font-sans tracking-wide ${
-              printTheme === 'light' ? 'text-amber-600' : 'text-amber-400'
-            }`}>
-              {salonInfo.stylistName || 'Paresh Sharma'} • Master Hair Dresser
-            </div>
 
-            <div className={`pt-3 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-sans print-border-light ${
-              printTheme === 'light' ? 'border-stone-200 text-stone-600' : 'border-stone-800/80 text-stone-400'
+            <div className={`pt-3 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] print-border-light ${
+              printTheme === 'light' ? 'border-stone-100 text-stone-500' : 'border-white/[0.05] text-slate-500'
             }`}>
-              <span className={`font-bold tracking-widest ${
-                printTheme === 'light' ? 'text-amber-600' : 'text-amber-400/90'
-              }`}>
-                ( * ) TERMS AND CONDITIONS APPLIED
+              <span className={`font-semibold uppercase ${
+                printTheme === 'light' ? 'text-stone-500' : 'text-slate-400'
+              }`} style={{ letterSpacing: '0.14em' }}>
+                Terms & conditions apply
               </span>
-              <span className="text-[11px] print-text-muted">
+              <span className="print-text-muted">
                 {salonInfo.gstEnabled && salonInfo.taxRatePercent > 0
                   ? salonInfo.taxInclusive !== false
-                    ? `All prices inclusive of ${salonInfo.taxRatePercent}% GST. `
-                    : `Applicable ${salonInfo.taxRatePercent}% GST extra at invoice checkout. `
+                    ? `Inclusive of ${salonInfo.taxRatePercent}% GST • `
+                    : `+ ${salonInfo.taxRatePercent}% GST at checkout • `
                   : ''}
-                Rates vary with hair length, chemical volume, and customized hair treatments.
+                Rates vary with hair length & volume.
               </span>
             </div>
           </div>
         </div>
       )}
 
-      {/* ================= MODE 2: HAIR LENGTH & THICKNESS TIERED RATE CARD ================= */}
+      {/* ================= MODE 2: HAIR LENGTH TIERED RATE CARD ================= */}
       {viewMode === 'lengthRates' && (
         <div
-          className={`text-neutral-100 rounded-3xl p-5 sm:p-8 md:p-12 border-2 border-stone-800/90 shadow-2xl max-w-4xl mx-auto font-['Playfair_Display',serif] relative overflow-hidden print-menu-card-container ${
-            printTheme === 'light' ? 'bg-white text-stone-900 border-stone-300' : 'bg-[#05070e]'
+          className={`rounded-2xl p-5 sm:p-8 md:p-10 border shadow-2xl max-w-4xl mx-auto relative overflow-hidden print-menu-card-container ${
+            printTheme === 'light'
+              ? 'bg-white text-stone-900 border-stone-200'
+              : 'bg-[#0A0F1E] text-slate-200 border-white/[0.08]'
           }`}
         >
-          {/* Subtle Textured Background Vignette */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(244,63,94,0.03)_0%,rgba(0,0,0,0.85)_100%)] pointer-events-none print:hidden" />
+          {/* Calm gold vignette */}
+          <div className={`absolute inset-0 pointer-events-none print:hidden ${
+            printTheme === 'light'
+              ? 'bg-[radial-gradient(ellipse_at_top,rgba(180,120,40,0.06)_0%,transparent_60%)]'
+              : 'bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.07)_0%,transparent_60%)]'
+          }`} />
 
-          {/* Header matching Shiv Unisex Salon */}
-          <div className="text-center pb-6 border-b-2 border-amber-500/30 space-y-2 relative z-10 print:pb-3">
+          {/* Header */}
+          <div className={`text-center pb-6 space-y-2 relative z-10 print:pb-3 border-b ${
+            printTheme === 'light' ? 'border-stone-200' : 'border-white/[0.07]'
+          }`}>
             <div className="mx-auto flex justify-center mb-1">
-              <SalonLogo size={56} />
+              <SalonLogo size={52} />
             </div>
 
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <h1
-                className={`text-2xl sm:text-4xl font-black tracking-widest uppercase font-['Cinzel',serif] ${
-                  printTheme === 'light' ? 'text-stone-950' : 'text-white'
-                }`}
+                className={`text-xl sm:text-3xl font-bold uppercase ${
+                  printTheme === 'light' ? 'text-stone-900' : 'text-white'
+                }`} style={{ letterSpacing: '0.2em' }}
               >
                 {salonInfo.name || 'SHIV UNISEX SALON'}
               </h1>
-              <div className="text-sm sm:text-base font-extrabold tracking-widest text-amber-500 uppercase font-sans">
-                Official Hair Length & Thickness Tiered Rate Card
+              <div className={`text-[11px] sm:text-xs font-semibold uppercase ${
+                printTheme === 'light' ? 'text-amber-700' : 'text-amber-300/90'
+              }`} style={{ letterSpacing: '0.28em' }}>
+                Hair Length Rate Card
               </div>
             </div>
 
-            <p className="text-xs italic text-stone-400 font-sans">
-              Precision Chemical Pricing Based on Hair Length & Density Profile
+            <p className={`text-xs ${printTheme === 'light' ? 'text-stone-500' : 'text-slate-500'}`}>
+              Prices adjust with hair length & density • Consult stylist for exact quote
             </p>
           </div>
 
           {/* Length & Density Table */}
           <div className="mt-6 relative z-10 space-y-4">
-            <div className="overflow-x-auto touch-scroll rounded-2xl border border-stone-800/80">
-              <table className="w-full text-left text-xs min-w-[620px]">
+            <div className={`overflow-x-auto touch-scroll rounded-xl border ${
+              printTheme === 'light' ? 'border-stone-200' : 'border-white/[0.07]'
+            }`}>
+              <table className="w-full text-left text-[13px] min-w-[620px]">
                 <thead
-                  className={`text-[11px] uppercase font-sans font-bold border-b ${
+                  className={`text-[11px] uppercase font-semibold border-b ${
                     printTheme === 'light'
-                      ? 'bg-stone-100 text-stone-700 border-stone-300'
-                      : 'bg-stone-950 text-stone-400 border-stone-800'
-                  }`}
+                      ? 'bg-stone-50 text-stone-500 border-stone-200'
+                      : 'bg-white/[0.02] text-slate-400 border-white/[0.06]'
+                  }`} style={{ letterSpacing: '0.08em' }}
                 >
                   <tr>
-                    <th className="py-3 px-3.5">Service / Treatment</th>
-                    <th className="py-3 px-3 text-center">Short (Bob)</th>
-                    <th className="py-3 px-3 text-center text-amber-400">Medium (Base)</th>
-                    <th className="py-3 px-3 text-center">Long (Mid-Back)</th>
-                    <th className="py-3 px-3 text-center">Extra Long (Waist)</th>
-                    <th className="py-3 px-3.5 text-right text-rose-400">Thick Hair (+30%)</th>
+                    <th className="py-3 px-3.5 font-semibold">Service</th>
+                    <th className="py-3 px-3 text-center font-semibold">Short</th>
+                    <th className="py-3 px-3 text-center font-semibold">Medium</th>
+                    <th className="py-3 px-3 text-center font-semibold">Long</th>
+                    <th className="py-3 px-3 text-center font-semibold">Extra Long</th>
+                    <th className="py-3 px-3.5 text-right font-semibold">Thick Hair</th>
                   </tr>
                 </thead>
                 <tbody
-                  className={`divide-y font-mono ${
+                  className={`divide-y tabular-nums ${
                     printTheme === 'light'
-                      ? 'divide-stone-200 text-stone-800'
-                      : 'divide-stone-900 text-stone-300'
+                      ? 'divide-stone-100 text-stone-700'
+                      : 'divide-white/[0.05] text-slate-300'
                   }`}
                 >
                   {lengthVariableServices.map((s) => {
@@ -413,30 +440,34 @@ export default function MenuCardTab({ salonData }) {
                     return (
                       <tr
                         key={s.id}
-                        className={printTheme === 'light' ? 'hover:bg-stone-50' : 'hover:bg-stone-900/40'}
+                        className={printTheme === 'light' ? 'hover:bg-stone-50' : 'hover:bg-white/[0.02]'}
                       >
-                        <td className="py-3 px-3.5 font-sans font-bold whitespace-nowrap">
-                          <div className={printTheme === 'light' ? 'text-stone-900' : 'text-white'}>
+                        <td className="py-3 px-3.5 whitespace-nowrap">
+                          <div className={`font-medium ${printTheme === 'light' ? 'text-stone-800' : 'text-slate-100'}`}>
                             {s.name}
                           </div>
-                          <div className="text-[10px] text-stone-500 font-normal">
-                            Base: {s.durationMinutes}m • {s.category}
+                          <div className={`text-[11px] font-normal ${printTheme === 'light' ? 'text-stone-400' : 'text-slate-500'}`}>
+                            {s.durationMinutes} min • {s.category}
                           </div>
                         </td>
                         <td className="py-3 px-3 text-center whitespace-nowrap">
-                          {curr}{shortPrice}/-
+                          {curr}{shortPrice}
                         </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap font-black text-amber-500 text-sm">
-                          {curr}{medPrice}/-
+                        <td className={`py-3 px-3 text-center whitespace-nowrap font-bold ${
+                          printTheme === 'light' ? 'text-stone-900' : 'text-white'
+                        }`}>
+                          {curr}{medPrice}
                         </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap font-bold">
-                          {curr}{longPrice}/-
+                        <td className="py-3 px-3 text-center whitespace-nowrap">
+                          {curr}{longPrice}
                         </td>
-                        <td className="py-3 px-3 text-center whitespace-nowrap font-bold">
-                          {curr}{xlPrice}/-
+                        <td className="py-3 px-3 text-center whitespace-nowrap">
+                          {curr}{xlPrice}
                         </td>
-                        <td className="py-3 px-3.5 text-right whitespace-nowrap font-bold text-rose-400">
-                          {curr}{thickPrice}/-
+                        <td className={`py-3 px-3.5 text-right whitespace-nowrap ${
+                          printTheme === 'light' ? 'text-stone-600' : 'text-slate-400'
+                        }`}>
+                          {curr}{thickPrice}
                         </td>
                       </tr>
                     );
@@ -445,24 +476,26 @@ export default function MenuCardTab({ salonData }) {
               </table>
             </div>
 
-            {/* Note & Paresh Sharma Signature */}
+            {/* Note */}
             <div
-              className={`p-4 rounded-xl border text-xs font-sans space-y-2 ${
+              className={`p-4 rounded-xl border text-xs space-y-1.5 ${
                 printTheme === 'light'
-                  ? 'bg-stone-50 border-stone-200 text-stone-600'
-                  : 'bg-stone-950/80 border-stone-800 text-stone-400'
+                  ? 'bg-stone-50 border-stone-200 text-stone-500'
+                  : 'bg-white/[0.02] border-white/[0.06] text-slate-400'
               }`}
             >
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-                <span className="font-bold text-amber-500 uppercase tracking-wider">
-                  Stylist Consultation & Hair Diagnosis Note:
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5">
+                <span className={`font-semibold uppercase ${
+                  printTheme === 'light' ? 'text-stone-600' : 'text-slate-300'
+                }`} style={{ letterSpacing: '0.1em', fontSize: '11px' }}>
+                  Please consult stylist before billing
                 </span>
-                <span className="font-semibold text-stone-300">
-                  {salonInfo.stylistName || 'Paresh Sharma'} • Lead Hair Stylist
+                <span className="font-medium">
+                  {salonInfo.stylistName || 'Paresh Sharma'}
                 </span>
               </div>
               <p className="leading-relaxed">
-                Chemical treatment prices are calibrated using exact chemical volume (grams/ml) and required stylist processing time. Hair length is measured from crown to tips. Extra product bowls required for very coarse, high-density, or heavily textured hair are charged at calibrated rates.
+                Final price depends on measured hair length, density and extra product used. Medium length is the base rate.
               </p>
             </div>
           </div>
@@ -493,7 +526,7 @@ export default function MenuCardTab({ salonData }) {
                 onClick={() => setAuditViewType('cards')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   (auditViewType === 'cards' || auditViewType === 'auto')
-                    ? 'bg-rose-600 text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
                 title="Mobile Cards view"
@@ -506,7 +539,7 @@ export default function MenuCardTab({ salonData }) {
                 onClick={() => setAuditViewType('table')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   auditViewType === 'table'
-                    ? 'bg-rose-600 text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
                 title="Full Table Spreadsheet view"

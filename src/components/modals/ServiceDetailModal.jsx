@@ -113,10 +113,13 @@ export default function ServiceDetailModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Service cost breakdown"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto no-print"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -143,7 +146,7 @@ export default function ServiceDetailModal({
                   onClose();
                   onEditService(service);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer min-h-[36px]"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition cursor-pointer min-h-[36px]"
                 title="Edit service details, chair timing, or chemical recipe"
               >
                 <Scissors className="w-3.5 h-3.5" />
@@ -194,7 +197,7 @@ export default function ServiceDetailModal({
 
             <div className="bg-[#060911] p-3.5 rounded-2xl border border-amber-500/30">
               <span className="text-[11px] text-amber-400 block font-medium">Recommended Price</span>
-              <span className="text-xl font-extrabold text-amber-400 font-mono">{curr}{eco.recommendedPrice}</span>
+              <span className="text-xl font-extrabold text-white font-mono tabular-nums">{curr}{eco.recommendedPrice}</span>
               <span className="text-[10px] text-slate-400 block mt-0.5">At {tempMargin}% Target</span>
             </div>
 
@@ -266,7 +269,7 @@ export default function ServiceDetailModal({
               </div>
               <div className="flex justify-between items-center text-amber-400 text-[11px]">
                 <span>+ Stylist Commission ({eco.commissionPercent}% of {curr}{tempCurrentPrice}):</span>
-                <span className="text-amber-300">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
+                <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
               </div>
               <div className="flex justify-between items-center text-slate-300 text-[11px] pt-1.5 border-t border-white/[0.06] font-bold">
                 <span>= Total Cost to Salon on this client:</span>
@@ -303,7 +306,7 @@ export default function ServiceDetailModal({
           {/* Detailed Materials / Recipe Table */}
           <div className="space-y-2">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-rose-400" />
+              <FlaskConical className="w-3.5 h-3.5 text-indigo-300" />
               <span>Chemicals & Consumables Recipe ({eco.materialsBreakdown.length} items)</span>
             </h4>
             <div className="bg-[#060911] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
@@ -416,7 +419,7 @@ export default function ServiceDetailModal({
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-black font-mono text-amber-400">
+                  <div className="text-lg font-black font-mono text-white tabular-nums">
                     {curr}{lengthEco.recommendedPrice}/-
                   </div>
                   <div className="text-[10px] text-emerald-400 font-bold">
@@ -445,7 +448,7 @@ export default function ServiceDetailModal({
                   step="5"
                   value={tempDuration}
                   onChange={(e) => setTempDuration(Number(e.target.value))}
-                  className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-white font-bold text-base sm:text-sm outline-none font-mono"
+                  className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-white font-bold text-base sm:text-sm outline-none font-mono"
                 />
               </div>
 
@@ -455,7 +458,7 @@ export default function ServiceDetailModal({
                 <select
                   value={tempStaffId}
                   onChange={(e) => setTempStaffId(e.target.value)}
-                  className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-white font-medium text-base sm:text-sm outline-none"
+                  className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2.5 text-white font-medium text-base sm:text-sm outline-none"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended)</option>
                   {salonData.staff.map((s) => (
@@ -479,7 +482,7 @@ export default function ServiceDetailModal({
                   step="5"
                   value={tempMargin}
                   onChange={(e) => setTempMargin(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
+                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
               </div>
             </div>
@@ -495,7 +498,7 @@ export default function ServiceDetailModal({
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               onClick={handleApplyRecommended}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-amber-950/50 min-h-[44px]"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-indigo-950/50 min-h-[44px]"
             >
               <Check className="w-4 h-4" />
               <span>Apply {curr}{eco.recommendedPrice}</span>
@@ -503,7 +506,7 @@ export default function ServiceDetailModal({
 
             <button
               onClick={handleSaveAllChanges}
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-rose-950/50 min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-indigo-950/50 min-h-[44px] flex items-center justify-center"
             >
               Save Changes
             </button>

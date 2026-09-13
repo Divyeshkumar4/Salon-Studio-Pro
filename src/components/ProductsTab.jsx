@@ -77,7 +77,7 @@ function ProductMobileCard({
 
         <div>
           <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Recipe Rate</span>
-          <span className="text-xs sm:text-sm font-black text-amber-400 font-mono block">
+          <span className="text-xs sm:text-sm font-black text-white font-mono tabular-nums block">
             {curr}{costPerUnit.toFixed(2)}
           </span>
           <span className="text-[10px] text-slate-400 font-normal">/{product.unit}</span>
@@ -134,7 +134,7 @@ export default function ProductsTab({
       <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 shrink-0">
+            <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
               <FlaskConical className="w-5 h-5" />
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
@@ -147,7 +147,7 @@ export default function ProductsTab({
         </div>
         <button
           onClick={onAddProduct}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-rose-950/40 w-full sm:w-auto shrink-0 min-h-[40px] active:scale-95"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-indigo-950/40 w-full sm:w-auto shrink-0 min-h-[40px] active:scale-95"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Add Product</span>
@@ -164,7 +164,7 @@ export default function ProductsTab({
               placeholder="Search chemical, brand, category..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30 transition shadow-inner min-h-[40px]"
+              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner min-h-[40px]"
             />
             {searchQuery && (
               <button
@@ -185,7 +185,7 @@ export default function ProductsTab({
               onClick={() => setViewMode('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
                 viewMode === 'cards'
-                  ? 'bg-rose-600 text-white shadow-sm'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Cards View (Mobile Optimized)"
@@ -198,7 +198,7 @@ export default function ProductsTab({
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
                 viewMode === 'table'
-                  ? 'bg-rose-600 text-white shadow-sm'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Table View (Full Columns)"
@@ -216,7 +216,7 @@ export default function ProductsTab({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 min-h-[32px] ${
                 selectedCategory === cat
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-950/40'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-md shadow-indigo-950/40'
                   : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'
               }`}
             >
@@ -236,7 +236,7 @@ export default function ProductsTab({
               setSearchQuery('');
               setSelectedCategory('all');
             }}
-            className="mt-3 text-xs text-rose-400 hover:underline font-bold cursor-pointer"
+            className="mt-3 text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
           >
             Reset all filters
           </button>
@@ -271,7 +271,7 @@ export default function ProductsTab({
               {/* Horizontal Scroll Hint Banner for Mobile if in explicit table view */}
               <div className="sm:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
                 <span>👉 Swipe table to view pack sizes, costs & recipe rates</span>
-                <span className="text-rose-400 font-bold font-mono">7 Cols ↔</span>
+                <span className="text-indigo-300 font-bold font-mono">7 Cols ↔</span>
               </div>
 
               <div className="overflow-x-auto touch-scroll">
@@ -284,7 +284,7 @@ export default function ProductsTab({
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Category</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Pack Size</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Pack Cost</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap text-amber-400">Cost Per Unit</th>
+                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap text-white">Cost Per Unit</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">Wastage %</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Actions</th>
                     </tr>
@@ -311,7 +311,7 @@ export default function ProductsTab({
                           <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right font-black text-white font-mono whitespace-nowrap text-xs sm:text-sm">
                             {curr}{packCost.toLocaleString('en-IN')}
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right font-black text-amber-400 font-mono whitespace-nowrap text-xs sm:text-sm">
+                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right font-black text-white font-mono tabular-nums whitespace-nowrap text-xs sm:text-sm">
                             {curr}{costPerUnit.toFixed(2)}
                             <span className="text-[10px] sm:text-[11px] text-slate-400 font-normal ml-1">/{product.unit}</span>
                           </td>

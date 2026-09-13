@@ -176,15 +176,15 @@ export default function AuthModal({
           </button>
 
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 p-0.5 shadow-lg shadow-rose-950/50">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 p-0.5 shadow-lg shadow-indigo-950/50">
               <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                <Cloud className="w-5 h-5 text-rose-400" />
+                <Cloud className="w-5 h-5 text-indigo-300" />
               </div>
             </div>
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 Salon Cloud Account
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-200 border border-indigo-500/25">
                   Supabase
                 </span>
               </h2>
@@ -314,7 +314,7 @@ export default function AuthModal({
                   }}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                     activeTab === 'signin'
-                      ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md'
+                      ? 'bg-indigo-600 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -329,7 +329,7 @@ export default function AuthModal({
                   }}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                     activeTab === 'signup'
-                      ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-md'
+                      ? 'bg-indigo-600 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -367,7 +367,7 @@ export default function AuthModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="paresh@shivsalon.com"
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition"
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
                       />
                     </div>
                   </div>
@@ -398,7 +398,7 @@ export default function AuthModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-10 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition"
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-10 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
                       />
                       <button
                         type="button"
@@ -420,7 +420,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-950/60 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/60 transition disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <>
@@ -447,7 +447,7 @@ export default function AuthModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="paresh@shivsalon.com"
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition"
+                        className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
                       />
                     </div>
                   </div>
@@ -455,7 +455,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-950/60 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/60 transition disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <>

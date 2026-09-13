@@ -85,10 +85,13 @@ export default function SettingsModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Salon settings"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto no-print"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -132,7 +135,7 @@ export default function SettingsModal({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
 
@@ -142,7 +145,7 @@ export default function SettingsModal({
                   type="text"
                   value={stylistName}
                   onChange={(e) => setStylistName(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
             </div>
@@ -154,7 +157,7 @@ export default function SettingsModal({
                   type="text"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
 
@@ -163,7 +166,7 @@ export default function SettingsModal({
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 >
                   <option value="₹">₹ (INR)</option>
                   <option value="$">$ (USD)</option>
@@ -188,7 +191,7 @@ export default function SettingsModal({
                 <select
                   value={pricingModel}
                   onChange={(e) => setPricingModel(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
                 >
                   <option value="margin">Margin % (Standard TDABC)</option>
                   <option value="markup">Markup % (Cost-Plus)</option>
@@ -203,7 +206,7 @@ export default function SettingsModal({
                   max="80"
                   value={defaultTargetMargin}
                   onChange={(e) => setDefaultTargetMargin(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
               </div>
 
@@ -212,7 +215,7 @@ export default function SettingsModal({
                 <select
                   value={roundingMethod}
                   onChange={(e) => setRoundingMethod(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
                 >
                   <option value="nearest-10">Nearest {currency}10 (e.g. 400)</option>
                   <option value="nearest-50">Nearest {currency}50 (e.g. 450)</option>
@@ -227,7 +230,7 @@ export default function SettingsModal({
                 <select
                   value={defaultCostingStaffId}
                   onChange={(e) => setDefaultCostingStaffId(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-amber-400/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended Labor - Default)</option>
                   {salonData.staff.map((s) => (
@@ -338,7 +341,7 @@ export default function SettingsModal({
                         value={taxRatePercent}
                         onChange={(e) => setTaxRatePercent(e.target.value)}
                         placeholder="e.g. 18"
-                        className="w-full bg-[#0D1424] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500 font-mono"
+                        className="w-full bg-[#0D1424] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-indigo-500 font-mono"
                       />
                       <span className="text-[10px] text-slate-400 block mt-1">
                         18% is standard GST for beauty salons in India; 5% for composition scheme.
@@ -403,7 +406,7 @@ export default function SettingsModal({
                   max="50"
                   value={hairStations}
                   onChange={(e) => setHairStations(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
@@ -415,7 +418,7 @@ export default function SettingsModal({
                   max="20"
                   value={washStations}
                   onChange={(e) => setWashStations(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
@@ -427,7 +430,7 @@ export default function SettingsModal({
                   max="20"
                   value={treatmentRooms}
                   onChange={(e) => setTreatmentRooms(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
             </div>
@@ -441,7 +444,7 @@ export default function SettingsModal({
                   max="31"
                   value={workingDaysPerMonth}
                   onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
 
@@ -453,7 +456,7 @@ export default function SettingsModal({
                   max="16"
                   value={operatingHoursPerDay}
                   onChange={(e) => setOperatingHoursPerDay(e.target.value)}
-                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-sky-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
             </div>
@@ -593,7 +596,7 @@ export default function SettingsModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-amber-950/60 min-h-[44px] flex items-center justify-center transition"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-950/60 min-h-[44px] flex items-center justify-center transition"
             >
               Save Configuration
             </button>

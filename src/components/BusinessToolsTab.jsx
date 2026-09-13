@@ -122,11 +122,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => setActiveSubTool('discount')}
             className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
               activeSubTool === 'discount'
-                ? 'bg-rose-600 text-white border-rose-500 shadow-md shadow-rose-950/40'
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
             }`}
           >
-            <Percent className="w-4 h-4 text-rose-400 shrink-0" />
+            <Percent className={`w-4 h-4 shrink-0 ${activeSubTool === 'discount' ? 'text-white' : 'text-rose-400'}`} />
             <span className="truncate">Discount Protector</span>
           </button>
 
@@ -135,11 +135,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => setActiveSubTool('length')}
             className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
               activeSubTool === 'length'
-                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-950/40'
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
             }`}
           >
-            <Scissors className="w-4 h-4 text-amber-400 shrink-0" />
+            <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-amber-400'}`} />
             <span className="truncate">Hair Length Matrix</span>
           </button>
 
@@ -148,11 +148,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => setActiveSubTool('combo')}
             className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
               activeSubTool === 'combo'
-                ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-950/40'
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
             }`}
           >
-            <Package className="w-4 h-4 text-sky-400 shrink-0" />
+            <Package className={`w-4 h-4 shrink-0 ${activeSubTool === 'combo' ? 'text-white' : 'text-indigo-200'}`} />
             <span className="truncate">Combo Package Builder</span>
           </button>
 
@@ -161,11 +161,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => setActiveSubTool('target')}
             className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
               activeSubTool === 'target'
-                ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-950/40'
+                ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
             }`}
           >
-            <Target className="w-4 h-4 text-emerald-400 shrink-0" />
+            <Target className={`w-4 h-4 shrink-0 ${activeSubTool === 'target' ? 'text-white' : 'text-indigo-200'}`} />
             <span className="truncate">Monthly Target Planner</span>
           </button>
         </div>
@@ -192,7 +192,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <select
                   value={discountServiceId}
                   onChange={(e) => setDiscountServiceId(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-500 shadow-inner cursor-pointer"
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -214,7 +214,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   step="5"
                   value={discountPercent}
                   onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
+                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
                 <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
                   <span>5% (Small Perk)</span>
@@ -320,7 +320,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <select
                   value={lengthServiceId}
                   onChange={(e) => setLengthServiceId(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 shadow-inner cursor-pointer"
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
                 >
                   {services
                     .filter(
@@ -374,7 +374,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   </div>
                   <div className="text-right">
                     <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Recommended Quote</span>
-                    <span className="text-2xl font-black text-amber-400 font-mono">
+                    <span className="text-2xl font-black text-white font-mono tabular-nums">
                       {curr}{lengthAdjustedResult.recommendedPrice}/-
                     </span>
                   </div>
@@ -413,7 +413,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <button
                     type="button"
                     onClick={() => setActiveSubTool('combo')}
-                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition border border-indigo-500 flex items-center gap-1.5 cursor-pointer shadow-md shadow-indigo-950/40"
                   >
                     <span>Next: Combo Builder</span>
                     <ArrowRight className="w-4 h-4" />
@@ -430,7 +430,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Package className="w-5 h-5 text-sky-400" />
+              <Package className="w-5 h-5 text-indigo-300" />
               <span>Salon Combo Deal & Package Pricing Builder</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -447,7 +447,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   type="text"
                   value={comboName}
                   onChange={(e) => setComboName(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500 shadow-inner"
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner"
                 />
               </div>
 
@@ -463,7 +463,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                         key={srv.id}
                         className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition select-none ${
                           isSelected
-                            ? 'bg-sky-950/60 border-sky-600 text-sky-200 shadow-sm'
+                            ? 'bg-indigo-950/60 border-indigo-500 text-indigo-100 shadow-sm'
                             : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
                         }`}
                       >
@@ -482,7 +482,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                                 }
                               }
                             }}
-                            className="accent-sky-500 rounded cursor-pointer"
+                            className="accent-indigo-500 rounded cursor-pointer"
                           />
                           <span className="font-bold">{srv.name}</span>
                         </div>
@@ -496,7 +496,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <div>
                 <div className="flex justify-between text-xs text-slate-400 mb-1.5">
                   <span className="font-bold">Package Discount to Client</span>
-                  <span className="font-black text-sky-400 font-mono">{comboDiscountPercent}% OFF</span>
+                  <span className="font-black text-indigo-300 font-mono">{comboDiscountPercent}% OFF</span>
                 </div>
                 <input
                   type="range"
@@ -505,7 +505,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   step="5"
                   value={comboDiscountPercent}
                   onChange={(e) => setComboDiscountPercent(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500"
+                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
               </div>
             </div>
@@ -514,7 +514,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             <div className="space-y-4 bg-slate-950/80 p-5 rounded-2xl border border-slate-800/80 shadow-inner">
               <h4 className="text-sm font-bold text-white flex items-center justify-between">
                 <span>{comboName}</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 font-bold">
                   {comboEconomics.chosen.length} Services
                 </span>
               </h4>
@@ -543,15 +543,15 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 </div>
               </div>
 
-              <div className="p-4 bg-gradient-to-r from-sky-950/50 to-slate-900 border border-sky-500/40 rounded-xl space-y-2 shadow-inner">
+              <div className="p-4 bg-gradient-to-r from-indigo-950/50 to-slate-900 border border-indigo-500/40 rounded-xl space-y-2 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-sky-300 uppercase tracking-wider">Client Package Price:</span>
-                  <span className="text-2xl font-black text-amber-400 font-mono">
+                  <span className="text-xs font-bold text-indigo-200 uppercase tracking-wider">Client Package Price:</span>
+                  <span className="text-2xl font-black text-white font-mono tabular-nums">
                     {curr}{comboEconomics.discountedOfferPrice}/-
                   </span>
                 </div>
                 {comboEconomics.comboNetProfit >= -0.01 ? (
-                  <div className="flex justify-between items-center text-xs text-emerald-400 font-medium pt-1.5 border-t border-sky-900/50">
+                  <div className="flex justify-between items-center text-xs text-emerald-400 font-medium pt-1.5 border-t border-indigo-900/50">
                     <span>Net Salon Profit:</span>
                     <span className="font-mono font-bold">
                       +{curr}{Math.max(0, comboEconomics.comboNetProfit).toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
@@ -583,7 +583,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                         description: `Includes: ${comboEconomics.chosen.map((c) => c.serviceName).join(', ')}`,
                       });
                     }}
-                    className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-950/40 active:scale-95 cursor-pointer"
+                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-indigo-950/40 active:scale-95 cursor-pointer"
                   >
                     Save Package to Salon Menu
                   </button>
@@ -630,7 +630,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   step="5000"
                   value={targetOwnerProfit}
                   onChange={(e) => setTargetOwnerProfit(Number(e.target.value))}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-lg font-black font-mono text-emerald-400 focus:outline-none focus:border-emerald-500 shadow-inner"
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-lg font-black font-mono text-emerald-400 focus:outline-none focus:border-indigo-500 shadow-inner"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">Pure net profit after all bills and staff salaries</span>
               </div>
@@ -644,7 +644,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   step="50"
                   value={avgTicketSize}
                   onChange={(e) => setAvgTicketSize(Number(e.target.value))}
-                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-base font-black font-mono text-white focus:outline-none focus:border-emerald-500 shadow-inner"
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-base font-black font-mono text-white focus:outline-none focus:border-indigo-500 shadow-inner"
                 />
                 <span className="text-[11px] text-slate-500 mt-1 block">Typical spend per client across hair, spa, & skin</span>
               </div>
@@ -676,8 +676,8 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <span className="text-[11px] text-slate-400 block mt-0.5">Bills + ₹{targetOwnerProfit.toLocaleString('en-IN')} profit</span>
                 </div>
 
-                <div className="bg-slate-950/80 p-4 rounded-xl border border-sky-500/40 shadow-inner">
-                  <span className="text-xs text-sky-400 font-bold uppercase tracking-wider block">Daily Target</span>
+                <div className="bg-slate-950/80 p-4 rounded-xl border border-indigo-500/40 shadow-inner">
+                  <span className="text-xs text-indigo-300 font-bold uppercase tracking-wider block">Daily Target</span>
                   <div className="text-2xl font-black text-white mt-1 font-mono">
                     {curr}{Math.round(targetPlan.dailyRevenue).toLocaleString('en-IN')}
                   </div>
@@ -711,7 +711,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <button
                     type="button"
                     onClick={() => setActiveSubTool('combo')}
-                    className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-sky-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-2 cursor-pointer"
                   >
                     <span>← Back to Combo Package Builder</span>
                   </button>

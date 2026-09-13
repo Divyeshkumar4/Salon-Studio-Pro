@@ -87,7 +87,7 @@ export default function AddEditExpenseModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Shop Rent, Power Bill, Wi-Fi"
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
             />
           </div>
 
@@ -97,7 +97,7 @@ export default function AddEditExpenseModal({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
@@ -112,7 +112,7 @@ export default function AddEditExpenseModal({
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
               >
                 <option value="monthly">Monthly</option>
                 <option value="annual">Annual (divided by 12)</option>
@@ -130,7 +130,7 @@ export default function AddEditExpenseModal({
               min="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
             />
           </div>
 
