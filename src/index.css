@@ -516,6 +516,21 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
 }
 
 @media (max-width: 767px) {
+  /* ==========================================================
+     0. CHROME BUDGET — reclaim vertical space for chair-side use.
+     Navbar (56px) + tabs (~53px) + dock (~72px) = ~181px chrome.
+     Compact paddings + tighter dock keep content above the fold
+     on 667px (iPhone SE) screens without touching desktop.
+     ========================================================== */
+  main {
+    overflow-x: clip;
+  }
+  /* Never allow accidental horizontal page scroll from wide cards */
+  .pro-card, .pro-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   /* --- Bottom-sheet modals: native app feel on phones --- */
   div.fixed.inset-0.z-50 {
     align-items: flex-end !important;
@@ -531,11 +546,20 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     border-radius: 20px 20px 0 0 !important;
     border-bottom: none !important;
     max-height: 92dvh !important;
+    max-height: 92svh !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     animation: mobile-sheet-up 240ms cubic-bezier(0.16, 1, 0.3, 1);
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
+  }
+  /* Full-screen mobile drawer (Navbar tools menu) becomes a sheet too */
+  div.fixed.inset-0.z-50 > div.h-\[100dvh\] {
+    height: 92dvh !important;
+    height: 92svh !important;
+    max-height: 92dvh !important;
+    max-height: 92svh !important;
+    border-radius: 20px 20px 0 0 !important;
   }
   /* Drag-handle bar hint at top of every phone sheet */
   div.fixed.inset-0.z-50 > div::before {
@@ -546,6 +570,45 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     border-radius: 9999px;
     background: rgba(148, 163, 184, 0.4);
     margin: 2px auto 12px auto;
+    flex-shrink: 0;
+  }
+  /* Modal interiors: single column, thumb-sized controls */
+  div.fixed.inset-0.z-50 .grid.grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  div.fixed.inset-0.z-50 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  div.fixed.inset-0.z-50 select,
+  div.fixed.inset-0.z-50 textarea {
+    min-height: 48px !important;
+  }
+  div.fixed.inset-0.z-50 button {
+    min-height: 44px;
+  }
+  /* Primary modal CTAs go full-width stacked for one-thumb confirm */
+  div.fixed.inset-0.z-50 .mobile-modal-cta,
+  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-indigo"],
+  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-rose"],
+  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-emerald"] {
+    min-height: 52px !important;
+  }
+
+  /* --- 1. HEADER: keep Simple/Pro labels readable on 320px phones ---
+     Tailwind `hidden xs:inline` hides labels below 384px (emoji only).
+     Force labels visible, shrink brand instead. Desktop untouched. */
+  header .xs\:inline,
+  header .hidden.xs\:inline {
+    display: inline !important;
+    font-size: 10px !important;
+    letter-spacing: -0.01em;
+  }
+  header [role="radiogroup"] button {
+    min-width: 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    min-height: 44px !important;
+  }
+  header [role="radiogroup"] {
+    max-width: 42vw;
   }
 
   /* --- Workspace tab strip: snap + roomy thumb targets --- */
@@ -560,28 +623,52 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     padding-left: 14px !important;
     padding-right: 14px !important;
   }
+  /* Active tab gets a top thumb-indicator in addition to pill */
+  #salon-workspaces-nav > button[aria-selected="true"] {
+    box-shadow: inset 0 2px 0 0 #818cf8;
+  }
 
   /* --- Sticky salon tools (search + chips stay under tabs) --- */
   .mobile-sticky-tools {
     position: sticky;
     top: calc(56px + 53px + env(safe-area-inset-top, 0px));
     z-index: 20;
-    background: linear-gradient(180deg, #060b16 78%, rgba(6, 11, 22, 0));
+    background: linear-gradient(180deg, #060b16 94%, rgba(6, 11, 22, 0.92) 78%, rgba(6, 11, 22, 0));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     padding-top: 8px;
-    padding-bottom: 10px;
+    padding-bottom: 12px;
     margin-left: -12px;
     margin-right: -12px;
     padding-left: 12px;
     padding-right: 12px;
+  }
+  .mobile-sticky-tools input {
+    min-height: 48px !important;
+    background: #080d1a !important;
   }
 
   /* --- Chip rows: snap scrolling, no accidental wrap --- */
   .mobile-snap-row {
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: -4px;
+    margin-right: -4px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .mobile-snap-row::-webkit-scrollbar {
+    display: none;
   }
   .mobile-snap-row > * {
     scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+  /* Health + category chips: true 44px+ thumb targets */
+  .mobile-snap-row > button,
+  .mobile-sticky-tools button {
+    min-height: 44px !important;
   }
 
   /* --- Service cards: chair-side readability on small screens --- */
@@ -591,16 +678,65 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
   .mobile-service-grid {
     gap: 12px !important;
   }
+  /* Card CTAs: 48px one-thumb, full-width primary fix */
+  .mobile-service-grid .pro-card button {
+    min-height: 44px;
+  }
+  .mobile-service-grid .pro-card button[class*="bg-indigo"],
+  .mobile-service-grid .pro-card button[class*="bg-rose"],
+  .mobile-service-grid .pro-card button[class*="bg-amber"] {
+    min-height: 48px !important;
+  }
+  /* Cost breakdown: sunlight-legible, tabular, no squeeze */
+  .mobile-service-grid .pro-panel {
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+  /* Price row stacks on 320–360px so input + safe price never collide */
+  .mobile-price-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
 
   /* --- Tables become edge-to-edge swipe decks on phones --- */
-  .mobile-table-scroll {
+  .mobile-table-scroll,
+  main .overflow-x-auto {
     margin-left: -12px;
     margin-right: -12px;
     padding-left: 12px;
     padding-right: 12px;
+    position: relative;
+  }
+  /* Keep desktop card tables (hidden sm:block) from leaking margins */
+  main .overflow-x-auto:has(> table) {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .mobile-table-scroll > table,
+  main .overflow-x-auto > table {
+    font-size: 13px !important;
+  }
+  .mobile-table-scroll tbody td,
+  .mobile-table-scroll thead th,
+  main .overflow-x-auto tbody td,
+  main .overflow-x-auto thead th {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .mobile-table-scroll tbody tr:active,
+  main .overflow-x-auto tbody tr:active {
+    background: rgba(99, 102, 241, 0.08) !important;
+  }
+  /* Pro cards rendered outside .mobile-service-grid (legacy grids) */
+  main .pro-card button[class*="bg-indigo"],
+  main .pro-card button[class*="bg-rose"],
+  main .pro-card button[class*="bg-amber"],
+  main .pro-card button[class*="bg-emerald"] {
+    min-height: 48px;
   }
 
-  /* --- Estimator preset buttons: 3-up grid so 320px phones fit --- */
+  /* --- Estimator: thumb-first quoting while client waits --- */
   .mobile-preset-grid {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -610,14 +746,85 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     min-height: 48px !important;
     font-size: 13px !important;
   }
+  /* 5-item duration row (15/30/45/60/120) scrolls instead of squishing */
+  .mobile-preset-scroll {
+    display: flex !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .mobile-preset-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-preset-scroll > button {
+    flex: 0 0 auto !important;
+    min-width: 64px !important;
+    min-height: 48px !important;
+    scroll-snap-align: start;
+  }
 
   /* --- Phone tap comfort: key actions never below 44px --- */
   .mobile-tap-lg {
     min-height: 48px !important;
   }
+  main button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  main button:active {
+    transform: scale(0.97);
+  }
 
   /* --- Phone hero: tighter, thumb-first --- */
   .mobile-hero-tight {
     padding: 16px !important;
+  }
+  .mobile-hero-tight h1 {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* --- Bottom nav: thumb-zone bar, safe-area aware --- */
+  nav[aria-label="Mobile Salon Navigation"] button {
+    min-height: 64px !important;
+  }
+  nav[aria-label="Mobile Salon Navigation"] button[aria-current="page"] {
+    box-shadow: inset 0 2px 0 0 #818cf8;
+  }
+
+  /* --- Sunlight glare: lift secondary text one step on phones only --- */
+  .pro-text-3 {
+    color: #9fb0c7 !important;
+  }
+
+  /* --- Load-more / pagination: stacked full-width thumbs --- */
+  .mobile-stack-cta {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .mobile-stack-cta > button {
+    width: 100% !important;
+    min-height: 52px !important;
+  }
+}
+
+/* Ultra-small phones (320–360px): price stacks, nav labels shrink */
+@media (max-width: 380px) {
+  .mobile-price-stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .mobile-price-stack > div {
+    width: 100% !important;
+    text-align: left !important;
+  }
+  .mobile-price-stack > div.text-right {
+    text-align: left !important;
+  }
+  header [role="radiogroup"] {
+    max-width: 38vw;
   }
 }

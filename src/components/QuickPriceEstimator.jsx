@@ -104,6 +104,9 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
               value={estName}
               onChange={(e) => setEstName(e.target.value)}
               placeholder="Name this service..."
+              enterKeyHint="done"
+              autoComplete="off"
+              maxLength={60}
               className="bg-transparent text-base sm:text-sm font-semibold text-white focus:outline-none w-full sm:w-44 placeholder-slate-500"
             />
           </div>
@@ -141,13 +144,14 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstMinutes(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
           />
-          <div className="mobile-preset-grid flex items-center justify-between gap-1.5 pt-1">
-            {[15, 30, 45, 60, 120].map((m) => (
+          <div className="mobile-preset-scroll flex items-center gap-1.5 pt-1">
+            {[15, 30, 45, 60, 90, 120].map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setEstMinutes(m)}
-                className={`flex-1 py-2 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 ${
+                aria-pressed={estMinutes === m}
+                className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 whitespace-nowrap ${
                   estMinutes === m
                     ? 'bg-white text-slate-950 font-bold'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
@@ -177,18 +181,20 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstProductCost(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           />
-          <div className="flex items-center justify-between gap-1.5 pt-1">
+          <div className="mobile-preset-scroll flex items-center gap-1.5 pt-1">
             {[
               { label: '₹0', val: 0 },
               { label: '₹80', val: 80 },
               { label: '₹200', val: 200 },
               { label: '₹500', val: 500 },
+              { label: '₹800', val: 800 },
             ].map((p) => (
               <button
                 key={p.val}
                 type="button"
                 onClick={() => setEstProductCost(p.val)}
-                className={`flex-1 py-2 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 ${
+                aria-pressed={estProductCost === p.val}
+                className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 whitespace-nowrap ${
                   estProductCost === p.val
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
@@ -230,7 +236,8 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setEstProfitLevel(25)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[44px] active:scale-95 ${
+              aria-pressed={estProfitLevel === 25}
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 25
                   ? 'bg-slate-800 text-white border-slate-600 shadow-sm'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
@@ -240,7 +247,8 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             </button>
             <button
               onClick={() => setEstProfitLevel(35)}
-              className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[44px] active:scale-95 ${
+              aria-pressed={estProfitLevel === 35}
+              className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 35
                   ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
                   : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
@@ -250,7 +258,8 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             </button>
             <button
               onClick={() => setEstProfitLevel(50)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[44px] active:scale-95 ${
+              aria-pressed={estProfitLevel === 50}
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 50
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/40 font-black'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
@@ -376,7 +385,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
                 if (onClose) onClose();
               }, 1200);
             }}
-            className={`w-full sm:w-auto shrink-0 px-6 py-3 font-semibold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center gap-2 min-h-[44px] active:scale-95 ${
+            className={`mobile-tap-lg w-full sm:w-auto shrink-0 px-6 py-3 font-semibold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center gap-2 min-h-[52px] sm:min-h-[44px] active:scale-95 ${
               isSaved
                 ? 'bg-emerald-500 text-white'
                 : 'bg-indigo-600 hover:bg-indigo-500 text-white'

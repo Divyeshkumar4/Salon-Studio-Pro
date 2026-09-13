@@ -141,7 +141,7 @@ const ServiceCard = React.memo(function ServiceCard({
 
       {/* Pricing Action Area */}
       <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="mobile-price-stack flex items-center justify-between gap-2">
           <div>
             <span className="text-[11px] text-slate-400 font-medium block">Current Price:</span>
             <div className="mt-1">
@@ -474,10 +474,15 @@ export default function ServicesTab({
   const healthyCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy').length;
 
   const INITIAL_BATCH = 24;
-  const [displayLimit, setDisplayLimit] = useState(INITIAL_BATCH);
+  const MOBILE_INITIAL_BATCH = 12;
+  const getInitialLimit = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? MOBILE_INITIAL_BATCH
+      : INITIAL_BATCH;
+  const [displayLimit, setDisplayLimit] = useState(getInitialLimit);
 
   useEffect(() => {
-    setDisplayLimit(INITIAL_BATCH);
+    setDisplayLimit(getInitialLimit());
   }, [searchTerm, selectedCategory, healthFilter, sortBy]);
 
   const visibleServices = useMemo(() => {
@@ -614,7 +619,10 @@ export default function ServicesTab({
               placeholder="Search service by name, category, or chemical..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#080d1a] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition min-h-[44px]"
+              enterKeyHint="search"
+              inputMode="search"
+              autoComplete="off"
+              className="w-full bg-[#080d1a] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition min-h-[48px] sm:min-h-[44px]"
             />
             {searchTerm && (
               <button
@@ -629,7 +637,7 @@ export default function ServicesTab({
           </div>
 
           {/* Health Status Quick Filters */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1">
+          <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1">
             <button
               onClick={() => setHealthFilter('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border min-h-[36px] inline-flex items-center ${
@@ -693,7 +701,7 @@ export default function ServicesTab({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1">
+        <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -713,7 +721,7 @@ export default function ServicesTab({
       {/* ================= VIEW 1: FRIENDLY VISUAL CARDS VIEW (DEFAULT) ================= */}
       {viewMode === 'cards' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div className="mobile-service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredServices.length === 0 ? (
               <div className="col-span-full text-center py-16 text-slate-400 bg-[#0d1528] rounded-xl border border-slate-800 p-4">
                 <p className="font-medium text-sm">No services found matching your search.</p>
@@ -782,7 +790,7 @@ export default function ServicesTab({
             <span className="text-slate-300 font-semibold font-mono">11 Cols</span>
           </div>
 
-          <div className="overflow-x-auto touch-scroll">
+          <div className="mobile-table-scroll overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-[#080d1a] border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
                 <tr>

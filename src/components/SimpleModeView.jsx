@@ -158,7 +158,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
 
       {/* Price & Action Area */}
       <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="mobile-price-stack flex items-center justify-between gap-2">
           <div>
             <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
             <div className="mt-0.5">
@@ -301,8 +301,15 @@ export default function SimpleModeView({
   const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'thin' | 'healthy'
 
   // Progressive rendering batch size for smooth performance on lower-spec hardware
+  // Phones render fewer cards first (12 vs 24) for faster chair-side paint;
+  // desktop batch is unchanged.
   const INITIAL_BATCH = 24;
-  const [displayLimit, setDisplayLimit] = useState(INITIAL_BATCH);
+  const MOBILE_INITIAL_BATCH = 12;
+  const getInitialLimit = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? MOBILE_INITIAL_BATCH
+      : INITIAL_BATCH;
+  const [displayLimit, setDisplayLimit] = useState(getInitialLimit);
 
   // Evaluate services economics
   const evaluatedServices = useMemo(() => {
@@ -325,7 +332,7 @@ export default function SimpleModeView({
 
   // Reset pagination limit when filters change
   useEffect(() => {
-    setDisplayLimit(INITIAL_BATCH);
+    setDisplayLimit(getInitialLimit());
   }, [searchTerm, selectedCategory, activeHealthFilter]);
 
   // Filtered services
@@ -621,7 +628,10 @@ export default function SimpleModeView({
                 aria-label="Search services by name or category"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors min-h-[44px]"
+                enterKeyHint="search"
+                inputMode="search"
+                autoComplete="off"
+                className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors min-h-[48px]"
               />
               {searchTerm && (
                 <button
@@ -752,7 +762,7 @@ export default function SimpleModeView({
 
         {/* Progressive Loading Controls for low-spec devices */}
         {filteredServices.length > displayLimit && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-slate-800/80">
+          <div className="mobile-stack-cta flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-slate-800/80">
             <span className="text-xs text-slate-400 font-medium">
               Showing <strong className="text-white font-bold">{visibleServices.length}</strong> of{' '}
               <strong className="text-white font-bold">{filteredServices.length}</strong> services
