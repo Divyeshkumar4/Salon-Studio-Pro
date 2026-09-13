@@ -320,7 +320,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
           currency={curr}
           className="px-1.5 py-1 sm:px-2"
-          inputClassName="w-14 sm:w-16 text-xs sm:text-sm"
+          inputClassName="w-16 sm:w-16 text-base sm:text-sm"
           ariaLabel={`Menu price for ${service.name}`}
         />
       </td>
@@ -356,7 +356,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             <button
               onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
               title="Update to recommended price"
-              className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition text-xs font-semibold flex items-center gap-1 min-h-[34px]"
+              className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition text-xs font-semibold flex items-center gap-1 min-h-[40px]"
             >
               <Check className="w-3.5 h-3.5" />
               <span className="hidden xl:inline text-[11px]">Apply</span>
@@ -366,7 +366,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             onClick={() => onSelectServiceDetail(service)}
             title="Inspect complete chemical & labor recipe"
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
           >
             <ExternalLink className="w-4 h-4" />
           </button>
@@ -374,7 +374,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             onClick={() => onEditService(service)}
             title="Edit Service Details"
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
           >
             <Edit2 className="w-4 h-4" />
           </button>
@@ -382,7 +382,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             onClick={() => onDeleteService(service.id, service.name)}
             title="Delete Service"
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -520,7 +520,7 @@ export default function ServicesTab({
           <div className="bg-[#080d1a] p-1 rounded-lg border border-slate-800 flex items-center">
             <button
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'cards'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-white'
@@ -531,7 +531,7 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'table'
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-400 hover:text-white'
@@ -614,7 +614,7 @@ export default function ServicesTab({
               placeholder="Search service by name, category, or chemical..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#080d1a] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition min-h-[42px]"
+              className="w-full bg-[#080d1a] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition min-h-[44px]"
             />
             {searchTerm && (
               <button
@@ -629,10 +629,10 @@ export default function ServicesTab({
           </div>
 
           {/* Health Status Quick Filters */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1">
             <button
               onClick={() => setHealthFilter('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border min-h-[36px] inline-flex items-center ${
                 healthFilter === 'all'
                   ? 'bg-slate-800 text-white border-slate-700 shadow-sm'
                   : 'bg-slate-900/60 text-slate-400 hover:text-white border-slate-800/80 hover:border-slate-700'
@@ -642,7 +642,7 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setHealthFilter('healthy')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'healthy'
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/30'
                   : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-slate-800/80'
@@ -653,7 +653,7 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setHealthFilter('low-margin')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'low-margin'
                   ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-950/30'
                   : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-slate-800/80'
@@ -664,7 +664,7 @@ export default function ServicesTab({
             </button>
             <button
               onClick={() => setHealthFilter('loss')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'loss'
                   ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm shadow-rose-950/30'
                   : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-slate-800/80'
@@ -681,7 +681,7 @@ export default function ServicesTab({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer"
+              className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer min-h-[44px] sm:min-h-0"
             >
               <option value="default">Menu Order (Default)</option>
               <option value="diff-desc">Underpriced First</option>
@@ -693,12 +693,12 @@ export default function ServicesTab({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 selectedCategory === cat
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'

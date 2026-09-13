@@ -227,7 +227,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           <button
             type="button"
             onClick={() => onOpenHairLengthModal(service)}
-            className="w-full py-2 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+            className="w-full py-2 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 min-h-[40px]"
           >
             <Scissors className="w-3.5 h-3.5 text-indigo-300" />
             <span>Short, Long & Thick Hair Rates</span>
@@ -239,7 +239,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           <button
             type="button"
             onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-            className="flex-1 py-1.5 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+            className="flex-1 py-2 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
             title="View detailed breakdown & what-if simulator"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -250,7 +250,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <button
               type="button"
               onClick={() => onEditService(service)}
-              className="flex-1 py-1.5 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-xs font-medium transition flex items-center justify-center gap-1 min-h-[34px] cursor-pointer"
+              className="flex-1 py-2 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
               title="Edit service timing & ingredients"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -262,7 +262,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <button
               type="button"
               onClick={() => onDeleteService(service.id, service.name)}
-              className="py-1.5 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[34px] min-w-[34px] cursor-pointer"
+              className="py-2 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[40px] min-w-[40px] cursor-pointer"
               title="Delete service"
               aria-label={`Delete ${service.name}`}
             >
@@ -699,12 +699,12 @@ export default function SimpleModeView({
           </div>
 
           {/* Categories Horizontal Scroll */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none -mx-1 px-1">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[34px] active:scale-95 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[36px] inline-flex items-center active:scale-95 ${
                   selectedCategory === cat
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'

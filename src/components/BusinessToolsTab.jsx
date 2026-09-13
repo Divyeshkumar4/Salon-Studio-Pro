@@ -120,7 +120,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <button
             type="button"
             onClick={() => setActiveSubTool('discount')}
-            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+            className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer ${
               activeSubTool === 'discount'
                 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
@@ -133,7 +133,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <button
             type="button"
             onClick={() => setActiveSubTool('length')}
-            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+            className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer ${
               activeSubTool === 'length'
                 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
@@ -146,7 +146,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <button
             type="button"
             onClick={() => setActiveSubTool('combo')}
-            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+            className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer ${
               activeSubTool === 'combo'
                 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'
@@ -159,7 +159,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <button
             type="button"
             onClick={() => setActiveSubTool('target')}
-            className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 min-h-[42px] border cursor-pointer ${
+            className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer ${
               activeSubTool === 'target'
                 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-500 shadow-md shadow-indigo-950/40'
                 : 'bg-slate-950/80 text-slate-400 hover:text-white border-slate-800 hover:border-slate-700'

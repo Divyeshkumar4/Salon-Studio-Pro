@@ -252,7 +252,7 @@ export default function ExpensesTab({
               placeholder="Search expense, e.g. Rent, Power..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner min-h-[40px]"
+              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner min-h-[44px]"
             />
             {searchQuery && (
               <button
@@ -271,7 +271,7 @@ export default function ExpensesTab({
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -284,7 +284,7 @@ export default function ExpensesTab({
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[34px] ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -297,12 +297,12 @@ export default function ExpensesTab({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-scroll scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-scroll scrollbar-none -mx-1 px-1">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilterCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all min-h-[32px] ${
+              className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 filterCategory === cat
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-md shadow-indigo-950/40'
                   : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'

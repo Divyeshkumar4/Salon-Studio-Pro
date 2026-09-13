@@ -190,7 +190,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
                     ? 'text-slate-950 font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -208,7 +208,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
                     ? 'text-white font-black'
                     : 'text-slate-400 hover:text-slate-200'

@@ -39,12 +39,12 @@ export default function MobileBottomNav({
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060b16]/95 backdrop-blur-xl border-t border-white/[0.06] select-none no-print transition-all pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Mobile Salon Navigation"
     >
-      <div className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-around gap-1">
+      <div className="max-w-md mx-auto px-1.5 py-1.5 flex items-center justify-around gap-0.5">
         {/* 1. Primary Workspace: Live Menu or Dashboard */}
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 relative min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg transition-all duration-150 relative min-h-[52px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isOverviewActive
               ? 'text-white font-semibold bg-indigo-500/15'
               : 'text-slate-300 hover:text-white'
@@ -60,7 +60,7 @@ export default function MobileBottomNav({
               </span>
             )}
           </div>
-          <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
+          <span className="text-[10px] mt-1 tracking-tight font-medium leading-none whitespace-nowrap">
             {isSimple ? 'Menu' : 'Pricing'}
           </span>
           {isOverviewActive && (
@@ -72,7 +72,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onToggleEstimator}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg transition-all duration-150 min-h-[52px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isEstimatorOpen
               ? 'text-white font-semibold bg-indigo-500/15'
               : 'text-slate-300 hover:text-white'
@@ -82,7 +82,7 @@ export default function MobileBottomNav({
           <div className={`p-1 rounded-lg transition ${isEstimatorOpen ? 'bg-indigo-500/20 text-indigo-200' : ''}`}>
             <Zap className={`w-5 h-5 ${isEstimatorOpen ? 'text-indigo-300' : 'text-slate-400'}`} />
           </div>
-          <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
+          <span className="text-[10px] mt-1 tracking-tight font-medium leading-none whitespace-nowrap">
             Quote
           </span>
           {isEstimatorOpen && (
@@ -94,7 +94,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={() => setActiveTab('menucard')}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-lg transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg transition-all duration-150 min-h-[52px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isRateCardActive
               ? 'text-white font-semibold bg-indigo-500/15'
               : 'text-slate-300 hover:text-white'
@@ -103,7 +103,7 @@ export default function MobileBottomNav({
           aria-current={isRateCardActive ? 'page' : undefined}
         >
           <FileText className={`w-5 h-5 ${isRateCardActive ? 'text-indigo-300' : 'text-slate-400'}`} />
-          <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
+          <span className="text-[10px] mt-1 tracking-tight font-medium leading-none whitespace-nowrap">
             Rate Card
           </span>
           {isRateCardActive && (
@@ -115,7 +115,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenAuth}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all duration-150 min-h-[52px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             currentUser
               ? 'text-white bg-indigo-500/10'
               : 'text-slate-300 hover:text-white'
@@ -135,7 +135,7 @@ export default function MobileBottomNav({
               }`} />
             )}
           </div>
-          <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none truncate max-w-[55px]">
+          <span className="text-[10px] mt-1 tracking-tight font-medium leading-none truncate max-w-[60px] whitespace-nowrap">
             {currentUser ? 'Account' : 'Sign In'}
           </span>
         </button>
@@ -144,7 +144,7 @@ export default function MobileBottomNav({
         <button
           type="button"
           onClick={onToggleMobileDrawer}
-          className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all duration-150 min-h-[48px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
+          className={`flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition-all duration-150 min-h-[52px] cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400 ${
             isMobileDrawerOpen
               ? 'text-white font-semibold bg-indigo-500/15'
               : 'text-slate-300 hover:text-white'
@@ -153,7 +153,7 @@ export default function MobileBottomNav({
           aria-expanded={isMobileDrawerOpen}
         >
           <Menu className={`w-5 h-5 ${isMobileDrawerOpen ? 'text-indigo-300' : 'text-slate-400'}`} />
-          <span className="text-[10px] mt-0.5 tracking-tight font-medium leading-none">
+          <span className="text-[10px] mt-1 tracking-tight font-medium leading-none whitespace-nowrap">
             More
           </span>
           {isMobileDrawerOpen && (

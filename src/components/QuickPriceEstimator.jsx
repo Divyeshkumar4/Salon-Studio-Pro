@@ -141,13 +141,13 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstMinutes(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
           />
-          <div className="flex items-center justify-between gap-1 pt-1">
+          <div className="flex items-center justify-between gap-1.5 pt-1">
             {[15, 30, 45, 60, 120].map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setEstMinutes(m)}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold transition min-h-[30px] flex items-center justify-center active:scale-95 ${
+                className={`flex-1 py-2 rounded-lg text-[11px] font-semibold transition min-h-[40px] flex items-center justify-center active:scale-95 ${
                   estMinutes === m
                     ? 'bg-white text-slate-950 font-bold'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
@@ -177,7 +177,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             onChange={(e) => setEstProductCost(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           />
-          <div className="flex items-center justify-between gap-1 pt-1">
+          <div className="flex items-center justify-between gap-1.5 pt-1">
             {[
               { label: '₹0', val: 0 },
               { label: '₹80', val: 80 },
@@ -188,7 +188,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
                 key={p.val}
                 type="button"
                 onClick={() => setEstProductCost(p.val)}
-                className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold transition min-h-[30px] flex items-center justify-center active:scale-95 ${
+                className={`flex-1 py-2 rounded-lg text-[11px] font-semibold transition min-h-[40px] flex items-center justify-center active:scale-95 ${
                   estProductCost === p.val
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
@@ -209,7 +209,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
           <select
             value={estStaffId}
             onChange={(e) => setEstStaffId(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-medium min-h-[38px]"
+            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-indigo-500 font-medium min-h-[44px]"
           >
             <option value="blended">Salon Team Average (any stylist)</option>
             {staff.map((s) => (
@@ -230,7 +230,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setEstProfitLevel(25)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[38px] active:scale-95 ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[44px] active:scale-95 ${
                 estProfitLevel === 25
                   ? 'bg-slate-800 text-white border-slate-600 shadow-sm'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
@@ -240,7 +240,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             </button>
             <button
               onClick={() => setEstProfitLevel(35)}
-              className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[38px] active:scale-95 ${
+              className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[44px] active:scale-95 ${
                 estProfitLevel === 35
                   ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
                   : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
@@ -250,7 +250,7 @@ export default function QuickPriceEstimator({ salonData, onSaveAsService, onClos
             </button>
             <button
               onClick={() => setEstProfitLevel(50)}
-              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[38px] active:scale-95 ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[44px] active:scale-95 ${
                 estProfitLevel === 50
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/40 font-black'
                   : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'

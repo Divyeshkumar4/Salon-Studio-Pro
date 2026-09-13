@@ -131,10 +131,10 @@ export default function MenuCardTab({ salonData }) {
 
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
           {/* View Mode Toggle */}
-          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner">
+          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner max-w-full overflow-x-auto touch-scroll scrollbar-none">
             <button
               onClick={() => setViewMode('customer')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
                 viewMode === 'customer'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
@@ -144,7 +144,7 @@ export default function MenuCardTab({ salonData }) {
             </button>
             <button
               onClick={() => setViewMode('lengthRates')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
                 viewMode === 'lengthRates'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
@@ -154,7 +154,7 @@ export default function MenuCardTab({ salonData }) {
             </button>
             <button
               onClick={() => setViewMode('audit')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
                 viewMode === 'audit'
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
                   : 'text-slate-400 hover:text-white'
@@ -164,54 +164,54 @@ export default function MenuCardTab({ salonData }) {
             </button>
           </div>
 
-            {/* Print Theme Switcher (Dark vs Light) */}
-            {(viewMode === 'customer' || viewMode === 'lengthRates') && (
-              <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Select PDF print theme">
-                <button
-                  type="button"
-                  onClick={() => setPrintTheme('dark')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
-                    printTheme === 'dark'
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                  title="Dark premium print"
-                >
-                  <Moon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Dark</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPrintTheme('light')}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[34px] flex items-center gap-1.5 cursor-pointer ${
-                    printTheme === 'light'
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                  title="Ink-saver clean white paper print"
-                >
-                  <Sun className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Ink-Saver White</span>
-                </button>
-              </div>
-            )}
-
-            {/* Export / Print Buttons */}
-            {viewMode === 'audit' && (
+          {/* Print Theme Switcher (Dark vs Light) */}
+          {(viewMode === 'customer' || viewMode === 'lengthRates') && (
+            <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Select PDF print theme">
               <button
-                onClick={handleExportCSV}
-                className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-bold rounded-xl border border-slate-700/80 transition min-h-[38px] active:scale-95 shadow-sm cursor-pointer"
-                title="Download as CSV spreadsheet"
+                type="button"
+                onClick={() => setPrintTheme('dark')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
+                  printTheme === 'dark'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Dark premium print"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                <span>Export CSV</span>
+                <Moon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Dark</span>
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setPrintTheme('light')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] flex items-center gap-1.5 cursor-pointer ${
+                  printTheme === 'light'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Ink-saver clean white paper print"
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Ink-Saver White</span>
+              </button>
+            </div>
+          )}
 
+          {/* Export / Print Buttons */}
+          {viewMode === 'audit' && (
             <button
-              onClick={handlePrint}
-              className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-indigo-950/40 transition active:scale-95 min-h-[38px] cursor-pointer"
+              onClick={handleExportCSV}
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-bold rounded-xl border border-slate-700/80 transition min-h-[44px] active:scale-95 shadow-sm cursor-pointer"
+              title="Download as CSV spreadsheet"
             >
+              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+              <span>Export CSV</span>
+            </button>
+          )}
+
+          <button
+            onClick={handlePrint}
+            className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-indigo-950/40 transition active:scale-95 min-h-[44px] cursor-pointer"
+          >
               <Printer className="w-4 h-4 text-white" />
               <span>Print / Save PDF</span>
             </button>

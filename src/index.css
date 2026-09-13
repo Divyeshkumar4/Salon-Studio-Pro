@@ -108,6 +108,73 @@
 .touch-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* Mobile table scroller — edge-to-edge swipe on phones, normal on desktop */
+.mobile-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+.mobile-table-scroll > table {
+  min-width: 640px;
+  width: 100%;
+}
+
+/* Instant tap response — removes 300ms delay on all phones */
+button, a, [role="button"], [role="tab"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent iOS Safari auto-zoom on focus (needs >= 16px on phones) */
+@media (max-width: 767px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    line-height: 1.4;
+  }
+  /* Larger slider thumbs for thumbs on small phones */
+  input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+    border-width: 3px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #6366f1;
+  }
+  /* Tighter cards on 320–360px phones so content never squeezes */
+  .pro-card {
+    border-radius: 12px;
+  }
+}
+/* Coarse-pointer devices (all touch phones/tablets): roomy thumbs */
+@media (pointer: coarse) {
+  input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  input[type="range"] {
+    min-height: 32px;
+  }
+}
+/* Very small phones (320–360px): reclaim horizontal space */
+@media (max-width: 380px) {
+  .pro-card {
+    border-radius: 12px;
+  }
+}
+
+/* Numeric inputs: tabular figures + no spinner jank on mobile */
+input[inputmode="numeric"] {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom professional scrollbar */

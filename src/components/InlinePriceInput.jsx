@@ -115,12 +115,12 @@ export default function InlinePriceInput({
         onKeyDown={handleKeyDown}
         placeholder="0"
         aria-label={ariaLabel}
-        className={`w-14 sm:w-20 bg-transparent text-right font-black text-white text-sm sm:text-base focus:outline-none font-mono ${inputClassName}`}
+        className={`w-16 sm:w-20 bg-transparent text-right font-black text-white text-base focus:outline-none font-mono min-h-[36px] ${inputClassName}`}
       />
 
       {/* On-Screen Mobile/Touch Quick Confirm & Cancel Buttons when editing */}
       {isFocused && (
-        <div className="flex items-center gap-0.5 shrink-0 pl-1 border-l border-slate-800 animate-in fade-in duration-150">
+        <div className="flex items-center gap-1 shrink-0 pl-1.5 border-l border-slate-800 animate-in fade-in duration-150">
           <button
             type="button"
             tabIndex={-1}
@@ -134,7 +134,7 @@ export default function InlinePriceInput({
               commitChange();
               inputRef.current?.blur();
             }}
-            className={`p-1 rounded-lg transition active:scale-95 ${
+            className={`p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg transition active:scale-95 ${
               isModified
                 ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 font-black'
                 : 'text-slate-400 hover:text-white'
@@ -142,7 +142,7 @@ export default function InlinePriceInput({
             title="Confirm Price"
             aria-label="Confirm Price"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -155,11 +155,11 @@ export default function InlinePriceInput({
               e.preventDefault();
               revertChange();
             }}
-            className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition active:scale-95"
+            className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition active:scale-95"
             title="Cancel Editing"
             aria-label="Cancel Editing"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
