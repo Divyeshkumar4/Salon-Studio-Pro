@@ -107,11 +107,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <Sparkles className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-black text-white tracking-tight">
-              Salon Business Specialist & Strategic Tools
+              Business Strategy & Yield Tools
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Advanced strategic financial tools used by high-profit salon owners to preserve margins and grow client spend.
+            Model promotional discount erosion, hair length tiers, package bundles, and monthly profit targets.
           </p>
         </div>
 
@@ -177,10 +177,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-rose-500" />
-              <span>Discount & Festive Offer Impact Analyzer</span>
+              <span>Discount & Promotion Profit Analyzer</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Never give blind discounts. See how even a small 15% - 20% discount destroys up to 60% of your net pocket profit!
+              Analyze how promotional discounting erodes net take-home profit before launching a campaign.
             </p>
           </div>
 
@@ -217,19 +217,19 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                 />
                 <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
-                  <span>5% (Small Perk)</span>
-                  <span>20% (Festive Special)</span>
-                  <span>50% (Group Deal)</span>
+                  <span>5% (Perk)</span>
+                  <span>20% (Seasonal Promo)</span>
+                  <span>50% (Flash Deal)</span>
                 </div>
               </div>
 
               <div className="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1.5 shadow-inner">
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Base Cost of Service:</span>
+                  <span className="text-slate-400 font-medium">Base Cost to Deliver:</span>
                   <span className="font-mono font-bold text-white">{curr}{discountEco.baseEco.baseCost.toFixed(0)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Regular Menu Price:</span>
+                  <span className="text-slate-400 font-medium">Current Menu Price:</span>
                   <span className="font-mono font-bold text-white">{curr}{discountEco.impact.originalPrice}</span>
                 </div>
                 <div className="flex justify-between text-rose-400 font-bold pt-1 border-t border-slate-800">
@@ -263,15 +263,15 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <div className="bg-rose-950/25 border border-rose-600/40 rounded-xl p-4 text-xs text-rose-200 space-y-2 shadow-inner">
                 <div className="flex items-center gap-2 font-bold text-sm text-rose-400">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>The Harsh Reality of a {discountPercent}% Discount:</span>
+                  <span>Impact of a {discountPercent}% Discount:</span>
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-slate-300">
                   <li>
-                    Your net profit shrinks by <strong className="text-rose-400 font-mono font-black">{discountEco.impact.profitLossPercent.toFixed(0)}%</strong>!
+                    Net profit per booking drops by <strong className="text-rose-400 font-mono font-black">{discountEco.impact.profitLossPercent.toFixed(0)}%</strong>.
                   </li>
                   <li>
-                    To earn the <em>exact same total profit</em> as before, your stylists must service{' '}
-                    <strong className="text-amber-400 font-mono font-bold">{discountEco.impact.requiredVolumeIncreasePercent > 500 ? 'impossible volume' : `+${discountEco.impact.requiredVolumeIncreasePercent.toFixed(0)}% more clients`}</strong>!
+                    To earn the <em>same total cash profit</em>, your team must service{' '}
+                    <strong className="text-amber-400 font-mono font-bold">{discountEco.impact.requiredVolumeIncreasePercent > 500 ? 'unrealistic volume' : `+${discountEco.impact.requiredVolumeIncreasePercent.toFixed(0)}% more clients`}</strong>.
                   </li>
                 </ul>
               </div>
@@ -280,7 +280,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/80 text-xs text-slate-400 flex items-start gap-2.5 shadow-inner">
                 <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong className="text-slate-300">Consultant Recommendation:</strong> Instead of discounting cash by {curr}{Math.round(discountEco.impact.originalPrice - discountEco.impact.discountedPrice)}, offer a <em>Value-Add Perk</em> like "Complimentary Cuticle Sealer Treatment" or "Hair Spa Upgrade". The product cost to you is only ~₹25, but the client perceives ₹300+ in value!
+                  <strong className="text-slate-300">Strategic Alternative:</strong> Instead of discounting cash by {curr}{Math.round(discountEco.impact.originalPrice - discountEco.impact.discountedPrice)}, bundle a high-perceived-value perk (e.g. complimentary mask or scalp treatment upgrade). Product cost is minimal, but client perceived value remains high, protecting your bottom line.
                 </p>
               </div>
 
@@ -305,10 +305,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Scissors className="w-5 h-5 text-indigo-300" />
-              <span>Exact Price for Every Hair Length (Asterisk `*` Resolver)</span>
+              <span>Hair Length & Density Matrix</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Services like Kera-Smooth, Rebonding and Global Color carry an asterisk (*) because long / thick hair needs extra bowls + time. Pick length below — rate updates automatically.
+              Chemical treatments require extra product volume and chair time for longer lengths. Select hair length and density below to view exact quotes.
             </p>
           </div>
 
@@ -435,10 +435,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Package className="w-5 h-5 text-indigo-300" />
-              <span>Salon Combo Deal & Package Pricing Builder</span>
+              <span>Package & Combo Builder</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Package deals increase client average ticket size. Because combined services share overhead time and setup, you can offer attractive bundle discounts while pocketing high net margins.
+              Package complementary services to raise average client spend. Shared overhead and transition time allow attractive bundle discounts while safeguarding margins.
             </p>
           </div>
 
@@ -615,10 +615,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Target className="w-5 h-5 text-emerald-400" />
-              <span>Salon Owner Monthly Profit & Revenue Goal Planner</span>
+              <span>Monthly Profit & Revenue Target Planner</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Start with your desired personal take-home profit, and let the software calculate your exact daily client traffic and billing targets.
+              Set your target take-home profit to determine required monthly revenue, daily billing run-rates, and station footfall targets.
             </p>
           </div>
 

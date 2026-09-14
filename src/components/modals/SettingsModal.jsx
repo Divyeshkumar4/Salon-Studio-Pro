@@ -105,10 +105,10 @@ export default function SettingsModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Salon Configuration & Parameters
+                Salon Settings & Configuration
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Brand identity, default profit targets, GST mode & chair capacity
+                Brand profile, target margins, GST settings, and station capacity.
               </p>
             </div>
           </div>
@@ -193,7 +193,7 @@ export default function SettingsModal({
                   onChange={(e) => setPricingModel(e.target.value)}
                   className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
                 >
-                  <option value="margin">Margin % (Standard TDABC)</option>
+                  <option value="margin">Margin % (Target TDABC)</option>
                   <option value="markup">Markup % (Cost-Plus)</option>
                 </select>
               </div>
@@ -262,14 +262,14 @@ export default function SettingsModal({
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Percent className="w-4 h-4 text-emerald-400" />
-                <span>GST / Tax Billing Feature (Optional)</span>
+                <span>GST / Sales Tax (Optional)</span>
               </h4>
               <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
                 gstEnabled
                   ? 'text-emerald-400 border-emerald-500/40 bg-emerald-950/60'
                   : 'text-slate-400 border-slate-700 bg-slate-800/60'
               }`}>
-                {gstEnabled ? 'Feature Active' : 'Disabled by Default'}
+                {gstEnabled ? 'Active' : 'Disabled'}
               </span>
             </div>
 
@@ -281,7 +281,7 @@ export default function SettingsModal({
                     Is this salon registered for GST?
                   </span>
                   <span className="text-[11px] text-slate-400 block mt-0.5 leading-relaxed">
-                    In India, salons with annual turnover below ₹20 Lakhs are legally exempt from GST. Keep disabled for clean, non-GST pricing.
+                    Salons with annual turnover under ₹20 Lakhs are exempt from GST registration. Keep disabled if operating on net pricing.
                   </span>
                 </div>
                 <button
@@ -304,7 +304,7 @@ export default function SettingsModal({
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-slate-300 flex items-start gap-2.5">
                   <span className="text-emerald-400 text-base leading-none">🌿</span>
                   <div className="leading-relaxed">
-                    <strong className="text-emerald-300">Non-GST Salon (Standard Default):</strong> 100% of customer price is direct salon revenue with zero tax deductions, and client rate cards will not display GST notices.
+                    <strong className="text-emerald-300">Tax-Exempt Mode:</strong> 100% of customer price is retained as salon revenue. No tax notices appear on client rate cards.
                   </div>
                 </div>
               ) : (
@@ -466,20 +466,20 @@ export default function SettingsModal({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>Shop Chair Occupancy Rate:</span>
+                    <span>Chair Occupancy Rate:</span>
                     <span className="text-amber-400 font-mono text-sm">{chairUtilizationPercent}%</span>
                   </span>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    How busy your salon chairs are. <em>Empty chairs still pay rent and AC bills!</em>
+                    Average daily chair utilization. Facility overhead runs continuously regardless of occupancy.
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setShowOccWizard(!showOccWizard)}
-                  className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2 flex items-center gap-1"
+                  className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2 flex items-center gap-1 cursor-pointer"
                 >
-                  <span>{showOccWizard ? 'Hide Calculator' : 'Help Me Calculate My %'}</span>
+                  <span>{showOccWizard ? 'Hide Calculator' : 'Occupancy Calculator'}</span>
                 </button>
               </div>
 
@@ -488,53 +488,53 @@ export default function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setChairUtilizationPercent(25)}
-                  className={`p-2.5 rounded-xl text-left border transition ${
+                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                     Number(chairUtilizationPercent) === 25
                       ? 'bg-slate-500/20 border-slate-400 text-white shadow-sm'
                       : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
                   }`}
                 >
-                  <span className="block text-xs font-bold text-slate-200">🍂 Off-season (25%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Monsoon / summer low footfall</span>
+                  <span className="block text-xs font-bold text-slate-200">Off-Peak (25%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">Seasonal or monsoon lull</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setChairUtilizationPercent(45)}
-                  className={`p-2.5 rounded-xl text-left border transition ${
+                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                     chairUtilizationPercent === 45
                       ? 'bg-sky-500/20 border-sky-400 text-white shadow-sm'
                       : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
                   }`}
                 >
-                  <span className="block text-xs font-bold text-slate-200">🐢 Quiet (45%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">New salon or slow mornings</span>
+                  <span className="block text-xs font-bold text-slate-200">Moderate (45%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">Developing salon or slow shifts</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setChairUtilizationPercent(65)}
-                  className={`p-2.5 rounded-xl text-left border transition ${
+                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                     chairUtilizationPercent === 65
                       ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
                       : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
                   }`}
                 >
-                  <span className="block text-xs font-bold text-emerald-300">🌿 Steady (65%)</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">Industry Standard Healthy</span>
+                  <span className="block text-xs font-bold text-emerald-300">Steady (65% - Benchmark)</span>
+                  <span className="block text-[10px] text-slate-400 mt-0.5">Healthy industry average</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setChairUtilizationPercent(85)}
-                  className={`p-2.5 rounded-xl text-left border transition ${
+                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                     chairUtilizationPercent === 85
                       ? 'bg-amber-500/20 border-amber-400 text-white shadow-sm'
                       : 'bg-[#0D1424] border-white/[0.06] text-slate-400 hover:text-white'
                   }`}
                 >
-                  <span className="block text-xs font-bold text-amber-300">🚀 Busy (85%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Wedding / Festive season</span>
+                  <span className="block text-xs font-bold text-amber-300">Peak / Festive (85%)</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">High wedding & holiday volume</span>
                 </button>
               </div>
 
@@ -542,7 +542,7 @@ export default function SettingsModal({
               {showOccWizard && (
                 <div className="bg-[#0B101D] p-3.5 rounded-xl border border-sky-500/40 space-y-3 animate-in fade-in duration-200">
                   <span className="text-xs font-bold text-sky-300 block">
-                    ⚡ 15-Second Occupancy Calculator:
+                    Quick Occupancy Calculator:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>

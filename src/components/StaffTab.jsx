@@ -37,22 +37,22 @@ export default function StaffTab({
               <Users className="w-5 h-5" />
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-              Salon Stylists & Labor Cost Engine
+              Stylist Compensation & Labor Costs
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Calculates exact labor cost per minute based on fixed salary, working schedule, and actual billable hands-on client time.
+            Calculates true hands-on labor cost per minute based on base salary, working schedule, and client chair utilization.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
           <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
-            <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Team Blended Labor</span>
+            <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Average Stylist Rate</span>
             <span className="text-sm font-black text-white font-mono tabular-nums">
               {curr}{blendedRate.minuteRate.toFixed(2)}/min <span className="text-xs text-slate-400 font-normal">({curr}{blendedRate.hourlyRate.toFixed(0)}/h)</span>
             </span>
           </div>
           <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
-            <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Total Base Payroll</span>
+            <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Monthly Base Payroll</span>
             <span className="text-sm font-black text-white font-mono">
               {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}<span className="text-xs text-slate-400 font-normal">/mo</span>
             </span>
@@ -197,7 +197,7 @@ export default function StaffTab({
             <HelpCircle className="w-5 h-5" />
           </div>
           <h3 className="text-base font-black text-white tracking-tight">
-            Salon Economics 101: Facility Occupancy vs. Stylist Hands-On Time
+            Facility Utilization vs. Stylist Hands-On Time
           </h3>
         </div>
 
@@ -205,38 +205,36 @@ export default function StaffTab({
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
-                🪑 Shop Chair Occupancy (The Shop)
+                Chair Occupancy (Facility)
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                 Facility Metric
               </span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Measures how many hours of the day your physical cutting chairs have clients seated in them.
-              (e.g., 65% occupancy in a 10-hour day = <strong>6.5 hours/chair</strong> generating revenue).
+              The percentage of the day cutting chairs have clients seated in them. At 65% occupancy across a 10-hour day, each chair generates revenue for <strong>6.5 hours</strong>.
             </p>
             <div className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 text-slate-300">
-              <strong className="block text-white mb-0.5">What it pays for:</strong>
-              Shop rent, electricity, AC, and general overhead costs allocated per chair-minute.
+              <strong className="block text-white mb-0.5">Covers:</strong>
+              Shop rent, electricity, air conditioning, and general operating expenses per chair-minute.
             </div>
           </div>
 
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
-                ✂️ Stylist Hands-On Time (The Person)
+                Stylist Hands-On Time (Personnel)
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                 Staff Metric
               </span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              Measures what fraction of a stylist's shift is spent hands-on cutting hair, applying color, or servicing clients vs. breaks and waiting.
-              (e.g., 65% of a 10h shift = <strong>6.5 billable hours</strong>).
+              The portion of a stylist's shift actively delivering services vs. setup, cleaning, or waiting between bookings. At 65% efficiency, a 10-hour shift yields <strong>6.5 billable client hours</strong>.
             </p>
             <div className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 text-slate-300">
-              <strong className="block text-white mb-0.5">What it pays for:</strong>
-              That specific stylist's base monthly salary, converted into a fair wage cost per service-minute.
+              <strong className="block text-white mb-0.5">Covers:</strong>
+              Direct stylist salary and wages, converted into an exact cost per active service-minute.
             </div>
           </div>
         </div>
@@ -245,11 +243,11 @@ export default function StaffTab({
       {/* Salon Best Practice Tip Card */}
       <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5 text-xs text-slate-300 space-y-2 shadow-xl">
         <h4 className="font-bold text-white text-sm flex items-center gap-2">
-          <Sparkles className="w-4 h-4" />
-          <span>Why Salon Stylist Minutes Matter in Pricing</span>
+          <Sparkles className="w-4 h-4 text-indigo-400" />
+          <span>Why True Billable Minutes Matter</span>
         </h4>
         <p className="leading-relaxed">
-          Stylists spend time waiting between clients or cleaning chairs. If a senior stylist is paid ₹35,000/month for 260 total salon hours, but only works 65% of that time hands-on with clients (~169 hours), their <em>true effective labor cost</em> is <strong>{curr}207/hour (or {curr}3.45/minute)</strong>. Calculating costs with gross hours underestimates labor cost by over 35%!
+          Stylists naturally spend time on consultations, prep, and turnover. If a stylist earns {curr}35,000/month for 260 shift hours but spends 65% of that time hands-on with clients (~169 active hours), their true labor cost is <strong>{curr}207/hour ({curr}3.45/minute)</strong>. Pricing based on unadjusted shift hours undercounts labor expense by over 35%.
         </p>
       </div>
     </div>

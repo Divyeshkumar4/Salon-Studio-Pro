@@ -1215,7 +1215,7 @@ export default function FormulasTab({ salonData }) {
             <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
               <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-sky-500/20 flex items-center justify-center text-xs">1</span>
-                <span>Facility Overhead Amortization Formula (TDABC)</span>
+                <span>Facility Overhead Allocation Formula (TDABC)</span>
               </div>
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs space-y-2 text-slate-300">
                 <div className="text-slate-400"># Formula:</div>

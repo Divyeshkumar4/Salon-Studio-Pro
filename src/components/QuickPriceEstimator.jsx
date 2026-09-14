@@ -89,7 +89,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
   };
 
   return (
-    <div className="no-print bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
+    <div className="no-print modal-pop bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
 
       {/* Header — quote only, never adds to menu */}
       <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800 relative z-10">
@@ -99,7 +99,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm sm:text-base font-semibold text-white">
+              <h3 className="font-display text-base sm:text-lg font-semibold text-white">
                 Quick Price Quote
               </h3>
               <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 font-semibold border border-indigo-500/25 uppercase tracking-wider">
@@ -110,7 +110,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              3 steps, 10 seconds: chair time → creams cost → profit you want. Nothing is added to your menu.
+              Instant chair-side quote. Never modifies your saved menu.
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
 
       {/* 4 Interactive Controls */}
       <div className="relative z-10">
-        <p className="text-[11px] text-slate-400 font-semibold mb-2">Popular starting points — one tap fills time + creams:</p>
+        <p className="text-[11px] text-slate-400 font-semibold mb-2">Quick presets:</p>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-2 touch-scroll scrollbar-none -mx-1 px-1">
           {[
             { label: 'Haircut', mins: 35, prod: 30 },
@@ -316,9 +316,9 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       {/* Visual Cost Breakdown Segmented Bar */}
       <div className="bg-slate-950/80 p-4 rounded-xl sm:rounded-2xl border border-slate-800/80 space-y-2.5 relative z-10">
         <div className="flex justify-between items-center text-xs flex-wrap gap-1">
-          <span className="text-slate-400 font-semibold">Where every rupee goes:</span>
+          <span className="text-slate-400 font-semibold">Cost Breakdown:</span>
           <span className="text-slate-300 font-mono font-bold">
-            Total Base Cost: <span className="text-amber-400">{curr}{baseCost.toFixed(0)}</span>
+            Total Cost Floor: <span className="text-amber-400">{curr}{baseCost.toFixed(0)}</span>
           </span>
         </div>
 
@@ -349,7 +349,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           <div
             style={{ width: `${profitPct}%` }}
             className="bg-emerald-500 h-full transition-all duration-300"
-            title={`Your Pure Profit: ${curr}${netProfit.toFixed(0)}`}
+            title={`Your Profit: ${curr}${netProfit.toFixed(0)}`}
           />
         </div>
 
@@ -357,7 +357,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         <div className="flex flex-wrap items-center justify-start sm:justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-1 font-medium">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
-            <span>Creams ({curr}{estProductCost})</span>
+            <span>Products ({curr}{estProductCost})</span>
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
@@ -375,7 +375,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           )}
           <span className="flex items-center gap-1 text-emerald-400 font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span>Your Profit ({curr}{netProfit.toFixed(0)})</span>
+            <span>Profit ({curr}{netProfit.toFixed(0)})</span>
           </span>
         </div>
       </div>
@@ -384,13 +384,13 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       <div className="bg-[#080d1a] p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
         <div className="space-y-1 text-center sm:text-left">
           <div className="text-sm sm:text-base font-semibold text-white flex items-center gap-2 justify-center sm:justify-start">
-            <span>Fair Client Quote:</span>
+            <span>Recommended Quote:</span>
             <span className="text-2xl sm:text-3xl font-bold text-white font-mono tabular-nums tracking-tight">{curr}{recommendedPrice}/-</span>
           </div>
           <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
             <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              You pocket <strong>{curr}{netProfit.toFixed(0)}</strong> pure profit ({netRevenue > 0 ? ((netProfit / netRevenue) * 100).toFixed(0) : estProfitLevel}% margin) after all costs
+              You keep <strong>{curr}{netProfit.toFixed(0)}</strong> profit ({netRevenue > 0 ? ((netProfit / netRevenue) * 100).toFixed(0) : estProfitLevel}% margin) after all costs
               {taxRate > 0 && isTaxInclusive ? ` (includes ${curr}${Math.round(taxAmount)} GST)` : ''}.
             </span>
           </div>
@@ -404,10 +404,10 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               ? 'bg-emerald-500 text-white'
               : 'bg-indigo-600 hover:bg-indigo-500 text-white'
           }`}
-          title="Copy this quote to share with the client"
+          title="Copy quote"
         >
           {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          <span>{isCopied ? 'Quote Copied' : 'Copy Quote'}</span>
+          <span>{isCopied ? 'Copied' : 'Copy Quote'}</span>
         </button>
       </div>
     </div>

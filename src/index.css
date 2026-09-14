@@ -2,6 +2,16 @@
 
 @theme {
   --breakpoint-xs: 24rem;
+
+  /* Premium type system — Salon Studio Pro
+     Body/UI: Plus Jakarta Sans (warm, high x-height, phone-legible, crisp ₹)
+     + Inter Tight ( #1 modern UI face, tight tabular numbers for prices).
+     Display: Fraunces variable serif (luxury editorial, optical sizing).
+     Brand/eyebrow: Marcellus (Roman luxury like Cinzel but wider + readable). */
+  --font-sans: "Plus Jakarta Sans", "Inter Tight", "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-brand: "Marcellus", "Cinzel", "Fraunces", Georgia, serif;
+  --font-mono: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 @layer base {
@@ -16,9 +26,14 @@
   body {
     background-color: #060b16;
     color: #eef2f9;
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    font-feature-settings: 'cv11', 'ss01', 'tnum';
+    font-family: 'Plus Jakarta Sans', 'Inter Tight', 'Manrope', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-feature-settings: 'cv11', 'ss01', 'tnum', 'lnum', 'kern';
+    font-optical-sizing: auto;
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     background-image:
       radial-gradient(ellipse 80% 40% at 50% -5%, rgba(99, 102, 241, 0.09), transparent 70%),
@@ -59,9 +74,14 @@
     outline-offset: 1px;
   }
 
-  /* Tabular numbers for all prices so columns don't jitter */
+  /* Tabular numbers for all prices so columns don't jitter.
+     Premium numeric face: Inter Tight (not harsh ui-monospace) — every
+     `font-mono` usage across the app upgrades automatically. */
   .font-mono, [data-money] {
-    font-variant-numeric: tabular-nums;
+    font-family: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif !important;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+    font-feature-settings: 'tnum', 'lnum', 'kern';
   }
 }
 
@@ -203,11 +223,29 @@ input[inputmode="numeric"] {
   display: none;
 }
 
-/* Smooth fade-in transition for tab workspaces */
+/* Premium workspace entrance — soft rise + settle (replaces flat fade) */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(8px) scale(0.999);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -215,9 +253,158 @@ input[inputmode="numeric"] {
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-fade-up {
+  animation: fadeUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
 }
+
+/* Desktop modal pop — gentle spring, no bounce */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-pop {
+  animation: modalPop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Calm float for hero emblems / live dots */
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-float-soft {
+  animation: floatSoft 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Slow gradient pan for premium gold / indigo headings */
+@keyframes gradientPan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient-text {
+  background-size: 200% auto;
+  animation: gradientPan 7s ease-in-out infinite;
+}
+
+/* Sheen sweep for logo tiles & primary CTAs */
+@keyframes sheenSweep {
+  0% { transform: translateX(-120%) skewX(-12deg); }
+  60%, 100% { transform: translateX(240%) skewX(-12deg); }
+}
+
+.sheen-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(-120%) skewX(-12deg);
+  animation: sheenSweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Staggered card entrance — apply .stagger-enter to grids */
+.stagger-enter > * {
+  animation: fadeUp 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stagger-enter > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-enter > *:nth-child(2) { animation-delay: 45ms; }
+.stagger-enter > *:nth-child(3) { animation-delay: 90ms; }
+.stagger-enter > *:nth-child(4) { animation-delay: 135ms; }
+.stagger-enter > *:nth-child(5) { animation-delay: 180ms; }
+.stagger-enter > *:nth-child(6) { animation-delay: 225ms; }
+.stagger-enter > *:nth-child(7) { animation-delay: 270ms; }
+.stagger-enter > *:nth-child(8) { animation-delay: 315ms; }
+.stagger-enter > *:nth-child(n+9) { animation-delay: 340ms; }
+
+/* Tactile hover lift for cards & thumb-friendly press for buttons */
+.hover-lift {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+.hover-lift:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.btn-press {
+  transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Animated health / progress bars grow in instead of snapping */
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.progress-animated {
+  transform-origin: left center;
+  animation: barGrow 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Soft attention pulse for live status dots (calmer than animate-pulse) */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.86); }
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+/* ── Entrance primitives (tailwindcss-animate API, zero-dependency) ──
+   The codebase uses `animate-in` + `fade-in` / `zoom-in-95` /
+   `slide-in-from-top-2` across all modals, dropdowns and inline reveals.
+   No animation plugin is installed, so these tokens are defined here to
+   keep every existing entrance alive. Duration still comes from Tailwind's
+   `duration-*` classes via the bridge below. */
+@keyframes enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0) scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), 1);
+  }
+}
+
+.animate-in {
+  animation-name: enter;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-duration: 200ms;
+  will-change: opacity, transform;
+}
+
+.fade-in {
+  --tw-enter-opacity: 0;
+}
+
+.zoom-in-95 {
+  --tw-enter-scale: 0.95;
+}
+
+.slide-in-from-top-2 {
+  --tw-enter-translate-y: -0.5rem;
+}
+
+/* Bridge: let Tailwind duration-* classes also drive entrance speed */
+.duration-150.animate-in, .animate-in.duration-150 { animation-duration: 150ms; }
+.duration-200.animate-in, .animate-in.duration-200 { animation-duration: 200ms; }
+.duration-300.animate-in, .animate-in.duration-300 { animation-duration: 300ms; }
 
 /* Custom Professional Range Sliders with touch-friendly thumb */
 input[type="range"] {
@@ -266,6 +453,74 @@ input[type="range"]::-webkit-slider-thumb:active {
   animation: shimmer 2.5s infinite;
 }
 
+/* ── Premium type utilities — luxury serif display + geometric sans ── */
+.font-display {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.font-brand {
+  font-family: "Marcellus", "Cinzel", "Fraunces", Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+/* Major headings default to premium editorial serif */
+h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h2.premium-serif,
+.premium-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Gold + indigo gradient headings for hero moments */
+.text-gradient-gold {
+  background: linear-gradient(100deg, #fde68a 0%, #f9a8d4 38%, #fde68a 62%, #fbbf24 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientPan 7s ease-in-out infinite;
+}
+
+.text-gradient-indigo {
+  background: linear-gradient(100deg, #c7d2fe 0%, #a5b4fc 35%, #67e8f9 60%, #c7d2fe 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientPan 8s ease-in-out infinite;
+}
+
+/* Eyebrow labels — wide-tracked luxury caps (Marcellus stays legible where Cinzel cramped) */
+.eyebrow-lux {
+  font-family: "Marcellus", "Cinzel", Georgia, serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Big money numbers stay tabular so columns never jitter */
+.pro-money,
+.font-mono,
+[data-money] {
+  font-family: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+  font-feature-settings: 'tnum', 'lnum', 'kern';
+}
+
 /* Low-spec PC & laptop rendering optimization: skip off-screen layout & paint */
 .optimize-card-render {
   content-visibility: auto;
@@ -288,6 +543,11 @@ input[type="range"]::-webkit-slider-thumb:active {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.pro-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(99, 102, 241, 0.08);
 }
 .pro-panel {
   background: var(--surface-2);
@@ -312,14 +572,21 @@ input[type="range"]::-webkit-slider-thumb:active {
 
 /* Unified buttons — primary action is always indigo */
 .pro-btn-primary {
-  background: var(--brand);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #818cf8 0%, var(--brand) 55%, var(--brand-deep) 100%);
   color: #fff;
-  border: 1px solid var(--brand);
+  border: 1px solid rgba(129, 140, 248, 0.55);
   border-radius: 10px;
   font-weight: 700;
-  transition: background 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
-.pro-btn-primary:hover { background: var(--brand-hover); }
+.pro-btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
 .pro-btn-primary:active { transform: scale(0.97); }
 .pro-btn-secondary {
   background: rgba(148, 163, 184, 0.08);
@@ -327,12 +594,15 @@ input[type="range"]::-webkit-slider-thumb:active {
   border: 1px solid var(--line);
   border-radius: 10px;
   font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .pro-btn-secondary:hover {
   background: rgba(148, 163, 184, 0.14);
   border-color: var(--line-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2, 6, 18, 0.5);
 }
+.pro-btn-secondary:active { transform: scale(0.98); }
 
 /* Unified inputs */
 .pro-input {
@@ -386,12 +656,28 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
 
 /* Respect reduced motion for vestibular-sensitive users */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in, .animate-shimmer {
+  .animate-fade-in, .animate-fade-up, .animate-shimmer,
+  .animate-float-soft, .animate-gradient-text,
+  .text-gradient-gold, .text-gradient-indigo,
+  .modal-pop, .stagger-enter > *, .progress-animated,
+  .animate-pulse-dot, .sheen-sweep::after,
+  .animate-in {
     animation: none !important;
+  }
+  .pro-card:hover, .hover-lift:hover, .pro-btn-primary:hover, .pro-btn-secondary:hover {
+    transform: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
   }
   * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Calm smooth scrolling (disabled above for reduced-motion users) */
+html {
+  scroll-behavior: smooth;
 }
 
 /* Print styles for customer menu card & internal cost audit */
@@ -531,6 +817,16 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Desktop modal entrance — spring pop for all bottom-sheet modals (phones keep sheet-up) */
+@media (min-width: 768px) {
+  div.fixed.inset-0.z-50 > div:not(.h-\[100dvh\]) {
+    animation: modalPop 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  div.fixed.inset-0.z-50 {
+    animation: fadeIn 220ms ease both;
   }
 }
 

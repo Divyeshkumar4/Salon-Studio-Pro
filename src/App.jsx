@@ -683,7 +683,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col font-['Inter','Plus_Jakarta_Sans',sans-serif] w-full overflow-x-clip">
+    <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif] w-full overflow-x-clip">
       {/* Top Sticky Header */}
       <Navbar
         salonData={salonData}
@@ -742,7 +742,7 @@ export default function App() {
           </div>
         )}
 
-        <div key={`${activeTab}_${userMode}`} className="animate-fade-in">
+        <div key={`${activeTab}_${userMode}`} className="animate-fade-up">
           {activeTab === 'overview' && (
             userMode === 'simple' ? (
               <SimpleModeView
@@ -874,7 +874,7 @@ export default function App() {
             Salon Studio Pro • {salonData.salonInfo.name} Edition
           </span>
           <span className="text-[11px] text-slate-400">
-            Pricing &amp; Profitability Workspace • TDABC Model
+            Pricing &amp; Profitability Workspace • Precision Unit Economics
           </span>
         </div>
       </footer>

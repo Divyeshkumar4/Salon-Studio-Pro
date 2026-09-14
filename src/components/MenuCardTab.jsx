@@ -218,7 +218,7 @@ export default function MenuCardTab({
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Salon Studio Pro • Clean client rate card plus private owner cost audit. Print or save as PDF.
+            Client rate cards and private owner cost audits. Print or export to PDF.
           </p>
         </div>
 
@@ -334,7 +334,7 @@ export default function MenuCardTab({
             </div>
 
             <div className="space-y-1">
-              <h1 className={`text-2xl sm:text-4xl font-bold uppercase print-text-dark ${
+              <h1 className={`font-brand text-2xl sm:text-4xl font-bold uppercase print-text-dark ${
                 printTheme === 'light' ? 'text-stone-900' : 'text-white'
               }`} style={{ letterSpacing: '0.22em' }}>
                 {salonInfo.name || 'SHIV UNISEX SALON'}
@@ -605,13 +605,13 @@ export default function MenuCardTab({
               <div className="min-w-0">
                 <div className="font-bold text-white tracking-tight flex items-center gap-1.5 flex-wrap">
                   <Award className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Owner Cost Audit — where your money goes</span>
+                  <span>Owner Cost & Margin Audit</span>
                   <span className="text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-widest bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">
-                    Salon Studio Pro • Private
+                    Confidential
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                  Private owner view — never show clients. {evaluatedServices.length} services checked with the same costing engine.
+                  Internal management view. Cost and margin breakdown for {evaluatedServices.length} menu services.
                 </p>
                 <button
                   type="button"

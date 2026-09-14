@@ -202,7 +202,7 @@ export default function Navbar({
                     ? 'text-slate-950 font-black'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
-                title="Everyday Simple Mode: Plain English, zero accounting jargon"
+                title="Simple Mode: Clean numbers, zero accounting jargon"
                 aria-label="Switch to Simple Everyday Mode"
               >
                 <span className="text-xs leading-none">🌿</span>
@@ -220,7 +220,7 @@ export default function Navbar({
                     ? 'text-white font-black'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
-                title="Advanced Business Mode: Detailed analytics, TDABC capacity modeling, margin sliders"
+                title="Pro Mode: Capacity modeling, break-even curves, and full margin matrix"
                 aria-label="Switch to Advanced Pro Mode"
               >
                 <span className="text-xs leading-none">📊</span>
@@ -279,23 +279,23 @@ export default function Navbar({
                 <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1rem)] p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] pointer-events-none text-left">
                   <div className="font-bold text-white mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>System Status: Cloud Active</span>
+                    <span>Cloud Sync Active</span>
                   </div>
                   <div className="space-y-1.5 text-[11px] text-slate-400">
                     <div className="flex items-center justify-between">
-                      <span>Cloud Account:</span>
+                      <span>Account:</span>
                       <span className="text-emerald-400 font-medium truncate max-w-[130px]">
                         {currentUser.email}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>Sync Status:</span>
+                      <span>Status:</span>
                       <span className="text-emerald-400 font-medium">
                         {syncStatus === 'syncing' ? 'Syncing...' : 'Connected'}
                       </span>
                     </div>
                     <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
-                      Click to manage account or sign out.
+                      Manage account or sign out.
                     </div>
                   </div>
                 </div>
@@ -306,7 +306,7 @@ export default function Navbar({
                 type="button"
                 onClick={onOpenAuth}
                 className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-200 text-xs font-bold transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
-                title="Salon data is saved locally on this browser. Click to connect cloud sync."
+                title="Salon data is saved locally on this device. Click to connect cloud sync."
                 aria-label="Cloud sync not connected. Click to sign in."
               >
                 <span className="relative shrink-0">
@@ -319,13 +319,13 @@ export default function Navbar({
                 <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] p-3.5 bg-slate-900/98 backdrop-blur-xl border border-amber-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] text-left pointer-events-none">
                   <div className="font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
                     <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Cloud Backup Available</span>
+                    <span>Cloud Backup</span>
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
-                    Your salon prices are currently saved <strong>locally in this browser</strong>. Sign in free to sync across all your phones & laptops.
+                    Your salon prices are saved <strong>locally in this browser</strong>. Sign in free to sync across your phones and laptops.
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-amber-300 font-bold flex items-center justify-between">
-                    <span>👉 Click to Sign In & Sync</span>
+                    <span>Sign In & Sync</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">
                       Free
                     </span>
@@ -351,7 +351,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => setActiveTab('formulas')}
                 className="group relative flex items-center gap-1 px-2 py-1.5 rounded-xl bg-transparent hover:bg-slate-900 border border-transparent hover:border-slate-800 text-slate-400 hover:text-slate-200 text-xs cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 shadow-none whitespace-nowrap"
-                title={`Costing math is 100% verified (${verifiedServicesCount} Services Verified). Click to view TDABC formulas.`}
+                title={`Costing formulas verified for all ${verifiedServicesCount} services. Click to view.`}
                 aria-label="Math Safe - 100% Verified"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
@@ -373,11 +373,11 @@ export default function Navbar({
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>Zero-Loss Guard:</span>
-                      <span className="text-emerald-400 font-medium">100% Active</span>
+                      <span>Loss Guard:</span>
+                      <span className="text-emerald-400 font-medium">Active</span>
                     </div>
                     <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
-                      All TDABC pricing formulas verified. Click to view formulas proof.
+                      All margins verified against salon costs. Click to view formulas.
                     </div>
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export default function Navbar({
                   ? 'bg-indigo-600 text-white border-indigo-500'
                   : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-indigo-500/40'
               }`}
-              title="Quickly quote any custom service in 10 seconds"
+              title="Quick price quote"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Quick Quote</span>
@@ -412,7 +412,7 @@ export default function Navbar({
                   ? 'bg-white text-slate-950 font-bold'
                   : 'bg-indigo-600 hover:bg-indigo-500 text-white'
               }`}
-              title="View & print official customer rate card"
+              title="Client rate card"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Rate Card</span>
@@ -432,7 +432,7 @@ export default function Navbar({
                     ? 'bg-slate-800 text-white border-indigo-500/50'
                     : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
                 }`}
-                title="Salon Settings, Backup, Cloud Account & Help"
+                title="Salon settings & data"
                 aria-label="Open salon settings and tools"
                 aria-expanded={settingsMenuOpen}
                 aria-haspopup="true"
@@ -447,7 +447,7 @@ export default function Navbar({
                 <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] bg-[#0d1528]/98 backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-2xl shadow-black/80 py-2 z-[60] animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3.5 py-2 border-b border-slate-800/80">
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                      Salon Controls & Data
+                      Salon Controls &amp; Data
                     </p>
                     <p className="text-[11px] text-slate-400 truncate">
                       {salonInfo.name || 'Shiv Unisex Salon'} • Admin
@@ -472,7 +472,7 @@ export default function Navbar({
                           Salon Settings
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
-                          Rent, power bills, capacity & taxes
+                          Rent, power bills, stations &amp; tax mode
                         </div>
                       </div>
                     </button>
@@ -491,10 +491,10 @@ export default function Navbar({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-slate-100 group-hover:text-sky-300 transition">
-                          Backup & Restore
+                          Backup &amp; Restore
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
-                          Export JSON file or restore previous data
+                          Export JSON file or restore past data
                         </div>
                       </div>
                     </button>
@@ -547,7 +547,7 @@ export default function Navbar({
                           How Pricing Works
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
-                          60-second plain English guide
+                          60-second salon pricing guide
                         </div>
                       </div>
                     </button>

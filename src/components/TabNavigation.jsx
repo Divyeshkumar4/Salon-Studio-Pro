@@ -395,8 +395,9 @@ export default function TabNavigation({
                   transform: `translateX(${indicator.left}px)`,
                   width: `${indicator.width}px`,
                   opacity: indicator.opacity,
+                  transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), width 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
                 }}
-                className="absolute top-1.5 bottom-1.5 rounded-lg pointer-events-none transition-all duration-200 ease-out z-0 bg-indigo-500/25 border border-indigo-400/50 shadow-sm shadow-indigo-950/50"
+                className="absolute top-1.5 bottom-1.5 rounded-lg pointer-events-none z-0 bg-indigo-500/25 border border-indigo-400/50 shadow-sm shadow-indigo-950/50"
               />
 
               {/* Tab Buttons */}
@@ -418,17 +419,17 @@ export default function TabNavigation({
                     onFocus={() => scrollTabIntoView(tab.id, instantScrollPreferred() ? 'auto' : 'smooth')}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     title={tab.label}
-                    className={`relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer active:scale-95 min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
+                    className={`btn-press relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
                       isActive
                         ? 'text-white font-bold'
                         : 'text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium'
                     }`}
                   >
                     <Icon
-                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
+                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-all duration-200 ${
                         isActive
-                          ? 'text-indigo-200'
-                          : 'text-slate-500'
+                          ? 'text-indigo-200 scale-110'
+                          : 'text-slate-500 group-hover:text-slate-300'
                       }`}
                     />
                     <span className="sm:hidden">{tab.shortLabel}</span>

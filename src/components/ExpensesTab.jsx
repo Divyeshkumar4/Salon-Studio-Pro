@@ -146,11 +146,11 @@ export default function ExpensesTab({
                 <Building2 className="w-5 h-5" />
               </div>
               <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                Salon Overheads & Operating Expenses
+                Operating Overheads & Expenses
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-              Fixed & operational costs required to keep the salon running. These determine your station overhead rate per client-minute.
+              Fixed facility costs required to operate the salon. These establish your baseline overhead rate per client chair-minute.
             </p>
           </div>
           <button
@@ -173,7 +173,7 @@ export default function ExpensesTab({
           </div>
 
           <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 sm:p-4 shadow-inner">
-            <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">Daily Overhead Burn</span>
+            <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">Daily Operating Overhead</span>
             <div className="text-xl sm:text-2xl font-black text-white font-mono tabular-nums mt-1">
               {curr}{Math.round(dailyCost).toLocaleString('en-IN')}
               <span className="text-xs font-medium text-slate-400 ml-1">/ day</span>
@@ -187,7 +187,7 @@ export default function ExpensesTab({
               {curr}{minuteCost.toFixed(2)}
               <span className="text-xs font-medium text-slate-400 ml-1">/ min</span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5">Amortized into every service duration</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5">Factored into every client chair-minute</span>
           </div>
         </div>
 
@@ -362,8 +362,8 @@ export default function ExpensesTab({
             <div className={`bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20 ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
               {/* Horizontal Scroll Hint Banner for Mobile if in explicit table view */}
               <div className="sm:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
-                <span>👉 Swipe table to view all costs & frequencies</span>
-                <span className="text-indigo-300 font-bold font-mono">6 Cols ↔</span>
+                <span>Scroll horizontally to view all costs and billing cycles</span>
+                <span className="text-indigo-300 font-bold font-mono">6 Columns</span>
               </div>
 
               <div className="overflow-x-auto touch-scroll">

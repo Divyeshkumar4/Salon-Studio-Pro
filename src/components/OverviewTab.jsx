@@ -214,7 +214,7 @@ export default function OverviewTab({
         key: 'creams',
         icon: <FlaskConical className="w-4 h-4" />,
         label: 'Creams & products',
-        proLabel: 'COGS',
+        proLabel: 'Product Costs',
         value: Number(analytics.cogsRatio) || 0,
         rupees: moneyTotals.creams,
         target: 'Healthy 8–15%',
@@ -318,10 +318,10 @@ export default function OverviewTab({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-            Business dashboard
+            Executive Dashboard
           </h1>
           <p className="text-xs sm:text-sm pro-text-2 mt-0.5">
-            Health · hard numbers · money flow · what-if playground · actions. Any card stands alone.
+            Salon capacity, unit economics, and break-even targets.
           </p>
         </div>
         <button
@@ -329,7 +329,7 @@ export default function OverviewTab({
           onClick={onOpenSettings}
           className="pro-btn-secondary px-4 py-2.5 text-xs shrink-0 no-print min-h-[44px] w-fit"
         >
-          Edit chairs & hours
+          Salon Settings
         </button>
       </div>
 
@@ -339,10 +339,10 @@ export default function OverviewTab({
           <div className="flex-1 min-w-0">
             <p className="pro-section-label">Menu health</p>
             <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1">
-              Is my menu healthy today? <span className="text-emerald-300">{healthyPct}%</span>
+              Menu Health &amp; Margin Stability: <span className="text-emerald-300">{healthyPct}%</span>
             </h2>
             <p className="text-xs sm:text-sm pro-text-2 mt-1 leading-relaxed">
-              {analytics.healthyCount}/{analytics.totalServices} healthy · {healthTone}
+              {analytics.healthyCount} of {analytics.totalServices} services profitable · {healthTone}
             </p>
 
             <div
@@ -351,16 +351,16 @@ export default function OverviewTab({
               aria-label={`${analytics.healthyCount} healthy, ${analytics.lowMarginCount} thin, ${analytics.lossCount} loss`}
             >
               <div
-                className="bg-emerald-500 h-full transition-all"
+                className="bg-emerald-500 h-full transition-all progress-animated"
                 style={{ width: `${((analytics.healthyCount || 0) / total) * 100}%` }}
               />
               <div
-                className="bg-amber-500 h-full transition-all"
-                style={{ width: `${((analytics.lowMarginCount || 0) / total) * 100}%` }}
+                className="bg-amber-500 h-full transition-all progress-animated"
+                style={{ width: `${((analytics.lowMarginCount || 0) / total) * 100}%`, animationDelay: '120ms' }}
               />
               <div
-                className="bg-rose-500 h-full transition-all"
-                style={{ width: `${((analytics.lossCount || 0) / total) * 100}%` }}
+                className="bg-rose-500 h-full transition-all progress-animated"
+                style={{ width: `${((analytics.lossCount || 0) / total) * 100}%`, animationDelay: '220ms' }}
               />
             </div>
             <div className="flex items-center gap-4 mt-2 text-[11px] sm:text-xs pro-text-3 flex-wrap">
@@ -667,19 +667,19 @@ export default function OverviewTab({
         )}
       </section>
 
-      {/* ── PRO NUMBERS — always visible in Pro mode (was hidden in collapsed details) ── */}
+      {/* ── PRO NUMBERS — always visible in Pro mode ── */}
       <section aria-label="Pro audit numbers" className="pro-card rounded-2xl p-5 sm:p-6 pro-accent-brand">
         <div className="flex items-center gap-2">
           <AlertOctagon className="w-4 h-4 text-indigo-300" />
-          <h2 className="text-sm sm:text-base font-extrabold text-white">Pro numbers — the hard maths</h2>
-          <span className="text-[10px] font-bold pro-text-3 uppercase tracking-wider ml-1">Consultant view</span>
+          <h2 className="text-sm sm:text-base font-extrabold text-white">Pro Audit &amp; Core Metrics</h2>
+          <span className="text-[10px] font-bold pro-text-3 uppercase tracking-wider ml-1">Management summary</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
           <div
             className="pro-panel p-3.5"
             title={`Total normalized monthly salon overhead expenses across premises, utilities, hygiene, software and administrative lines (${curr}${dailyBills.toLocaleString('en-IN')}/day).`}
           >
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Shop bills (Overheads)</p>
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Shop Overheads</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{(analytics.monthlyOverheads || 0).toLocaleString('en-IN')}</p>
             <p className="pro-text-3 text-[11px] mt-0.5">{salonData.expenses?.length || 0} expense lines · {curr}{dailyBills.toLocaleString('en-IN')}/day</p>
           </div>
@@ -687,7 +687,7 @@ export default function OverviewTab({
             className="pro-panel p-3.5"
             title={`Total billable chair capacity: ${totalStations} physical stations × ${workingDays} days × ${hoursPerDay} hours/day × ${actualBusy}% utilization = ${Math.round(analytics.billableChairHours || 0)} billable chair-hours/month.`}
           >
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Billable hours</p>
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Billable Chair Hours</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{Math.round(analytics.billableChairHours || 0)}h/mo</p>
             <p className="pro-text-3 text-[11px] mt-0.5">
               {curr}{(analytics.hourlyOverheadRate || 0).toFixed(1)}/station-hr · {totalStations} stn × {workingDays}d × {hoursPerDay}h × {actualBusy}%
@@ -697,7 +697,7 @@ export default function OverviewTab({
             className="pro-panel p-3.5"
             title={`Total fixed contractual obligations combining facility overheads (${curr}${analytics.monthlyOverheads.toLocaleString('en-IN')}) and stylist base salaries (${curr}${(analytics.totalStaffSalaries || (analytics.totalFixedMonthlyCommitment - analytics.monthlyOverheads)).toLocaleString('en-IN')}).`}
           >
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Total fixed burn</p>
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Total Fixed Commitments</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo</p>
             <p className="pro-text-3 text-[11px] mt-0.5">{curr}{dailyTotalFixed.toLocaleString('en-IN')}/day · bills {curr}{Math.round(analytics.monthlyOverheads / 1000)}k + payroll {curr}{Math.round(dailyPayroll * workingDays / 1000)}k</p>
           </div>
@@ -705,23 +705,23 @@ export default function OverviewTab({
             className="pro-panel p-3.5"
             title={`The unweighted arithmetic average of net margins across all ${analytics.totalServices} menu catalog services. Dragged lower by micro services (threading, waxing). Turnover-weighted portfolio margin is ${(analytics.profitRatio || 0).toFixed(1)}%.`}
           >
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Catalog avg. margin</p>
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Catalog Avg. Margin</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{(analytics.avgCurrentMargin || 0).toFixed(1)}%</p>
             <p className="pro-text-3 text-[11px] mt-0.5">Unweighted mean of {analytics.totalServices} items · Target ~{(analytics.avgTargetMargin || 0).toFixed(0)}%</p>
           </div>
         </div>
       </section>
 
-      {/* ── MONEY FLOW + SIMULATOR — side by side, simulator is one merged card ── */}
+      {/* ── MONEY FLOW + SIMULATOR — side by side ── */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        {/* ── WHERE MONEY GOES — donut + bar + ₹ ─────────────────── */}
+        {/* ── WHERE MONEY GOES ── */}
         <section aria-label="Where your money goes" className="pro-card rounded-2xl p-5 sm:p-6">
           <p className="pro-section-label">Money flow</p>
           <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1">
-            Where does each {curr}100 go?
+            Revenue Allocation (Per {curr}100 Billed)
           </h2>
           <p className="text-xs sm:text-sm pro-text-2 mt-1">
-            From your real rent, wages & menu. Green is take-home per {curr}100 billed.
+            Breakdown across products, wages, bills share, and retained profit.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-5 mt-5">
@@ -801,14 +801,13 @@ export default function OverviewTab({
 
         {/* ── WHAT-IF PLAYGROUND — busy% + profit% TOGETHER ───────── */}
         <section aria-label="What-if playground" className="pro-card rounded-2xl p-5 sm:p-6 no-print flex flex-col">
-          <p className="pro-section-label">What-if playground · preview only</p>
+          <p className="pro-section-label">Sensitivity simulator · preview only</p>
           <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1 flex items-center gap-2">
             <Sliders className="w-5 h-5 text-indigo-300" />
-            What if chairs get fuller or I keep more?
+            Capacity &amp; Margin Simulator
           </h2>
           <p className="text-xs sm:text-sm pro-text-2 mt-1">
-            Both sliders work together — fuller chairs lower your per-minute cost, which lowers the safe price.
-            Nothing on your menu changes until you press “Review & fix”.
+            Test how changes in station occupancy and profit targets impact overhead allocation and safe pricing.
           </p>
 
           {/* Chairs visual reacts to the SAME busy slider */}
@@ -816,7 +815,7 @@ export default function OverviewTab({
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-xs font-bold text-white flex items-center gap-2">
                 <Armchair className="w-4 h-4 text-indigo-300" />
-                Your chairs · {totalStations} ({hairStations} hair · {treatmentRooms} room)
+                Physical Stations · {totalStations} ({hairStations} hair · {treatmentRooms} treatment)
               </p>
               <span className="text-xs font-black text-white pro-money bg-indigo-500/15 border border-indigo-500/30 rounded-lg px-2.5 py-1">
                 {simBusy}% · {busyLabel}
@@ -962,7 +961,7 @@ export default function OverviewTab({
               {isAllHealthy
                 ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 : <AlertTriangle className="w-4 h-4 text-rose-400" />}
-              {isAllHealthy ? 'Everything healthy — keep it up' : `Needs your attention (${needsFix})`}
+              {isAllHealthy ? 'All Services Profitable' : `Services Needing Review (${needsFix})`}
             </h3>
             {!isAllHealthy && (
               <button
@@ -976,7 +975,7 @@ export default function OverviewTab({
           </div>
           {attentionList.length === 0 ? (
             <p className="py-8 text-center text-xs pro-text-2">
-              🎉 Zero loss or thin items. Your menu fully protects profit.
+              All menu services meet or exceed target margins.
             </p>
           ) : (
             <ul className="divide-y divide-white/[0.06]">
@@ -985,7 +984,7 @@ export default function OverviewTab({
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-white truncate">{s.serviceName}</p>
                     <p className="text-[11px] pro-text-3 mt-0.5">
-                      You charge {curr}{s.currentMenuPrice} · costs {curr}{Math.round(s.totalCurrentCost)} · safe is {curr}{s.recommendedPrice}
+                      Menu {curr}{s.currentMenuPrice} · Cost {curr}{Math.round(s.totalCurrentCost)} · Safe {curr}{s.recommendedPrice}
                     </p>
                   </div>
                   <span className={`shrink-0 text-[10px] font-black px-2 py-1 rounded-full border ${
@@ -1005,7 +1004,7 @@ export default function OverviewTab({
               onClick={() => onNavigateToServices('loss')}
               className="mt-3 w-full py-2.5 rounded-[10px] bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition min-h-[44px] no-print"
             >
-              Review & fix these prices
+              Review Below-Cost Services
             </button>
           )}
         </div>
@@ -1014,7 +1013,7 @@ export default function OverviewTab({
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
             <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Your winners ({analytics.healthyCount})
+              Top Margin Services ({analytics.healthyCount})
             </h3>
             <button
               type="button"

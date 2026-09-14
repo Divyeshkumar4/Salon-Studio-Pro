@@ -496,7 +496,7 @@ export default function AddEditServiceModal({
                 )}
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5 truncate hidden sm:block">
-                Time-Driven Activity-Based Costing (TDABC) & Precision Profit Engine
+                Precision Salon Unit Economics &amp; Profit Safeguard
               </p>
             </div>
           </div>

@@ -5,7 +5,7 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
         style={{ width: size, height: size }}
-        className="relative shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-slate-900 p-2 border border-indigo-400/30 shadow-lg shadow-indigo-950/50 flex items-center justify-center group overflow-hidden"
+        className="relative shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-slate-900 p-2 border border-indigo-400/30 shadow-lg shadow-indigo-950/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
       >
         {/* Subtle professional sheen */}
         <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -62,7 +62,7 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
       {showText && (
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-extrabold text-lg sm:text-xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-100 to-amber-300 font-['Playfair_Display',serif]">
+            <span className="font-brand font-bold text-lg sm:text-xl tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-100 to-amber-300 animate-gradient-text">
               SHIV UNISEX SALON
             </span>
           </div>

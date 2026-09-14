@@ -127,24 +127,24 @@ export default function HairLengthMatrixModal({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 flex items-center gap-1.5 max-w-full">
                 <Scissors className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Hair Length & Thickness Pricing</span>
+                <span className="truncate">Hair Length & Density Pricing</span>
               </span>
               <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">
-                4 Lengths × 2 Thickness Tiers
+                4 Lengths × 2 Density Tiers
               </span>
             </div>
             <h3 className="text-base min-[380px]:text-lg sm:text-xl font-black text-white mt-1.5 leading-tight">
-              Exact Price for Every Hair Length
+              Hair Length & Density Pricing Matrix
             </h3>
             <p className="text-[11px] sm:text-sm text-slate-400 mt-1 leading-relaxed">
-              3 quick steps — pick service, length, thickness — and quote a rate that covers extra bowls + stylist time.
+              Calculate quotes for chemical services based on measured length and density to cover additional product and chair time.
             </p>
             <div className="flex items-center gap-1 sm:gap-1.5 mt-2 text-[10px] min-[380px]:text-[11px] font-bold overflow-x-auto touch-scroll scrollbar-none -mx-0.5 px-0.5 pb-0.5">
               <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">1 Service</span>
               <ArrowRight className="w-3 h-3 text-slate-600 shrink-0" />
               <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">2 Length</span>
               <ArrowRight className="w-3 h-3 text-slate-600 shrink-0" />
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">3 Thickness</span>
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">3 Density</span>
             </div>
           </div>
 
@@ -164,7 +164,7 @@ export default function HairLengthMatrixModal({
             <div className="flex-1">
               <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-black flex items-center justify-center">1</span>
-                Choose service (medium hair = base rate)
+                Select service (Medium hair = base menu rate)
               </label>
               <select
                 value={selectedServiceId}
@@ -183,7 +183,7 @@ export default function HairLengthMatrixModal({
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0 pt-1 sm:pt-5">
               <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
-                  Base price
+                  Base Price
                 </span>
                 <span className="font-mono font-black text-white text-base tabular-nums">
                   {curr}{activeService?.currentMenuPrice || 0}
@@ -191,7 +191,7 @@ export default function HairLengthMatrixModal({
               </div>
               <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
-                  Base time
+                  Base Duration
                 </span>
                 <span className="font-mono font-black text-white text-base tabular-nums">
                   {activeService?.durationMinutes || 0}m
@@ -205,7 +205,7 @@ export default function HairLengthMatrixModal({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
                 <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider block">
-                  Instant chair-side quote — tap length, tap thickness, read the rate
+                  Instant Chair-Side Quote
                 </span>
                 <h4 className="text-base font-bold text-white mt-0.5">
                   Quote for {activeService?.name}
@@ -229,7 +229,7 @@ export default function HairLengthMatrixModal({
               <div>
                 <label className="text-xs text-slate-300 font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-black flex items-center justify-center">2</span>
-                  How long is the hair?
+                  Hair Length
                 </label>
                 {/* 2-up on ALL phones (mobile-keep-2col exempts the global
                     1-col collapse). Compact cards: short labels + tiny bar so
