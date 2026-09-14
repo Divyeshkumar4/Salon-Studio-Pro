@@ -1,7 +1,8 @@
 @echo off
-title Shiv Unisex Salon - Pricing App
+title Salon Studio Pro - Shiv Unisex Salon
 echo ========================================================
-echo   SHIV UNISEX SALON - PRICING & PROFIT ENGINE
+echo   SALON STUDIO PRO - Shiv Unisex Salon Edition
+echo   Pricing ^& Profitability Workspace
 echo ========================================================
 echo.
 echo Starting the local server on your PC...

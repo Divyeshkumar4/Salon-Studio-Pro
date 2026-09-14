@@ -183,13 +183,13 @@ export default function AuthModal({
             </div>
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                Salon Cloud Account
+                Salon Studio Pro Cloud
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-200 border border-indigo-500/25">
                   Supabase
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                {currentUser ? 'Manage cloud sync & salon profile' : 'Auto-save your salon across all devices'}
+                {currentUser ? 'Manage cloud sync & salon profile' : 'Auto-save Salon Studio Pro across all devices'}
               </p>
             </div>
           </div>

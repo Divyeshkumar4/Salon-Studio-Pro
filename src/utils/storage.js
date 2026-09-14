@@ -90,7 +90,7 @@ export function saveSalonData(data) {
   }
 }
 
-export function exportToJsonFile(data, filename = 'shiv_unisex_salon_pricing_backup.json') {
+export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_salon_backup.json') {
   let userMode = 'simple';
   try {
     userMode = localStorage.getItem('salon_pricing_user_mode') || 'simple';

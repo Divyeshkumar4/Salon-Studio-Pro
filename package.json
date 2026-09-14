@@ -1,7 +1,7 @@
 {
-  "name": "pricing-for-salon",
+  "name": "salon-studio-pro",
   "version": "1.0.0",
-  "description": "",
+  "description": "Salon Studio Pro — Pricing & Profitability Workspace (Shiv Unisex Salon Edition)",
   "main": "index.js",
   "type": "module",
   "scripts": {

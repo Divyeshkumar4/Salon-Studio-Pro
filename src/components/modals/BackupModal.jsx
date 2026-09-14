@@ -44,9 +44,9 @@ export default function BackupModal({
   const [showRestoreCloudConfirm, setShowRestoreCloudConfirm] = useState(false);
 
   const handleDownloadBackup = () => {
-    const filename = `${salonData.salonInfo.name
+    const filename = `salon_studio_pro_${salonData.salonInfo.name
       .toLowerCase()
-      .replace(/[^a-z0-9]/g, '_')}_pricing_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      .replace(/[^a-z0-9]/g, '_')}_backup_${new Date().toISOString().slice(0, 10)}.json`;
     exportToJsonFile(salonData, filename);
   };
 
@@ -146,7 +146,7 @@ export default function BackupModal({
                 Data Security & Backup
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Manage cloud-free browser memory and offline JSON snapshots
+                Salon Studio Pro • Browser auto-save and offline JSON snapshots
               </p>
             </div>
           </div>

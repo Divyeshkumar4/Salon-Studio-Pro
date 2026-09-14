@@ -55,6 +55,19 @@ export default function App() {
   const [salonData, setSalonData] = useState(() => loadSalonData());
   const [lastSaved, setLastSaved] = useState(Date.now());
 
+  // Single product brand across every device surface (browser tab, PWA,
+  // history, screenshots): "Salon Studio Pro — {Salon} | Pricing & Profitability".
+  // NOTE: must stay AFTER the salonData useState above — referencing salonData
+  // in the deps before its declaration throws a TDZ ReferenceError and blanks the app.
+  const salonNameForTitle = salonData?.salonInfo?.name || 'Shiv Unisex Salon';
+  useEffect(() => {
+    try {
+      document.title = `Salon Studio Pro — ${salonNameForTitle} | Pricing & Profitability`;
+    } catch (e) {
+      // Non-critical: static index.html title remains as fallback.
+    }
+  }, [salonNameForTitle]);
+
   // 2. Active View Navigation with React 19 startTransition support
   const [activeTab, setActiveTab] = useState('overview');
   const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
@@ -858,10 +871,10 @@ export default function App() {
       <footer className="border-t border-white/[0.06] py-5 pb-24 md:py-5 bg-[#060911] text-slate-400 text-xs text-center no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-medium text-slate-300">
-            {salonData.salonInfo.name} • Precision Salon Costing & Profitability Engine
+            Salon Studio Pro • {salonData.salonInfo.name} Edition
           </span>
           <span className="text-[11px] text-slate-400">
-            Time-Driven Activity-Based Costing (TDABC) Model
+            Pricing &amp; Profitability Workspace • TDABC Model
           </span>
         </div>
       </footer>

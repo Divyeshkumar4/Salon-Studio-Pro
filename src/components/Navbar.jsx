@@ -134,8 +134,8 @@ export default function Navbar({
               type="button"
               onClick={() => setActiveTab('overview')}
               className="flex items-center gap-1.5 sm:gap-3 text-left cursor-pointer group border-none bg-transparent p-0 min-w-0 transition active:scale-[0.98]"
-              title="Return to Home Overview"
-              aria-label="Salon Home Overview"
+              title="Salon Studio Pro — Return to Home Overview"
+              aria-label="Salon Studio Pro Home Overview"
             >
               {/* Professional Emblem Icon */}
               <div className="relative shrink-0 flex items-center justify-center">
@@ -153,9 +153,10 @@ export default function Navbar({
                   <span className="min-[420px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate">
                     SHIV SALON
                   </span>
-                  <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
                     <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
-                    Studio Pro
+                    <span className="hidden sm:inline">Salon Studio Pro</span>
+                    <span className="sm:hidden">Studio Pro</span>
                   </span>
                 </div>
                 {/* Stylist subtext visible on medium+ screens */}
@@ -648,7 +649,7 @@ export default function Navbar({
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
                   <span className="text-[10px] text-slate-400 block -mt-0.5">
-                    Salon Controls & Workspaces
+                    Salon Studio Pro • Controls & Workspaces
                   </span>
                 </div>
               </div>

@@ -30,7 +30,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <div>
-              <h3 className="text-lg sm:text-xl font-black text-white">How Salon Pricing Works</h3>
+              <h3 className="text-lg sm:text-xl font-black text-white">How Salon Studio Pro Pricing Works</h3>
               <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
                 Simple 4-step explanation for everyone (no accounting degree needed!)
               </p>
