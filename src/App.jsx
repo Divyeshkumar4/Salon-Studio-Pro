@@ -753,6 +753,7 @@ export default function App() {
                 onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
                 hideEstimator={isEstimatorOpen}
                 onNavigateToTab={(tabId) => handleTabChange(tabId)}
+                onRequestQuote={() => setIsEstimatorOpen(true)}
               />
             ) : (
               <OverviewTab
@@ -880,6 +881,7 @@ export default function App() {
           isOpen={Boolean(selectedServiceDetail)}
           onClose={() => setSelectedServiceDetail(null)}
           onSaveService={handleSaveService}
+          userMode={userMode}
           onEditService={(srv) => {
             setSelectedServiceDetail(null);
             setServiceToEdit(srv);

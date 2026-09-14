@@ -110,7 +110,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Tell the client a fair price in seconds. Nothing is added to your menu.
+              3 steps, 10 seconds: chair time → creams cost → profit you want. Nothing is added to your menu.
             </p>
           </div>
         </div>
@@ -129,11 +129,41 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       </div>
 
       {/* 4 Interactive Controls */}
+      <div className="relative z-10">
+        <p className="text-[11px] text-slate-400 font-semibold mb-2">Popular starting points — one tap fills time + creams:</p>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 touch-scroll scrollbar-none -mx-1 px-1">
+          {[
+            { label: 'Haircut', mins: 35, prod: 30 },
+            { label: 'Beard / Shave', mins: 15, prod: 10 },
+            { label: 'Facial', mins: 60, prod: 300 },
+            { label: 'Hair Spa', mins: 45, prod: 200 },
+            { label: 'Color Touch-up', mins: 90, prod: 500 },
+          ].map((p) => {
+            const active = estMinutes === p.mins && estProductCost === p.prod;
+            return (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => { setEstMinutes(p.mins); setEstProductCost(p.prod); }}
+                aria-pressed={active}
+                className={`px-3 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition border min-h-[40px] shrink-0 ${
+                  active
+                    ? 'bg-white text-slate-950 border-white'
+                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
+                }`}
+              >
+                {p.label} • {p.mins}m
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 relative z-10">
         {/* Step 1: Duration Slider & Presets */}
         <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800/80 space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-white text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">1</span>
               <Clock className="w-4 h-4 text-slate-300" />
               <span>Chair Time</span>
             </span>
@@ -171,8 +201,9 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
               <FlaskConical className="w-4 h-4 text-indigo-300" />
-              <span>Products Used</span>
+              <span>Creams Cost</span>
             </span>
             <span className="font-bold text-white font-mono tabular-nums text-sm">{curr}{estProductCost}</span>
           </div>
@@ -187,11 +218,11 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           />
           <div className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[
-              { label: '₹0', val: 0 },
-              { label: '₹80', val: 80 },
-              { label: '₹200', val: 200 },
-              { label: '₹500', val: 500 },
-              { label: '₹800', val: 800 },
+              { val: 0 },
+              { val: 80 },
+              { val: 200 },
+              { val: 500 },
+              { val: 800 },
             ].map((p) => (
               <button
                 key={p.val}
@@ -204,7 +235,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
-                {p.label}
+                {curr}{p.val}
               </button>
             ))}
           </div>
@@ -213,8 +244,9 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         {/* Step 3: Stylist */}
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
           <label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+            <span className="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-black flex items-center justify-center shrink-0">3</span>
             <Users className="w-4 h-4 text-slate-300" />
-            <span>Assigned Stylist</span>
+            <span>Who does it?</span>
           </label>
           <select
             value={estStaffId}
@@ -236,7 +268,10 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
 
         {/* Step 4: Profit Level */}
         <div className="bg-slate-950/70 p-4 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition space-y-2.5">
-          <span className="text-xs font-bold text-slate-300 block">Desired Salon Profit</span>
+          <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">4</span>
+            <span>Profit you want to keep</span>
+          </span>
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setEstProfitLevel(25)}

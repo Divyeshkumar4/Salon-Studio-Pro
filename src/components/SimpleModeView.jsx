@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Sparkles,
   AlertOctagon,
   CheckCircle2,
   AlertCircle,
@@ -10,19 +9,20 @@ import {
   Check,
   Search,
   X,
-  ChevronRight,
+  ChevronDown,
   HelpCircle,
   Building2,
   Printer,
-  Calculator,
-  Heart,
   Edit2,
   ExternalLink,
   Plus,
-  Flame,
   ShieldCheck,
   Trash2,
   Coins,
+  Copy,
+  Undo2,
+  Zap,
+  ArrowUpDown,
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
@@ -42,6 +42,21 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
   const isLoss = eco.healthStatus === 'loss';
   const isLow = eco.healthStatus === 'low-margin';
   const isVariable = isHairVariableService(service);
+  // Salon-floor rule: losses auto-open the cost breakup so staff see WHY
+  // in one tap. Healthy services stay collapsed to keep the menu scannable.
+  const [showCosts, setShowCosts] = useState(isLoss);
+  const [copied, setCopied] = useState(false);
+  // Rupee-per-minute you keep — the fastest way to compare two services.
+  const perMinKeep = service.durationMinutes > 0 ? eco.currentNetProfit / service.durationMinutes : 0;
+
+  const handleCopyPrice = async () => {
+    const text = `${service.name} — ${curr}${service.currentMenuPrice} (${service.durationMinutes} mins) at Shiv Unisex Salon`;
+    try {
+      if (navigator?.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    } catch (e) {}
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1400);
+  };
 
   return (
     <div
@@ -54,7 +69,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
       }`}
     >
       <div>
-        {/* Header */}
+        {/* Header: name + status first — this is what desk staff scan */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -77,12 +92,12 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             </h3>
           </div>
 
-          {/* Status Emoji Badge */}
+          {/* Status Badge */}
           <button
             type="button"
             onClick={() => onFilterStatus && onFilterStatus(isLoss ? 'loss' : isLow ? 'thin' : 'healthy')}
             className="shrink-0 cursor-pointer"
-            title={`Filter by ${isLoss ? 'Losses' : isLow ? 'Thin margin' : 'Profitable'}`}
+            title={`Show only ${isLoss ? 'services losing money' : isLow ? 'thin profit services' : 'healthy services'}`}
           >
             {isLoss ? (
               <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 flex items-center gap-1.5 transition">
@@ -106,59 +121,14 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
         <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 flex-wrap">
           <div className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span>{service.durationMinutes} mins</span>
+            <span>{service.durationMinutes} mins chair time</span>
           </div>
           <span>•</span>
           <span className="truncate max-w-[140px]">{eco.assignedStaffName}</span>
         </div>
 
-        {/* Simple Cost Breakdown in Plain Everyday Language */}
-        <div className="pro-panel p-3.5 my-3.5 space-y-2 text-xs">
-          <div className="flex justify-between text-slate-300">
-            <span className="flex items-center gap-1.5 truncate mr-2">
-              <FlaskConical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">Creams & Products:</span>
-            </span>
-            <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.productCost).toLocaleString('en-IN')}</span>
-          </div>
-          <div className="flex justify-between text-slate-300">
-            <span className="flex items-center gap-1.5 truncate mr-2">
-              <Scissors className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">Stylist Pay for Time:</span>
-            </span>
-            <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.laborCost).toLocaleString('en-IN')}</span>
-          </div>
-          <div className="flex justify-between text-slate-300">
-            <span className="flex items-center gap-1.5 truncate mr-2">
-              <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">Shop Rent & Bills Share:</span>
-            </span>
-            <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.overheadCost).toLocaleString('en-IN')}</span>
-          </div>
-          {eco.commissionPercent > 0 && (
-            <div className="flex justify-between text-slate-400">
-              <span className="flex items-center gap-1 truncate mr-2">
-                <Coins className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate">Stylist Commission ({eco.commissionPercent}%):</span>
-              </span>
-              <span className="font-mono tabular-nums text-slate-200 shrink-0">{curr}{Math.round(eco.currentCommissionAmt).toLocaleString('en-IN')}</span>
-            </div>
-          )}
-          <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-slate-100">
-            <span>Total Minimum Cost to Salon:</span>
-            <span
-              className="font-mono text-white"
-              title={`Costs: ${curr}${eco.baseCost.toFixed(0)}${eco.commissionPercent > 0 ? ` + commission ${curr}${eco.currentCommissionAmt.toFixed(0)}` : ''}`}
-            >
-              {curr}{Math.round(eco.totalCurrentCost).toLocaleString('en-IN')}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Price & Action Area */}
-      <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-        <div className="mobile-price-stack flex items-center justify-between gap-2">
+        {/* Price row FIRST — desk staff decide in 3 seconds */}
+        <div className="mobile-price-stack flex items-center justify-between gap-2 mt-3.5 pb-3 border-b border-slate-800/80">
           <div>
             <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
             <div className="mt-0.5">
@@ -178,12 +148,13 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <div className="text-lg sm:text-xl font-black text-white font-mono tabular-nums mt-0.5">
               {curr}{Number(eco.recommendedPrice).toLocaleString('en-IN')}
             </div>
+            <span className="text-[10px] text-slate-500 block">covers all costs + profit</span>
           </div>
         </div>
 
-        {/* Clear Outcome Banner */}
+        {/* Outcome banner — plain verdict in one line */}
         <div
-          className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium ${
+          className={`text-xs p-2.5 rounded-xl flex items-center justify-between font-medium mt-3 ${
             isLoss
               ? 'bg-rose-950/50 text-rose-300 border border-rose-600/30'
               : isLow
@@ -210,18 +181,87 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
           </strong>
         </div>
+        {!isLoss && (
+          <p className="text-[11px] text-slate-500 mt-1.5">
+            ≈ {curr}{Math.max(0, perMinKeep).toFixed(0)}/min you keep in {service.durationMinutes} mins chair time
+          </p>
+        )}
 
         {/* Single-Click Fix Button */}
         {service.currentMenuPrice !== eco.recommendedPrice && (
           <button
             onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
-            className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[40px] cursor-pointer"
+            className={`w-full mt-2.5 py-2.5 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[40px] cursor-pointer ${
+              isLoss
+                ? 'bg-rose-600 hover:bg-rose-500'
+                : isLow
+                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                : 'bg-indigo-600 hover:bg-indigo-500'
+            }`}
           >
             <Check className="w-3.5 h-3.5" />
             <span>Update Price to {curr}{eco.recommendedPrice}</span>
           </button>
         )}
 
+        {/* Collapsible cost breakup — hidden by default to keep menu scannable */}
+        <button
+          type="button"
+          onClick={() => setShowCosts((v) => !v)}
+          aria-expanded={showCosts}
+          className="w-full mt-2.5 py-2 px-3 rounded-lg bg-slate-950/60 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
+        >
+          <span>{showCosts ? 'Hide cost breakup' : 'See why this price?'}</span>
+          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showCosts ? 'rotate-180' : ''}`} />
+        </button>
+
+        {showCosts && (
+          <div className="pro-panel p-3.5 mt-2 space-y-2 text-xs">
+            <div className="flex justify-between text-slate-300">
+              <span className="flex items-center gap-1.5 truncate mr-2">
+                <FlaskConical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">Creams & Products:</span>
+              </span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.productCost).toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between text-slate-300">
+              <span className="flex items-center gap-1.5 truncate mr-2">
+                <Scissors className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">Stylist Pay for Time:</span>
+              </span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.laborCost).toLocaleString('en-IN')}</span>
+            </div>
+            <div className="flex justify-between text-slate-300">
+              <span className="flex items-center gap-1.5 truncate mr-2">
+                <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate">Shop Rent & Bills Share:</span>
+              </span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.overheadCost).toLocaleString('en-IN')}</span>
+            </div>
+            {eco.commissionPercent > 0 && (
+              <div className="flex justify-between text-slate-400">
+                <span className="flex items-center gap-1 truncate mr-2">
+                  <Coins className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <span className="truncate">Stylist Commission ({eco.commissionPercent}%):</span>
+                </span>
+                <span className="font-mono tabular-nums text-slate-200 shrink-0">{curr}{Math.round(eco.currentCommissionAmt).toLocaleString('en-IN')}</span>
+              </div>
+            )}
+            <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-slate-100">
+              <span>Total Minimum Cost to Salon:</span>
+              <span
+                className="font-mono text-white"
+                title={`Costs: ${curr}${eco.baseCost.toFixed(0)}${eco.commissionPercent > 0 ? ` + commission ${curr}${eco.currentCommissionAmt.toFixed(0)}` : ''}`}
+              >
+                {curr}{Math.round(eco.totalCurrentCost).toLocaleString('en-IN')}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Price & Action Area */}
+      <div className="pt-2 mt-2 border-t border-slate-800/80 space-y-2.5">
         {/* Rates for Short, Long & Thick Hair */}
         {isVariable && onOpenHairLengthModal && (
           <button
@@ -234,13 +274,28 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </button>
         )}
 
-        {/* Action Toolbar: Details, Edit Recipe, Delete */}
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+        {/* Quiet secondary toolbar: Copy price, Details, Edit, Delete */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyPrice}
+            className={`py-2 px-2 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer border ${
+              copied
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border-transparent'
+            }`}
+            title="Copy price to share with client on WhatsApp"
+            aria-label={`Copy price for ${service.name}`}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+            <span>{copied ? 'Copied' : 'Share'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
             className="flex-1 py-2 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
-            title="View detailed breakdown & what-if simulator"
+            title="View detailed breakup"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
             <span>Details</span>
@@ -290,15 +345,24 @@ export default function SimpleModeView({
   onDeleteService,
   onOpenHowItWorks,
   onNavigateToTab,
+  onRequestQuote,
   hideEstimator = false,
 }) {
   const { salonInfo = {}, capacity = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
-  const totalStations = Math.max(1, (Number(capacity?.hairStations) || 0) + (Number(capacity?.treatmentRooms) || 0));
+  // Chair count kept for future capacity hints (break-even pace already shows clients/day).
+  const _totalStations = Math.max(1, (Number(capacity?.hairStations) || 0) + (Number(capacity?.treatmentRooms) || 0));
+  void _totalStations;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'thin' | 'healthy'
+  // Desk lenses: client budget + sorting. Defaults keep the triage view.
+  const [priceBand, setPriceBand] = useState('all'); // all | u200 | b200_500 | b500_1000 | o1000
+  const [sortKey, setSortKey] = useState('triage'); // triage | profit | priceLow | quick
+  const [showFixPreview, setShowFixPreview] = useState(false);
+  // Session-only undo for 1-tap fixes (no storage change, just restores prices).
+  const [lastFix, setLastFix] = useState(null); // { label, count, gain, snapshot: [{id, price}] }
 
   // Progressive rendering batch size for smooth performance on lower-spec hardware
   // Phones render fewer cards first (12 vs 24) for faster chair-side paint;
@@ -333,25 +397,151 @@ export default function SimpleModeView({
   // Reset pagination limit when filters change
   useEffect(() => {
     setDisplayLimit(getInitialLimit());
-  }, [searchTerm, selectedCategory, activeHealthFilter]);
+  }, [searchTerm, selectedCategory, activeHealthFilter, priceBand, sortKey]);
 
-  // Filtered services
+  // Price-band matcher (client-budget language, parsed on menu price)
+  const inPriceBand = (price) => {
+    const p = Number(price) || 0;
+    if (priceBand === 'u200') return p < 200;
+    if (priceBand === 'b200_500') return p >= 200 && p <= 500;
+    if (priceBand === 'b500_1000') return p > 500 && p <= 1000;
+    if (priceBand === 'o1000') return p > 1000;
+    return true;
+  };
+
+  // Filtered + sorted for the desk. Default triage: losing first.
+  const healthRank = (s) => (s.eco.healthStatus === 'loss' ? 0 : s.eco.healthStatus === 'low-margin' ? 1 : 2);
+  const sortServices = (list) => {
+    const arr = [...list];
+    if (sortKey === 'profit') return arr.sort((a, b) => (Number(b.eco.currentNetProfit) || 0) - (Number(a.eco.currentNetProfit) || 0));
+    if (sortKey === 'priceLow') return arr.sort((a, b) => (Number(a.currentMenuPrice) || 0) - (Number(b.currentMenuPrice) || 0));
+    if (sortKey === 'quick') return arr.sort((a, b) => (Number(a.durationMinutes) || 0) - (Number(b.durationMinutes) || 0));
+    return arr.sort((a, b) => healthRank(a) - healthRank(b) || (Number(b.eco.currentNetProfit) || 0) - (Number(a.eco.currentNetProfit) || 0) || a.name.localeCompare(b.name));
+  };
   const filteredServices = useMemo(() => {
-    return evaluatedServices.filter((s) => {
+    const list = evaluatedServices.filter((s) => {
       if (activeHealthFilter === 'loss' && s.eco.healthStatus !== 'loss') return false;
       if (activeHealthFilter === 'thin' && s.eco.healthStatus !== 'low-margin') return false;
       if (activeHealthFilter === 'healthy' && s.eco.healthStatus !== 'healthy') return false;
       if (selectedCategory !== 'all' && s.category !== selectedCategory) return false;
+      if (!inPriceBand(s.currentMenuPrice)) return false;
       if (searchTerm) {
-        const query = searchTerm.toLowerCase();
-        return (
+        const query = searchTerm.trim().toLowerCase();
+        if (!query) return true;
+        // Desk search: name, category, stylist always; price/time only when digits typed.
+        // (Prevents "facial" matching every price via empty-string includes.)
+        const digits = query.replace(/[^0-9]/g, '');
+        const textHit =
           s.name.toLowerCase().includes(query) ||
-          (s.category || '').toLowerCase().includes(query)
-        );
+          (s.category || '').toLowerCase().includes(query) ||
+          (s.eco.assignedStaffName || '').toLowerCase().includes(query);
+        if (textHit) return true;
+        if (digits) {
+          if (String(s.currentMenuPrice).includes(digits)) return true;
+          if (`${s.durationMinutes}`.includes(digits)) return true;
+        }
+        return false;
       }
       return true;
     });
-  }, [evaluatedServices, activeHealthFilter, selectedCategory, searchTerm]);
+    return sortServices(list);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [evaluatedServices, activeHealthFilter, selectedCategory, searchTerm, priceBand, sortKey]);
+
+  // Plain-English headline numbers for the owner (no per-minute jargon)
+  const avgKeepPerService = useMemo(() => {
+    if (evaluatedServices.length === 0) return 0;
+    const total = evaluatedServices.reduce((sum, s) => sum + (Number(s.eco.currentNetProfit) || 0), 0);
+    return Math.round(total / evaluatedServices.length);
+  }, [evaluatedServices]);
+
+  // Rupee impact: what one sale of every losing service costs, and a
+  // month at ~4 bookings each. This is what makes the owner tap Fix.
+  const leakOnce = useMemo(() => {
+    return Math.round(evaluatedServices.reduce((sum, s) => {
+      if (s.eco.healthStatus !== 'loss') return sum;
+      return sum + Math.max(0, (Number(s.eco.totalCurrentCost) || 0) - (Number(s.currentMenuPrice) || 0));
+    }, 0));
+  }, [evaluatedServices]);
+  const leakMonth = leakOnce * 4;
+
+  // Daily bills translator: fixed commitment per working day.
+  const dailyBills = useMemo(() => {
+    const fixed = Number(analytics?.totalFixedMonthlyCommitment) || 0;
+    const days = Number(capacity?.workingDaysPerMonth) || 26;
+    return Math.round(fixed / Math.max(1, days));
+  }, [analytics, capacity]);
+
+  // Shop health bar + per-category loss dots for the category pills.
+  const healthyPct = useMemo(() => {
+    const total = Math.max(1, evaluatedServices.length);
+    return Math.round((healthyCount / total) * 100);
+  }, [evaluatedServices, healthyCount]);
+  const categoryStats = useMemo(() => {
+    const map = {};
+    evaluatedServices.forEach((s) => {
+      const cat = s.category || 'General';
+      if (!map[cat]) map[cat] = { total: 0, loss: 0 };
+      map[cat].total += 1;
+      if (s.eco.healthStatus === 'loss') map[cat].loss += 1;
+    });
+    return map;
+  }, [evaluatedServices]);
+
+  // 1-tap fixes with session undo: snapshot prices first, then delegate
+  // to the App handlers (single source of truth stays in App.jsx).
+  const snapshotPrices = (ids) => {
+    const byId = new Map(services.map((s) => [s.id, s.currentMenuPrice]));
+    return ids.map((id) => ({ id, price: byId.get(id) }));
+  };
+  const fixTargets = useMemo(() => {
+    const loss = evaluatedServices.filter((s) => s.eco.healthStatus === 'loss');
+    const thin = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin');
+    return { loss, thin };
+  }, [evaluatedServices]);
+  const gainOf = (list) => Math.round(list.reduce((sum, s) => sum + Math.max(0, (Number(s.eco.recommendedPrice) || 0) - (Number(s.currentMenuPrice) || 0)), 0));
+  const handleFixLoss = () => {
+    const list = fixTargets.loss;
+    if (list.length === 0) return;
+    setLastFix({ label: 'loss', count: list.length, gain: gainOf(list), snapshot: snapshotPrices(list.map((s) => s.id)) });
+    setShowFixPreview(false);
+    onApplyAllRecommendedPrices && onApplyAllRecommendedPrices();
+  };
+  const handleFixThin = () => {
+    const list = fixTargets.thin;
+    if (list.length === 0) return;
+    setLastFix({ label: 'thin', count: list.length, gain: gainOf(list), snapshot: snapshotPrices(list.map((s) => s.id)) });
+    setShowFixPreview(false);
+    onApplyThinRecommendedPrices && onApplyThinRecommendedPrices();
+  };
+  const handleFixAll = () => {
+    const list = [...fixTargets.loss, ...fixTargets.thin];
+    if (list.length === 0) return;
+    setLastFix({ label: 'all', count: list.length, gain: gainOf(list), snapshot: snapshotPrices(list.map((s) => s.id)) });
+    setShowFixPreview(false);
+    onApplyAllBelowTargetPrices && onApplyAllBelowTargetPrices();
+  };
+  const handleUndoFix = () => {
+    if (!lastFix) return;
+    lastFix.snapshot.forEach(({ id, price }) => {
+      if (price !== undefined && price !== null) onUpdateServicePrice(id, price);
+    });
+    setLastFix(null);
+  };
+  // Preview: top 8 underpriced services by money left on the table.
+  const fixPreviewList = useMemo(() => {
+    const list = [...fixTargets.loss, ...fixTargets.thin];
+    return [...list]
+      .sort((a, b) => ((Number(b.eco.recommendedPrice) || 0) - (Number(b.currentMenuPrice) || 0)) - ((Number(a.eco.recommendedPrice) || 0) - (Number(a.currentMenuPrice) || 0)))
+      .slice(0, 8);
+  }, [fixTargets]);
+  const resetAllFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('all');
+    setActiveHealthFilter('all');
+    setPriceBand('all');
+    setSortKey('triage');
+  };
 
   // Progressive visible slice to minimize DOM nodes and paint time on low-spec PCs
   const visibleServices = useMemo(() => {
@@ -360,7 +550,7 @@ export default function SimpleModeView({
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
-      {/* 1. Friendly Welcome & Plain English Summary Hero */}
+      {/* 1. Owner headline — one glance: are we safe today? */}
       <div className="mobile-hero-tight bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
@@ -370,10 +560,16 @@ export default function SimpleModeView({
               <span className="font-normal">Plain English • No jargon</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Welcome, <span className="text-white">{salonInfo.stylistName || 'Paresh Sharma'}</span>
+              Namaste, <span className="text-white">{salonInfo.stylistName || 'Paresh Sharma'}</span> 👋
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Every price covers creams & products, stylist pay for time, and shop rent & bills share — and protects the profit you keep.
+              {lossCount > 0 ? (
+                <>You are <strong className="text-rose-300">losing money on {lossCount} service{lossCount === 1 ? '' : 's'}</strong>{thinCount > 0 ? <> and earning very little on {thinCount} more</> : null}. Fix them below — it takes one tap.</>
+              ) : thinCount > 0 ? (
+                <>No losses today. <strong className="text-amber-300">{thinCount} service{thinCount === 1 ? '' : 's'} earn{thinCount === 1 ? 's' : ''} very little</strong> — nudge them to safe prices when ready.</>
+              ) : (
+                <><span className="text-emerald-300 font-semibold">All {healthyCount} services are healthy.</span> Every price covers creams, stylist pay, rent & bills — and keeps your profit safe.</>
+              )}
             </p>
           </div>
 
@@ -386,185 +582,223 @@ export default function SimpleModeView({
           </button>
         </div>
 
-        {/* 4 Friendly Core Indicators with Portfolio Health Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80 relative z-10">
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Monthly Bills</span>
+        {/* 3 plain numbers the owner actually asks about */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80 relative z-10">
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">You keep (avg)</span>
+            <div className={`text-lg sm:text-2xl lg:text-3xl font-black mt-1 font-mono tracking-tight ${avgKeepPerService < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+              {avgKeepPerService < 0 ? `-${curr}${Math.abs(avgKeepPerService).toLocaleString('en-IN')}` : `${curr}${avgKeepPerService.toLocaleString('en-IN')}`}
+            </div>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">per service after all costs</span>
+          </div>
+
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Clients / day</span>
+            <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight mt-1">
+              ~{analytics.breakEvenServicesPerDay}
+            </div>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">to cover {curr}{dailyBills.toLocaleString('en-IN')}/day bills</span>
+          </div>
+
+          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Monthly shop bills</span>
             <div className="text-lg sm:text-2xl lg:text-3xl font-black text-white mt-1 font-mono tracking-tight">
               {curr}{analytics.monthlyOverheads.toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Rent, power & hygiene</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">rent, power & hygiene</span>
           </div>
+        </div>
 
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Chair Minute Cost</span>
-            <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight mt-1">
-              {curr}{analytics.minuteOverheadRate.toFixed(2)}
-              <span className="text-xs font-normal text-slate-400 ml-0.5">/m</span>
-            </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Shop bills per chair min</span>
-          </div>
+        {/* Health dots double as filters */}
+        <div className="flex items-center gap-2 mt-4 flex-wrap font-mono font-bold text-xs sm:text-sm relative z-10">
+          <span className="text-[11px] text-slate-400 font-sans font-medium mr-1">Shop health:</span>
+          <button
+            type="button"
+            onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
+            className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-rose-200 font-bold flex items-center gap-1.5 ${
+              activeHealthFilter === 'loss'
+                ? 'bg-rose-500/25 border-rose-500/60 ring-1 ring-rose-500/40'
+                : 'border-transparent hover:bg-rose-500/15'
+            }`}
+            title="Show only services losing money"
+          >
+            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" /> {lossCount} losing
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
+            className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-amber-200 font-bold flex items-center gap-1.5 ${
+              activeHealthFilter === 'thin'
+                ? 'bg-amber-500/25 border-amber-500/60 ring-1 ring-amber-500/40'
+                : 'border-transparent hover:bg-amber-500/15'
+            }`}
+            title="Show only thin profit services"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" /> {thinCount} thin
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy')}
+            className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-emerald-200 font-bold flex items-center gap-1.5 ${
+              activeHealthFilter === 'healthy'
+                ? 'bg-emerald-500/25 border-emerald-500/60 ring-1 ring-emerald-500/40'
+                : 'border-transparent hover:bg-emerald-500/15'
+            }`}
+            title="Show only healthy services"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" /> {healthyCount} healthy
+          </button>
+          <span className="text-[10px] sm:text-[11px] text-slate-400 font-sans font-normal ml-1">
+            {lossCount === 0 && thinCount === 0 ? 'All 100% healthy!' : `${lossCount + thinCount} need a price fix`}
+          </span>
+        </div>
 
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Break-Even Pace</span>
-            <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight mt-1">
-              ~{analytics.breakEvenServicesPerDay}
-              <span className="text-xs font-normal text-slate-400 ml-1">clients/day</span>
-            </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">Across {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}</span>
+        {/* Shop health bar — desktop-visible version of the phone dock meter */}
+        <div className="mt-3 flex items-center gap-2 relative z-10" aria-hidden="true">
+          <div className="h-1.5 flex-1 rounded-full bg-white/[0.08] overflow-hidden flex">
+            <div className="h-full bg-emerald-400/90 transition-all" style={{ width: `${healthyPct}%` }} />
+            <div className="h-full bg-amber-400/90" style={{ width: `${Math.round((thinCount / Math.max(1, evaluatedServices.length)) * 100)}%` }} />
+            <div className="h-full bg-rose-500/90" style={{ width: `${Math.round((lossCount / Math.max(1, evaluatedServices.length)) * 100)}%` }} />
           </div>
-
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition-colors">
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Pricing Health</span>
-            <div className="flex items-center gap-1.5 mt-2 flex-wrap font-mono font-bold text-xs sm:text-sm">
-              <button
-                type="button"
-                onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
-                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-rose-200 font-bold flex items-center gap-1.5 ${
-                  activeHealthFilter === 'loss'
-                    ? 'bg-rose-500/25 border-rose-500/60 ring-1 ring-rose-500/40'
-                    : 'border-transparent hover:bg-rose-500/15'
-                }`}
-                title="Filter loss items"
-              >
-                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" /> {lossCount} loss
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
-                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-amber-200 font-bold flex items-center gap-1.5 ${
-                  activeHealthFilter === 'thin'
-                    ? 'bg-amber-500/25 border-amber-500/60 ring-1 ring-amber-500/40'
-                    : 'border-transparent hover:bg-amber-500/15'
-                }`}
-                title="Filter thin margin items"
-              >
-                <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" /> {thinCount} thin
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy')}
-                className={`px-2 py-0.5 rounded-lg border transition cursor-pointer text-emerald-200 font-bold flex items-center gap-1.5 ${
-                  activeHealthFilter === 'healthy'
-                    ? 'bg-emerald-500/25 border-emerald-500/60 ring-1 ring-emerald-500/40'
-                    : 'border-transparent hover:bg-emerald-500/15'
-                }`}
-                title="Filter profitable items"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" /> {healthyCount} ok
-              </button>
-            </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-1 block">
-              {lossCount === 0 && thinCount === 0 ? 'All 100% healthy!' : `${lossCount + thinCount} need adjustment`}
-            </span>
-          </div>
+          <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">{healthyPct}% safe</span>
         </div>
       </div>
 
-      {/* Master 1-Click Action Bar when both Losses and Thin exist */}
-      {(lossCount > 0 && thinCount > 0 && onApplyAllBelowTargetPrices) && (
-        <div className="pro-card pro-accent-brand rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* 2. ONE smart fix card — money impact + preview + undo */}
+      {(lossCount > 0 || thinCount > 0) ? (
+        <div className={`pro-card rounded-2xl p-4 sm:p-5 shadow-lg gap-4 ${lossCount > 0 ? 'pro-accent-danger' : 'pro-accent-warning'}`}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-lg bg-indigo-500/15 text-indigo-200 border border-indigo-500/25 shrink-0">
-              <Sparkles className="w-5 h-5" />
+            <div className={`p-2.5 rounded-xl border shrink-0 ${lossCount > 0 ? 'bg-rose-500/15 text-rose-300 border-rose-500/25' : 'bg-amber-500/15 text-amber-300 border-amber-500/25'}`}>
+              {lossCount > 0 ? <AlertOctagon className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-semibold text-white">
-                Fix {lossCount + thinCount} underpriced services in 1 click
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                {lossCount > 0 && thinCount > 0
+                  ? `Fix ${lossCount + thinCount} underpriced services in 1 tap`
+                  : lossCount > 0
+                    ? `${lossCount} service${lossCount === 1 ? '' : 's'} ${lossCount === 1 ? 'is' : 'are'} selling at a loss`
+                    : `${thinCount} service${thinCount === 1 ? '' : 's'} ${thinCount === 1 ? 'has' : 'have'} thin profit`}
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Raise all {lossCount} loss-making and {thinCount} thin-margin services to safe prices that protect your {salonInfo.defaultTargetMargin || 35}% Desired Profit Margin.
+                {lossCount > 0 && thinCount > 0
+                  ? `Raise all ${lossCount} losing and ${thinCount} thin services to safe prices that protect your ${salonInfo.defaultTargetMargin || 35}% Desired Profit Margin.`
+                  : lossCount > 0
+                    ? 'Your rent, stylist pay, and products cost more than what you charge. Stop paying out-of-pocket.'
+                    : `They cover costs but earn less than your ${salonInfo.defaultTargetMargin || 35}% Desired Profit Margin.`}
               </p>
+              {lossCount > 0 && leakOnce > 0 && (
+                <p className="text-xs text-rose-300 font-semibold">
+                  Every sale of these {lossCount} loses {curr}{leakOnce.toLocaleString('en-IN')} combined — about {curr}{leakMonth.toLocaleString('en-IN')} a month at 4 bookings each.
+                </p>
+              )}
             </div>
           </div>
 
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+            <button
+              onClick={() => setActiveHealthFilter(lossCount > 0 ? (activeHealthFilter === 'loss' ? 'all' : 'loss') : (activeHealthFilter === 'thin' ? 'all' : 'thin'))}
+              className="px-4 py-2.5 text-xs font-bold rounded-xl border transition min-h-[42px] flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800"
+            >
+              {lossCount > 0
+                ? (activeHealthFilter === 'loss' ? 'Show All Services' : `See ${lossCount} losing`)
+                : (activeHealthFilter === 'thin' ? 'Show All Services' : `See ${thinCount} thin`)}
+            </button>
+
+            {lossCount > 0 && thinCount > 0 && onApplyAllBelowTargetPrices ? (
+              <button
+                onClick={handleFixAll}
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
+              >
+                <Check className="w-4 h-4 shrink-0" />
+                <span>Fix All {lossCount + thinCount} Services Now</span>
+              </button>
+            ) : lossCount > 0 ? (
+              <button
+                onClick={handleFixLoss}
+                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md shadow-rose-950/40 transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
+              >
+                <Check className="w-4 h-4 shrink-0" />
+                <span>Fix All Below-Cost Services Now</span>
+              </button>
+            ) : (
+              <button
+                onClick={handleFixThin}
+                className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/40 transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
+              >
+                <Check className="w-4 h-4 shrink-0" />
+                <span>Fix Thin Margins</span>
+              </button>
+            )}
+          </div>
+          </div>
+
+          {/* Trust preview: which prices move, before you tap */}
+          <div className="mt-3 pt-3 border-t border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => setShowFixPreview((v) => !v)}
+              aria-expanded={showFixPreview}
+              className="w-full py-2 px-3 rounded-lg bg-slate-950/60 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
+            >
+              <span>{showFixPreview ? 'Hide price changes' : `See which prices will change (${fixPreviewList.length}${(lossCount + thinCount) > fixPreviewList.length ? ` of ${lossCount + thinCount}` : ''})`}</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showFixPreview ? 'rotate-180' : ''}`} />
+            </button>
+            {showFixPreview && (
+              <ul className="mt-2 space-y-1.5 text-xs">
+                {fixPreviewList.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">
+                    <span className="text-slate-200 truncate">{s.name}</span>
+                    <span className="font-mono tabular-nums shrink-0">
+                      <span className="text-slate-400">{curr}{s.currentMenuPrice}</span>
+                      <span className="text-slate-500 mx-1.5">→</span>
+                      <span className="text-emerald-300 font-bold">{curr}{s.eco.recommendedPrice}</span>
+                    </span>
+                  </li>
+                ))}
+                {(lossCount + thinCount) > fixPreviewList.length && (
+                  <li className="text-[11px] text-slate-500 text-center pt-1">+ {(lossCount + thinCount) - fixPreviewList.length} more change the same way</li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="pro-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-emerald-500/30">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-white">All prices are safe 🎉</h3>
+              <p className="text-xs sm:text-sm text-slate-300">Every service covers its costs and keeps your profit. Share the rate card with clients.</p>
+            </div>
+          </div>
           <button
-            onClick={onApplyAllBelowTargetPrices}
-            className="w-full sm:w-auto px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm rounded-lg transition flex items-center justify-center gap-2 shrink-0 active:scale-95 min-h-[44px]"
+            onClick={() => onNavigateToTab('menucard')}
+            className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto"
           >
-            <Check className="w-4 h-4 shrink-0" />
-            <span>Fix All {lossCount + thinCount} Services Now</span>
+            <Printer className="w-4 h-4" />
+            <span>Print Rate Card</span>
           </button>
         </div>
       )}
 
-      {/* 2. Critical Alert: Fix Loss-Making Services with 1 Click */}
-      {lossCount > 0 && (
-        <div className="pro-card pro-accent-danger rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/25 shrink-0">
-              <AlertOctagon className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-white">
-                {lossCount} services are selling at a loss
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Your rent, stylist pay, and products cost more than what you charge. Fix them to stop paying out-of-pocket.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
-            <button
-              onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
-              className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition min-h-[42px] flex items-center justify-center ${
-                activeHealthFilter === 'loss'
-                  ? 'bg-rose-600 text-white border-rose-500'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800'
-              }`}
-            >
-              {activeHealthFilter === 'loss' ? 'Show All Services' : `Filter ${lossCount} Loss Items`}
-            </button>
-
-            <button
-              onClick={onApplyAllRecommendedPrices}
-              className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md shadow-rose-950/40 transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
-            >
-              <Check className="w-4 h-4 shrink-0" />
-              <span>Fix All Below-Cost Services Now</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 2b. Thin Pricing Alert & 1-Click Fixer */}
-      {thinCount > 0 && (
-        <div className="pro-card pro-accent-warning rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/25 shrink-0">
-              <AlertCircle className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-white">
-                {thinCount} services have thin margins
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                They cover costs but earn less than your {salonInfo.defaultTargetMargin || 35}% Desired Profit Margin.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
-            <button
-              onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
-              className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition min-h-[42px] flex items-center justify-center ${
-                activeHealthFilter === 'thin'
-                  ? 'bg-amber-500/30 text-amber-200 border-amber-500'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800'
-              }`}
-            >
-              {activeHealthFilter === 'thin' ? 'Show All Services' : `Filter ${thinCount} Thin Items`}
-            </button>
-
-            <button
-              onClick={onApplyThinRecommendedPrices}
-              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/40 transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[44px]"
-            >
-              <Check className="w-4 h-4 shrink-0" />
-              <span>Fix Thin Margins</span>
-            </button>
-          </div>
+      {/* Undo bar — session safety net after any 1-tap fix (stays even at 100% healthy so staff can reverse) */}
+      {lastFix && (
+        <div className="pro-card rounded-xl px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 border-emerald-500/30">
+          <p className="text-xs text-slate-300">
+            <span className="text-emerald-300 font-bold">Fixed {lastFix.count} price{lastFix.count === 1 ? '' : 's'}</span>
+            {lastFix.gain > 0 && <> — about {curr}{lastFix.gain.toLocaleString('en-IN')} profit protected</>}. Changed your mind?
+          </p>
+          <button
+            type="button"
+            onClick={handleUndoFix}
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold transition flex items-center gap-1.5 min-h-[40px] shrink-0 cursor-pointer"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+            <span>Undo last fix</span>
+          </button>
         </div>
       )}
 
@@ -573,19 +807,29 @@ export default function SimpleModeView({
           identical quoters stacked on the same phone screen. */}
       {!hideEstimator && (
       <div>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
             <span>⚡ Instant 10-Second Price Quote</span>
             <span className="text-xs text-slate-400 font-normal hidden sm:inline">
               (Quote any custom client treatment accurately on the floor)
             </span>
           </h2>
+          {onRequestQuote && (
+            <button
+              type="button"
+              onClick={onRequestQuote}
+              className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5 min-h-[40px]"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Open floating quote</span>
+            </button>
+          )}
         </div>
         <QuickPriceEstimator salonData={salonData} />
       </div>
       )}
 
-      {/* 4. Friendly Service Price Checker & Menu */}
+      {/* 4. Friendly Service Price Checker & Menu — losses first */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
@@ -596,11 +840,24 @@ export default function SimpleModeView({
               </span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Instant breakdown of product costs, stylist wages, shop rent, and take-home cash profit.
+              {activeHealthFilter === 'all' && !searchTerm && selectedCategory === 'all' && priceBand === 'all'
+                ? 'Losing services appear first so you fix them fast. Tap "See why this price?" for the breakup.'
+                : 'Tap a card to edit its price. Safe Price already covers all costs + profit.'}
             </p>
+            <p className="text-[11px] text-slate-500 mt-1">Clients see prices only on the printed card — never your costs or profit.</p>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+            {onRequestQuote && (
+              <button
+                type="button"
+                onClick={onRequestQuote}
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold rounded-lg transition active:scale-95 min-h-[40px]"
+              >
+                <Zap className="w-4 h-4" />
+                <span>Quote</span>
+              </button>
+            )}
             {onAddNewService && (
               <button
                 onClick={onAddNewService}
@@ -628,8 +885,8 @@ export default function SimpleModeView({
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search services — try haircut, facial, waxing, keratin..."
-                aria-label="Search services by name or category"
+                placeholder="Search name, stylist, price or time — try haircut, 500, 30…"
+                aria-label="Search services by name, stylist, price or time"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 enterKeyHint="search"
@@ -712,40 +969,103 @@ export default function SimpleModeView({
             )}
           </div>
 
-          {/* Categories Horizontal Scroll */}
+          {/* Budget + sort row — how clients actually ask */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 touch-scroll scrollbar-none -mx-1 px-1">
+            {[
+              { id: 'all', label: 'Any price' },
+              { id: 'u200', label: `Under ${curr}200` },
+              { id: 'b200_500', label: `${curr}200–500` },
+              { id: 'b500_1000', label: `${curr}500–1000` },
+              { id: 'o1000', label: `${curr}1000+` },
+            ].map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setPriceBand(b.id)}
+                aria-pressed={priceBand === b.id}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition border min-h-[36px] ${
+                  priceBand === b.id
+                    ? 'bg-white text-slate-950 border-white'
+                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:text-white'
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+            <span className="w-px h-5 bg-slate-800 mx-1 shrink-0" aria-hidden="true" />
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-400 font-semibold shrink-0 pl-1">
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sort:</span>
+              <select
+                value={sortKey}
+                onChange={(e) => setSortKey(e.target.value)}
+                aria-label="Sort services"
+                className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 font-bold focus:outline-none focus:border-indigo-500 min-h-[36px] cursor-pointer"
+              >
+                <option value="triage">Losing first (recommended)</option>
+                <option value="profit">Biggest profit first</option>
+                <option value="priceLow">Lowest price first</option>
+                <option value="quick">Quickest first</option>
+              </select>
+            </label>
+          </div>
+
+          {/* Categories Horizontal Scroll with counts + loss dots */}
           <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1.5 touch-scroll scrollbar-none -mx-1 px-1">
-            {categories.map((cat) => (
+            {categories.map((cat) => {
+              const stat = cat === 'all' ? null : categoryStats[cat];
+              return (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[44px] sm:min-h-[36px] inline-flex items-center active:scale-95 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 active:scale-95 ${
                   selectedCategory === cat
                     ? 'bg-indigo-600 text-white font-bold'
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
-                {cat === 'all' ? 'All Categories' : cat}
+                {stat && stat.loss > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true" />}
+                <span>{cat === 'all' ? 'All Categories' : cat}</span>
+                <span className={`text-[10px] font-mono ${selectedCategory === cat ? 'text-indigo-100' : 'text-slate-500'}`}>
+                  {cat === 'all' ? evaluatedServices.length : (stat ? stat.total : '')}
+                </span>
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
+
+        {/* Results line */}
+        <p className="text-[11px] text-slate-500" aria-live="polite">
+          Showing <strong className="text-slate-200">{visibleServices.length}</strong> of <strong className="text-slate-200">{filteredServices.length}</strong>
+          {sortKey === 'triage' && activeHealthFilter === 'all' ? ' • losing first' : ''}
+          {priceBand !== 'all' ? ' • budget applied' : ''}
+          {selectedCategory !== 'all' ? ` • ${selectedCategory}` : ''}
+        </p>
 
         {/* Friendly Visual Cards Grid */}
         <div className="mobile-service-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {filteredServices.length === 0 ? (
             <div className="col-span-full py-14 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-6">
-              <p className="font-semibold text-sm text-slate-200">No services match these filters.</p>
-              <p className="text-xs text-slate-400 mt-1">Try a different search, category, or status filter.</p>
-              <button
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedCategory('all');
-                  setActiveHealthFilter('all');
-                }}
-                className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition min-h-[40px]"
-              >
-                Reset all filters
-              </button>
+              <p className="font-semibold text-sm text-slate-200">No services match — try a wider budget or word.</p>
+              <p className="text-xs text-slate-400 mt-1">Example: clear the price filter, or search "facial", "500", or "30". Custom work? Quote it in 10 seconds.</p>
+              <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
+                <button
+                  onClick={resetAllFilters}
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition min-h-[40px]"
+                >
+                  Reset all filters
+                </button>
+                {onRequestQuote && (
+                  <button
+                    onClick={onRequestQuote}
+                    className="px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold rounded-xl transition min-h-[40px] flex items-center gap-1.5"
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Quote custom price</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             visibleServices.map((service) => (

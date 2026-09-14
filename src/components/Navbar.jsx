@@ -124,12 +124,12 @@ export default function Navbar({
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-20 gap-2 sm:gap-4 w-full">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3 w-full flex-nowrap">
           
           {/* ============================================================ */}
           {/* ZONE 1: BRAND IDENTITY & EMBLEM */}
           {/* ============================================================ */}
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 basis-0 overflow-hidden">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
@@ -167,7 +167,7 @@ export default function Navbar({
           </div>
 
           {/* ============================================================ */}
-          {/* ZONE 2: PRECISION SLIDING MODE SWITCHER (Simple vs Pro) */}
+          {/* ZONE 2: MODE SWITCHER — compact, fixed width so it never squeezes tools */}
           {/* ============================================================ */}
           <div className="shrink-0 flex items-center">
             <div
@@ -193,7 +193,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 w-full min-w-[44px] md:min-w-[68px] xl:min-w-[84px] px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
                     ? 'text-slate-950 font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -201,7 +201,7 @@ export default function Navbar({
                 title="Everyday Simple Mode: Plain English, zero accounting jargon"
                 aria-label="Switch to Simple Everyday Mode"
               >
-                <span className="text-xs sm:text-sm leading-none">🌿</span>
+                <span className="text-xs leading-none">🌿</span>
                 <span className="hidden xs:inline tracking-tight">Simple</span>
               </button>
 
@@ -211,7 +211,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 w-full min-w-[44px] xs:min-w-[76px] sm:min-w-[92px] px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] xs:text-[11px] sm:text-xs md:text-sm font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-1 w-full min-w-[44px] md:min-w-[68px] xl:min-w-[84px] px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
                     ? 'text-white font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -219,7 +219,7 @@ export default function Navbar({
                 title="Advanced Business Mode: Detailed analytics, TDABC capacity modeling, margin sliders"
                 aria-label="Switch to Advanced Pro Mode"
               >
-                <span className="text-xs sm:text-sm leading-none">📊</span>
+                <span className="text-xs leading-none">📊</span>
                 <span className="hidden xs:inline tracking-tight">Pro</span>
               </button>
             </div>
@@ -229,44 +229,50 @@ export default function Navbar({
           {/* ZONE 3: ADAPTIVE ACTION HUB */}
           {/* ============================================================ */}
           
-          {/* --- A. Tablet & Desktop Actions (>= 768px) --- */}
-          <div className="hidden md:flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+          {/* --- A. Tablet & Desktop Actions (>= 768px) ---
+              Rearranged: status cluster (account + math) → primary tools (quote + rate card) → menu.
+              Compact, no overlap: avatar initial instead of full email, icon-only status below xl. */}
+          <div className="hidden md:flex items-center gap-1 lg:gap-1.5 shrink-0 flex-nowrap min-w-0">
             
-            {/* 1. Cloud Sync & Account Status Pill (Standalone Box) */}
+            {/* 1. Account status — compact avatar, full email lives in tooltip/dropdown only */}
             {currentUser && syncStatus === 'error' ? (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold cursor-pointer shadow-sm min-h-[36px]"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold cursor-pointer shadow-sm min-h-[36px] whitespace-nowrap"
                 title="Cloud sync issue. Click to inspect account."
               >
                 <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0" />
-                <span>Sync Error</span>
+                <span className="hidden xl:inline">Sync Error</span>
+                <span className="xl:hidden">Error</span>
               </button>
             ) : currentUser ? (
-              /* Signed In User Pill with Account Popover */
+              /* Signed-in: initial + dot. No email text in bar — saves ~80px, stops truncation overlap. */
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95"
+                className="group relative flex items-center gap-1.5 pl-1.5 pr-2 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 whitespace-nowrap"
                 title={`Signed in as ${currentUser.email}. Click to manage account.`}
               >
                 {syncStatus === 'syncing' ? (
-                  <span className="flex items-center gap-1 text-amber-400 font-semibold">
+                  <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
                     <RefreshCw className="w-3 h-3 animate-spin shrink-0" />
-                    <span className="hidden lg:inline">Syncing...</span>
+                    <span className="hidden xl:inline">Syncing…</span>
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-500/50" />
-                    <span className="max-w-[75px] lg:max-w-[110px] truncate font-bold text-slate-200 group-hover:text-emerald-300">
+                  <span className="flex items-center gap-1.5">
+                    <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-black shrink-0">
+                      {(currentUser.email?.[0] || 'U').toUpperCase()}
+                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#060b16]" />
+                    </span>
+                    <span className="hidden xl:inline max-w-[90px] truncate font-bold text-slate-200 group-hover:text-emerald-300">
                       {currentUser.email?.split('@')[0]}
                     </span>
                   </span>
                 )}
 
                 {/* Popover Cloud Account Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none text-left">
+                <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1rem)] p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] pointer-events-none text-left">
                   <div className="font-bold text-white mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>System Status: Cloud Active</span>
@@ -291,20 +297,22 @@ export default function Navbar({
                 </div>
               </button>
             ) : (
-              /* Single Clean Guest Sign In / Cloud Sync Button */
+              /* Guest: compact icon + dot. Text only on xl so bar never crowds. */
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group relative flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-200 text-xs font-bold transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm shrink-0"
+                className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-200 text-xs font-bold transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
                 title="Salon data is saved locally on this browser. Click to connect cloud sync."
                 aria-label="Cloud sync not connected. Click to sign in."
               >
-                <CloudOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="hidden lg:inline text-amber-300 font-bold">Cloud Sync</span>
-                <span className="lg:hidden text-amber-300 font-bold">Sync</span>
+                <span className="relative shrink-0">
+                  <CloudOff className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border-2 border-[#060b16]" />
+                </span>
+                <span className="hidden xl:inline text-amber-300 font-bold">Sync</span>
 
                 {/* Popover Audit Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-72 p-3.5 bg-slate-900/98 backdrop-blur-xl border border-amber-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 text-left pointer-events-none">
+                <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] p-3.5 bg-slate-900/98 backdrop-blur-xl border border-amber-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] text-left pointer-events-none">
                   <div className="font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
                     <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>Cloud Backup Available</span>
@@ -322,12 +330,12 @@ export default function Navbar({
               </button>
             )}
 
-            {/* 2. Standalone Math Verification Box */}
+            {/* 2. Math status — quiet trust badge, not a competing CTA. Icon-only below xl. */}
             {integrity && !integrity.isHealthy ? (
               <button
                 type="button"
                 onClick={() => alert(`Mathematical Invariant Warning:\n\n${integrity.errors.join('\n')}`)}
-                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold animate-pulse cursor-pointer shadow-sm min-h-[36px] shrink-0"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold animate-pulse cursor-pointer shadow-sm min-h-[36px] shrink-0 whitespace-nowrap"
                 title="Click to inspect calculation warnings"
               >
                 <AlertOctagon className="w-3.5 h-3.5 text-rose-400 shrink-0" />
@@ -338,17 +346,17 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setActiveTab('formulas')}
-                className="group relative flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 shadow-sm"
+                className="group relative flex items-center gap-1 px-2 py-1.5 rounded-xl bg-transparent hover:bg-slate-900 border border-transparent hover:border-slate-800 text-slate-400 hover:text-slate-200 text-xs cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 shadow-none whitespace-nowrap"
                 title={`Costing math is 100% verified (${verifiedServicesCount} Services Verified). Click to view TDABC formulas.`}
                 aria-label="Math Safe - 100% Verified"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="text-slate-200 group-hover:text-emerald-300 font-semibold transition text-xs">
-                  Math Safe
+                <span className="hidden xl:inline font-semibold transition text-xs">
+                  Safe
                 </span>
 
                 {/* Popover Math Audit Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none text-left">
+                <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] pointer-events-none text-left">
                   <div className="font-bold text-white mb-2 flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>Costing Engine: Safe</span>
@@ -372,14 +380,14 @@ export default function Navbar({
               </button>
             )}
 
-            {/* Subtle Divider */}
-            <div className="h-5 w-px bg-slate-800/80 mx-0.5" />
+            {/* Divider: separates status from daily tools */}
+            <div className="h-5 w-px bg-slate-800/80 mx-0.5 shrink-0" aria-hidden="true" />
 
-            {/* 3. Quick Quote (10-Second Instant Estimator) */}
+            {/* 3. Quick Quote (10-Second Instant Estimator) — daily tool */}
             <button
               type="button"
               onClick={onToggleEstimator}
-              className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 border min-h-[36px] cursor-pointer active:scale-95 ${
+              className={`flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 border min-h-[36px] cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                 isEstimatorOpen
                   ? 'bg-indigo-600 text-white border-indigo-500'
                   : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-indigo-500/40'
@@ -387,15 +395,15 @@ export default function Navbar({
               title="Quickly quote any custom service in 10 seconds"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">Quick Quote</span>
-              <span className="lg:hidden">Quote</span>
+              <span className="hidden xl:inline">Quick Quote</span>
+              <span className="xl:hidden">Quote</span>
             </button>
 
-            {/* 4. Customer Rate Card Quick Jump */}
+            {/* 4. Customer Rate Card — primary solid CTA */}
             <button
               type="button"
               onClick={() => setActiveTab('menucard')}
-              className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[36px] cursor-pointer active:scale-95 ${
+              className={`flex items-center gap-1.5 px-2 xl:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[36px] cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
                 activeTab === 'menucard'
                   ? 'bg-white text-slate-950 font-bold'
                   : 'bg-indigo-600 hover:bg-indigo-500 text-white'
@@ -403,19 +411,19 @@ export default function Navbar({
               title="View & print official customer rate card"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">Rate Card</span>
-              <span className="lg:hidden">Menu</span>
+              <span className="hidden xl:inline">Rate Card</span>
+              <span className="xl:hidden">Menu</span>
             </button>
 
-            {/* Subtle Divider */}
-            <div className="h-5 w-px bg-slate-800/80 mx-0.5" />
+            {/* Divider before menu */}
+            <div className="h-5 w-px bg-slate-800/80 mx-0.5 shrink-0" aria-hidden="true" />
 
             {/* 5. Settings & Salon Controls Dropdown */}
-            <div className="relative" ref={settingsMenuRef}>
+            <div className="relative shrink-0" ref={settingsMenuRef}>
               <button
                 type="button"
                 onClick={() => setSettingsMenuOpen(!settingsMenuOpen)}
-                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 ${
+                className={`flex items-center gap-1 px-2 xl:px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 whitespace-nowrap ${
                   settingsMenuOpen
                     ? 'bg-slate-800 text-white border-indigo-500/50'
                     : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
@@ -425,14 +433,14 @@ export default function Navbar({
                 aria-expanded={settingsMenuOpen}
                 aria-haspopup="true"
               >
-                <Settings className={`w-3.5 h-3.5 text-indigo-300 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
-                <span className="hidden lg:inline">Settings</span>
-                <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-indigo-200' : ''}`} />
+                <Settings className={`w-3.5 h-3.5 text-indigo-300 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
+                <span className="hidden xl:inline">Settings</span>
+                <ChevronDown className={`w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-indigo-200' : ''}`} />
               </button>
 
               {/* Dropdown Menu Popover */}
               {settingsMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-[#0d1528]/98 backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-2xl shadow-black/80 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] bg-[#0d1528]/98 backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-2xl shadow-black/80 py-2 z-[60] animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3.5 py-2 border-b border-slate-800/80">
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                       Salon Controls & Data
