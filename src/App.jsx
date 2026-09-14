@@ -843,7 +843,14 @@ export default function App() {
 
           {activeTab === 'formulas' && <FormulasTab salonData={salonData} />}
 
-          {activeTab === 'menucard' && <MenuCardTab salonData={salonData} />}
+          {activeTab === 'menucard' && (
+            <MenuCardTab
+              salonData={salonData}
+              onUpdateServicePrice={handleUpdateServicePrice}
+              onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
+              onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
+            />
+          )}
         </div>
       </main>
 

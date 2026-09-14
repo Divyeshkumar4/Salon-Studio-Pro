@@ -14,6 +14,16 @@ import {
   Table as TableIcon,
   Clock,
   Layers,
+  Search,
+  X,
+  AlertOctagon,
+  AlertCircle,
+  ArrowUpDown,
+  Wrench,
+  HelpCircle,
+  TrendingUp,
+  TrendingDown,
+  Check,
 } from 'lucide-react';
 import {
   calculateServiceEconomics,
@@ -23,7 +33,12 @@ import {
 } from '../utils/pricingCalculations';
 import SalonLogo from './SalonLogo';
 
-export default function MenuCardTab({ salonData }) {
+export default function MenuCardTab({
+  salonData,
+  onUpdateServicePrice,
+  onApplyAllRecommendedPrices,
+  onApplyThinRecommendedPrices,
+}) {
   const { salonInfo, services } = salonData;
   const curr = salonInfo.currency || '₹';
 
@@ -32,6 +47,14 @@ export default function MenuCardTab({ salonData }) {
   // but wastes ink and washes out on paper/PDF without background graphics.
   const [printTheme, setPrintTheme] = useState('light'); // 'dark' | 'light'
   const [auditViewType, setAuditViewType] = useState('auto'); // 'auto' | 'cards' | 'table'
+
+  // Owner Audit toolbar state — plain-English filters so owners find
+  // losing services in seconds instead of scrolling 89 rows.
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditHealth, setAuditHealth] = useState('all'); // 'all' | 'loss' | 'low-margin' | 'healthy'
+  const [auditCategory, setAuditCategory] = useState('all');
+  const [auditSort, setAuditSort] = useState('loss-first'); // worst-first is the salon-floor priority
+  const [showAuditHelp, setShowAuditHelp] = useState(false);
 
   // Pre-calculate economics for audit view
   const evaluatedServices = useMemo(() => {
@@ -57,6 +80,72 @@ export default function MenuCardTab({ salonData }) {
     return groups;
   }, [evaluatedServices]);
 
+  // ---- Owner Audit: portfolio summary (pure derivations, no math re-implementation) ----
+  const auditCategories = useMemo(() => {
+    const cats = new Set(evaluatedServices.map((s) => s.category || 'Other'));
+    return ['all', ...Array.from(cats)];
+  }, [evaluatedServices]);
+
+  const auditSummary = useMemo(() => {
+    const loss = evaluatedServices.filter((s) => s.eco.healthStatus === 'loss');
+    const thin = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin');
+    const healthy = evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy');
+    const totalLossPerBooking = loss.reduce((sum, s) => sum + Math.abs(Math.min(0, s.eco.currentNetProfit)), 0);
+    const recoverablePerBooking = [...loss, ...thin].reduce(
+      (sum, s) => sum + Math.max(0, s.eco.recommendedNetProfit - s.eco.currentNetProfit),
+      0
+    );
+    return {
+      lossCount: loss.length,
+      thinCount: thin.length,
+      healthyCount: healthy.length,
+      totalLossPerBooking,
+      recoverablePerBooking,
+    };
+  }, [evaluatedServices]);
+
+  // ---- Owner Audit: search + filter + sort (worst-first default) ----
+  const filteredAuditServices = useMemo(() => {
+    const term = auditSearch.trim().toLowerCase();
+    const list = evaluatedServices.filter((s) => {
+      if (term) {
+        const hay = `${s.name || ''} ${(s.category || '')}`.toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      if (auditCategory !== 'all' && (s.category || 'Other') !== auditCategory) return false;
+      if (auditHealth !== 'all' && s.eco.healthStatus !== auditHealth) return false;
+      return true;
+    });
+    const sorted = [...list];
+    switch (auditSort) {
+      case 'loss-first':
+        sorted.sort((a, b) => a.eco.currentNetProfit - b.eco.currentNetProfit);
+        break;
+      case 'gap-desc':
+        sorted.sort((a, b) => b.eco.priceDifference - a.eco.priceDifference);
+        break;
+      case 'margin-asc':
+        sorted.sort((a, b) => a.eco.currentNetMarginPercent - b.eco.currentNetMarginPercent);
+        break;
+      case 'profit-desc':
+        sorted.sort((a, b) => b.eco.currentNetProfit - a.eco.currentNetProfit);
+        break;
+      case 'name-asc':
+        sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        break;
+      default:
+        break;
+    }
+    return sorted;
+  }, [evaluatedServices, auditSearch, auditCategory, auditHealth, auditSort]);
+
+  const resetAuditFilters = () => {
+    setAuditSearch('');
+    setAuditHealth('all');
+    setAuditCategory('all');
+    setAuditSort('loss-first');
+  };
+
   const handlePrint = () => {
     if (printTheme === 'light') {
       document.body.classList.add('print-light-theme');
@@ -71,22 +160,24 @@ export default function MenuCardTab({ salonData }) {
   };
 
   const handleExportCSV = () => {
+    // Plain-English headers: owners open this CSV in Excel, not accountants.
     const headers = [
       'Category',
       'Service Name',
-      'Duration (Mins)',
-      'Product Cost (COGS)',
-      'Labor Cost',
-      'Overhead Cost',
-      'Total Base Cost',
-      'Current Price',
-      'Recommended Price',
-      'Net Profit',
-      'Net Margin %',
-      'Health Status',
+      'Chair Time (mins)',
+      'Creams & Products Cost',
+      'Stylist Pay for Time',
+      'Shop Rent & Bills Share',
+      'Total Minimum Cost to Salon',
+      'Your Current Price',
+      'Safe Price (covers cost + profit)',
+      'Profit You Keep',
+      'Profit %',
+      'Status',
     ];
 
-    const rows = evaluatedServices.map((s) => [
+    const exportList = filteredAuditServices.length > 0 ? filteredAuditServices : evaluatedServices;
+    const rows = exportList.map((s) => [
       `"${(s.category || '').replace(/"/g, '""')}"`,
       `"${(s.name || '').replace(/"/g, '""')}"`,
       s.durationMinutes,
@@ -504,34 +595,44 @@ export default function MenuCardTab({ salonData }) {
         </div>
       )}
 
-      {/* ================= MODE 3: INTERNAL COST & MARGIN AUDIT LEDGER ================= */}
+      {/* ================= MODE 3: OWNER COST AUDIT — plain-English, actionable ================= */}
       {viewMode === 'audit' && (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20">
-          <div className="p-3.5 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <SalonLogo size={28} />
-              <div>
-                <span className="font-bold text-white tracking-wide flex items-center gap-1.5 truncate">
-                  <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="truncate">Master Salon Cost & Margin Audit Sheet</span>
-                </span>
-                <span className="text-[11px] text-slate-400 font-mono block">
-                  {evaluatedServices.length} Total Services Verified
-                </span>
+          {/* Header: what this page is + who should see it */}
+          <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex flex-wrap justify-between items-start gap-3">
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <SalonLogo size={30} />
+              <div className="min-w-0">
+                <div className="font-bold text-white tracking-tight flex items-center gap-1.5 flex-wrap">
+                  <Award className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>Owner Cost Audit — where your money goes</span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                  Private owner view — never show clients. {evaluatedServices.length} services checked with the same costing engine.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAuditHelp((v) => !v)}
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 transition min-h-[28px]"
+                  aria-expanded={showAuditHelp}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  {showAuditHelp ? 'Hide guide' : 'How do I read this sheet?'}
+                </button>
               </div>
             </div>
 
-            {/* Sub-view switcher: Cards vs Full Spreadsheet Table */}
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner">
+            {/* Sub-view switcher: Cards vs Table */}
+            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner no-print">
               <button
                 type="button"
                 onClick={() => setAuditViewType('cards')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
                   (auditViewType === 'cards' || auditViewType === 'auto')
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Mobile Cards view"
+                title="Easy cards view"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>Cards</span>
@@ -539,12 +640,12 @@ export default function MenuCardTab({ salonData }) {
               <button
                 type="button"
                 onClick={() => setAuditViewType('table')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
                   auditViewType === 'table'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Full Table Spreadsheet view"
+                title="Compact table view"
               >
                 <TableIcon className="w-3.5 h-3.5" />
                 <span>Table</span>
@@ -552,13 +653,223 @@ export default function MenuCardTab({ salonData }) {
             </div>
           </div>
 
-          {/* VIEW A: Audit Cards (Optimized for Mobile Screens < 768px or user preference) */}
+          {/* Plain-English guide (collapsible, never prints) */}
+          {showAuditHelp && (
+            <div className="px-4 sm:px-5 py-3 bg-indigo-500/[0.06] border-b border-indigo-500/20 text-xs text-slate-300 leading-relaxed no-print">
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 max-w-4xl">
+                <p><strong className="text-white">Min. Cost</strong> = creams + stylist pay + shop share. Never charge below this.</p>
+                <p><strong className="text-white">Your Price</strong> = what clients pay today from your menu.</p>
+                <p><strong className="text-white">Safe Price</strong> = covers all costs + your profit target. Math-verified.</p>
+                <p><strong className="text-white">You Keep</strong> = money left in your pocket per client after all costs.</p>
+                <p><strong className="text-rose-300">Losing</strong> = you pay from your pocket for every booking. Fix first.</p>
+                <p><strong className="text-amber-300">Thin</strong> = covers cost but profit is too small to be safe.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Portfolio summary — owner sees the full picture in 5 seconds */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 p-3.5 sm:p-4 bg-slate-950/50 border-b border-slate-800">
+            <div className="pro-panel p-3 rounded-xl pro-accent-danger bg-rose-950/20">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-rose-300 uppercase tracking-wide">
+                <TrendingDown className="w-3.5 h-3.5" /> Losing money
+              </div>
+              <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.lossCount}</div>
+              <div className="text-[11px] text-slate-400">
+                {auditSummary.lossCount > 0
+                  ? `~${curr}${Math.round(auditSummary.totalLossPerBooking).toLocaleString('en-IN')} lost per round of bookings`
+                  : 'No service below cost. Well done.'}
+              </div>
+            </div>
+            <div className="pro-panel p-3 rounded-xl pro-accent-warning bg-amber-950/20">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase tracking-wide">
+                <AlertCircle className="w-3.5 h-3.5" /> Thin profit
+              </div>
+              <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.thinCount}</div>
+              <div className="text-[11px] text-slate-400">Covers cost, but one discount wipes profit</div>
+            </div>
+            <div className="pro-panel p-3 rounded-xl pro-accent-success bg-emerald-950/20">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 uppercase tracking-wide">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Safe &amp; healthy
+              </div>
+              <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.healthyCount}</div>
+              <div className="text-[11px] text-slate-400">Meeting your profit target</div>
+            </div>
+            <div className="pro-panel p-3 rounded-xl pro-accent-brand bg-indigo-500/[0.07]">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-200 uppercase tracking-wide">
+                <TrendingUp className="w-3.5 h-3.5" /> You can recover
+              </div>
+              <div className="text-xl font-black text-white font-mono mt-1">
+                {curr}{Math.round(auditSummary.recoverablePerBooking).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[11px] text-slate-400">Extra per round if losing + thin move to Safe Price</div>
+            </div>
+          </div>
+
+          {/* One-tap fixes — only raises losing/thin, never touches healthy prices */}
+          {(auditSummary.lossCount > 0 || auditSummary.thinCount > 0) && (
+            <div className="px-3.5 sm:px-4 py-3 flex flex-col md:flex-row md:items-center gap-2.5 bg-slate-950/70 border-b border-slate-800 no-print">
+              <p className="text-xs text-slate-300 flex-1">
+                <strong className="text-white">Quick fix:</strong> raise only the underpriced services to their Safe Price. Healthy prices stay untouched.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {auditSummary.lossCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onApplyAllRecommendedPrices && onApplyAllRecommendedPrices()}
+                    disabled={!onApplyAllRecommendedPrices}
+                    className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 min-h-[44px] active:scale-95"
+                    title="Raise all losing services to their Safe Price"
+                  >
+                    <Wrench className="w-3.5 h-3.5" />
+                    Fix {auditSummary.lossCount} losing now
+                  </button>
+                )}
+                {auditSummary.thinCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onApplyThinRecommendedPrices && onApplyThinRecommendedPrices()}
+                    disabled={!onApplyThinRecommendedPrices}
+                    className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-amber-200 font-semibold text-xs rounded-xl border border-amber-500/40 transition flex items-center gap-1.5 min-h-[44px] active:scale-95"
+                    title="Raise thin-profit services to their Safe Price"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Improve {auditSummary.thinCount} thin
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Toolbar: search + filters + sort (never prints) */}
+          <div className="p-3.5 sm:p-4 space-y-3 border-b border-slate-800 bg-slate-900/40 no-print">
+            <div className="flex flex-col lg:flex-row gap-2.5 lg:items-center">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="text"
+                  value={auditSearch}
+                  onChange={(e) => setAuditSearch(e.target.value)}
+                  placeholder="Search service… e.g. rebonding, facial, wax"
+                  enterKeyHint="search"
+                  inputMode="search"
+                  autoComplete="off"
+                  aria-label="Search audit services"
+                  className="pro-input w-full pl-9 pr-9 py-2.5 text-sm placeholder:text-slate-500 min-h-[48px] sm:min-h-[44px]"
+                />
+                {auditSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setAuditSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-1"
+                    title="Clear search"
+                    aria-label="Clear audit search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <select
+                  value={auditCategory}
+                  onChange={(e) => setAuditCategory(e.target.value)}
+                  className="pro-input px-3 py-2.5 text-xs font-semibold min-h-[44px] max-w-[180px]"
+                  aria-label="Filter by category"
+                  title="Filter by category"
+                >
+                  {auditCategories.map((c) => (
+                    <option key={c} value={c}>{c === 'all' ? 'All categories' : c}</option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-1.5">
+                  <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
+                  <select
+                    value={auditSort}
+                    onChange={(e) => setAuditSort(e.target.value)}
+                    className="pro-input px-3 py-2.5 text-xs font-semibold min-h-[44px]"
+                    aria-label="Sort audit services"
+                    title="Worst-first helps you fix biggest losses first"
+                  >
+                    <option value="loss-first">Biggest loss first</option>
+                    <option value="gap-desc">Biggest price gap first</option>
+                    <option value="margin-asc">Lowest profit % first</option>
+                    <option value="profit-desc">Highest profit first</option>
+                    <option value="name-asc">Name A to Z</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-0.5 touch-scroll scrollbar-none -mx-1 px-1">
+              {[
+                { key: 'all', label: `All (${evaluatedServices.length})` },
+                { key: 'loss', label: `Losing (${auditSummary.lossCount})` },
+                { key: 'low-margin', label: `Thin (${auditSummary.thinCount})` },
+                { key: 'healthy', label: `Safe (${auditSummary.healthyCount})` },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setAuditHealth(f.key)}
+                  aria-pressed={auditHealth === f.key}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition min-h-[44px] inline-flex items-center gap-1.5 ${
+                    auditHealth === f.key
+                      ? f.key === 'loss'
+                        ? 'bg-rose-500/20 text-rose-200 border-rose-500/50'
+                        : f.key === 'low-margin'
+                        ? 'bg-amber-500/20 text-amber-200 border-amber-500/50'
+                        : f.key === 'healthy'
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50'
+                        : 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-950/70 text-slate-400 hover:text-white border-slate-800'
+                  }`}
+                >
+                  {f.key === 'loss' && <AlertOctagon className="w-3.5 h-3.5" />}
+                  {f.key === 'low-margin' && <AlertCircle className="w-3.5 h-3.5" />}
+                  {f.key === 'healthy' && <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {f.label}
+                </button>
+              ))}
+              {(auditSearch || auditHealth !== 'all' || auditCategory !== 'all') && (
+                <button
+                  type="button"
+                  onClick={resetAuditFilters}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap min-h-[44px]"
+                >
+                  Clear filters
+                </button>
+              )}
+              <span className="ml-auto text-[11px] text-slate-500 whitespace-nowrap pl-2">
+                Showing {filteredAuditServices.length} of {evaluatedServices.length}
+              </span>
+            </div>
+          </div>
+
+          {filteredAuditServices.length === 0 ? (
+            <div className="p-10 text-center">
+              <p className="text-sm font-semibold text-white">No services match your filters</p>
+              <p className="text-xs text-slate-400 mt-1">Try a different search word, or clear filters to see the full audit.</p>
+              <button
+                type="button"
+                onClick={resetAuditFilters}
+                className="mt-3 px-4 py-2.5 pro-btn-secondary text-xs font-bold min-h-[44px]"
+              >
+                Show all {evaluatedServices.length} services
+              </button>
+            </div>
+          ) : (
+            <>
+          {/* VIEW A: Owner-friendly cards */}
           {(auditViewType === 'cards' || auditViewType === 'auto') && (
             <div className={`${auditViewType === 'auto' ? 'md:hidden' : ''} p-3.5 sm:p-4 space-y-3`}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {evaluatedServices.map((service) => {
+                {filteredAuditServices.map((service) => {
                   const isLoss = service.eco.healthStatus === 'loss';
                   const isLow = service.eco.healthStatus === 'low-margin';
+                  const gap = service.eco.priceDifference;
+                  const needsFix = isLoss || isLow;
+                  const marginPct = service.eco.currentNetMarginPercent;
+                  const barWidth = Math.max(0, Math.min(100, marginPct));
+                  const barColor = isLoss ? 'bg-rose-500' : isLow ? 'bg-amber-400' : 'bg-emerald-400';
 
                   return (
                     <div
@@ -577,72 +888,89 @@ export default function MenuCardTab({ salonData }) {
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
                               {service.category}
                             </span>
-                            <h4 className="font-bold text-sm text-white mt-1 truncate" title={service.name}>
+                            <h4 className="font-bold text-[15px] leading-snug text-white mt-1.5 break-words" title={service.name}>
                               {service.name}
                             </h4>
+                            <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-1">
+                              <Clock className="w-3.5 h-3.5 text-slate-500" />
+                              <span>{service.durationMinutes} mins in chair</span>
+                            </div>
                           </div>
-                          <div className="shrink-0">
+                          <div className="shrink-0 pt-0.5">
                             {isLoss ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                                LOSS
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-200 border border-rose-500/40 flex items-center gap-1">
+                                <AlertOctagon className="w-3.5 h-3.5" /> Losing
                               </span>
                             ) : isLow ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                                THIN
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-200 border border-amber-500/40 flex items-center gap-1">
+                                <AlertCircle className="w-3.5 h-3.5" /> Thin
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                                SAFE
+                              <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Safe
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-1">
-                          <Clock className="w-3.5 h-3.5 text-slate-500" />
-                          <span>{service.durationMinutes} mins chair duration</span>
-                        </div>
-
-                        {/* Cost Breakdown Pill Grid */}
-                        <div className="grid grid-cols-3 gap-1.5 my-2.5 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] font-mono">
-                          <div className="text-center p-1 rounded bg-slate-950/70">
-                            <span className="text-[9px] text-slate-400 block font-sans">Creams</span>
-                            <span className="font-bold text-slate-200">{curr}{service.eco.productCost.toFixed(0)}</span>
+                        {/* Where the money goes — plain words, exact numbers */}
+                        <div className="grid grid-cols-3 gap-1.5 my-3 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px]">
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Creams, colours, wax and disposables used">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Creams</span>
+                            <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.productCost.toFixed(0)}</span>
                           </div>
-                          <div className="text-center p-1 rounded bg-slate-950/70">
-                            <span className="text-[9px] text-slate-400 block font-sans">Labor</span>
-                            <span className="font-bold text-slate-200">{curr}{service.eco.laborCost.toFixed(0)}</span>
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Stylist pay for hands-on time">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Stylist pay</span>
+                            <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.laborCost.toFixed(0)}</span>
                           </div>
-                          <div className="text-center p-1 rounded bg-slate-950/70">
-                            <span className="text-[9px] text-slate-400 block font-sans">Overhead</span>
-                            <span className="font-bold text-slate-200">{curr}{service.eco.overheadCost.toFixed(0)}</span>
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Rent, power, AC and bills share for chair time">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Shop share</span>
+                            <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.overheadCost.toFixed(0)}</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Pricing Comparison */}
-                      <div className="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
-                        <div className="flex justify-between items-center text-slate-300">
-                          <span className="text-slate-400">Total Base Cost:</span>
+                      <div className="pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[13px]">
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-400 text-xs" title="Minimum cost to salon — never charge below this">Min. cost to you</span>
                           <span className="font-black text-white font-mono">{curr}{service.eco.baseCost.toFixed(0)}</span>
                         </div>
-                        <div className="flex justify-between items-center text-slate-300">
-                          <span className="text-slate-400">Current Rate Card:</span>
-                          <span className="font-black text-white font-mono">{curr}{service.currentMenuPrice}</span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-400 text-xs">Your price today</span>
+                          <span className="font-black text-white font-mono">{curr}{Number(service.currentMenuPrice).toLocaleString('en-IN')}</span>
                         </div>
-                        <div className="flex justify-between items-center text-amber-300">
-                          <span className="text-amber-400/90">Recommended Quote:</span>
-                          <span className="font-black text-amber-400 font-mono">{curr}{service.eco.recommendedPrice}</span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-amber-300/90 text-xs font-semibold" title="Covers all costs plus your profit target">Safe price</span>
+                          <span className="font-black text-amber-300 font-mono">{curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}</span>
                         </div>
-                        <div className={`flex justify-between items-center pt-1 border-t border-slate-800 font-bold ${
-                          service.eco.currentNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        {needsFix && gap > 0 && (
+                          <p className="text-[11px] text-slate-400">
+                            Raise by <strong className="text-white font-mono">{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to stop the leak.
+                          </p>
+                        )}
+                        <div className={`flex justify-between items-center pt-2 border-t border-slate-800 font-bold ${
+                          service.eco.currentNetProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'
                         }`}>
-                          <span>{service.eco.currentNetProfit >= 0 ? 'Net Profit Kept:' : 'Loss per Client:'}</span>
-                          <span className="font-mono">
+                          <span className="text-xs">{service.eco.currentNetProfit >= 0 ? 'You keep' : 'You lose'}</span>
+                          <span className="font-mono text-sm">
                             {service.eco.currentNetProfit >= 0 ? `+${curr}${service.eco.currentNetProfit.toFixed(0)}` : `-${curr}${Math.abs(service.eco.currentNetProfit).toFixed(0)}`}
                             {' '}({service.eco.currentNetMarginPercent.toFixed(1)}%)
                           </span>
                         </div>
+                        {/* Profit bar — instant visual scan */}
+                        <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden" title={`Profit ${marginPct.toFixed(1)}%`}>
+                          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barWidth}%` }} />
+                        </div>
+                        {needsFix && onUpdateServicePrice && (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
+                            className="no-print w-full mt-1 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition min-h-[48px] active:scale-[0.98]"
+                            title={`Set ${service.name} to its Safe Price of ${curr}${service.eco.recommendedPrice}`}
+                          >
+                            Use Safe Price {curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -651,78 +979,111 @@ export default function MenuCardTab({ salonData }) {
             </div>
           )}
 
-          {/* VIEW B: Full Spreadsheet Table (Desktop default or toggled on mobile) */}
+          {/* VIEW B: Compact owner table — 7 readable columns instead of 11 */}
           {(auditViewType === 'table' || auditViewType === 'auto') && (
             <div className={`${auditViewType === 'auto' ? 'hidden md:block' : ''}`}>
-              {/* Horizontal Scroll Hint Banner for Mobile */}
-              <div className="md:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
-                <span>👉 Swipe table horizontally to view all columns</span>
-                <span className="text-amber-400 font-bold font-mono">11 Cols ↔</span>
-              </div>
-
-              <div className="overflow-x-auto touch-scroll">
-                <table className="w-full text-left text-xs font-mono">
-                  <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+              <div className="overflow-x-auto touch-scroll mobile-table-scroll">
+                <table className="w-full text-left text-[13px]">
+                  <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] font-bold">
                     <tr>
-                      <th className="py-3.5 px-3 sm:sticky sm:left-0 bg-slate-950 z-20 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">Service Name</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Time</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Product</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Labor</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Overhead</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap font-bold text-slate-200">Base Cost</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap font-bold text-white">Menu Price</th>
-                      <th className="py-3.5 px-2 text-amber-400 font-bold whitespace-nowrap">Rec. Quote</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Net Profit</th>
-                      <th className="py-3.5 px-2 whitespace-nowrap">Margin %</th>
-                      <th className="py-3.5 px-3 whitespace-nowrap">Health Status</th>
+                      <th className="py-3 px-4 font-semibold min-w-[220px] sm:sticky sm:left-0 bg-slate-950 z-20">
+                        Service
+                        <span className="block text-[10px] font-normal text-slate-500">Name • category • chair time</span>
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap text-right" title="Minimum cost to salon: creams + stylist pay + shop share. Never charge below this.">
+                        Min. cost
+                        <span className="block text-[10px] font-normal text-slate-500">creams + pay + shop</span>
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap text-right" title="What clients pay today from your menu">
+                        Your price
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap text-right text-amber-300" title="Covers all costs plus your profit target. Math-verified.">
+                        Safe price
+                        <span className="block text-[10px] font-normal text-amber-200/70">covers cost + profit</span>
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap text-right min-w-[150px]" title="Money left in your pocket per client after all costs">
+                        You keep
+                        <span className="block text-[10px] font-normal text-slate-500">profit + profit %</span>
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap" title="Losing = below cost. Thin = too little profit. Safe = on target.">
+                        Status
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap text-right no-print">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                    {evaluatedServices.map((service) => (
-                      <tr key={service.id} className="hover:bg-slate-800/40 transition">
-                        <td className="py-3 px-3 font-sans font-bold text-slate-100 whitespace-nowrap sm:sticky sm:left-0 bg-slate-900/95 z-10 shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">
-                          {service.name}
+                  <tbody className="divide-y divide-slate-800/60">
+                    {filteredAuditServices.map((service) => {
+                      const isLoss = service.eco.healthStatus === 'loss';
+                      const isLow = service.eco.healthStatus === 'low-margin';
+                      const needsFix = isLoss || isLow;
+                      const marginPct = service.eco.currentNetMarginPercent;
+                      const barWidth = Math.max(0, Math.min(100, marginPct));
+                      const barColor = isLoss ? 'bg-rose-500' : isLow ? 'bg-amber-400' : 'bg-emerald-400';
+                      return (
+                      <tr key={service.id} className={`transition hover:bg-slate-800/40 ${isLoss ? 'bg-rose-950/[0.12]' : isLow ? 'bg-amber-950/[0.08]' : ''}`}>
+                        <td className="py-3 px-4 sm:sticky sm:left-0 bg-slate-900/95 sm:bg-slate-900 z-10 min-w-[220px]">
+                          <div className="font-semibold text-slate-100 text-[13px] leading-snug break-words">{service.name}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">{service.category} • {service.durationMinutes}m in chair</div>
                         </td>
-                        <td className="py-3 px-2 whitespace-nowrap">{service.durationMinutes}m</td>
-                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.productCost.toFixed(0)}</td>
-                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.laborCost.toFixed(0)}</td>
-                        <td className="py-3 px-2 whitespace-nowrap">{curr}{service.eco.overheadCost.toFixed(0)}</td>
-                        <td className="py-3 px-2 whitespace-nowrap font-black text-white">{curr}{service.eco.baseCost.toFixed(0)}</td>
-                        <td className="py-3 px-2 whitespace-nowrap font-black">{curr}{service.currentMenuPrice}</td>
-                        <td className="py-3 px-2 text-amber-400 font-black whitespace-nowrap">{curr}{service.eco.recommendedPrice}</td>
-                        <td
-                          className={`py-3 px-2 font-black whitespace-nowrap ${
-                            service.eco.currentNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                          }`}
-                        >
-                          {curr}{service.eco.currentNetProfit.toFixed(0)}
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="font-bold text-white font-mono">{curr}{service.eco.baseCost.toFixed(0)}</div>
+                          <div className="text-[10px] text-slate-500 font-mono" title={`Creams ${curr}${service.eco.productCost.toFixed(0)} + Stylist pay ${curr}${service.eco.laborCost.toFixed(0)} + Shop share ${curr}${service.eco.overheadCost.toFixed(0)}`}>
+                            {curr}{service.eco.productCost.toFixed(0)} + {curr}{service.eco.laborCost.toFixed(0)} + {curr}{service.eco.overheadCost.toFixed(0)}
+                          </div>
                         </td>
-                        <td
-                          className={`py-3 px-2 font-black whitespace-nowrap ${
-                            service.eco.currentNetMarginPercent >= 30
-                              ? 'text-emerald-400'
-                              : service.eco.currentNetMarginPercent >= 15
-                              ? 'text-amber-400'
-                              : 'text-rose-400'
-                          }`}
-                        >
-                          {service.eco.currentNetMarginPercent.toFixed(1)}%
-                        </td>
-                        <td className="py-3 px-3 font-sans uppercase text-[10px] font-bold whitespace-nowrap">
-                          {service.eco.healthStatus === 'loss' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">LOSS</span>
-                          ) : service.eco.healthStatus === 'low-margin' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">THIN</span>
+                        <td className="py-3 px-3 text-right whitespace-nowrap font-bold text-slate-100 font-mono">{curr}{Number(service.currentMenuPrice).toLocaleString('en-IN')}</td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <div className="font-bold text-amber-300 font-mono">{curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}</div>
+                          {service.eco.priceDifference > 0 ? (
+                            <div className="text-[10px] text-slate-400 font-mono">+{curr}{Math.round(service.eco.priceDifference).toLocaleString('en-IN')} needed</div>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SAFE</span>
+                            <div className="text-[10px] text-emerald-400">on target</div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap min-w-[150px]">
+                          <div className={`font-bold font-mono ${service.eco.currentNetProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                            {service.eco.currentNetProfit >= 0 ? `+${curr}${service.eco.currentNetProfit.toFixed(0)}` : `-${curr}${Math.abs(service.eco.currentNetProfit).toFixed(0)}`}
+                            <span className="text-[11px] font-semibold"> ({marginPct.toFixed(1)}%)</span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5 ml-auto max-w-[120px]" title={`Profit ${marginPct.toFixed(1)}%`}>
+                            <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barWidth}%` }} />
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap">
+                          {isLoss ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-200 border border-rose-500/40"><AlertOctagon className="w-3.5 h-3.5" />Losing</span>
+                          ) : isLow ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/40"><AlertCircle className="w-3.5 h-3.5" />Thin</span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-500/40"><CheckCircle2 className="w-3.5 h-3.5" />Safe</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-right whitespace-nowrap no-print">
+                          {needsFix && onUpdateServicePrice ? (
+                            <button
+                              type="button"
+                              onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
+                              className="px-3 py-2 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition min-h-[40px] active:scale-95"
+                              title={`Set to Safe Price ${curr}${service.eco.recommendedPrice}`}
+                            >
+                              Use {curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-600">—</span>
                           )}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
+              <p className="px-4 py-2.5 text-[11px] text-slate-500 border-t border-slate-800">
+                Showing {filteredAuditServices.length} of {evaluatedServices.length} services • Sorted worst-first so biggest leaks are on top • Export CSV downloads exactly what you see.
+              </p>
             </div>
+          )}
+            </>
           )}
         </div>
       )}
