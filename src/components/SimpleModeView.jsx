@@ -83,12 +83,12 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               )}
             </div>
             <h3
-              className="font-semibold text-base text-white mt-2 cursor-pointer hover:text-indigo-200 transition flex items-center gap-1.5 group break-words"
+              className="font-semibold text-[15px] min-[380px]:text-base text-white mt-2 cursor-pointer hover:text-indigo-200 transition flex items-start gap-1.5 group break-words"
               onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
               title="Click to view full breakdown"
             >
-              <span className="truncate">{service.name}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition shrink-0" />
+              <span className="break-words leading-snug line-clamp-2 min-w-0 flex-1">{service.name}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition shrink-0 mt-0.5" />
             </h3>
           </div>
 
@@ -124,7 +124,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <span>{service.durationMinutes} mins chair time</span>
           </div>
           <span>•</span>
-          <span className="truncate max-w-[140px]">{eco.assignedStaffName}</span>
+          <span className="truncate max-w-[110px] min-[380px]:max-w-[140px]">{eco.assignedStaffName}</span>
         </div>
 
         {/* Price row FIRST — desk staff decide in 3 seconds */}
@@ -162,11 +162,11 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               : 'bg-slate-950/80 text-slate-300 border border-slate-800'
           }`}
         >
-          <span className="truncate mr-2">
+          <span className="truncate mr-2 min-w-0 flex-1">
             {isLoss ? 'Losing Money on Every Client!' : isLow ? 'Thin profit:' : 'Profit You Keep:'}
           </span>
           <strong
-            className={`font-mono text-xs sm:text-sm shrink-0 ${
+            className={`font-mono text-[11px] min-[380px]:text-xs sm:text-sm shrink-0 ${
               isLoss
                 ? 'text-rose-400 font-black'
                 : isLow
@@ -274,12 +274,13 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </button>
         )}
 
-        {/* Quiet secondary toolbar: Copy price, Details, Edit, Delete */}
-        <div className="flex items-center gap-2">
+        {/* Quiet secondary toolbar: Copy price, Details, Edit, Delete.
+            Tightened on 320px phones so 4 actions fit one row. */}
+        <div className="flex items-center gap-1.5 min-[380px]:gap-2">
           <button
             type="button"
             onClick={handleCopyPrice}
-            className={`py-2 px-2 rounded-lg text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer border ${
+            className={`py-2 px-1.5 min-[380px]:px-2 rounded-lg text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer border ${
               copied
                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                 : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border-transparent'
@@ -294,7 +295,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           <button
             type="button"
             onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-            className="flex-1 py-2 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
+            className="flex-1 py-2 px-1.5 min-[380px]:px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
             title="View detailed breakup"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -305,7 +306,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <button
               type="button"
               onClick={() => onEditService(service)}
-              className="flex-1 py-2 px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-xs font-medium transition flex items-center justify-center gap-1 min-h-[40px] cursor-pointer"
+              className="flex-1 py-2 px-1.5 min-[380px]:px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
               title="Edit service timing & ingredients"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -317,7 +318,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <button
               type="button"
               onClick={() => onDeleteService(service.id, service.name)}
-              className="py-2 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[40px] min-w-[40px] cursor-pointer"
+              className="py-2 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[44px] min-w-[44px] cursor-pointer"
               title="Delete service"
               aria-label={`Delete ${service.name}`}
             >

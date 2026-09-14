@@ -127,7 +127,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Percent className={`w-4 h-4 shrink-0 ${activeSubTool === 'discount' ? 'text-white' : 'text-rose-400'}`} />
-            <span className="truncate">Discount Protector</span>
+            <span className="truncate"><span className="sm:hidden">Discount</span><span className="hidden sm:inline">Discount Protector</span></span>
           </button>
 
           <button
@@ -140,7 +140,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-indigo-300'}`} />
-            <span className="truncate">Hair Length Matrix</span>
+            <span className="truncate"><span className="sm:hidden">Lengths</span><span className="hidden sm:inline">Hair Length Matrix</span></span>
           </button>
 
           <button
@@ -153,7 +153,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Package className={`w-4 h-4 shrink-0 ${activeSubTool === 'combo' ? 'text-white' : 'text-indigo-200'}`} />
-            <span className="truncate">Combo Package Builder</span>
+            <span className="truncate"><span className="sm:hidden">Combos</span><span className="hidden sm:inline">Combo Package Builder</span></span>
           </button>
 
           <button
@@ -166,7 +166,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Target className={`w-4 h-4 shrink-0 ${activeSubTool === 'target' ? 'text-white' : 'text-indigo-200'}`} />
-            <span className="truncate">Monthly Target Planner</span>
+            <span className="truncate"><span className="sm:hidden">Targets</span><span className="hidden sm:inline">Monthly Target Planner</span></span>
           </button>
         </div>
       </div>
@@ -301,7 +301,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
       {/* ================= TOOL 2: HAIR LENGTH & DENSITY MULTIPLIER ================= */}
       {activeSubTool === 'length' && lengthAdjustedResult && (
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 shadow-xl space-y-6">
+        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5 sm:space-y-6">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Scissors className="w-5 h-5 text-indigo-300" />
@@ -341,20 +341,24 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div>
                 <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">How long is the client's hair?</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 mobile-keep-2col gap-1.5 sm:gap-2.5">
                   {Object.entries(HAIR_LENGTH_TIERS).map(([key, tier]) => (
                     <button
                       key={key}
                       onClick={() => setSelectedLengthKey(key)}
-                      className={`p-3 rounded-xl text-left text-xs transition border ${
+                      aria-pressed={selectedLengthKey === key}
+                      className={`p-2 sm:p-3 rounded-xl text-left text-xs transition border min-h-[56px] ${
                         selectedLengthKey === key
                           ? 'bg-indigo-500/15 text-indigo-200 border-indigo-500/50 font-bold shadow-sm'
                           : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
                       }`}
                     >
-                      <div className="text-xs text-white font-bold">{tier.label}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                        Cream {tier.productMultiplier}x • Time {tier.timeMultiplier}x
+                      <div className="text-[11px] sm:text-xs text-white font-bold leading-tight">
+                        <span className="sm:hidden">{tier.shortLabel}</span>
+                        <span className="hidden sm:inline">{tier.label}</span>
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium font-mono whitespace-nowrap">
+                        {tier.productMultiplier}x • {tier.timeMultiplier}x
                       </div>
                     </button>
                   ))}
@@ -380,18 +384,18 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 text-xs">
-                  <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Product Cost</span>
-                    <span className="font-black text-white font-mono text-sm mt-0.5 block">{curr}{lengthAdjustedResult.productCost.toFixed(0)}</span>
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-3 text-xs">
+                  <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Product</span>
+                    <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.productCost.toFixed(0)}</span>
                   </div>
-                  <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Labor Cost</span>
-                    <span className="font-black text-white font-mono text-sm mt-0.5 block">{curr}{lengthAdjustedResult.laborCost.toFixed(0)}</span>
+                  <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Labor</span>
+                    <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.laborCost.toFixed(0)}</span>
                   </div>
-                  <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Overhead Cost</span>
-                    <span className="font-black text-white font-mono text-sm mt-0.5 block">{curr}{lengthAdjustedResult.overheadCost.toFixed(0)}</span>
+                  <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Overhead</span>
+                    <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.overheadCost.toFixed(0)}</span>
                   </div>
                 </div>
 

@@ -592,9 +592,14 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     margin: 2px auto 12px auto;
     flex-shrink: 0;
   }
-  /* Modal interiors: single column, thumb-sized controls */
-  div.fixed.inset-0.z-50 .grid.grid-cols-2 {
+  /* Modal interiors: single column, thumb-sized controls.
+     Exemption: .mobile-keep-2col stays 2-up (compact length tiers) so
+     4 length options fit without a marathon scroll on phones. */
+  div.fixed.inset-0.z-50 .grid.grid-cols-2:not(.mobile-keep-2col) {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+  div.fixed.inset-0.z-50 .grid.mobile-keep-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   div.fixed.inset-0.z-50 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   div.fixed.inset-0.z-50 select,
@@ -612,15 +617,11 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
     min-height: 52px !important;
   }
 
-  /* --- 1. HEADER: keep Simple/Pro labels readable on 320px phones ---
-     Tailwind `hidden xs:inline` hides labels below 384px (emoji only).
-     Force labels visible, shrink brand instead. Desktop untouched. */
-  header .xs\:inline,
-  header .hidden.xs\:inline {
-    display: inline !important;
-    font-size: 10px !important;
-    letter-spacing: -0.01em;
-  }
+  /* --- 1. HEADER: protect salon branding on 320px phones ---
+     Below 360px the bar is only ~296px wide after padding: emoji-only
+     Simple/Pro pills (≈88px) leave room for logo + "SHIV SALON".
+     From 360px up there is room for text labels, so show them.
+     Desktop untouched. */
   header [role="radiogroup"] button {
     min-width: 0 !important;
     padding-left: 8px !important;
@@ -629,6 +630,23 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
   }
   header [role="radiogroup"] {
     max-width: 42vw;
+  }
+  @media (min-width: 360px) {
+    header .xs\:inline,
+    header .hidden.xs\:inline {
+      display: inline !important;
+      font-size: 10px !important;
+      letter-spacing: -0.01em;
+    }
+  }
+  @media (max-width: 359px) {
+    header .xs\:inline,
+    header .hidden.xs\:inline {
+      display: none !important;
+    }
+    header [role="radiogroup"] {
+      max-width: 32vw;
+    }
   }
 
   /* --- Workspace tab strip: snap + roomy thumb targets --- */
@@ -862,5 +880,14 @@ button.min-h-\[44px\], a.min-h-\[44px\] {
   }
   header [role="radiogroup"] {
     max-width: 38vw;
+  }
+  /* 320–360px: shorten swipe distance on data tables + tighten the
+     exempt 2-up length grid so cards never squeeze. */
+  .mobile-table-scroll > table,
+  main .overflow-x-auto > table {
+    min-width: 560px !important;
+  }
+  div.fixed.inset-0.z-50 .grid.mobile-keep-2col {
+    gap: 6px !important;
   }
 }

@@ -119,30 +119,32 @@ export default function HairLengthMatrixModal({
         onClick={(e) => e.stopPropagation()}
         className="bg-[#0d1528] border border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
-        {/* Header — unified indigo brand, 3-step guidance */}
-        <div className="p-4 sm:p-6 bg-slate-950/60 border-b border-slate-800 flex items-start justify-between gap-3 shrink-0">
-          <div>
+        {/* Header — unified indigo brand, 3-step guidance.
+            Compact on phones (bottom-sheet): smaller title, short helper,
+            scrollable step chips so nothing pushes the close button off. */}
+        <div className="p-3.5 sm:p-6 bg-slate-950/60 border-b border-slate-800 flex items-start justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 flex items-center gap-1.5">
-                <Scissors className="w-3.5 h-3.5" />
-                <span>Hair Length & Thickness Pricing Engine</span>
+              <span className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 flex items-center gap-1.5 max-w-full">
+                <Scissors className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Hair Length & Thickness Pricing</span>
               </span>
               <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">
                 4 Lengths × 2 Thickness Tiers
               </span>
             </div>
-            <h3 className="text-lg sm:text-xl font-black text-white mt-1.5">
+            <h3 className="text-base min-[380px]:text-lg sm:text-xl font-black text-white mt-1.5 leading-tight">
               Exact Price for Every Hair Length
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              3 quick steps — pick service, length, thickness — and quote a rate that covers extra bowls + stylist time. No guessing.
+            <p className="text-[11px] sm:text-sm text-slate-400 mt-1 leading-relaxed">
+              3 quick steps — pick service, length, thickness — and quote a rate that covers extra bowls + stylist time.
             </p>
-            <div className="flex items-center gap-1.5 mt-2.5 text-[11px] font-bold">
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">1 Service</span>
-              <ArrowRight className="w-3 h-3 text-slate-600" />
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">2 Length</span>
-              <ArrowRight className="w-3 h-3 text-slate-600" />
-              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">3 Thickness</span>
+            <div className="flex items-center gap-1 sm:gap-1.5 mt-2 text-[10px] min-[380px]:text-[11px] font-bold overflow-x-auto touch-scroll scrollbar-none -mx-0.5 px-0.5 pb-0.5">
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">1 Service</span>
+              <ArrowRight className="w-3 h-3 text-slate-600 shrink-0" />
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">2 Length</span>
+              <ArrowRight className="w-3 h-3 text-slate-600 shrink-0" />
+              <span className="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 whitespace-nowrap shrink-0">3 Thickness</span>
             </div>
           </div>
 
@@ -155,8 +157,8 @@ export default function HairLengthMatrixModal({
           </button>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 touch-scroll">
+        {/* Modal Scrollable Body — tighter on phones so quote + matrix fit */}
+        <div className="p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1 touch-scroll">
           {/* Step 1 — Service Selector & Base Info Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-950/70 p-3.5 sm:p-4 rounded-2xl border border-slate-800/80">
             <div className="flex-1">
@@ -177,8 +179,9 @@ export default function HairLengthMatrixModal({
               </select>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0 pt-1 sm:pt-5">
-              <div className="bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800 text-right min-w-[104px]">
+            {/* Base price/time: 2-up grid on phones (never squeezes), row on sm+ */}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0 pt-1 sm:pt-5">
+              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                   Base price
                 </span>
@@ -186,7 +189,7 @@ export default function HairLengthMatrixModal({
                   {curr}{activeService?.currentMenuPrice || 0}
                 </span>
               </div>
-              <div className="bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800 text-right min-w-[96px]">
+              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                   Base time
                 </span>
@@ -228,36 +231,42 @@ export default function HairLengthMatrixModal({
                   <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-black flex items-center justify-center">2</span>
                   How long is the hair?
                 </label>
-                <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-2">
+                {/* 2-up on ALL phones (mobile-keep-2col exempts the global
+                    1-col collapse). Compact cards: short labels + tiny bar so
+                    4 options fit without a marathon scroll on 320px. */}
+                <div className="grid grid-cols-2 mobile-keep-2col gap-1.5 sm:gap-2">
                   {Object.entries(HAIR_LENGTH_TIERS).map(([key, tier]) => {
                     const selected = activeLength === key;
                     const barW = key === 'short' ? '25%' : key === 'medium' ? '50%' : key === 'long' ? '75%' : '100%';
                     const helper =
-                      key === 'short' ? 'Less bowl, quicker chair' :
-                      key === 'medium' ? 'Standard recipe (base)' :
-                      key === 'long' ? 'Extra bowl • more time' : 'Double bowl • longest chair';
+                      key === 'short' ? 'Less bowl, quicker' :
+                      key === 'medium' ? 'Standard (base)' :
+                      key === 'long' ? 'Extra bowl + time' : 'Double bowl, longest';
                     return (
                       <button
                         key={key}
                         type="button"
                         onClick={() => setActiveLength(key)}
                         aria-pressed={selected}
-                        className={`p-3 rounded-xl text-left transition border cursor-pointer min-h-[64px] ${
+                        className={`p-2 min-[380px]:p-2.5 sm:p-3 rounded-xl text-left transition border cursor-pointer min-h-[56px] min-[380px]:min-h-[64px] ${
                           selected
                             ? 'bg-indigo-500/15 border-indigo-500/50 shadow-md'
                             : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1.5">
-                          <div className="text-[13px] font-bold text-white leading-tight">{tier.label}</div>
-                          {selected && <Check className="w-4 h-4 text-indigo-300 shrink-0" />}
+                        <div className="flex items-center justify-between gap-1">
+                          <div className="text-[11px] min-[380px]:text-[13px] font-bold text-white leading-tight min-w-0">
+                            <span className="sm:hidden">{tier.shortLabel}</span>
+                            <span className="hidden sm:inline">{tier.label}</span>
+                          </div>
+                          {selected && <Check className="w-3.5 h-3.5 min-[380px]:w-4 min-[380px]:h-4 text-indigo-300 shrink-0" />}
                         </div>
-                        <div className="h-1 rounded-full bg-slate-800 mt-2 overflow-hidden">
+                        <div className="h-1 rounded-full bg-slate-800 mt-1.5 min-[380px]:mt-2 overflow-hidden">
                           <div className={`h-1 rounded-full ${selected ? 'bg-indigo-400' : 'bg-slate-600'}`} style={{ width: barW }} />
                         </div>
-                        <div className="text-[11px] text-slate-300 mt-1.5 font-medium">{helper}</div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 font-mono">
-                          Cream {tier.productMultiplier}x • Time {tier.timeMultiplier}x
+                        <div className="text-[10px] min-[380px]:text-[11px] text-slate-300 mt-1 font-medium leading-tight">{helper}</div>
+                        <div className="text-[9px] min-[380px]:text-[10px] text-slate-500 mt-0.5 font-mono whitespace-nowrap">
+                          Cream {tier.productMultiplier}x • {tier.timeMultiplier}x
                         </div>
                       </button>
                     );
@@ -271,7 +280,7 @@ export default function HairLengthMatrixModal({
                   <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-black flex items-center justify-center">3</span>
                   How thick is the hair?
                 </label>
-                <div className="grid grid-cols-1 gap-2">
+                <div className="grid grid-cols-1 gap-1.5 sm:gap-2">
                   {Object.entries(HAIR_DENSITY_TIERS).map(([key, tier]) => {
                     const selected = activeDensity === key;
                     const isThick = key === 'thick';
@@ -281,22 +290,22 @@ export default function HairLengthMatrixModal({
                         type="button"
                         onClick={() => setActiveDensity(key)}
                         aria-pressed={selected}
-                        className={`p-3 rounded-xl text-left transition border cursor-pointer ${
+                        className={`p-2.5 sm:p-3 rounded-xl text-left transition border cursor-pointer ${
                           selected
                             ? 'bg-indigo-500/15 border-indigo-500/50 shadow-md'
                             : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="text-[13px] font-bold text-white">
-                            {isThick ? 'Thick / heavy hair' : 'Normal hair'}
-                            <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-slate-700 bg-slate-800 text-slate-300">
-                              {isThick ? '+30% cream • +20% time' : 'Standard bowl'}
+                          <div className="text-xs min-[380px]:text-[13px] font-bold text-white min-w-0 flex-1">
+                            <span>{isThick ? 'Thick / heavy hair' : 'Normal hair'}</span>
+                            <span className="ml-1.5 text-[9px] min-[380px]:text-[10px] font-bold px-1.5 py-0.5 rounded-md border border-slate-700 bg-slate-800 text-slate-300 whitespace-nowrap">
+                              {isThick ? '+30% • +20%' : 'Standard'}
                             </span>
                           </div>
                           {selected && <Check className="w-4 h-4 text-indigo-300 shrink-0" />}
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-1">{tier.description}</div>
+                        <div className="text-[10px] min-[380px]:text-[11px] text-slate-400 mt-1 leading-relaxed">{tier.description}</div>
                       </button>
                     );
                   })}
@@ -308,9 +317,9 @@ export default function HairLengthMatrixModal({
               </div>
             </div>
 
-            {/* Calculated Quote Output Box */}
+            {/* Calculated Quote Output Box — compact stack on phones */}
             {activeQuoteEco && (
-              <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-slate-900/80 p-3 min-[380px]:p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="space-y-1.5 text-center sm:text-left">
                   <div className="text-xs text-slate-300">
                     Charge for{' '}
@@ -333,11 +342,11 @@ export default function HairLengthMatrixModal({
                   </div>
                 </div>
 
-                <div className="text-center sm:text-right shrink-0">
+                <div className="text-center sm:text-right shrink-0 border-t border-slate-800 sm:border-0 pt-2.5 sm:pt-0">
                   <span className="text-[10px] uppercase tracking-wider text-indigo-300 font-bold block">
                     Tell the client
                   </span>
-                  <span className="text-3xl font-black font-mono text-white tabular-nums">
+                  <span className="text-2xl min-[380px]:text-3xl font-black font-mono text-white tabular-nums">
                     {curr}{activeQuoteEco.recommendedPrice}/-
                   </span>
                 </div>
@@ -352,10 +361,12 @@ export default function HairLengthMatrixModal({
                 <Layers className="w-4 h-4 text-indigo-300" />
                 <span>All 8 rates at a glance — tap any row to quote it</span>
               </h4>
-              <span className="text-[11px] text-slate-500">Tap a row ↑ to load it in the quote box</span>
+              <span className="text-[11px] text-slate-500 hidden sm:inline">Tap a row ↑ to load it in the quote box</span>
+              <span className="text-[11px] text-slate-500 sm:hidden">Tap a card ↑ to load it in the quote box</span>
             </div>
 
-            <div className="bg-slate-950/70 rounded-2xl border border-slate-800 overflow-x-auto touch-scroll mobile-table-scroll">
+            {/* Desktop / tablet: full 7-column matrix table (unchanged) */}
+            <div className="hidden sm:block bg-slate-950/70 rounded-2xl border border-slate-800 overflow-x-auto touch-scroll mobile-table-scroll">
               <table className="w-full text-left text-xs min-w-[640px]">
                 <thead className="bg-slate-900/80 text-slate-400 text-[10px] uppercase border-b border-slate-800">
                   <tr>
@@ -415,6 +426,58 @@ export default function HairLengthMatrixModal({
                 </tbody>
               </table>
             </div>
+
+            {/* Phones: thumb-friendly rate cards — zero sideways swipe.
+                Same data, same tap-to-quote. One row per variant. */}
+            <div className="sm:hidden space-y-1.5" role="list" aria-label="All 8 length and thickness rates">
+              {fullMatrixData?.matrix.map((row) => {
+                const isSelected = row.lengthKey === activeLength && row.densityKey === activeDensity;
+                return (
+                  <button
+                    key={row.id}
+                    type="button"
+                    role="listitem"
+                    onClick={() => {
+                      setActiveLength(row.lengthKey);
+                      setActiveDensity(row.densityKey);
+                    }}
+                    aria-pressed={isSelected}
+                    className={`w-full p-2.5 rounded-xl border text-left transition active:scale-[0.98] min-h-[56px] ${
+                      isSelected
+                        ? 'bg-indigo-500/15 border-indigo-500/50 shadow-md'
+                        : 'bg-slate-950/70 border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-xs font-bold text-white truncate">{row.lengthShortLabel}</span>
+                          <span className={`px-1.5 py-px rounded-md text-[9px] font-bold border whitespace-nowrap shrink-0 ${
+                            row.densityKey === 'thick'
+                              ? 'bg-indigo-500/15 text-indigo-200 border-indigo-500/30'
+                              : 'bg-slate-800 text-slate-300 border-slate-700'
+                          }`}>
+                            {row.densityKey === 'thick' ? 'Thick' : 'Normal'}
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-indigo-300 shrink-0" />}
+                        </div>
+                        <div className="text-[10px] text-slate-400 mt-0.5 font-mono tabular-nums">
+                          {row.durationMinutes}m • Cream {curr}{row.productCost.toFixed(0)} • Cost {curr}{row.baseCost.toFixed(0)}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-base font-black font-mono text-white tabular-nums leading-none">
+                          {curr}{row.recommendedPrice}
+                        </div>
+                        <div className="text-[10px] font-bold text-emerald-400 font-mono tabular-nums mt-1">
+                          +{curr}{row.recommendedNetProfit.toFixed(0)}
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Action Callout: 1-Click Menu Variant Generator */}
@@ -450,16 +513,16 @@ export default function HairLengthMatrixModal({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
-          <span className="text-[11px] text-slate-400 flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Safely covers chemicals, chair overhead & Paresh Sharma labor</span>
+        {/* Footer — stacks on phones so trust line never pushes Close off */}
+        <div className="p-3.5 sm:p-4 bg-slate-950/60 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <span className="text-[11px] text-slate-400 flex items-center gap-1.5 leading-relaxed">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Covers chemicals, chair overhead & stylist labor</span>
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer min-h-[48px] sm:min-h-0"
           >
             Close
           </button>

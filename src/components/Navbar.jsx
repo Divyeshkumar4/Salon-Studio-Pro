@@ -123,13 +123,13 @@ export default function Navbar({
       {/* Subtle professional top hairline */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3 w-full flex-nowrap">
+      <div className="max-w-7xl mx-auto px-2 min-[380px]:px-2.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap">
           
           {/* ============================================================ */}
           {/* ZONE 1: BRAND IDENTITY & EMBLEM */}
           {/* ============================================================ */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 basis-0 overflow-hidden">
+          <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 min-w-0 flex-1 basis-0 overflow-hidden">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
@@ -137,9 +137,10 @@ export default function Navbar({
               title="Salon Studio Pro — Return to Home Overview"
               aria-label="Salon Studio Pro Home Overview"
             >
-              {/* Professional Emblem Icon */}
+              {/* Professional Emblem Icon — shrinks on 320px phones so the
+                  salon name is never squeezed out of the bar */}
               <div className="relative shrink-0 flex items-center justify-center">
-                <div className="scale-[0.85] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
+                <div className="scale-[0.78] min-[380px]:scale-[0.85] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
                   <SalonLogo size={34} />
                 </div>
               </div>
@@ -153,10 +154,11 @@ export default function Navbar({
                   <span className="min-[420px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate">
                     SHIV SALON
                   </span>
-                  <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
+                  <span className="inline-flex items-center gap-1 px-1 min-[380px]:px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
                     <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
                     <span className="hidden sm:inline">Salon Studio Pro</span>
-                    <span className="sm:hidden">Studio Pro</span>
+                    <span className="hidden min-[380px]:inline sm:hidden">Studio Pro</span>
+                    <span className="min-[380px]:hidden">Pro</span>
                   </span>
                 </div>
                 {/* Stylist subtext visible on medium+ screens */}
