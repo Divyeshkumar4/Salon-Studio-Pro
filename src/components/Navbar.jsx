@@ -133,7 +133,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
-              className="flex items-center gap-1.5 sm:gap-3 text-left cursor-pointer group border-none bg-transparent p-0 min-w-0 transition active:scale-[0.98]"
+              className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-3 text-left cursor-pointer group border-none bg-transparent p-0 min-w-0 flex-1 transition active:scale-[0.98]"
               title="Salon Studio Pro — Return to Home Overview"
               aria-label="Salon Studio Pro Home Overview"
             >
@@ -145,20 +145,21 @@ export default function Navbar({
                 </div>
               </div>
 
-              {/* Salon Name & Stylist Subtext */}
-              <div className="min-w-0 truncate sm:overflow-visible">
-                <div className="flex items-center gap-1.5">
-                  <span className="hidden min-[420px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible">
+              {/* Salon Name & Stylist Subtext.
+                  Phones: app badge is hidden (it lives in the drawer header,
+                  footer + document title) so the SALON name owns the row.
+                  Full name from 380px, compact "SHIV SALON" below that. */}
+              <div className="min-w-0 flex-1 truncate sm:overflow-visible">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="hidden min-[380px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible flex-1 min-w-0">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
-                  <span className="min-[420px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate">
+                  <span className="min-[380px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate flex-1 min-w-0">
                     SHIV SALON
                   </span>
-                  <span className="inline-flex items-center gap-1 px-1 min-[380px]:px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
                     <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
-                    <span className="hidden sm:inline">Salon Studio Pro</span>
-                    <span className="hidden min-[380px]:inline sm:hidden">Studio Pro</span>
-                    <span className="min-[380px]:hidden">Pro</span>
+                    <span>Salon Studio Pro</span>
                   </span>
                 </div>
                 {/* Stylist subtext visible on medium+ screens */}
@@ -196,7 +197,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-1 w-full min-w-[44px] md:min-w-[68px] xl:min-w-[84px] px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
                     ? 'text-slate-950 font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -214,7 +215,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-1 w-full min-w-[44px] md:min-w-[68px] xl:min-w-[84px] px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
                     ? 'text-white font-black'
                     : 'text-slate-400 hover:text-slate-200'
