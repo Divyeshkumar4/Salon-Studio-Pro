@@ -60,9 +60,12 @@ export default function InlinePriceInput({
   };
 
   const handleChange = (e) => {
-    // Sanitize to digits only (stripping commas, currency symbols, or spaces from paste)
+    // Sanitize pasted/typed input: keep digits and a single decimal point so
+    // "₹499.99" pastes as 499.99 (rounded on commit) instead of 49999.
     const raw = e.target.value;
-    const digitsOnly = raw.replace(/[^0-9]/g, '');
+    const cleaned = raw.replace(/[^0-9.]/g, '');
+    const parts = cleaned.split('.');
+    const digitsOnly = parts.length <= 1 ? cleaned : `${parts[0]}.${parts.slice(1).join('')}`;
     setLocalValue(digitsOnly);
   };
 

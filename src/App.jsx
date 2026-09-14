@@ -552,7 +552,8 @@ export default function App() {
   }, []);
 
   const handleResetDefaults = useCallback(() => {
-    setSalonData(defaultSalonData);
+    // Clone via merge helper so edits can never mutate the canonical imported default.
+    setSalonData(mergeWithDefaultSalonData(defaultSalonData));
   }, []);
 
   const handleSetUserMode = useCallback((newMode) => {

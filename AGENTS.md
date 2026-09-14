@@ -8,7 +8,7 @@
 ---
 
 ## 1. Quick Project Orientation
-- **Location**: `c:\Users\divye\Desktop\Pricing For Salon`
+- **Location**: `C:\Users\divye\Desktop\Salon Studio Pro`
 - **Framework**: React 19 (`react`, `react-dom`)
 - **Build System**: Vite 8 (`vite`, `@vitejs/plugin-react`)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, modern `@import "tailwindcss";` in `src/index.css`)
@@ -68,6 +68,6 @@ npm run preview
 
 ## 4. Verification Workflow for All Agents
 Whenever any code, calculation, or data structure is modified:
-1. Run `npm test` and ensure all 25 test suites (133 assertions) pass with 0 failures.
+1. Run `npm test` and ensure all 29 test suites (188 assertions) pass with 0 failures.
 2. Run `npm run build` and ensure Vite outputs a clean build.
 3. Review changes against the modular rules in `.agents/rules/`.

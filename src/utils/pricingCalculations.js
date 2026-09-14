@@ -1,15 +1,50 @@
 // Salon Pricing & Cost Allocation Engine (TDABC - Time-Driven Activity-Based Costing)
 // Professional Salon Financial Specialist & Operations Architecture
+//
+// HARDENING CONTRACT (read before editing):
+// - This file is the SINGLE SOURCE OF TRUTH for all money math. UI components
+//   (QuickPriceEstimator, SimpleModeView, modals) MUST call these pure functions
+//   and MUST NOT re-implement baseCost / divisor / GST gross-up formulas.
+// - All exports must stay pure: no input mutation, no global mutation, finite
+//   numeric outputs for any JSON-serializable input (scale + new-dev/AI safety).
+// - Guard rails: finite-number coercion, 0-100% clamps on rates, divisor floor
+//   MIN_MARGIN_DIVISOR, hands-on <= duration. Never throw on partial data.
+
+/**
+ * Centralized guard-rail constants. Do NOT inline magic numbers elsewhere.
+ */
+export const PRICING_GUARDS = Object.freeze({
+  MIN_MARGIN_DIVISOR: 0.05, // caps effective margin+commission at 95% to avoid /0
+  MAX_TAX_PERCENT: 50,
+  MAX_COMMISSION_PERCENT: 100,
+  DEFAULT_UTILIZATION_PERCENT: 65,
+  DEFAULT_BILLABLE_EFFICIENCY_PERCENT: 65,
+  STANDARD_OPERATING_DAYS: 26,
+  MIN_BILLABLE_HOURS: 1,
+});
+
+/**
+ * Coerces any input to a finite number. Returns fallback for NaN/Infinity/
+ * undefined/null so one corrupt field can never poison portfolio KPIs.
+ * @param {*} value input value
+ * @param {number} fallback value when input is not finite (default 0)
+ * @returns {number} finite number
+ */
+export function toFiniteNumber(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
 
 /**
  * Global Salon Industry Benchmarks (Standard for High-Performing Salons)
+ * Frozen so no component, test, or future AI edit can poison global pricing.
  */
-export const SALON_BENCHMARKS = {
-  cogsTarget: { min: 8, max: 15, label: '8% - 15% of Revenue' },
-  laborTarget: { min: 30, max: 40, label: '30% - 40% of Revenue' },
-  overheadTarget: { min: 20, max: 30, label: '20% - 30% of Revenue' },
-  netProfitTarget: { min: 15, max: 30, label: '15% - 30% Net Margin' },
-};
+export const SALON_BENCHMARKS = Object.freeze({
+  cogsTarget: Object.freeze({ min: 8, max: 15, label: '8% - 15% of Revenue' }),
+  laborTarget: Object.freeze({ min: 30, max: 40, label: '30% - 40% of Revenue' }),
+  overheadTarget: Object.freeze({ min: 20, max: 30, label: '20% - 30% of Revenue' }),
+  netProfitTarget: Object.freeze({ min: 15, max: 30, label: '15% - 30% Net Margin' }),
+});
 
 /**
  * Resolves the effective tax rate taking into account whether the GST feature is enabled.
@@ -20,22 +55,24 @@ export function getEffectiveTaxRate(salonInfo = {}) {
   if (!salonInfo) return 0;
   // If explicitly disabled (gstEnabled === false), effective tax rate is strictly 0
   if (salonInfo.gstEnabled === false) return 0;
+  // Clamp to [0, MAX_TAX_PERCENT] so a typo like 500% can never produce absurd prices.
   // If explicitly enabled (gstEnabled === true), return taxRatePercent
-  if (salonInfo.gstEnabled === true) return Math.max(0, Number(salonInfo.taxRatePercent) || 0);
+  if (salonInfo.gstEnabled === true)
+    return Math.min(PRICING_GUARDS.MAX_TAX_PERCENT, Math.max(0, toFiniteNumber(salonInfo.taxRatePercent, 0)));
   // If gstEnabled is undefined (backward compatibility), check taxRatePercent
-  return Math.max(0, Number(salonInfo.taxRatePercent) || 0);
+  return Math.min(PRICING_GUARDS.MAX_TAX_PERCENT, Math.max(0, toFiniteNumber(salonInfo.taxRatePercent, 0)));
 }
 
 /**
  * Normalizes an expense amount to its monthly equivalent based on frequency
  */
 export function normalizeExpenseAmount(amount, frequency = 'monthly') {
-  const amt = Number(amount) || 0;
+  const amt = toFiniteNumber(amount, 0);
   if (amt <= 0) return 0;
   if (frequency === 'annual') return amt / 12;
   if (frequency === 'quarterly') return amt / 3;
   if (frequency === 'weekly') return (amt * 52) / 12;
-  if (frequency === 'daily') return amt * 26; // based on standard 26 operating days/month
+  if (frequency === 'daily') return amt * PRICING_GUARDS.STANDARD_OPERATING_DAYS; // based on standard 26 operating days/month
   return amt;
 }
 
@@ -44,7 +81,10 @@ export function normalizeExpenseAmount(amount, frequency = 'monthly') {
  */
 export function calculateTotalOverheads(expenses = []) {
   const expList = Array.isArray(expenses) ? expenses : [];
-  return expList.reduce((sum, item) => sum + normalizeExpenseAmount(item?.amount, item?.frequency), 0);
+  return expList.reduce((sum, item) => {
+    const v = normalizeExpenseAmount(item?.amount, item?.frequency);
+    return sum + (Number.isFinite(v) ? v : 0);
+  }, 0);
 }
 
 /**
@@ -52,11 +92,11 @@ export function calculateTotalOverheads(expenses = []) {
  */
 export function calculateTotalBillableHours(capacity = {}) {
   const cap = capacity || {};
-  const stations = Math.max(0, Number(cap.hairStations) || 0) + Math.max(0, Number(cap.treatmentRooms) || 0);
-  const days = Math.max(1, Math.min(31, Number(cap.workingDaysPerMonth) || 26));
-  const hours = Math.max(1, Math.min(24, Number(cap.operatingHoursPerDay) || 10));
+  const stations = Math.max(0, toFiniteNumber(cap.hairStations, 0)) + Math.max(0, toFiniteNumber(cap.treatmentRooms, 0));
+  const days = Math.max(1, Math.min(31, toFiniteNumber(cap.workingDaysPerMonth, 0) || PRICING_GUARDS.STANDARD_OPERATING_DAYS));
+  const hours = Math.max(1, Math.min(24, toFiniteNumber(cap.operatingHoursPerDay, 0) || 10));
   const rawUtil = Number(cap.chairUtilizationPercent);
-  const utilization = (Number.isFinite(rawUtil) && rawUtil > 0 ? rawUtil : 65) / 100;
+  const utilization = (Number.isFinite(rawUtil) && rawUtil > 0 ? rawUtil : PRICING_GUARDS.DEFAULT_UTILIZATION_PERCENT) / 100;
 
   const totalPossibleHours = stations * days * hours;
   const billableHours = totalPossibleHours * Math.max(0.1, Math.min(1.0, utilization));
@@ -91,12 +131,16 @@ export function calculateStaffLaborRate(staffMember, capacity = {}) {
   }
 
   const cap = capacity || {};
-  const baseSalary = Math.max(0, Number(staffMember.monthlyBaseSalary) || 0);
-  const days = Math.max(1, Number(staffMember.workingDaysPerMonth) || Number(cap.workingDaysPerMonth) || 26);
-  const hours = Math.max(1, Number(staffMember.workingHoursPerDay) || Number(cap.operatingHoursPerDay) || 10);
+  const baseSalary = Math.max(0, toFiniteNumber(staffMember.monthlyBaseSalary, 0));
+  const days = Math.max(1, toFiniteNumber(staffMember.workingDaysPerMonth, 0) || toFiniteNumber(cap.workingDaysPerMonth, 0) || PRICING_GUARDS.STANDARD_OPERATING_DAYS);
+  const hours = Math.max(1, toFiniteNumber(staffMember.workingHoursPerDay, 0) || toFiniteNumber(cap.operatingHoursPerDay, 0) || 10);
   const rawEff = Number(staffMember.billableEfficiencyPercent);
-  const efficiency = (Number.isFinite(rawEff) && rawEff > 0 ? rawEff : 65) / 100;
-  const commission = Math.max(0, Number(staffMember.commissionPercent) || 0);
+  const efficiency = (Number.isFinite(rawEff) && rawEff > 0 ? rawEff : PRICING_GUARDS.DEFAULT_BILLABLE_EFFICIENCY_PERCENT) / 100;
+  // Clamp commission to [0,100] so a data-entry typo can never create absurd negative profits.
+  const commission = Math.min(
+    PRICING_GUARDS.MAX_COMMISSION_PERCENT,
+    Math.max(0, toFiniteNumber(staffMember.commissionPercent, 0))
+  );
 
   const billableStaffHours = Math.max(1, days * hours * Math.max(0.1, Math.min(1.0, efficiency)));
   const hourlyRate = baseSalary / billableStaffHours;
@@ -133,10 +177,11 @@ export function calculateBlendedSalonLaborRate(staff = [], capacity = {}) {
   let totalCommission = 0;
 
   for (const member of staffList) {
+    if (!member || typeof member !== 'object') continue; // skip null holes from corrupt imports
     const rates = calculateStaffLaborRate(member, capacity);
-    totalSalary += Number(member.monthlyBaseSalary) || 0;
-    totalBillableHours += rates.billableHours;
-    totalCommission += rates.commissionPercent;
+    totalSalary += toFiniteNumber(member.monthlyBaseSalary, 0);
+    totalBillableHours += toFiniteNumber(rates.billableHours, 0);
+    totalCommission += toFiniteNumber(rates.commissionPercent, 0);
   }
 
   const avgBillableHours = Math.max(1, totalBillableHours / staffList.length);
@@ -170,10 +215,12 @@ export function calculateProductCost(serviceMaterials = [], products = []) {
   for (const item of materialList) {
     const product = productMap.get(item?.productId);
     if (product) {
-      const qty = Math.max(0, Number(item?.quantity) || 0);
-      const unitCost = Math.max(0, Number(product.costPerUnit) || 0);
-      const wastageMultiplier = 1 + Math.max(0, Number(product.wastagePercent) || 0) / 100;
+      const qty = Math.max(0, toFiniteNumber(item?.quantity, 0));
+      const unitCost = Math.max(0, toFiniteNumber(product.costPerUnit, 0));
+      const wastageMultiplier = 1 + Math.max(0, toFiniteNumber(product.wastagePercent, 0)) / 100;
       const itemCost = qty * unitCost * wastageMultiplier;
+      // Skip non-finite item costs so one corrupt product can never poison the service total.
+      if (!Number.isFinite(itemCost)) continue;
       totalCost += itemCost;
 
       detailedBreakdown.push({
@@ -199,18 +246,19 @@ export function calculateProductCost(serviceMaterials = [], products = []) {
  * Apply psychological or standard rounding to a price
  */
 export function applyRounding(rawPrice, method = 'nearest-10') {
-  if (rawPrice <= 0 || isNaN(rawPrice)) return 0;
+  const price = toFiniteNumber(rawPrice, 0);
+  if (price <= 0) return 0;
 
   switch (method) {
     case 'nearest-10':
-      return Math.round(rawPrice / 10) * 10;
+      return Math.round(price / 10) * 10;
     case 'nearest-50':
-      return Math.round(rawPrice / 50) * 50;
+      return Math.round(price / 50) * 50;
     case 'nearest-100':
-      return Math.round(rawPrice / 100) * 100;
+      return Math.round(price / 100) * 100;
     case 'psychological-99': {
-      const roundedHundreds = Math.floor(rawPrice / 100) * 100;
-      if (rawPrice - roundedHundreds < 35) {
+      const roundedHundreds = Math.floor(price / 100) * 100;
+      if (price - roundedHundreds < 35) {
         return Math.max(49, roundedHundreds - 1); // e.g. 499
       } else {
         return roundedHundreds + 99; // e.g. 599
@@ -240,7 +288,7 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
   const staff = Array.isArray(data.staff) ? data.staff : [];
   const products = Array.isArray(data.products) ? data.products : [];
 
-  const totalDuration = Math.max(1, Number(s.durationMinutes) || 30);
+  const totalDuration = Math.max(1, toFiniteNumber(s.durationMinutes, 0) || 30);
   // If service has distinct hands-on stylist minutes (e.g. chemical processing), use it; else full duration is hands-on
   // Physical constraint: hands-on minutes cannot exceed total chair duration and must be non-negative
   const rawHandsOn = s.handsOnMinutes !== undefined ? Number(s.handsOnMinutes) : totalDuration;
@@ -282,20 +330,23 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
   const baseCost = totalProductCost + baseLaborCost + overheadCost;
 
   // 5. Target Desired Profit Margin
-  const targetMargin = Number(s.targetMarginPercent) || Number(salonInfo.defaultTargetMargin) || 35;
-  const pricingModel = salonInfo.pricingModel || 'margin'; // 'margin' or 'markup'
+  // Nullish-aware: an explicit 0% promo margin is valid and must NOT fall back to 35%.
+  const rawTargetMargin = s.targetMarginPercent ?? salonInfo.defaultTargetMargin ?? 35;
+  const targetMargin = toFiniteNumber(rawTargetMargin, 35);
+  const pricingModel = salonInfo.pricingModel === 'markup' ? 'markup' : 'margin'; // allowlist: anything else falls back to margin
   const rounding = salonInfo.roundingMethod || 'nearest-10';
 
   let rawRecommendedPrice = 0;
   if (pricingModel === 'margin') {
     // Formula: Price = BaseCost / (1 - (TargetMargin% + Commission%))
     const totalDeductionPercent = (targetMargin + commissionPercent) / 100;
-    const divisor = Math.max(0.05, 1 - totalDeductionPercent);
+    const divisor = Math.max(PRICING_GUARDS.MIN_MARGIN_DIVISOR, 1 - totalDeductionPercent);
     rawRecommendedPrice = baseCost / divisor;
   } else {
     // Markup model: Price = BaseCost * (1 + (Markup% + Commission%))
     rawRecommendedPrice = baseCost * (1 + (targetMargin + commissionPercent) / 100);
   }
+  if (!Number.isFinite(rawRecommendedPrice) || rawRecommendedPrice < 0) rawRecommendedPrice = 0;
 
   // Tax/GST Calculations & Menu Pricing (GST is an opt-in feature, 0% when disabled)
   const taxRate = getEffectiveTaxRate(salonInfo);
@@ -500,11 +551,11 @@ export function calculateSalonAnalytics(salonData = {}) {
  * Demonstrates the dramatic erosion of net profit caused by discounting
  */
 export function calculateDiscountImpact(baseCost, originalPrice, discountPercent, commissionPercent = 0, taxRate = 0, isTaxInclusive = true) {
-  const tRate = Math.max(0, Number(taxRate) || 0);
-  const origPrice = Math.max(0, Number(originalPrice) || 0);
-  const discPercent = Math.max(0, Math.min(100, Number(discountPercent) || 0));
-  const commPercent = Math.max(0, Number(commissionPercent) || 0);
-  const bCost = Math.max(0, Number(baseCost) || 0);
+  const tRate = Math.min(PRICING_GUARDS.MAX_TAX_PERCENT, Math.max(0, toFiniteNumber(taxRate, 0)));
+  const origPrice = Math.max(0, toFiniteNumber(originalPrice, 0));
+  const discPercent = Math.max(0, Math.min(100, toFiniteNumber(discountPercent, 0)));
+  const commPercent = Math.min(PRICING_GUARDS.MAX_COMMISSION_PERCENT, Math.max(0, toFiniteNumber(commissionPercent, 0)));
+  const bCost = Math.max(0, toFiniteNumber(baseCost, 0));
 
   let origNetRevenue = origPrice;
   if (tRate > 0 && isTaxInclusive) {
@@ -548,29 +599,29 @@ export function calculateDiscountImpact(baseCost, originalPrice, discountPercent
  * Hair Length Tiers: Short, Medium, Long, Extra Long
  * Hair Density Tiers: Normal Density vs Thick / Coarse / Dense Hair
  */
-export const HAIR_LENGTH_TIERS = {
-  short: { label: 'Short (Neck / Bob)', shortLabel: 'Short', productMultiplier: 0.75, timeMultiplier: 0.85 },
-  medium: { label: 'Medium (Shoulder Length)', shortLabel: 'Medium', productMultiplier: 1.0, timeMultiplier: 1.0 },
-  long: { label: 'Long (Mid-Back)', shortLabel: 'Long', productMultiplier: 1.45, timeMultiplier: 1.25 },
-  extraLong: { label: 'Extra Long / Thick (Waist Length)', shortLabel: 'Extra Long', productMultiplier: 1.85, timeMultiplier: 1.5 },
-};
+export const HAIR_LENGTH_TIERS = Object.freeze({
+  short: Object.freeze({ label: 'Short (Neck / Bob)', shortLabel: 'Short', productMultiplier: 0.75, timeMultiplier: 0.85 }),
+  medium: Object.freeze({ label: 'Medium (Shoulder Length)', shortLabel: 'Medium', productMultiplier: 1.0, timeMultiplier: 1.0 }),
+  long: Object.freeze({ label: 'Long (Mid-Back)', shortLabel: 'Long', productMultiplier: 1.45, timeMultiplier: 1.25 }),
+  extraLong: Object.freeze({ label: 'Extra Long / Thick (Waist Length)', shortLabel: 'Extra Long', productMultiplier: 1.85, timeMultiplier: 1.5 }),
+});
 
-export const HAIR_DENSITY_TIERS = {
-  normal: {
+export const HAIR_DENSITY_TIERS = Object.freeze({
+  normal: Object.freeze({
     label: 'Normal Density',
     shortLabel: 'Normal',
     productMultiplier: 1.0,
     timeMultiplier: 1.0,
     description: 'Standard hair thickness & density',
-  },
-  thick: {
+  }),
+  thick: Object.freeze({
     label: 'Thick / Dense / Coarse',
     shortLabel: 'Thick / Dense',
     productMultiplier: 1.30,
     timeMultiplier: 1.20,
     description: '+30% product chemicals, +20% styling / ironing time',
-  },
-};
+  }),
+});
 
 /**
  * Checks whether a service is variable across hair length and thickness.
@@ -713,7 +764,7 @@ export function calculateMonthlyFixedCommitment(salonData = {}) {
   const expenses = Array.isArray(data.expenses) ? data.expenses : [];
   const staff = Array.isArray(data.staff) ? data.staff : [];
   const totalOverheads = calculateTotalOverheads(expenses);
-  const totalPayroll = staff.reduce((sum, s) => sum + Math.max(0, Number(s?.monthlyBaseSalary) || 0), 0);
+  const totalPayroll = staff.reduce((sum, s) => sum + Math.max(0, toFiniteNumber(s?.monthlyBaseSalary, 0)), 0);
   return {
     totalOverheads,
     totalPayroll,
@@ -746,6 +797,8 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
       combinedOverheadCost: 0,
       regularCombinedPrice: 0,
       discountedOfferPrice: 0,
+      taxAmount: 0,
+      netRevenue: 0,
       comboNetProfit: 0,
       comboMarginPercent: 0,
       commissionAmt: 0,
@@ -755,13 +808,15 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
   }
 
   const evaluatedList = chosenServices.map((s) => calculateServiceEconomics(s, data));
-  const totalCurrentPrice = evaluatedList.reduce((sum, s) => sum + s.currentMenuPrice, 0);
-  const totalProductCost = evaluatedList.reduce((sum, s) => sum + s.productCost, 0);
-  const totalLaborCost = evaluatedList.reduce((sum, s) => sum + s.laborCost, 0);
+  const totalCurrentPrice = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.currentMenuPrice, 0), 0);
+  const totalProductCost = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.productCost, 0), 0);
+  const totalLaborCost = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.laborCost, 0), 0);
 
-  // In a package bundle, turnaround setup buffer is shared
-  const rawTotalDuration = evaluatedList.reduce((sum, s) => sum + s.durationMinutes, 0);
-  const totalDuration = Math.round(rawTotalDuration * Math.max(0.5, Math.min(1.0, durationEfficiency)));
+  // In a package bundle, turnaround setup buffer is shared.
+  // Coerce efficiency to a finite number so NaN/null can never produce NaN duration at scale.
+  const rawTotalDuration = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.durationMinutes, 0), 0);
+  const effNum = toFiniteNumber(durationEfficiency, 0.85);
+  const totalDuration = Math.round(rawTotalDuration * Math.max(0.5, Math.min(1.0, effNum)));
 
   const overheadRates = calculateHourlyOverheadRate(data.expenses, data.capacity);
   const combinedOverheadCost = overheadRates.minuteRate * totalDuration;
@@ -772,8 +827,8 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
     ? evaluatedList.reduce((sum, s) => sum + s.commissionPercent, 0) / evaluatedList.length
     : 8;
 
-  const targetMargin = Number(salonInfo.defaultTargetMargin) || 35;
-  const divisor = Math.max(0.05, 1 - (targetMargin + commPercent) / 100);
+  const targetMargin = toFiniteNumber(salonInfo.defaultTargetMargin ?? 35, 35);
+  const divisor = Math.max(PRICING_GUARDS.MIN_MARGIN_DIVISOR, 1 - (targetMargin + commPercent) / 100);
   const rawRecommendedPrice = combinedBaseCost / divisor;
   const comboRounding = salonInfo.roundingMethod || 'nearest-50';
 
@@ -787,7 +842,7 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
     regularCombinedPrice = applyRounding(rawRecommendedPrice, comboRounding);
   }
 
-  const discount = Math.max(0, Math.min(90, Number(comboDiscountPercent) || 0));
+  const discount = Math.max(0, Math.min(90, toFiniteNumber(comboDiscountPercent, 0)));
   const rawDiscountedPrice = totalCurrentPrice * (1 - discount / 100);
   const discountedOfferPrice = applyRounding(rawDiscountedPrice, comboRounding);
 
@@ -814,7 +869,7 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
       : (Array.isArray(s.materialsBreakdown) ? s.materialsBreakdown : []);
     for (const m of rawMaterials) {
       if (m && m.productId) {
-        const qty = Math.max(0, Number(m.quantity) || 0);
+        const qty = Math.max(0, toFiniteNumber(m.quantity, 0));
         aggregatedMaterialsMap.set(m.productId, (aggregatedMaterialsMap.get(m.productId) || 0) + qty);
       }
     }

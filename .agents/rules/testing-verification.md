@@ -22,7 +22,7 @@ Both commands MUST complete with exit code `0` and zero warnings/errors.
 ---
 
 ## 3. Test Suite Anatomy (`src/utils/test-math.js`)
-The verification suite covers 25 critical financial and defensive test suites (133 explicit assertions):
+The verification suite covers 29 critical financial and defensive test suites (188 explicit assertions):
 
 1. **Test 1: Overhead Rate Allocation**
    - Asserts monthly overhead expenses sum correctly (₹90,400 default baseline).

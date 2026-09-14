@@ -27,7 +27,7 @@ You are an expert pair programmer combining the skills of a **Senior Software En
    - Preserve print stylesheets in `src/index.css` (`.no-print` classes).
 
 5. **Mandatory Verification**:
-   - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 9 test suites (36 assertions) pass.
+    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 29 test suites (188 assertions) pass.
    - Run `npm run build` to confirm zero compilation errors.
 
 Refer to detailed rules in:

@@ -11,7 +11,7 @@
 ## 1. Executive Summary & Domain Mission
 - **Application Name**: SalonPrice Pro (Specialized Edition for Shiv Unisex Salon)
 - **Tech Stack**: React 19, Vite 8, Tailwind CSS v4, Lucide Icons, Canvas Confetti.
-- **Location**: `c:\Users\divye\Desktop\Pricing For Salon`
+- **Location**: `C:\Users\divye\Desktop\Salon Studio Pro`
 - **Core Domain**: High-precision salon unit economics based on the official 88-service salon menu.
 - **Costing Methodology**: Time-Driven Activity-Based Costing (TDABC). Captures direct chemical recipes (g/ml), stylist labor cost per billable chair-minute, salon overhead per chair-minute (rent, electricity, disposables, maintenance), hair length multipliers, discount erosion math, and target profit margins.
 
@@ -36,7 +36,7 @@
 
 4. **🧪 Mandatory Automated Verification**:
    - Whenever you modify calculations, state, or components, you MUST execute:
-     1. `npm test` (verifies all 25 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, and margin/markup inversion mathematical test suites - 128 assertions)
+      1. `npm test` (verifies all 29 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, and margin/markup inversion mathematical test suites - 188 assertions)
      2. `npm run build` (verifies automated prebuild mathematical verification and zero JSX/bundling syntax regressions)
    - Never weaken, skip, or modify test assertions to mask a code defect.
    - Read full rules in [testing-verification.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/testing-verification.md).
@@ -99,7 +99,7 @@ Pricing For Salon/
 
 ## 5. Verification Checklist for Every AI Action
 Before presenting completed work to the user:
-- [ ] Ran `npm test` and all 25 mathematical and defensive test suites (133 assertions) passed with 100% precision.
+- [ ] Ran `npm test` and all 29 mathematical and defensive test suites (188 assertions) passed with 100% precision.
 - [ ] Ran `npm run build` and Vite compiled clean production bundles with 0 errors.
 - [ ] Verified that `🌿 Simple Everyday Mode` remains the default experience.
 - [ ] Verified that no financial jargon was introduced into Simple Mode views.
