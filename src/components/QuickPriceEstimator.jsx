@@ -364,7 +364,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             <span>Stylist ({curr}{laborCost.toFixed(0)})</span>
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-slate-500 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
             <span>Rent/Bills ({curr}{overheadCost.toFixed(0)})</span>
           </span>
           {commissionAmt > 0 && (
@@ -389,7 +389,10 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           </div>
           <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
             <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>You pocket <strong>{curr}{netProfit.toFixed(0)}</strong> pure profit ({estProfitLevel}% margin) after all costs.</span>
+            <span>
+              You pocket <strong>{curr}{netProfit.toFixed(0)}</strong> pure profit ({netRevenue > 0 ? ((netProfit / netRevenue) * 100).toFixed(0) : estProfitLevel}% margin) after all costs
+              {taxRate > 0 && isTaxInclusive ? ` (includes ${curr}${Math.round(taxAmount)} GST)` : ''}.
+            </span>
           </div>
         </div>
 

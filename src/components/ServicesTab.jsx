@@ -130,8 +130,8 @@ const ServiceCard = React.memo(function ServiceCard({
           <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
             <span>Total Salon Cost:</span>
             <span
-              className="font-mono text-white text-sm"
-              title={`Costs: ${curr}${eco.baseCost.toFixed(0)}${eco.commissionPercent > 0 ? ` + commission ${curr}${eco.currentCommissionAmt.toFixed(0)}` : ''}`}
+              className="font-mono text-white text-sm cursor-help"
+              title={`Exact: ${curr}${eco.productCost.toFixed(2)} + ${curr}${eco.laborCost.toFixed(2)} + ${curr}${eco.overheadCost.toFixed(2)}${eco.commissionPercent > 0 ? ` + ${curr}${eco.currentCommissionAmt.toFixed(2)} comm` : ''} = ${curr}${eco.totalCurrentCost.toFixed(2)} (rounded to nearest ${curr})`}
             >
               {curr}{Math.round(eco.totalCurrentCost).toLocaleString('en-IN')}
             </span>
@@ -308,8 +308,8 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
       </td>
 
       <td
-        className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm"
-        title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)} + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}
+        className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm cursor-help"
+        title={`Exact breakdown: Base cost ${curr}${eco.baseCost.toFixed(2)} (Products: ${curr}${eco.productCost.toFixed(2)} + Labor: ${curr}${eco.laborCost.toFixed(2)} + Overhead: ${curr}${eco.overheadCost.toFixed(2)}) + Commission: ${curr}${eco.currentCommissionAmt.toFixed(2)} = Total ${curr}${eco.totalCurrentCost.toFixed(2)}`}
       >
         {curr}{eco.totalCurrentCost.toFixed(1)}
       </td>

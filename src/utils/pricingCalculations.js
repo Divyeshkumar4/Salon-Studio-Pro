@@ -514,11 +514,27 @@ export function calculateSalonAnalytics(salonData = {}) {
   const totalStaffSalaries = staff.reduce((sum, st) => sum + (Number(st?.monthlyBaseSalary) || 0), 0);
   const totalFixedMonthlyCommitment = overheadRates.monthlyTotal + totalStaffSalaries;
   const breakEvenServicesPerMonth = avgContributionMargin > 0 ? Math.ceil(totalFixedMonthlyCommitment / avgContributionMargin) : 0;
-  const breakEvenServicesPerDay = Math.ceil(breakEvenServicesPerMonth / (Number(capacity.workingDaysPerMonth) || 26));
+  const workingDays = Math.max(1, Number(capacity.workingDaysPerMonth) || PRICING_GUARDS.STANDARD_OPERATING_DAYS);
+  const breakEvenServicesPerDay = Math.ceil(breakEvenServicesPerMonth / workingDays);
+  const totalStations = Math.max(1, (Number(capacity.hairStations) || 0) + (Number(capacity.treatmentRooms) || 0));
+  const breakEvenClientsPerChairDay = Number((breakEvenServicesPerDay / totalStations).toFixed(1));
+  const dailyFixedCommitment = totalFixedMonthlyCommitment / workingDays;
+  const dailyStaffPayroll = totalStaffSalaries / workingDays;
+
+  // Managerial Accounting & CVP: Contribution Margin Ratio (CMR) & Sales Breakeven
+  const contributionMarginRatio = avgCurrentPrice > 0 ? (avgContributionMargin / avgCurrentPrice) * 100 : 75;
+  const cmrDecimal = Math.max(0.1, contributionMarginRatio / 100);
+  const breakEvenRevenuePerMonth = Math.round(totalFixedMonthlyCommitment / cmrDecimal);
+  const breakEvenRevenuePerDay = Math.round(breakEvenRevenuePerMonth / workingDays);
+  const breakEvenExactDailyPace = Number((breakEvenServicesPerMonth / workingDays).toFixed(1));
 
   return {
     monthlyOverheads: overheadRates.monthlyTotal,
-    dailyOverheadCost: overheadRates.monthlyTotal / (Number(capacity.workingDaysPerMonth) || 26),
+    dailyOverheadCost: overheadRates.monthlyTotal / workingDays,
+    totalStaffSalaries,
+    dailyStaffPayroll,
+    totalFixedMonthlyCommitment,
+    dailyFixedCommitment,
     hourlyOverheadRate: overheadRates.hourlyRate,
     minuteOverheadRate: overheadRates.minuteRate,
     billableChairHours: overheadRates.billableHours,
@@ -532,6 +548,9 @@ export function calculateSalonAnalytics(salonData = {}) {
     avgRecommendedPrice,
     avgCurrentMargin,
     avgTargetMargin,
+    avgContributionMargin,
+    contributionMarginRatio,
+    breakEvenClientsPerChairDay,
 
     // Industry Financial Health Ratios
     cogsRatio,
@@ -539,10 +558,194 @@ export function calculateSalonAnalytics(salonData = {}) {
     overheadRatio,
     profitRatio,
 
-    totalFixedMonthlyCommitment,
     breakEvenServicesPerMonth,
     breakEvenServicesPerDay,
+    breakEvenExactDailyPace,
+    breakEvenRevenuePerMonth,
+    breakEvenRevenuePerDay,
+    breakEvenSensitivity: calculateBreakEvenSensitivity(data, {
+      totalFixedMonthlyCommitment,
+      dailyFixedCommitment,
+      avgCurrentPrice,
+      avgContributionMargin,
+      contributionMarginRatio,
+      breakEvenServicesPerDay,
+      breakEvenServicesPerMonth,
+      serviceEconomics,
+    }),
     serviceEconomics,
+  };
+}
+
+/**
+ * Professional Salon Specialist: Dynamic Break-Even Sensitivity Engine
+ * Computes personalized footfall and revenue hurdles across everyday grooming,
+ * realistic operational sales-mix, and catalog averages.
+ * Resilient against user deletions, custom category names, single-price catalogs, and zero-data edge cases.
+ */
+export function calculateBreakEvenSensitivity(salonData = {}, analytics = {}) {
+  const data = salonData || {};
+  const services = Array.isArray(data.services) ? data.services : [];
+  const capacity = data.capacity || {};
+  const hairStations = Math.max(0, toFiniteNumber(capacity.hairStations, 0));
+  const treatmentRooms = Math.max(0, toFiniteNumber(capacity.treatmentRooms, 0));
+  const totalStations = Math.max(1, hairStations + treatmentRooms);
+  const workingDays = Math.max(1, toFiniteNumber(capacity.workingDaysPerMonth, PRICING_GUARDS.STANDARD_OPERATING_DAYS));
+  const hoursPerDay = Math.max(1, toFiniteNumber(capacity.operatingHoursPerDay, 10));
+
+  const totalFixedMonthlyCommitment = Math.max(0, toFiniteNumber(analytics?.totalFixedMonthlyCommitment, 0));
+  const dailyTotalFixed = Math.max(
+    0,
+    toFiniteNumber(analytics?.dailyFixedCommitment, totalFixedMonthlyCommitment / workingDays)
+  );
+
+  const serviceEconomics = Array.isArray(analytics?.serviceEconomics)
+    ? analytics.serviceEconomics
+    : (services.length > 0 ? services.map((s) => calculateServiceEconomics(s, data)) : []);
+
+  // Filter positive priced services for statistical distribution
+  const validEconomics = serviceEconomics.filter((s) => toFiniteNumber(s?.currentMenuPrice, 0) > 0);
+
+  let lowTicket = 350;
+  let lowCM = 280;
+  let lowName = 'Everyday Cuts & Grooming';
+
+  let highTicket = 3500;
+  let highCM = 2450;
+  let highName = 'Chemical & Treatments';
+
+  const catalogAvgPrice = toFiniteNumber(analytics?.avgCurrentPrice, 750);
+  const avgTkt = Math.round(catalogAvgPrice > 0 ? catalogAvgPrice : 750);
+  const catalogAvgCM = toFiniteNumber(analytics?.avgContributionMargin, avgTkt * 0.75);
+  const cmAvg = Math.round(catalogAvgCM > 0 ? catalogAvgCM : avgTkt * 0.75);
+
+  if (validEconomics.length > 0) {
+    const sortedByPrice = [...validEconomics].sort(
+      (a, b) => toFiniteNumber(a.currentMenuPrice, 0) - toFiniteNumber(b.currentMenuPrice, 0)
+    );
+
+    const isGrooming = (s) => {
+      const cat = String(s.category || '').toLowerCase();
+      const name = String(s.serviceName || s.name || '').toLowerCase();
+      if (/treatments|color|colour|facial|bridal|spa/i.test(cat)) return false;
+      if (toFiniteNumber(s.currentMenuPrice, 0) >= 1500) return false;
+      return /hair|cut|beard|shav|wash|thread|blow dry|groom|barber|trim/i.test(cat + ' ' + name);
+    };
+
+    const isHighTicket = (s) => {
+      const cat = String(s.category || '').toLowerCase();
+      const name = String(s.serviceName || s.name || '').toLowerCase();
+      if (cat === 'treatments') return true;
+      if (/keratin|botox|nanoplastia|rebonding|smoothening|straightening|bridal/i.test(name)) return true;
+      return toFiniteNumber(s.currentMenuPrice, 0) >= 2000;
+    };
+
+    const groomingServices = validEconomics.filter(isGrooming);
+    const treatmentServices = validEconomics.filter(isHighTicket);
+
+    // Calculate Low Tier (Grooming)
+    if (groomingServices.length > 0) {
+      const gSorted = [...groomingServices].sort(
+        (a, b) => toFiniteNumber(a.currentMenuPrice, 0) - toFiniteNumber(b.currentMenuPrice, 0)
+      );
+      const midIdx = Math.floor(gSorted.length / 2);
+      lowTicket = Math.round(toFiniteNumber(gSorted[midIdx].currentMenuPrice, 350));
+      const cms = groomingServices.map((s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return Math.max(1, toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0)));
+      });
+      lowCM = Math.round(cms.reduce((a, b) => a + b, 0) / Math.max(1, cms.length));
+      lowName = 'Everyday Cuts & Grooming';
+    } else {
+      // 25th percentile fallback if custom user categories
+      const p25Idx = Math.min(sortedByPrice.length - 1, Math.floor(sortedByPrice.length * 0.25));
+      lowTicket = Math.round(toFiniteNumber(sortedByPrice[p25Idx].currentMenuPrice, 350));
+      const lowSlice = sortedByPrice.slice(0, Math.max(1, Math.ceil(sortedByPrice.length * 0.4)));
+      const cms = lowSlice.map((s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return Math.max(1, toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0)));
+      });
+      lowCM = Math.round(cms.reduce((a, b) => a + b, 0) / Math.max(1, cms.length));
+      lowName = 'Quick / Basic Services';
+    }
+
+    // Calculate High Tier (Chemical / Treatments)
+    if (treatmentServices.length > 0) {
+      const tSorted = [...treatmentServices].sort(
+        (a, b) => toFiniteNumber(a.currentMenuPrice, 0) - toFiniteNumber(b.currentMenuPrice, 0)
+      );
+      const midIdx = Math.floor(tSorted.length / 2);
+      highTicket = Math.round(toFiniteNumber(tSorted[midIdx].currentMenuPrice, 3500));
+      const cms = treatmentServices.map((s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return Math.max(1, toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0)));
+      });
+      highCM = Math.round(cms.reduce((a, b) => a + b, 0) / Math.max(1, cms.length));
+      highName = 'Chemical & Treatments';
+    } else {
+      // 75th percentile fallback if custom user categories
+      const p75Idx = Math.min(sortedByPrice.length - 1, Math.floor(sortedByPrice.length * 0.75));
+      highTicket = Math.round(toFiniteNumber(sortedByPrice[p75Idx].currentMenuPrice, 3500));
+      const highSlice = sortedByPrice.slice(Math.floor(sortedByPrice.length * 0.6));
+      const cms = highSlice.map((s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return Math.max(1, toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0)));
+      });
+      highCM = Math.round(cms.reduce((a, b) => a + b, 0) / Math.max(1, cms.length));
+      highName = 'Premium Services';
+    }
+
+    // Guard: highTicket should be >= lowTicket
+    if (highTicket < lowTicket) {
+      highTicket = lowTicket;
+      highCM = lowCM;
+    }
+  }
+
+  const safeCMLow = Math.max(1, lowCM);
+  const safeCMAvg = Math.max(1, cmAvg);
+  const safeCMHigh = Math.max(1, highCM);
+
+  // Realistic mix (Industry standard salon velocity: 65% grooming, 25% spa/color/styling, 10% chemical)
+  const mixTicket = Math.round(lowTicket * 0.65 + avgTkt * 0.25 + highTicket * 0.10);
+  const mixCM = Math.round(safeCMLow * 0.65 + safeCMAvg * 0.25 + safeCMHigh * 0.10);
+  const safeCMMix = Math.max(1, mixCM);
+
+  const dailyClientsLow = dailyTotalFixed > 0 ? Math.ceil(dailyTotalFixed / safeCMLow) : 0;
+  const dailyClientsMix = dailyTotalFixed > 0 ? Math.ceil(dailyTotalFixed / safeCMMix) : 0;
+  const dailyClientsAvg = dailyTotalFixed > 0 ? Math.ceil(dailyTotalFixed / safeCMAvg) : 0;
+  const dailyClientsHigh = dailyTotalFixed > 0 ? Math.max(1, Math.ceil(dailyTotalFixed / safeCMHigh)) : 0;
+
+  const perChairLow = Number((dailyClientsLow / totalStations).toFixed(1));
+  const perChairMix = Number((dailyClientsMix / totalStations).toFixed(1));
+  const perChairAvg = Number((dailyClientsAvg / totalStations).toFixed(1));
+  const perChairHigh = Number((dailyClientsHigh / totalStations).toFixed(1));
+
+  // Feasibility occupancy check (assuming 45 mins chair time for mix client)
+  const minutesOccupiedPerChair = Number(perChairMix) * 45;
+  const totalChairMinutesAvailable = hoursPerDay * 60;
+  const chairCapacityPercent = Math.min(100, Math.round((minutesOccupiedPerChair / Math.max(1, totalChairMinutesAvailable)) * 100));
+
+  return {
+    lowTicket,
+    lowCM,
+    lowName,
+    avgTkt,
+    cmAvg,
+    highTicket,
+    highCM,
+    highName,
+    mixTicket,
+    mixCM,
+    dailyClientsLow,
+    dailyClientsMix,
+    dailyClientsAvg,
+    dailyClientsHigh,
+    perChairLow,
+    perChairMix,
+    perChairAvg,
+    perChairHigh,
+    chairCapacityPercent,
   };
 }
 

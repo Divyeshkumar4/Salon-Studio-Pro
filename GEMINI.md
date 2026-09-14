@@ -36,7 +36,7 @@
 
 4. **🧪 Mandatory Automated Verification**:
    - Whenever you modify calculations, state, or components, you MUST execute:
-      1. `npm test` (verifies all 29 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, and margin/markup inversion mathematical test suites - 188 assertions)
+      1. `npm test` (verifies all 30 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, margin/markup inversion, and dynamic break-even mathematical test suites - 212 assertions)
      2. `npm run build` (verifies automated prebuild mathematical verification and zero JSX/bundling syntax regressions)
    - Never weaken, skip, or modify test assertions to mask a code defect.
    - Read full rules in [testing-verification.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/testing-verification.md).
@@ -99,7 +99,7 @@ Pricing For Salon/
 
 ## 5. Verification Checklist for Every AI Action
 Before presenting completed work to the user:
-- [ ] Ran `npm test` and all 29 mathematical and defensive test suites (188 assertions) passed with 100% precision.
+- [ ] Ran `npm test` and all 30 mathematical and defensive test suites (212 assertions) passed with 100% precision.
 - [ ] Ran `npm run build` and Vite compiled clean production bundles with 0 errors.
 - [ ] Verified that `🌿 Simple Everyday Mode` remains the default experience.
 - [ ] Verified that no financial jargon was introduced into Simple Mode views.

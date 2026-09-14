@@ -183,7 +183,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
         </div>
         {!isLoss && (
           <p className="text-[11px] text-slate-500 mt-1.5">
-            ≈ {curr}{Math.max(0, perMinKeep).toFixed(0)}/min you keep in {service.durationMinutes} mins chair time
+            ≈ {curr}{perMinKeep > 0 && perMinKeep < 1 ? perMinKeep.toFixed(2) : Math.max(0, perMinKeep).toFixed(0)}/min you keep in {service.durationMinutes} mins chair time
           </p>
         )}
 
@@ -250,12 +250,15 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-slate-100">
               <span>Total Minimum Cost to Salon:</span>
               <span
-                className="font-mono text-white"
-                title={`Costs: ${curr}${eco.baseCost.toFixed(0)}${eco.commissionPercent > 0 ? ` + commission ${curr}${eco.currentCommissionAmt.toFixed(0)}` : ''}`}
+                className="font-mono text-white cursor-help"
+                title={`Exact: ${curr}${eco.productCost.toFixed(2)} + ${curr}${eco.laborCost.toFixed(2)} + ${curr}${eco.overheadCost.toFixed(2)}${eco.commissionPercent > 0 ? ` + ${curr}${eco.currentCommissionAmt.toFixed(2)} comm` : ''} = ${curr}${eco.totalCurrentCost.toFixed(2)} (rounded to nearest ${curr})`}
               >
                 {curr}{Math.round(eco.totalCurrentCost).toLocaleString('en-IN')}
               </span>
             </div>
+            <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-800/60 leading-tight">
+              * Individual item costs rounded to nearest rupee. Hover total for exact paise.
+            </p>
           </div>
         )}
       </div>
@@ -472,6 +475,13 @@ export default function SimpleModeView({
     const days = Number(capacity?.workingDaysPerMonth) || 26;
     return Math.round(fixed / Math.max(1, days));
   }, [analytics, capacity]);
+  const dailyOverhead = useMemo(() => Math.round(Number(analytics?.dailyOverheadCost) || 0), [analytics]);
+  const dailyBreakEvenSales = useMemo(() => {
+    return Number(analytics?.breakEvenRevenuePerDay) || (dailyBills > 0 ? Math.round(dailyBills / 0.75) : 0);
+  }, [analytics, dailyBills]);
+  const clientsPerStation = useMemo(() => {
+    return (Number(analytics?.breakEvenServicesPerDay || 0) / _totalStations).toFixed(1);
+  }, [analytics, _totalStations]);
 
   // Shop health bar + per-category loss dots for the category pills.
   const healthyPct = useMemo(() => {
@@ -593,20 +603,37 @@ export default function SimpleModeView({
             <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">per service after all costs</span>
           </div>
 
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+          <div
+            className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
+            title={`Break-even target: Shop bills ${curr}${dailyOverhead}/day + Staff base pay ${curr}${Math.max(0, dailyBills - dailyOverhead)}/day = ${curr}${dailyBills}/day total fixed costs. Across ${_totalStations} stations, that is ~${clientsPerStation} clients per chair daily. Daily register sales needed: ≈ ${curr}${dailyBreakEvenSales.toLocaleString('en-IN')}/day.`}
+          >
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Clients / day</span>
-            <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight mt-1">
-              ~{analytics.breakEvenServicesPerDay}
+            <div className="flex items-baseline gap-2 mt-1 flex-wrap">
+              <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight">
+                ~{analytics.breakEvenServicesPerDay}
+              </span>
+              <span className="text-[10px] sm:text-[11px] font-medium text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                ~{clientsPerStation}/chair
+              </span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">to cover {curr}{dailyBills.toLocaleString('en-IN')}/day bills</span>
+            <span className="text-[10px] sm:text-[11px] text-emerald-400 font-medium mt-1.5 block truncate">
+              ≈ {curr}{dailyBreakEvenSales.toLocaleString('en-IN')}/day in sales clears bills
+            </span>
+            <span className="text-[9px] sm:text-[10px] text-slate-400 block truncate mt-0.5">
+              covers {curr}{dailyBills.toLocaleString('en-IN')}/day fixed shop costs
+            </span>
           </div>
 
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+          <div
+            className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
+            title={`Monthly shop overheads: rent, electricity, laundry, WiFi, and upkeep (${curr}${dailyOverhead}/day across ${capacity?.workingDaysPerMonth || 26} days). Staff base pay is tracked in total fixed commitments.`}
+          >
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Monthly shop bills</span>
             <div className="text-lg sm:text-2xl lg:text-3xl font-black text-white mt-1 font-mono tracking-tight">
               {curr}{analytics.monthlyOverheads.toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">rent, power & hygiene</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">rent, power & hygiene</span>
+            <span className="text-[9px] sm:text-[10px] text-slate-500 block truncate">≈ {curr}{dailyOverhead.toLocaleString('en-IN')}/day bills</span>
           </div>
         </div>
 

@@ -690,26 +690,70 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               </div>
 
               <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-800/80 space-y-3 shadow-inner">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Client Footfall Targets
-                </h4>
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    Client Footfall Targets
+                  </h4>
+                  <span className="text-[10px] font-mono text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">
+                    Assumed Ticket: {curr}{avgTicketSize}
+                  </span>
+                </div>
                 <div className="grid grid-cols-3 gap-2.5 text-center">
                   <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients / Month</span>
                     <span className="text-lg font-black text-white font-mono mt-0.5 block">{targetPlan.totalClientsMonth}</span>
+                    <span className="text-[9px] text-slate-500 block mt-0.5">Across {capacity?.workingDaysPerMonth || 26} days</span>
                   </div>
                   <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients / Day</span>
                     <span className="text-lg font-black text-amber-400 font-mono mt-0.5 block">{targetPlan.dailyClients}</span>
+                    <span className="text-[9px] text-slate-500 block mt-0.5">Total salon traffic</span>
                   </div>
                   <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients/Chair/Day</span>
                     <span className="text-lg font-black text-emerald-400 font-mono mt-0.5 block">{targetPlan.clientsPerChairDay}</span>
+                    <span className="text-[9px] text-slate-500 block mt-0.5">Across {totalStations} chairs</span>
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-                  💡 <em>Feasibility Check:</em> With {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily comfortably achieves your <strong>₹{targetOwnerProfit.toLocaleString('en-IN')} monthly take-home profit</strong>!
+                  💡 <em>Feasibility Check:</em> With {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily at your assumed <strong>{curr}{avgTicketSize}</strong> ticket size ({targetPlan.dailyClients} visits/day total) clears all bills, staff payroll, and hits your <strong>{curr}{targetOwnerProfit.toLocaleString('en-IN')} monthly take-home profit</strong>!
                 </p>
+
+                {/* Ticket Size Sensitivity Comparison */}
+                <div className="pt-3 border-t border-slate-800/80 space-y-1.5">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                    Ticket Size Sensitivity — How Higher Spend Cuts Required Footfall:
+                  </span>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                      <div className="text-[10px] text-slate-400">Lower Spend ({curr}450)</div>
+                      <div className="font-mono font-bold text-amber-300 text-sm mt-0.5">
+                        ~{Math.ceil(Math.ceil(targetPlan.requiredRevenue / 450) / (capacity?.workingDaysPerMonth || 26))} <span className="text-[10px] font-normal text-slate-400">/day</span>
+                      </div>
+                      <div className="text-[9px] text-slate-500 mt-0.5">
+                        ~{(Math.ceil(Math.ceil(targetPlan.requiredRevenue / 450) / (capacity?.workingDaysPerMonth || 26)) / totalStations).toFixed(1)}/chair/day
+                      </div>
+                    </div>
+                    <div className="bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-500/50 text-center shadow-inner">
+                      <div className="text-[10px] text-indigo-300 font-bold">Current Plan ({curr}{avgTicketSize})</div>
+                      <div className="font-mono font-bold text-white text-sm mt-0.5">
+                        ~{targetPlan.dailyClients} <span className="text-[10px] font-normal text-indigo-300">/day</span>
+                      </div>
+                      <div className="text-[9px] text-indigo-300 font-semibold mt-0.5">
+                        ~{targetPlan.clientsPerChairDay}/chair/day
+                      </div>
+                    </div>
+                    <div className="bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-500/40 text-center shadow-inner">
+                      <div className="text-[10px] text-emerald-300 font-bold">Upsell / Combo ({curr}950)</div>
+                      <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
+                        ~{Math.ceil(Math.ceil(targetPlan.requiredRevenue / 950) / (capacity?.workingDaysPerMonth || 26))} <span className="text-[10px] font-normal text-emerald-300">/day</span>
+                      </div>
+                      <div className="text-[9px] text-emerald-400/80 mt-0.5">
+                        ~{(Math.ceil(Math.ceil(targetPlan.requiredRevenue / 950) / (capacity?.workingDaysPerMonth || 26)) / totalStations).toFixed(1)}/chair/day
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="pt-3 border-t border-slate-800/80 flex justify-start">
                   <button

@@ -68,6 +68,6 @@ npm run preview
 
 ## 4. Verification Workflow for All Agents
 Whenever any code, calculation, or data structure is modified:
-1. Run `npm test` and ensure all 29 test suites (188 assertions) pass with 0 failures.
+1. Run `npm test` and ensure all 30 test suites (212 assertions) pass with 0 failures.
 2. Run `npm run build` and ensure Vite outputs a clean build.
 3. Review changes against the modular rules in `.agents/rules/`.

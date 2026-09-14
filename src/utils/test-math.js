@@ -13,6 +13,7 @@ import {
   calculateMonthlyFixedCommitment,
   calculateComboEconomics,
   calculateMonthlyTargetPlan,
+  calculateBreakEvenSensitivity,
   verifyMathematicalIntegrity,
   applyRounding,
   getEffectiveTaxRate,
@@ -150,6 +151,11 @@ assert(analytics.lowMarginCount === 18, 'Low Margin Services Count (18 services)
 assert(analytics.lossCount === 11, 'Loss Making Services Count (11 services)');
 assert(analytics.breakEvenServicesPerMonth === 352, 'Break-Even Services Needed / Month (352 services)');
 assert(analytics.breakEvenServicesPerDay === 14, 'Break-Even Services Needed / Day (14 services)');
+assert(analytics.breakEvenClientsPerChairDay === 2.8, 'Break-Even Clients / Chair / Day (2.8 clients)');
+assert(Number.isFinite(analytics.breakEvenRevenuePerMonth) && analytics.breakEvenRevenuePerMonth > 0, 'Break-Even Monthly Revenue is positive numeric');
+assert(Number.isFinite(analytics.breakEvenRevenuePerDay) && analytics.breakEvenRevenuePerDay > 0, 'Break-Even Daily Revenue is positive numeric');
+assert(analytics.contributionMarginRatio > 70 && analytics.contributionMarginRatio < 80, 'Catalog Contribution Margin Ratio is ~74.7%');
+assert(analytics.breakEvenExactDailyPace === 13.5, 'Break-Even Exact Daily Pace is 13.5 services/day');
 
 // -------------------------------------------------------------
 // Test 6: Discount Impact Calculator Verification
@@ -771,6 +777,63 @@ assert(extremeTier.recommendedNetMarginPercent >= 0, 'Extra Long + Thick extreme
 assert(Number.isFinite(extremeTier.recommendedPrice) && extremeTier.recommendedPrice > 0, 'Extreme tier price is finite numeric and positive');
 
 // -------------------------------------------------------------
+// Test 30: Dynamic Personalized Break-Even Sensitivity & Edge Cases
+// -------------------------------------------------------------
+console.log('\n--- TEST 30: DYNAMIC BREAK-EVEN SENSITIVITY & EDGE CASES ---');
+const sens = analytics.breakEvenSensitivity;
+assert(sens && typeof sens === 'object', 'Break-even sensitivity object is attached to analytics');
+assert(sens.lowTicket === 250, 'Low ticket dynamically derived from grooming median (₹250)');
+assert(sens.highTicket === 4000, 'High ticket dynamically derived from treatments median (₹4,000)');
+assert(sens.mixTicket > sens.lowTicket && sens.mixTicket < sens.highTicket, 'Realistic mix ticket is between low and high ticket');
+assert(sens.dailyClientsLow >= sens.dailyClientsMix && sens.dailyClientsMix >= sens.dailyClientsHigh, 'Client volume increases monotonically as ticket size drops');
+assert(sens.perChairLow >= sens.perChairMix && sens.perChairMix >= sens.perChairHigh, 'Per chair volume aligns monotonically');
+assert(sens.chairCapacityPercent >= 0 && sens.chairCapacityPercent <= 100, 'Chair capacity percent is bounded [0, 100]');
+
+// Edge Case 1: Empty services array
+const emptySens = calculateBreakEvenSensitivity({ ...defaultSalonData, services: [] }, { totalFixedMonthlyCommitment: 100000, dailyFixedCommitment: 3846 });
+assert(Number.isFinite(emptySens.lowTicket) && emptySens.lowTicket > 0, 'Empty services safely falls back to positive low ticket');
+assert(Number.isFinite(emptySens.dailyClientsLow) && emptySens.dailyClientsLow >= 0, 'Empty services produces valid finite client count');
+assert(Number.isFinite(emptySens.perChairLow) && emptySens.perChairLow >= 0, 'Empty services produces valid finite per-chair count');
+
+// Edge Case 2: Custom user categories and names (e.g. Barbering & Grooming only)
+const customCatData = {
+  ...defaultSalonData,
+  services: [
+    { id: 'c-1', name: 'Barber Fade', category: 'Barbering', currentMenuPrice: 200 },
+    { id: 'c-2', name: 'Beard Lineup', category: 'Grooming', currentMenuPrice: 100 },
+  ],
+};
+const customAnalytics = calculateSalonAnalytics(customCatData);
+const customSens = customAnalytics.breakEvenSensitivity;
+assert(customSens.lowTicket === 100 || customSens.lowTicket === 200, 'Custom categories correctly identify pricing distribution');
+assert(Number.isFinite(customSens.dailyClientsLow) && customSens.dailyClientsLow > 0, 'Custom categories produce finite positive daily clients');
+
+// Edge Case 3: All services have the exact same price
+const uniformData = {
+  ...defaultSalonData,
+  services: [
+    { id: 'u-1', name: 'Basic Cut', category: 'General', currentMenuPrice: 300 },
+    { id: 'u-2', name: 'Basic Style', category: 'General', currentMenuPrice: 300 },
+  ],
+};
+const uniformAnalytics = calculateSalonAnalytics(uniformData);
+const uniformSens = uniformAnalytics.breakEvenSensitivity;
+assert(uniformSens.lowTicket === 300 && uniformSens.highTicket === 300, 'Uniform pricing collapses low and high tickets gracefully to 300');
+assert(Number.isFinite(uniformSens.dailyClientsMix) && uniformSens.dailyClientsMix > 0, 'Uniform pricing produces valid client count without division by zero');
+
+// Edge Case 4: Zero fixed overheads
+const zeroFixedSens = calculateBreakEvenSensitivity(defaultSalonData, { totalFixedMonthlyCommitment: 0, dailyFixedCommitment: 0 });
+assert(zeroFixedSens.dailyClientsLow === 0, 'Zero fixed commitment requires 0 clients to break even');
+assert(zeroFixedSens.dailyClientsMix === 0, 'Zero fixed commitment requires 0 mix clients');
+assert(zeroFixedSens.perChairLow === 0, 'Zero fixed commitment requires 0 clients per chair');
+assert(zeroFixedSens.chairCapacityPercent === 0, 'Zero fixed commitment results in 0% capacity required');
+
+// Edge Case 5: Zero stations capacity guard
+const zeroStationData = { ...defaultSalonData, capacity: { ...defaultSalonData.capacity, hairStations: 0, treatmentRooms: 0 } };
+const zeroStationSens = calculateBreakEvenSensitivity(zeroStationData, analytics);
+assert(Number.isFinite(zeroStationSens.perChairLow) && zeroStationSens.perChairLow > 0, 'Zero stations safely defaults to 1 station without dividing by zero');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -778,6 +841,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 29 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 30 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

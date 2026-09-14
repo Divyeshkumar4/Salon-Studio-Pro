@@ -16,7 +16,7 @@ import {
   Info,
   Wallet,
 } from 'lucide-react';
-import { calculateHourlyOverheadRate, calculateServiceEconomics } from '../utils/pricingCalculations';
+import { calculateHourlyOverheadRate, calculateServiceEconomics, calculateBreakEvenSensitivity } from '../utils/pricingCalculations';
 
 /**
  * OverviewTab — Pro Dashboard (no stepwise flow)
@@ -50,6 +50,70 @@ export default function OverviewTab({
   const workingDays = Math.max(1, Number(capacity.workingDaysPerMonth) || 26);
   const hoursPerDay = Math.max(1, Number(capacity.operatingHoursPerDay) || 10);
   const actualBusy = Number(capacity.chairUtilizationPercent) || 65;
+
+  const dailyTotalFixed = useMemo(() => {
+    return Number(analytics?.dailyFixedCommitment) || Math.round((analytics?.totalFixedMonthlyCommitment || 0) / workingDays);
+  }, [analytics, workingDays]);
+
+  const dailyBills = useMemo(() => {
+    return Math.round(Number(analytics?.dailyOverheadCost) || 0);
+  }, [analytics]);
+
+  const dailyPayroll = useMemo(() => {
+    return Math.max(0, dailyTotalFixed - dailyBills);
+  }, [dailyTotalFixed, dailyBills]);
+
+  const clientsPerChairDay = useMemo(() => {
+    return analytics?.breakEvenClientsPerChairDay || Number(((analytics?.breakEvenServicesPerDay || 0) / totalStations).toFixed(1));
+  }, [analytics, totalStations]);
+
+  const avgTicket = useMemo(() => {
+    return Math.round(Number(analytics?.avgCurrentPrice) || 724);
+  }, [analytics]);
+
+  const avgCM = useMemo(() => {
+    return Math.round(Number(analytics?.avgContributionMargin) || 541);
+  }, [analytics]);
+
+  const dailyBERevenue = useMemo(() => {
+    if (analytics?.breakEvenRevenuePerDay) return analytics.breakEvenRevenuePerDay;
+    if (dailyTotalFixed > 0 && avgCM > 0 && avgTicket > 0) {
+      const cmr = avgCM / avgTicket;
+      return Math.round(dailyTotalFixed / cmr);
+    }
+    return 0;
+  }, [analytics, dailyTotalFixed, avgCM, avgTicket]);
+
+  const monthlyBERevenue = useMemo(() => {
+    return analytics?.breakEvenRevenuePerMonth || (dailyBERevenue * workingDays);
+  }, [analytics, dailyBERevenue, workingDays]);
+
+  const cmrPercent = useMemo(() => {
+    if (analytics?.contributionMarginRatio) return Number(analytics.contributionMarginRatio).toFixed(1);
+    return avgTicket > 0 ? ((avgCM / avgTicket) * 100).toFixed(1) : '75.0';
+  }, [analytics, avgCM, avgTicket]);
+
+  const avgNetMargin = useMemo(() => {
+    return Math.round(Number(analytics?.avgCurrentMargin) || 29);
+  }, [analytics]);
+
+  const [selectedTicketTier, setSelectedTicketTier] = useState('avg'); // 'low' | 'mix' | 'avg'
+  const [showBreakEvenDetails, setShowBreakEvenDetails] = useState(false);
+
+  // Dynamic ticket sensitivity calculations for salon owner decision-making
+  const sensitivityData = useMemo(() => {
+    if (analytics?.breakEvenSensitivity) {
+      return analytics.breakEvenSensitivity;
+    }
+    return calculateBreakEvenSensitivity(salonData, {
+      ...analytics,
+      dailyFixedCommitment: dailyTotalFixed,
+      avgCurrentPrice: avgTicket,
+      avgContributionMargin: avgCM,
+      contributionMarginRatio: Number(cmrPercent),
+      breakEvenServicesPerDay: analytics?.breakEvenServicesPerDay,
+    });
+  }, [analytics, salonData, dailyTotalFixed, avgTicket, avgCM, cmrPercent]);
 
   // ── Unified what-if playground (preview only — never writes to salonData) ──
   const [simBusy, setSimBusy] = useState(actualBusy);
@@ -224,16 +288,16 @@ export default function OverviewTab({
   }, [analytics.cogsRatio, analytics.laborRatio, analytics.overheadRatio, analytics.profitRatio, moneyTotals]);
 
   const donutStyle = useMemo(() => {
-    // Gaps between slices so each share is readable at a glance.
+    const positiveSum = flowSegments.reduce((t, x) => t + Math.max(0, x.value), 0) || 1;
     let acc = 0;
     const stops = [];
     for (const s of flowSegments) {
       const share = Math.max(0, s.value);
       if (share <= 0) continue;
-      const start = (acc / 100) * 360;
-      acc += (share / Math.max(1, flowSegments.reduce((t, x) => t + Math.max(0, x.value), 0))) * 100;
-      const end = (acc / 100) * 360;
-      stops.push(`${s.color} ${Math.min(360, start + 1)}deg ${Math.max(start + 1, end - 1)}deg`);
+      const startDeg = (acc / 100) * 360;
+      acc += (share / positiveSum) * 100;
+      const endDeg = (acc / 100) * 360;
+      stops.push(`${s.color} ${startDeg.toFixed(1)}deg ${endDeg.toFixed(1)}deg`);
     }
     if (stops.length === 0) return { background: '#1e293b' };
     return { background: `conic-gradient(${stops.join(', ')})` };
@@ -345,39 +409,262 @@ export default function OverviewTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/[0.06]">
-          <div className="pro-panel p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Shop bills per day</p>
-            <p className="text-xl font-black text-white pro-money mt-1">
-              {curr}{Math.round(analytics.dailyOverheadCost || 0).toLocaleString('en-IN')}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/[0.06] items-stretch">
+          {/* Card 1 — fixed burn */}
+          <div
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px]"
+            title={`Total fixed daily burn: ${curr}${dailyBills.toLocaleString('en-IN')}/day shop bills (rent, electricity, WiFi, AC) + ${curr}${dailyPayroll.toLocaleString('en-IN')}/day stylist base pay = ${curr}${dailyTotalFixed.toLocaleString('en-IN')}/day total commitments across ${workingDays} operating days.`}
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Fixed burn per day</p>
+            <p className="text-xl font-black text-white pro-money mt-1.5">
+              {curr}{dailyTotalFixed.toLocaleString('en-IN')}
               <span className="text-[11px] font-medium pro-text-3 ml-1">/ day</span>
             </p>
-            <p className="text-[11px] pro-text-3 mt-1">
-              {curr}{(analytics.monthlyOverheads || 0).toLocaleString('en-IN')}/month · {workingDays} days
+            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
+              {curr}{dailyBills.toLocaleString('en-IN')} shop bills + {curr}{dailyPayroll.toLocaleString('en-IN')} staff base pay
+            </p>
+            <p className="text-[10px] text-slate-400 mt-auto pt-2">
+              {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo fixed burn · {workingDays} days
             </p>
           </div>
-          <div className="pro-panel p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Each chair-minute costs</p>
-            <p className="text-xl font-black text-white pro-money mt-1">
+          {/* Card 2 — chair rate */}
+          <div
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px]"
+            title={`Station overhead allocation: ${curr}${analytics.monthlyOverheads.toLocaleString('en-IN')}/month ÷ ${Math.round(analytics.billableChairHours || 0)} billable station-hours = ${curr}${(analytics.hourlyOverheadRate || 0).toFixed(2)}/hr (${curr}${(analytics.minuteOverheadRate || 0).toFixed(2)}/min). Stylist hands-on labor is added separately based on active styling minutes.`}
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Chair overhead rate</p>
+            <p className="text-xl font-black text-white pro-money mt-1.5">
               {curr}{(analytics.minuteOverheadRate || 0).toFixed(2)}
               <span className="text-[11px] font-medium pro-text-3 ml-1">/ min</span>
             </p>
-            <p className="text-[11px] pro-text-3 mt-1">
-              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(0)}/hour per busy chair
+            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
+              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(0)}/hour per occupied chair
+            </p>
+            <p className="text-[10px] text-slate-400 mt-auto pt-2">
+              Rent, electricity & upkeep (stylist wages separate)
             </p>
           </div>
-          <div className="pro-panel p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Clients needed per day</p>
-            <p className="text-xl font-black text-emerald-300 pro-money mt-1">
-              ~{analytics.breakEvenServicesPerDay}
-              <span className="text-[11px] font-medium pro-text-3 ml-1">/ day to cover bills</span>
+          {/* Card 3 — break even (same shell, same type scale, single accent) */}
+          <div
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px] relative"
+            title={`Break-even formula: Total fixed costs ${curr}${dailyTotalFixed.toLocaleString('en-IN')}/day ÷ contribution to bills ${curr}${avgCM}/service = ~${analytics.breakEvenServicesPerDay} catalog-average clients/day (~${clientsPerChairDay}/chair). Register sales required: ${curr}${dailyBERevenue.toLocaleString('en-IN')}/day. Note: ${cmrPercent}% is the Gross Contribution Ratio to pay shop rent & salaries, NOT net profit. Actual salon net profit is ~${avgNetMargin}%.`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Clients to break even</p>
+              <button
+                type="button"
+                onClick={() => setShowBreakEvenDetails(!showBreakEvenDetails)}
+                className="text-[10px] font-bold pro-text-3 hover:text-white transition cursor-pointer flex items-center gap-1 shrink-0 min-h-[28px]"
+                aria-expanded={showBreakEvenDetails}
+                aria-label="Toggle break-even ticket mix details"
+              >
+                <span>{showBreakEvenDetails ? 'Hide' : 'Details'}</span>
+                <span aria-hidden="true" className="text-[10px]">{showBreakEvenDetails ? '▴' : '▾'}</span>
+              </button>
+            </div>
+
+            {/* Compact single-accent tier switch — same footprint as other cards' sub-line */}
+            <div
+              className="grid grid-cols-3 gap-1 rounded-[10px] bg-slate-950/70 p-1 border border-white/[0.07] mt-2"
+              role="group"
+              aria-label="Break-even ticket type"
+            >
+              {[
+                { key: 'low', label: 'Everyday', hint: `Regular cuts & grooming (~${curr}${sensitivityData.lowTicket} ticket)` },
+                { key: 'mix', label: 'Mix', hint: `Realistic footfall mix (~${curr}${sensitivityData.mixTicket} blended ticket)` },
+                { key: 'avg', label: 'Average', hint: `Catalog average ticket (~${curr}${avgTicket} ticket)` },
+              ].map((t) => {
+                const active = selectedTicketTier === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    title={t.hint}
+                    aria-pressed={active}
+                    onClick={() => setSelectedTicketTier(t.key)}
+                    className={`px-1 py-1.5 rounded-lg text-[10px] font-bold transition cursor-pointer min-h-[32px] truncate ${
+                      active
+                        ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40'
+                        : 'text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Hero — white like sibling cards so the row scans as one unit */}
+            <p className="text-xl font-black text-white pro-money mt-2">
+              ~{selectedTicketTier === 'low'
+                ? sensitivityData.dailyClientsLow
+                : selectedTicketTier === 'mix'
+                  ? sensitivityData.dailyClientsMix
+                  : (analytics.breakEvenServicesPerDay || sensitivityData.dailyClientsAvg)}
+              <span className="text-[11px] font-medium pro-text-3 ml-1">/ day</span>
+              <span className="text-[11px] font-bold pro-text-2 ml-2">
+                ~{selectedTicketTier === 'low'
+                  ? sensitivityData.perChairLow
+                  : selectedTicketTier === 'mix'
+                    ? sensitivityData.perChairMix
+                    : (clientsPerChairDay || sensitivityData.perChairAvg)} / chair
+              </span>
             </p>
-            <p className="text-[11px] pro-text-3 mt-1">
-              {analytics.breakEvenServicesPerMonth}/month · fixed {curr}
-              {Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}
+
+            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
+              {selectedTicketTier === 'low'
+                ? `(@ ${curr}${sensitivityData.lowTicket} cuts)`
+                : selectedTicketTier === 'mix'
+                  ? `(@ ${curr}${sensitivityData.mixTicket} mix)`
+                  : `(@ ${curr}${avgTicket} avg)`}
+              {' · '}{curr}{dailyBERevenue.toLocaleString('en-IN')}/day clears fixed burn
+            </p>
+
+            <p className="text-[10px] text-slate-400 mt-auto pt-2 flex items-center justify-between gap-2">
+              <span className="truncate">
+                True profit: <strong className="text-slate-200 font-bold">{avgNetMargin}% net</strong> · {curr}{avgCM} pays rent
+              </span>
+              <span className="shrink-0 pro-text-3">({cmrPercent}% gross)</span>
             </p>
           </div>
         </div>
+
+        {/* Expandable Breakeven & Ticket Sensitivity Drawer — same card language as above */}
+        {showBreakEvenDetails && (
+          <div className="mt-3 pro-panel p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+                  Break-even by ticket type
+                </h3>
+              </div>
+              <span className="text-[11px] pro-text-3 pro-money">
+                Fixed burn: {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo ({curr}{dailyTotalFixed.toLocaleString('en-IN')}/day)
+              </span>
+            </div>
+
+            {/* The "Where did 79.7% come from?" Educational Card */}
+            <div className="p-3.5 rounded-[10px] bg-slate-950/60 border border-white/[0.07] text-xs space-y-2.5">
+              <div className="flex items-center justify-between flex-wrap gap-1">
+                <span className="font-bold text-white uppercase text-[11px] tracking-wider flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                  Where the {cmrPercent}% number comes from
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30">
+                  Gross contribution · not net profit
+                </span>
+              </div>
+              <p className="text-[11px] pro-text-2 leading-relaxed">
+                <strong className="text-white">{cmrPercent}% is NOT your net profit.</strong> It is the money left after creams and stylist commission (~{curr}{avgCM} per service) that pays shop rent and base salaries. Your actual <strong className="text-white">net profit is ~{avgNetMargin}%</strong>.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div className="p-2.5 rounded-[10px] bg-slate-900/60 border border-white/[0.06] space-y-1">
+                  <div className="text-[10px] font-bold pro-text-3 uppercase tracking-wider">Per average client (~{curr}{avgTicket})</div>
+                  <div className="flex justify-between pro-text-2"><span>Client billing:</span><span className="pro-money">{curr}{avgTicket}</span></div>
+                  <div className="flex justify-between text-rose-300"><span>− Creams & consumables:</span><span className="pro-money">−~{curr}{Math.round(avgTicket * (analytics?.cogsRatio ? analytics.cogsRatio / 100 : 0.103))}</span></div>
+                  <div className="flex justify-between text-amber-300"><span>− Stylist commission:</span><span className="pro-money">−~{curr}{Math.round(avgTicket * 0.10)}</span></div>
+                  <div className="flex justify-between text-emerald-300 font-bold pt-1.5 mt-1 border-t border-white/[0.06]">
+                    <span>= Left to pay shop bills:</span>
+                    <span className="pro-money">~{curr}{avgCM} ({cmrPercent}%)</span>
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-[10px] bg-slate-900/60 border border-white/[0.06] space-y-1">
+                  <div className="text-[10px] font-bold pro-text-3 uppercase tracking-wider">Covering fixed commitments</div>
+                  <div className="flex justify-between pro-text-2"><span>Shop bills (rent/power):</span><span className="pro-money">{curr}{Math.round(analytics.monthlyOverheads || 0).toLocaleString('en-IN')}/mo</span></div>
+                  <div className="flex justify-between pro-text-2"><span>Staff base salaries:</span><span className="pro-money">{curr}{Math.round(analytics.totalStaffSalaries || 0).toLocaleString('en-IN')}/mo</span></div>
+                  <div className="flex justify-between pro-text-2"><span>Total fixed burn:</span><span className="pro-money font-bold text-white">{curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo</span></div>
+                  <div className="flex justify-between text-indigo-200 font-bold pt-1.5 mt-1 border-t border-white/[0.06]">
+                    <span>Your true net profit:</span>
+                    <span className="pro-money">~{avgNetMargin}% net</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Footfall Sensitivity by Ticket Size — one shared card style */}
+            <div>
+              <p className="text-[11px] font-bold pro-text-3 uppercase tracking-wider mb-2">
+                Footfall needed by ticket size
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
+                {/* 1. Everyday Cuts & Grooming Ticket */}
+                <div className="pro-panel p-3 flex flex-col h-full">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold pro-text-2 truncate">{sensitivityData.lowName || 'Everyday cuts'}</span>
+                    <span className="pro-money pro-text-3 shrink-0">{curr}{sensitivityData.lowTicket}</span>
+                  </div>
+                  <div className="text-lg font-black text-white pro-money mt-1.5">
+                    ~{sensitivityData.dailyClientsLow} <span className="text-xs font-medium pro-text-3">/ day</span>
+                  </div>
+                  <div className="text-[10px] pro-text-3 mt-1">
+                    ~{sensitivityData.perChairLow} / chair · {totalStations} chairs
+                  </div>
+                </div>
+
+                {/* 2. Realistic Salon Mix (recommended — single indigo accent) */}
+                <div className="pro-panel p-3 flex flex-col h-full !border-indigo-400/40 !bg-indigo-500/[0.08]">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold text-indigo-200 truncate">Realistic mix</span>
+                    <span className="pro-money text-indigo-200 shrink-0">{curr}{sensitivityData.mixTicket}</span>
+                  </div>
+                  <div className="text-lg font-black text-white pro-money mt-1.5">
+                    ~{sensitivityData.dailyClientsMix} <span className="text-xs font-medium pro-text-3">/ day</span>
+                  </div>
+                  <div className="text-[10px] pro-text-2 mt-1">
+                    ~{sensitivityData.perChairMix} / chair · recommended plan
+                  </div>
+                  <span className="mt-2 w-fit text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/40">
+                    Recommended
+                  </span>
+                </div>
+
+                {/* 3. Catalog Average Ticket */}
+                <div className="pro-panel p-3 flex flex-col h-full">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold pro-text-2 truncate">Catalog average</span>
+                    <span className="pro-money pro-text-3 shrink-0">{curr}{sensitivityData.avgTkt}</span>
+                  </div>
+                  <div className="text-lg font-black text-white pro-money mt-1.5">
+                    ~{sensitivityData.dailyClientsAvg} <span className="text-xs font-medium pro-text-3">/ day</span>
+                  </div>
+                  <div className="text-[10px] pro-text-3 mt-1">
+                    ~{sensitivityData.perChairAvg} / chair · {analytics.breakEvenServicesPerMonth}/mo
+                  </div>
+                </div>
+
+                {/* 4. Chemical / Keratin Ticket */}
+                <div className="pro-panel p-3 flex flex-col h-full">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold pro-text-2 truncate">{sensitivityData.highName || 'Chemical & treatments'}</span>
+                    <span className="pro-money pro-text-3 shrink-0">{curr}{sensitivityData.highTicket.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="text-lg font-black text-white pro-money mt-1.5">
+                    ~{sensitivityData.dailyClientsHigh} <span className="text-xs font-medium pro-text-3">/ day</span>
+                  </div>
+                  <div className="text-[10px] pro-text-3 mt-1">
+                    ~{sensitivityData.perChairHigh} / chair · 1–2 bookings clears day
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Practical Salon Feasibility Insight */}
+            <div className="pt-3 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="pro-badge-success shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full">
+                  Low hurdle
+                </span>
+                <span className="text-[11px] pro-text-2 leading-relaxed">
+                  Each chair needs <strong className="text-white">~{sensitivityData.chairCapacityPercent}%</strong> occupancy (~{Math.round((Number(sensitivityData.perChairMix) * 45) / 6) / 10}h of {hoursPerDay}h) to clear rent, power and base pay.
+                </span>
+              </div>
+              <div className="text-[11px] text-white pro-money font-bold shrink-0">
+                Target: {curr}{dailyBERevenue.toLocaleString('en-IN')} / day
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── PRO NUMBERS — always visible in Pro mode (was hidden in collapsed details) ── */}
@@ -388,27 +675,39 @@ export default function OverviewTab({
           <span className="text-[10px] font-bold pro-text-3 uppercase tracking-wider ml-1">Consultant view</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-          <div className="pro-panel p-3.5">
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Monthly bills</p>
+          <div
+            className="pro-panel p-3.5"
+            title={`Total normalized monthly salon overhead expenses across premises, utilities, hygiene, software and administrative lines (${curr}${dailyBills.toLocaleString('en-IN')}/day).`}
+          >
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Shop bills (Overheads)</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{(analytics.monthlyOverheads || 0).toLocaleString('en-IN')}</p>
-            <p className="pro-text-3 text-[11px] mt-0.5">{salonData.expenses?.length || 0} expense lines · Overheads</p>
+            <p className="pro-text-3 text-[11px] mt-0.5">{salonData.expenses?.length || 0} expense lines · {curr}{dailyBills.toLocaleString('en-IN')}/day</p>
           </div>
-          <div className="pro-panel p-3.5">
+          <div
+            className="pro-panel p-3.5"
+            title={`Total billable chair capacity: ${totalStations} physical stations × ${workingDays} days × ${hoursPerDay} hours/day × ${actualBusy}% utilization = ${Math.round(analytics.billableChairHours || 0)} billable chair-hours/month.`}
+          >
             <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Billable hours</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{Math.round(analytics.billableChairHours || 0)}h/mo</p>
             <p className="pro-text-3 text-[11px] mt-0.5">
-              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(1)}/station-hour · {totalStations} stations × {workingDays}d × {hoursPerDay}h × {actualBusy}%
+              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(1)}/station-hr · {totalStations} stn × {workingDays}d × {hoursPerDay}h × {actualBusy}%
             </p>
           </div>
-          <div className="pro-panel p-3.5">
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Fixed commitment</p>
+          <div
+            className="pro-panel p-3.5"
+            title={`Total fixed contractual obligations combining facility overheads (${curr}${analytics.monthlyOverheads.toLocaleString('en-IN')}) and stylist base salaries (${curr}${(analytics.totalStaffSalaries || (analytics.totalFixedMonthlyCommitment - analytics.monthlyOverheads)).toLocaleString('en-IN')}).`}
+          >
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Total fixed burn</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo</p>
-            <p className="pro-text-3 text-[11px] mt-0.5">Bills + base salaries · breakeven ~{analytics.breakEvenServicesPerDay}/day</p>
+            <p className="pro-text-3 text-[11px] mt-0.5">{curr}{dailyTotalFixed.toLocaleString('en-IN')}/day · bills {curr}{Math.round(analytics.monthlyOverheads / 1000)}k + payroll {curr}{Math.round(dailyPayroll * workingDays / 1000)}k</p>
           </div>
-          <div className="pro-panel p-3.5">
-            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Avg. margin now</p>
+          <div
+            className="pro-panel p-3.5"
+            title={`The unweighted arithmetic average of net margins across all ${analytics.totalServices} menu catalog services. Dragged lower by micro services (threading, waxing). Turnover-weighted portfolio margin is ${(analytics.profitRatio || 0).toFixed(1)}%.`}
+          >
+            <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Catalog avg. margin</p>
             <p className="text-white font-black pro-money text-lg mt-0.5">{(analytics.avgCurrentMargin || 0).toFixed(1)}%</p>
-            <p className="pro-text-3 text-[11px] mt-0.5">Target {(analytics.avgTargetMargin || 0).toFixed(0)}% net · Net margin</p>
+            <p className="pro-text-3 text-[11px] mt-0.5">Unweighted mean of {analytics.totalServices} items · Target ~{(analytics.avgTargetMargin || 0).toFixed(0)}%</p>
           </div>
         </div>
       </section>
@@ -462,7 +761,7 @@ export default function OverviewTab({
                 <Wallet className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
                   Totals across full menu: {curr}{Math.round(moneyTotals.revenue).toLocaleString('en-IN')} billed ·{' '}
-                  {curr}{Math.round(moneyTotals.keep).toLocaleString('en-IN')} you keep.
+                  {curr}{Math.round(moneyTotals.keep).toLocaleString('en-IN')} you keep ({keepPct.toFixed(1)}% portfolio profit margin).
                 </span>
               </p>
             </div>
@@ -639,7 +938,7 @@ export default function OverviewTab({
                 {curr}{Number(simSample.price).toLocaleString('en-IN')}
               </p>
               <p className="text-[11px] pro-text-3 mt-0.5">
-                Covers creams + stylist time + chair share ({curr}{simPerMin.toFixed(2)}/min × duration) + your {simProfit}% profit.
+                Covers creams + stylist time + chair share ({curr}{simPerMin.toFixed(2)}/min × {sampleService?.durationMinutes || 35} mins chair time) + your {simProfit}% profit.
                 {simOverhead.billableHours ? ` · ${Math.round(simOverhead.billableHours)} billable hrs/mo in this scenario.` : ''}
               </p>
             </div>

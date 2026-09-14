@@ -49,7 +49,7 @@
 
 ## Verification Protocol
 Before completing any task or chat turn:
-1. Execute `npm test` and verify that all 29 mathematical and defensive test suites (188 assertions) pass with 0 errors.
+1. Execute `npm test` and verify that all 30 mathematical and defensive test suites (212 assertions) pass with 0 errors.
 2. Execute `npm run build` and verify that Vite builds without syntax or packaging errors.
 
 ---

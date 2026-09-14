@@ -151,10 +151,10 @@ export default function Navbar({
                   Full name from 380px, compact "SHIV SALON" below that. */}
               <div className="min-w-0 flex-1 truncate sm:overflow-visible">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="hidden min-[380px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible flex-1 min-w-0">
+                  <span className="hidden min-[380px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible min-w-0">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
-                  <span className="min-[380px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate flex-1 min-w-0">
+                  <span className="min-[380px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate min-w-0">
                     SHIV SALON
                   </span>
                   <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
