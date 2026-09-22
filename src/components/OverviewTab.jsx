@@ -15,6 +15,8 @@ import {
   ArrowUpRight,
   Info,
   Wallet,
+  Target,
+  Flame,
 } from 'lucide-react';
 import { calculateHourlyOverheadRate, calculateServiceEconomics, calculateBreakEvenSensitivity } from '../utils/pricingCalculations';
 
@@ -334,127 +336,206 @@ export default function OverviewTab({
       </div>
 
       {/* ── MENU HEALTH ──────────────────────────────────────────── */}
-      <section aria-label="Menu health" className="pro-card rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-5">
+      <section aria-label="Menu health" className="pro-card rounded-2xl p-5 sm:p-6 overflow-hidden relative">
+        {/* soft status glow — emerald when healthy, rose/amber when action needed */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20 ${
+            isAllHealthy ? 'bg-emerald-500' : (analytics.lossCount || 0) > 0 ? 'bg-rose-500' : 'bg-amber-500'
+          }`}
+        />
+        <div className="relative flex flex-col lg:flex-row lg:items-start gap-5">
           <div className="flex-1 min-w-0">
-            <p className="pro-section-label">Menu health</p>
-            <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1">
-              Menu Health &amp; Margin Stability: <span className="text-emerald-300">{healthyPct}%</span>
-            </h2>
-            <p className="text-xs sm:text-sm pro-text-2 mt-1 leading-relaxed">
-              {analytics.healthyCount} of {analytics.totalServices} services profitable · {healthTone}
-            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="pro-section-label">Menu health</p>
+              <span
+                className={`inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full border ${
+                  isAllHealthy
+                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                    : (analytics.lossCount || 0) > 0
+                      ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                      : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isAllHealthy ? 'bg-emerald-400 animate-pulse-dot' : (analytics.lossCount || 0) > 0 ? 'bg-rose-400 animate-pulse-dot' : 'bg-amber-400 animate-pulse-dot'}`} />
+                {isAllHealthy ? 'Excellent' : (analytics.lossCount || 0) > 0 ? `${analytics.lossCount} losing` : `${analytics.lowMarginCount} thin`}
+              </span>
+            </div>
+            <div className="flex items-start gap-4 mt-3">
+              {/* Score ring — glanceable health, tabular % */}
+              <div className="shrink-0 relative w-[72px] h-[72px]" role="img" aria-label={`Menu health ${healthyPct} percent`}>
+                <svg viewBox="0 0 72 72" className="w-[72px] h-[72px] -rotate-90">
+                  <circle cx="36" cy="36" r="30" fill="none" stroke="#1e293b" strokeWidth="8" />
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r="30"
+                    fill="none"
+                    stroke={isAllHealthy ? '#10b981' : (analytics.lossCount || 0) > 0 ? '#f43f5e' : '#f59e0b'}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(healthyPct / 100) * 188.5} 188.5`}
+                    className="transition-all duration-700"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className={`text-lg font-black pro-money leading-none ${isAllHealthy ? 'text-emerald-300' : (analytics.lossCount || 0) > 0 ? 'text-rose-300' : 'text-amber-300'}`}>
+                    {healthyPct}%
+                  </span>
+                </div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base sm:text-xl font-extrabold text-white tracking-tight leading-snug">
+                  {analytics.healthyCount} of {analytics.totalServices} prices protect profit
+                </h2>
+                <p className="text-xs sm:text-[13px] pro-text-2 mt-1 leading-relaxed max-w-xl">
+                  {healthTone}
+                </p>
+              </div>
+            </div>
 
             <div
-              className="mt-4 h-3.5 rounded-full overflow-hidden flex bg-slate-800"
+              className="mt-4 h-3 rounded-full overflow-hidden flex bg-slate-800/90 border border-white/[0.06] p-[2px] gap-[2px]"
               role="img"
               aria-label={`${analytics.healthyCount} healthy, ${analytics.lowMarginCount} thin, ${analytics.lossCount} loss`}
             >
               <div
-                className="bg-emerald-500 h-full transition-all progress-animated"
+                className="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full transition-all progress-animated"
                 style={{ width: `${((analytics.healthyCount || 0) / total) * 100}%` }}
               />
-              <div
-                className="bg-amber-500 h-full transition-all progress-animated"
-                style={{ width: `${((analytics.lowMarginCount || 0) / total) * 100}%`, animationDelay: '120ms' }}
-              />
-              <div
-                className="bg-rose-500 h-full transition-all progress-animated"
-                style={{ width: `${((analytics.lossCount || 0) / total) * 100}%`, animationDelay: '220ms' }}
-              />
+              {(analytics.lowMarginCount || 0) > 0 && (
+                <div
+                  className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all progress-animated"
+                  style={{ width: `${((analytics.lowMarginCount || 0) / total) * 100}%`, animationDelay: '120ms' }}
+                />
+              )}
+              {(analytics.lossCount || 0) > 0 && (
+                <div
+                  className="bg-gradient-to-r from-rose-500 to-rose-400 h-full rounded-full transition-all progress-animated"
+                  style={{ width: `${((analytics.lossCount || 0) / total) * 100}%`, animationDelay: '220ms' }}
+                />
+              )}
             </div>
-            <div className="flex items-center gap-4 mt-2 text-[11px] sm:text-xs pro-text-3 flex-wrap">
-              <span className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 mt-3 text-[11px] sm:text-xs flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-                <strong className="text-emerald-300">{analytics.healthyCount} healthy</strong>
-                <span className="hidden sm:inline">· full profit</span>
+                <strong className="text-emerald-200 font-extrabold">{analytics.healthyCount} healthy</strong>
+                <span className="text-emerald-200/70 font-medium">· full profit</span>
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
-                <strong className="text-amber-300">{analytics.lowMarginCount} thin</strong>
-                <span className="hidden sm:inline">· just covering cost</span>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${(analytics.lowMarginCount || 0) > 0 ? 'bg-amber-500/10 border-amber-500/25' : 'bg-white/[0.03] border-white/[0.07] opacity-60'}`}>
+                <span className={`w-2 h-2 rounded-full inline-block ${(analytics.lowMarginCount || 0) > 0 ? 'bg-amber-400' : 'bg-slate-500'}`} />
+                <strong className={(analytics.lowMarginCount || 0) > 0 ? 'text-amber-200 font-extrabold' : 'text-slate-400 font-bold'}>{analytics.lowMarginCount} thin</strong>
+                <span className="pro-text-3 font-medium">· just covers cost</span>
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-rose-400 inline-block" />
-                <strong className="text-rose-300">{analytics.lossCount} loss</strong>
-                <span className="hidden sm:inline">· below cost</span>
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${(analytics.lossCount || 0) > 0 ? 'bg-rose-500/10 border-rose-500/30' : 'bg-white/[0.03] border-white/[0.07] opacity-60'}`}>
+                <span className={`w-2 h-2 rounded-full inline-block ${(analytics.lossCount || 0) > 0 ? 'bg-rose-400' : 'bg-slate-500'}`} />
+                <strong className={(analytics.lossCount || 0) > 0 ? 'text-rose-200 font-extrabold' : 'text-slate-400 font-bold'}>{analytics.lossCount} loss</strong>
+                <span className="pro-text-3 font-medium">· below cost</span>
               </span>
             </div>
           </div>
 
-          <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2 w-full lg:w-56 no-print">
+          <div className="shrink-0 flex flex-col gap-2 w-full lg:w-60 no-print lg:pt-7">
             {!isAllHealthy ? (
               <button
                 type="button"
                 onClick={() => onNavigateToServices('loss')}
-                className="pro-btn-primary px-5 py-3 text-sm flex items-center justify-center gap-2 min-h-[48px]"
+                className="pro-btn-primary px-5 py-3 text-sm flex items-center justify-center gap-2 min-h-[48px] btn-press"
               >
-                <span>Review {needsFix} to fix</span>
+                <AlertTriangle className="w-4 h-4" />
+                <span>Fix {needsFix} price{needsFix === 1 ? '' : 's'} now</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <div className="px-5 py-3 rounded-[10px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-sm font-bold flex items-center justify-center gap-2 min-h-[48px]">
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>All healthy — nothing to fix</span>
               </div>
             )}
             <button
               type="button"
               onClick={() => onNavigateToServices('healthy')}
-              className="pro-btn-secondary px-5 py-2.5 text-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+              className="pro-btn-secondary px-5 py-2.5 text-xs flex items-center justify-center gap-1.5 min-h-[44px] btn-press"
             >
-              <span>See what’s working</span>
+              <span>View top {Math.min(5, analytics.healthyCount || 0)} earners</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
+            <p className="text-[10px] pro-text-3 text-center leading-relaxed hidden lg:block">
+              {isAllHealthy ? 'Protect winners — avoid flat discounts.' : 'Loss items are sorted cheapest-fix first.'}
+            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/[0.06] items-stretch">
-          {/* Card 1 — fixed burn */}
+          {/* Card 1 — fixed burn · rounded ₹, split bar shows bills vs payroll */}
           <div
-            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px]"
-            title={`Total fixed daily burn: ${curr}${dailyBills.toLocaleString('en-IN')}/day shop bills (rent, electricity, WiFi, AC) + ${curr}${dailyPayroll.toLocaleString('en-IN')}/day stylist base pay = ${curr}${dailyTotalFixed.toLocaleString('en-IN')}/day total commitments across ${workingDays} operating days.`}
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[208px] hover-lift"
+            title={`Total fixed daily burn: ${curr}${Math.round(dailyBills).toLocaleString('en-IN')}/day shop bills (rent, electricity, WiFi, AC) + ${curr}${Math.round(dailyPayroll).toLocaleString('en-IN')}/day stylist base pay = ${curr}${Math.round(dailyTotalFixed).toLocaleString('en-IN')}/day across ${workingDays} operating days.`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Fixed burn per day</p>
-            <p className="text-xl font-black text-white pro-money mt-1.5">
-              {curr}{dailyTotalFixed.toLocaleString('en-IN')}
-              <span className="text-[11px] font-medium pro-text-3 ml-1">/ day</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-rose-500/12 border border-rose-500/25 flex items-center justify-center shrink-0">
+                <Flame className="w-4 h-4 text-rose-300" />
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3 leading-tight">Fixed burn<br className="sm:hidden" /> per day</p>
+            </div>
+            <p className="text-[26px] leading-none font-black text-white pro-money mt-3">
+              {curr}{Math.round(dailyTotalFixed).toLocaleString('en-IN')}
+              <span className="text-xs font-semibold pro-text-3 ml-1.5">/ day</span>
             </p>
-            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
-              {curr}{dailyBills.toLocaleString('en-IN')} shop bills + {curr}{dailyPayroll.toLocaleString('en-IN')} staff base pay
-            </p>
-            <p className="text-[10px] text-slate-400 mt-auto pt-2">
-              {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo fixed burn · {workingDays} days
+            <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-800 mt-3" aria-hidden="true">
+              <div className="bg-sky-400 h-full" style={{ width: `${dailyTotalFixed > 0 ? Math.round((dailyBills / dailyTotalFixed) * 100) : 53}%` }} />
+              <div className="bg-violet-400 h-full flex-1" />
+            </div>
+            <div className="grid grid-cols-2 gap-2 mt-2.5 text-[11px] leading-snug">
+              <p className="pro-text-2"><span className="inline-block w-1.5 h-1.5 rounded-full bg-sky-400 mr-1.5" />Bills<br /><strong className="text-white pro-money text-[13px]">{curr}{Math.round(dailyBills).toLocaleString('en-IN')}</strong></p>
+              <p className="pro-text-2 text-right"><span className="inline-block w-1.5 h-1.5 rounded-full bg-violet-400 mr-1.5" />Base pay<br /><strong className="text-white pro-money text-[13px]">{curr}{Math.round(dailyPayroll).toLocaleString('en-IN')}</strong></p>
+            </div>
+            <p className="text-[11px] pro-text-3 mt-auto pt-3 border-t border-white/[0.06]">
+              {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo · {workingDays} working days
             </p>
           </div>
-          {/* Card 2 — chair rate */}
+          {/* Card 2 — chair rate · per-min hero, per-hour context */}
           <div
-            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px]"
-            title={`Station overhead allocation: ${curr}${analytics.monthlyOverheads.toLocaleString('en-IN')}/month ÷ ${Math.round(analytics.billableChairHours || 0)} billable station-hours = ${curr}${(analytics.hourlyOverheadRate || 0).toFixed(2)}/hr (${curr}${(analytics.minuteOverheadRate || 0).toFixed(2)}/min). Stylist hands-on labor is added separately based on active styling minutes.`}
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[208px] hover-lift"
+            title={`Station overhead: ${curr}${Math.round(analytics.monthlyOverheads || 0).toLocaleString('en-IN')}/month ÷ ${Math.round(analytics.billableChairHours || 0)} billable chair-hours = ${curr}${(analytics.hourlyOverheadRate || 0).toFixed(0)}/hr (${curr}${(analytics.minuteOverheadRate || 0).toFixed(2)}/min). Stylist hands-on pay is added separately.`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Chair overhead rate</p>
-            <p className="text-xl font-black text-white pro-money mt-1.5">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/25 flex items-center justify-center shrink-0">
+                <Armchair className="w-4 h-4 text-amber-300" />
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3 leading-tight">Chair cost<br className="sm:hidden" /> per minute</p>
+            </div>
+            <p className="text-[26px] leading-none font-black text-white pro-money mt-3">
               {curr}{(analytics.minuteOverheadRate || 0).toFixed(2)}
-              <span className="text-[11px] font-medium pro-text-3 ml-1">/ min</span>
+              <span className="text-xs font-semibold pro-text-3 ml-1.5">/ min</span>
             </p>
-            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
-              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(0)}/hour per occupied chair
+            <p className="text-[12px] pro-text-2 mt-2 leading-relaxed">
+              ≈ <strong className="text-white pro-money">{curr}{Math.round(analytics.hourlyOverheadRate || 0)}/hr</strong> per busy chair
             </p>
-            <p className="text-[10px] text-slate-400 mt-auto pt-2">
-              Rent, electricity & upkeep (stylist wages separate)
+            <div className="flex items-center gap-1.5 mt-2 text-[11px] pro-text-3">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>At {actualBusy}% busy · {Math.round(analytics.billableChairHours || 0)} billable hrs/mo</span>
+            </div>
+            <p className="text-[11px] pro-text-3 mt-auto pt-3 border-t border-white/[0.06]">
+              Rent, power & upkeep · stylist pay separate
             </p>
           </div>
-          {/* Card 3 — break even (same shell, same type scale, single accent) */}
+          {/* Card 3 — break even · ticket switcher shows prices, net vs gross split */}
           <div
-            className="pro-panel p-4 flex flex-col h-full sm:min-h-[176px] relative"
-            title={`Break-even formula: Total fixed costs ${curr}${dailyTotalFixed.toLocaleString('en-IN')}/day ÷ contribution to bills ${curr}${avgCM}/service = ~${analytics.breakEvenServicesPerDay} catalog-average clients/day (~${clientsPerChairDay}/chair). Register sales required: ${curr}${dailyBERevenue.toLocaleString('en-IN')}/day. Note: ${cmrPercent}% is the Gross Contribution Ratio to pay shop rent & salaries, NOT net profit. Actual salon net profit is ~${avgNetMargin}%.`}
+            className="pro-panel p-4 flex flex-col h-full sm:min-h-[208px] relative !border-indigo-400/25 hover-lift"
+            title={`Break-even: ${curr}${Math.round(dailyTotalFixed).toLocaleString('en-IN')}/day ÷ ${curr}${avgCM}/service contribution = ~${analytics.breakEvenServicesPerDay} clients/day (~${clientsPerChairDay}/chair). Needs ${curr}${Math.round(dailyBERevenue).toLocaleString('en-IN')}/day at register. ${cmrPercent}% is money left to pay bills (gross); true take-home is ~${avgNetMargin}% net.`}
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3">Clients to break even</p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center shrink-0">
+                  <Target className="w-4 h-4 text-indigo-200" />
+                </span>
+                <p className="text-[11px] font-bold uppercase tracking-wider pro-text-3 leading-tight">Clients to<br className="sm:hidden" /> break even</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowBreakEvenDetails(!showBreakEvenDetails)}
-                className="text-[10px] font-bold pro-text-3 hover:text-white transition cursor-pointer flex items-center gap-1 shrink-0 min-h-[28px]"
+                className="text-[11px] font-bold text-indigo-300 hover:text-indigo-200 transition cursor-pointer flex items-center gap-1 shrink-0 min-h-[32px] px-2 rounded-lg hover:bg-indigo-500/10"
                 aria-expanded={showBreakEvenDetails}
                 aria-label="Toggle break-even ticket mix details"
               >
@@ -463,16 +544,15 @@ export default function OverviewTab({
               </button>
             </div>
 
-            {/* Compact single-accent tier switch — same footprint as other cards' sub-line */}
             <div
-              className="grid grid-cols-3 gap-1 rounded-[10px] bg-slate-950/70 p-1 border border-white/[0.07] mt-2"
+              className="grid grid-cols-3 gap-1 rounded-[10px] bg-slate-950/70 p-1 border border-white/[0.07] mt-3"
               role="group"
               aria-label="Break-even ticket type"
             >
               {[
-                { key: 'low', label: 'Everyday', hint: `Regular cuts & grooming (~${curr}${sensitivityData.lowTicket} ticket)` },
-                { key: 'mix', label: 'Mix', hint: `Realistic footfall mix (~${curr}${sensitivityData.mixTicket} blended ticket)` },
-                { key: 'avg', label: 'Average', hint: `Catalog average ticket (~${curr}${avgTicket} ticket)` },
+                { key: 'low', label: 'Everyday', sub: `${curr}${sensitivityData.lowTicket}`, hint: `Regular cuts & grooming (~${curr}${sensitivityData.lowTicket} ticket)` },
+                { key: 'mix', label: 'Mix', sub: `${curr}${sensitivityData.mixTicket}`, hint: `Realistic footfall mix (~${curr}${sensitivityData.mixTicket} blended ticket)` },
+                { key: 'avg', label: 'Average', sub: `${curr}${avgTicket}`, hint: `Catalog average ticket (~${curr}${avgTicket} ticket)` },
               ].map((t) => {
                 const active = selectedTicketTier === t.key;
                 return (
@@ -482,27 +562,27 @@ export default function OverviewTab({
                     title={t.hint}
                     aria-pressed={active}
                     onClick={() => setSelectedTicketTier(t.key)}
-                    className={`px-1 py-1.5 rounded-lg text-[10px] font-bold transition cursor-pointer min-h-[32px] truncate ${
+                    className={`px-1 py-1.5 rounded-lg transition cursor-pointer min-h-[44px] flex flex-col items-center justify-center leading-none gap-0.5 ${
                       active
-                        ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40'
+                        ? 'bg-indigo-500/20 text-indigo-100 border border-indigo-400/40 shadow-[0_0_0_1px_rgba(129,140,248,0.25)]'
                         : 'text-slate-400 border border-transparent hover:text-slate-200 hover:bg-white/[0.04]'
                     }`}
                   >
-                    {t.label}
+                    <span className="text-[11px] font-extrabold">{t.label}</span>
+                    <span className={`text-[10px] pro-money font-semibold ${active ? 'text-indigo-300' : 'pro-text-3'}`}>{t.sub}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Hero — white like sibling cards so the row scans as one unit */}
-            <p className="text-xl font-black text-white pro-money mt-2">
+            <p className="text-[26px] leading-none font-black text-white pro-money mt-3">
               ~{selectedTicketTier === 'low'
                 ? sensitivityData.dailyClientsLow
                 : selectedTicketTier === 'mix'
                   ? sensitivityData.dailyClientsMix
                   : (analytics.breakEvenServicesPerDay || sensitivityData.dailyClientsAvg)}
-              <span className="text-[11px] font-medium pro-text-3 ml-1">/ day</span>
-              <span className="text-[11px] font-bold pro-text-2 ml-2">
+              <span className="text-xs font-semibold pro-text-3 ml-1">/ day</span>
+              <span className="text-xs font-bold text-indigo-200 ml-2">
                 ~{selectedTicketTier === 'low'
                   ? sensitivityData.perChairLow
                   : selectedTicketTier === 'mix'
@@ -511,21 +591,18 @@ export default function OverviewTab({
               </span>
             </p>
 
-            <p className="text-[11px] pro-text-3 mt-1.5 leading-relaxed">
-              {selectedTicketTier === 'low'
-                ? `(@ ${curr}${sensitivityData.lowTicket} cuts)`
-                : selectedTicketTier === 'mix'
-                  ? `(@ ${curr}${sensitivityData.mixTicket} mix)`
-                  : `(@ ${curr}${avgTicket} avg)`}
-              {' · '}{curr}{dailyBERevenue.toLocaleString('en-IN')}/day clears fixed burn
+            <p className="text-[11px] pro-text-2 mt-1.5 leading-relaxed">
+              {curr}{Math.round(dailyBERevenue).toLocaleString('en-IN')}/day at register clears the burn
             </p>
 
-            <p className="text-[10px] text-slate-400 mt-auto pt-2 flex items-center justify-between gap-2">
-              <span className="truncate">
-                True profit: <strong className="text-slate-200 font-bold">{avgNetMargin}% net</strong> · {curr}{avgCM} pays rent
+            <div className="mt-auto pt-3 border-t border-white/[0.06] flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-200 border border-emerald-500/30" title={`${curr}${avgCM} per service is left after creams & commission to pay bills. True take-home after all fixed costs is ~${avgNetMargin}%.`}>
+                Keep {avgNetMargin}% net
               </span>
-              <span className="shrink-0 pro-text-3">({cmrPercent}% gross)</span>
-            </p>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full bg-white/[0.04] text-slate-300 border border-white/[0.08]" title={`${cmrPercent}% of every ticket (${curr}${avgCM}) first pays shop bills & base salaries — it is NOT net profit.`}>
+                {cmrPercent}% pays bills first
+              </span>
+            </div>
           </div>
         </div>
 
@@ -540,7 +617,7 @@ export default function OverviewTab({
                 </h3>
               </div>
               <span className="text-[11px] pro-text-3 pro-money">
-                Fixed burn: {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo ({curr}{dailyTotalFixed.toLocaleString('en-IN')}/day)
+                Fixed burn: {curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo ({curr}{Math.round(dailyTotalFixed).toLocaleString('en-IN')}/day)
               </span>
             </div>
 
