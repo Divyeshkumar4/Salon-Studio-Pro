@@ -1,9 +1,9 @@
 import { defaultSalonData } from '../data/defaultSalonData.js';
 
 const STORAGE_KEY = 'salonprice_pro_data_v1';
-export const SALON_DATA_SCHEMA_VERSION = 2;
+export const SALON_DATA_SCHEMA_VERSION = 3;
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024; // 20MB DoS guard for corrupt/huge imports
-const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500 };
+const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
 
 /**
  * Deep-clones JSON-serializable data without sharing references with
@@ -38,7 +38,9 @@ export function mergeWithDefaultSalonData(data) {
   }
 
   // Support direct salonData object or wrapped backup envelope { salonData: ... } or { data: ... }
-  const source = data.salonData || data.data || data;
+  const rawSource = data.salonData || data.data || data;
+  // Strip backup envelope keys so app/export metadata never persists into live state/cloud.
+  const { app, appEdition, exportVersion, exportTimestamp, userMode, _restoredUserMode, ...source } = rawSource || {};
 
   return {
     ...deepCloneSalonValue(defaultSalonData, {}),
@@ -60,6 +62,19 @@ export function mergeWithDefaultSalonData(data) {
     staff: cloneArrayOrDefault(source.staff, defaultSalonData.staff),
     products: cloneArrayOrDefault(source.products, defaultSalonData.products),
     services: cloneArrayOrDefault(source.services, defaultSalonData.services),
+    sales: Array.isArray(source.sales) ? deepCloneSalonValue(source.sales, []) : [],
+    clients: Array.isArray(source.clients) ? deepCloneSalonValue(source.clients, []) : [],
+    appointments: Array.isArray(source.appointments) ? deepCloneSalonValue(source.appointments, []) : [],
+    membershipPlans: Array.isArray(source.membershipPlans) ? deepCloneSalonValue(source.membershipPlans, []) : deepCloneSalonValue(defaultSalonData.membershipPlans, []),
+    clientMemberships: Array.isArray(source.clientMemberships) ? deepCloneSalonValue(source.clientMemberships, []) : [],
+    giftCards: Array.isArray(source.giftCards) ? deepCloneSalonValue(source.giftCards, []) : [],
+    coupons: Array.isArray(source.coupons) ? deepCloneSalonValue(source.coupons, []) : deepCloneSalonValue(defaultSalonData.coupons, []),
+    attendance: Array.isArray(source.attendance) ? deepCloneSalonValue(source.attendance, []) : [],
+    purchases: Array.isArray(source.purchases) ? deepCloneSalonValue(source.purchases, []) : [],
+    packagePlans: Array.isArray(source.packagePlans) ? deepCloneSalonValue(source.packagePlans, []) : deepCloneSalonValue(defaultSalonData.packagePlans, []),
+    clientPackages: Array.isArray(source.clientPackages) ? deepCloneSalonValue(source.clientPackages, []) : [],
+    activityLog: Array.isArray(source.activityLog) ? deepCloneSalonValue(source.activityLog, []) : [],
+    invoiceSeq: Number.isFinite(Number(source.invoiceSeq)) ? Math.max(0, Math.floor(Number(source.invoiceSeq))) : (Number.isFinite(Number(defaultSalonData.invoiceSeq)) ? Number(defaultSalonData.invoiceSeq) : 0),
   };
 }
 
@@ -111,6 +126,19 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
     staff: data.staff || defaultSalonData.staff,
     products: data.products || defaultSalonData.products,
     services: data.services || defaultSalonData.services,
+    sales: Array.isArray(data.sales) ? data.sales : [],
+    clients: Array.isArray(data.clients) ? data.clients : [],
+    appointments: Array.isArray(data.appointments) ? data.appointments : [],
+    membershipPlans: Array.isArray(data.membershipPlans) ? data.membershipPlans : [],
+    clientMemberships: Array.isArray(data.clientMemberships) ? data.clientMemberships : [],
+    giftCards: Array.isArray(data.giftCards) ? data.giftCards : [],
+    coupons: Array.isArray(data.coupons) ? data.coupons : [],
+    attendance: Array.isArray(data.attendance) ? data.attendance : [],
+    purchases: Array.isArray(data.purchases) ? data.purchases : [],
+    packagePlans: Array.isArray(data.packagePlans) ? data.packagePlans : [],
+    clientPackages: Array.isArray(data.clientPackages) ? data.clientPackages : [],
+    activityLog: Array.isArray(data.activityLog) ? data.activityLog : [],
+    invoiceSeq: Number.isFinite(Number(data.invoiceSeq)) ? Number(data.invoiceSeq) : 0,
   };
 
   const jsonStr = JSON.stringify(exportPayload, null, 2);
@@ -144,7 +172,7 @@ export function parseBackupFile(file) {
           throw new Error('Invalid backup file format: missing salon database entities.');
         }
         // Shape + DoS guards: present arrays must actually be arrays within sane bounds.
-        for (const key of ['services', 'products', 'expenses', 'staff']) {
+        for (const key of ['services', 'products', 'expenses', 'staff', 'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships', 'giftCards', 'coupons', 'attendance', 'purchases', 'packagePlans', 'clientPackages', 'activityLog']) {
           if (candidate[key] !== undefined) {
             if (!Array.isArray(candidate[key])) {
               throw new Error(`Invalid backup file format: '${key}' must be an array.`);

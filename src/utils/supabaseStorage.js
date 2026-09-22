@@ -75,17 +75,32 @@ export async function saveCloudSalonData(userId, salonData, userMode = 'simple')
   }
 
   try {
-    // Explicit full-fidelity payload ensuring no nested configuration is ever dropped
+    // Explicit full-fidelity payload ensuring no nested configuration is ever dropped.
+    // Every ops array is listed explicitly so future entities can never fall out of cloud sync.
+    const arr = (k) => (Array.isArray(salonData[k]) ? salonData[k] : []);
     const payload = {
       user_id: userId,
       salon_data: {
         ...salonData,
         salonInfo: salonData.salonInfo || {},
         capacity: salonData.capacity || {},
-        expenses: Array.isArray(salonData.expenses) ? salonData.expenses : [],
-        staff: Array.isArray(salonData.staff) ? salonData.staff : [],
-        products: Array.isArray(salonData.products) ? salonData.products : [],
-        services: Array.isArray(salonData.services) ? salonData.services : [],
+        expenses: arr('expenses'),
+        staff: arr('staff'),
+        products: arr('products'),
+        services: arr('services'),
+        sales: arr('sales'),
+        clients: arr('clients'),
+        appointments: arr('appointments'),
+        membershipPlans: arr('membershipPlans'),
+        clientMemberships: arr('clientMemberships'),
+        giftCards: arr('giftCards'),
+        coupons: arr('coupons'),
+        attendance: arr('attendance'),
+        purchases: arr('purchases'),
+        packagePlans: arr('packagePlans'),
+        clientPackages: arr('clientPackages'),
+        activityLog: arr('activityLog'),
+        invoiceSeq: Number.isFinite(Number(salonData.invoiceSeq)) ? Number(salonData.invoiceSeq) : 0,
       },
       user_mode: userMode,
       updated_at: new Date().toISOString(),

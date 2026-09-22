@@ -39,23 +39,30 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
   onOpenHairLengthModal,
 }) {
   const { eco } = service;
-  const isLoss = eco.healthStatus === 'loss';
-  const isLow = eco.healthStatus === 'low-margin';
+  const safeEco = eco || {};
+  const isLoss = safeEco.healthStatus === 'loss';
+  const isLow = safeEco.healthStatus === 'low-margin';
   const isVariable = isHairVariableService(service);
   // Salon-floor rule: losses auto-open the cost breakup so staff see WHY
   // in one tap. Healthy services stay collapsed to keep the menu scannable.
   const [showCosts, setShowCosts] = useState(isLoss);
   const [copied, setCopied] = useState(false);
   // Rupee-per-minute you keep — the fastest way to compare two services.
-  const perMinKeep = service.durationMinutes > 0 ? eco.currentNetProfit / service.durationMinutes : 0;
+  const perMinKeep = service.durationMinutes > 0 ? (Number(safeEco.currentNetProfit) || 0) / service.durationMinutes : 0;
 
   const handleCopyPrice = async () => {
     const text = `${service.name} — ${curr}${service.currentMenuPrice} (${service.durationMinutes} mins) at Shiv Unisex Salon`;
+    let ok = false;
     try {
-      if (navigator?.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    } catch (e) {}
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1400);
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (e) {
+      ok = false;
+    }
+    setCopied(ok);
+    if (ok) setTimeout(() => setCopied(false), 1400);
   };
 
   return (
@@ -82,22 +89,25 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
                 </span>
               )}
             </div>
-            <h3
-              className="font-semibold text-[15px] min-[380px]:text-base text-white mt-2 cursor-pointer hover:text-indigo-200 transition flex items-start gap-1.5 group break-words"
+            <button
+              type="button"
               onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-              title="Click to view full breakdown"
+              title="View full breakdown"
+              aria-label={`View breakdown for ${service.name}`}
+              className="font-semibold text-[15px] min-[380px]:text-base text-white mt-2 cursor-pointer hover:text-indigo-200 transition flex items-start gap-1.5 group break-words text-left w-full"
             >
               <span className="break-words leading-snug line-clamp-2 min-w-0 flex-1">{service.name}</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition shrink-0 mt-0.5" />
-            </h3>
+            </button>
           </div>
 
-          {/* Status Badge */}
+          {/* Status Badge (toggles back to all on second tap so desk never gets trapped) */}
           <button
             type="button"
-            onClick={() => onFilterStatus && onFilterStatus(isLoss ? 'loss' : isLow ? 'thin' : 'healthy')}
+            onClick={() => onFilterStatus && onFilterStatus(`toggle:${isLoss ? 'loss' : isLow ? 'thin' : 'healthy'}`)}
             className="shrink-0 cursor-pointer"
             title={`Show only ${isLoss ? 'services losing money' : isLow ? 'thin profit services' : 'healthy services'}`}
+            aria-label={`Show only ${isLoss ? 'services losing money' : isLow ? 'thin profit services' : 'healthy services'}`}
           >
             {isLoss ? (
               <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 flex items-center gap-1.5 transition">
@@ -121,14 +131,14 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
         <div className="flex items-center gap-2 text-xs text-slate-400 mt-2 flex-wrap">
           <div className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span>{service.durationMinutes} mins chair time</span>
+            <span>{Number(service.durationMinutes) || 0} mins chair time</span>
           </div>
           <span>•</span>
-          <span className="truncate max-w-[110px] min-[380px]:max-w-[140px]">{eco.assignedStaffName}</span>
+          <span className="truncate max-w-[110px] min-[380px]:max-w-[140px]">{safeEco.assignedStaffName || 'Salon Team'}</span>
         </div>
 
-        {/* Price row FIRST — desk staff decide in 3 seconds */}
-        <div className="mobile-price-stack flex items-center justify-between gap-2 mt-3.5 pb-3 border-b border-slate-800/80">
+        {/* Price row FIRST — desk staff decide in 3 seconds (wraps at 320px) */}
+        <div className="mobile-price-stack flex items-center justify-between gap-2 mt-3.5 pb-3 border-b border-slate-800/80 flex-wrap min-w-0">
           <div>
             <span className="text-[11px] text-slate-400 block font-medium">Your Menu Price:</span>
             <div className="mt-0.5">
@@ -146,7 +156,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               Safe Price:
             </span>
             <div className="text-lg sm:text-xl font-black text-white font-mono tabular-nums mt-0.5">
-              {curr}{Number(eco.recommendedPrice).toLocaleString('en-IN')}
+              {curr}{(Number.isFinite(Number(safeEco.recommendedPrice)) ? Number(safeEco.recommendedPrice) : Number(service.currentMenuPrice) || 0).toLocaleString('en-IN')}
             </div>
             <span className="text-[10px] text-slate-500 block">covers all costs + profit</span>
           </div>
@@ -175,22 +185,23 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             }`}
           >
             {isLoss
-              ? `-${curr}${Math.abs(eco.currentNetProfit).toFixed(0)}`
+              ? `-${curr}${Math.abs(Number(safeEco.currentNetProfit) || 0).toFixed(0)}`
               : isLow
-              ? `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}% thin)`
-              : `+${curr}${eco.currentNetProfit.toFixed(0)} (${eco.currentNetMarginPercent.toFixed(0)}%)`}
+              ? `+${curr}${(Number(safeEco.currentNetProfit) || 0).toFixed(0)} (${(Number(safeEco.currentNetMarginPercent) || 0).toFixed(0)}% thin)`
+              : `+${curr}${(Number(safeEco.currentNetProfit) || 0).toFixed(0)} (${(Number(safeEco.currentNetMarginPercent) || 0).toFixed(0)}%)`}
           </strong>
         </div>
         {!isLoss && (
           <p className="text-[11px] text-slate-500 mt-1.5">
-            ≈ {curr}{perMinKeep > 0 && perMinKeep < 1 ? perMinKeep.toFixed(2) : Math.max(0, perMinKeep).toFixed(0)}/min you keep in {service.durationMinutes} mins chair time
+            ≈ {curr}{(Number.isFinite(perMinKeep) ? Math.max(0, perMinKeep) : 0).toFixed(2)}/min you keep in {service.durationMinutes} mins chair time
           </p>
         )}
 
         {/* Single-Click Fix Button */}
-        {service.currentMenuPrice !== eco.recommendedPrice && (
+        {Number.isFinite(Number(safeEco.recommendedPrice)) && service.currentMenuPrice !== safeEco.recommendedPrice && (
           <button
-            onClick={() => onUpdateServicePrice(service.id, eco.recommendedPrice)}
+            type="button"
+            onClick={() => onUpdateServicePrice(service.id, safeEco.recommendedPrice)}
             className={`w-full mt-2.5 py-2.5 text-white font-semibold text-xs rounded-lg transition flex items-center justify-center gap-1.5 active:scale-95 min-h-[40px] cursor-pointer ${
               isLoss
                 ? 'bg-rose-600 hover:bg-rose-500'
@@ -200,7 +211,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             }`}
           >
             <Check className="w-3.5 h-3.5" />
-            <span>Update Price to {curr}{eco.recommendedPrice}</span>
+            <span>Update Price to {curr}{safeEco.recommendedPrice}</span>
           </button>
         )}
 
@@ -209,6 +220,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           type="button"
           onClick={() => setShowCosts((v) => !v)}
           aria-expanded={showCosts}
+          aria-controls={`costs-${service.id}`}
           className="w-full mt-2.5 py-2 px-3 rounded-lg bg-slate-950/60 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
         >
           <span>{showCosts ? 'Hide cost breakup' : 'See why this price?'}</span>
@@ -216,44 +228,44 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
         </button>
 
         {showCosts && (
-          <div className="pro-panel p-3.5 mt-2 space-y-2 text-xs">
+          <div id={`costs-${service.id}`} className="pro-panel p-3.5 mt-2 space-y-2 text-xs">
             <div className="flex justify-between text-slate-300">
               <span className="flex items-center gap-1.5 truncate mr-2">
                 <FlaskConical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">Creams & Products:</span>
               </span>
-              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.productCost).toLocaleString('en-IN')}</span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(Number(safeEco.productCost) || 0).toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-slate-300">
               <span className="flex items-center gap-1.5 truncate mr-2">
                 <Scissors className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">Stylist Pay for Time:</span>
               </span>
-              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.laborCost).toLocaleString('en-IN')}</span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(Number(safeEco.laborCost) || 0).toLocaleString('en-IN')}</span>
             </div>
             <div className="flex justify-between text-slate-300">
               <span className="flex items-center gap-1.5 truncate mr-2">
                 <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">Shop Rent & Bills Share:</span>
               </span>
-              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(eco.overheadCost).toLocaleString('en-IN')}</span>
+              <span className="font-mono tabular-nums text-slate-100 shrink-0">{curr}{Math.round(Number(safeEco.overheadCost) || 0).toLocaleString('en-IN')}</span>
             </div>
-            {eco.commissionPercent > 0 && (
+            {safeEco.commissionPercent > 0 && (
               <div className="flex justify-between text-slate-400">
                 <span className="flex items-center gap-1 truncate mr-2">
                   <Coins className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="truncate">Stylist Commission ({eco.commissionPercent}%):</span>
+                  <span className="truncate">Stylist Pay ({safeEco.commissionPercent}%):</span>
                 </span>
-                <span className="font-mono tabular-nums text-slate-200 shrink-0">{curr}{Math.round(eco.currentCommissionAmt).toLocaleString('en-IN')}</span>
+                <span className="font-mono tabular-nums text-slate-200 shrink-0">{curr}{Math.round(Number(safeEco.currentCommissionAmt) || 0).toLocaleString('en-IN')}</span>
               </div>
             )}
             <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-slate-100">
               <span>Total Minimum Cost to Salon:</span>
               <span
                 className="font-mono text-white cursor-help"
-                title={`Exact: ${curr}${eco.productCost.toFixed(2)} + ${curr}${eco.laborCost.toFixed(2)} + ${curr}${eco.overheadCost.toFixed(2)}${eco.commissionPercent > 0 ? ` + ${curr}${eco.currentCommissionAmt.toFixed(2)} comm` : ''} = ${curr}${eco.totalCurrentCost.toFixed(2)} (rounded to nearest ${curr})`}
+                title={`Exact: ${curr}${(Number(safeEco.productCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.laborCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.overheadCost) || 0).toFixed(2)}${safeEco.commissionPercent > 0 ? ` + ${curr}${(Number(safeEco.currentCommissionAmt) || 0).toFixed(2)} pay` : ''} = ${curr}${(Number(safeEco.totalCurrentCost) || 0).toFixed(2)} (rounded to nearest ${curr})`}
               >
-                {curr}{Math.round(eco.totalCurrentCost).toLocaleString('en-IN')}
+                {curr}{Math.round(Number(safeEco.totalCurrentCost) || 0).toLocaleString('en-IN')}
               </span>
             </div>
             <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-800/60 leading-tight">
@@ -277,28 +289,14 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </button>
         )}
 
-        {/* Quiet secondary toolbar: Copy price, Details, Edit, Delete.
-            Tightened on 320px phones so 4 actions fit one row. */}
-        <div className="flex items-center gap-1.5 min-[380px]:gap-2">
-          <button
-            type="button"
-            onClick={handleCopyPrice}
-            className={`py-2 px-1.5 min-[380px]:px-2 rounded-lg text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer border ${
-              copied
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white border-transparent'
-            }`}
-            title="Copy price to share with client on WhatsApp"
-            aria-label={`Copy price for ${service.name}`}
-          >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-            <span>{copied ? 'Copied' : 'Share'}</span>
-          </button>
-
+        {/* Card toolbar — organised: L2 Details + Edit (primary card tasks),
+            L3 Share (ghost utility), L4 Delete (icon-only, always last).
+            Tab order matches visual order; Delete never competes. */}
+        <div className="action-group !gap-1.5 min-[380px]:!gap-2" role="toolbar" aria-label={`Actions for ${service.name}`}>
           <button
             type="button"
             onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
-            className="flex-1 py-2 px-1.5 min-[380px]:px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 hover:text-white text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
+            className="action-secondary flex-1 !min-h-[44px] !py-2 !px-1.5 min-[380px]:!px-2 !text-[11px] min-[380px]:!text-xs"
             title="View detailed breakup"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -309,7 +307,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             <button
               type="button"
               onClick={() => onEditService(service)}
-              className="flex-1 py-2 px-1.5 min-[380px]:px-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-[11px] min-[380px]:text-xs font-medium transition flex items-center justify-center gap-1 min-h-[44px] cursor-pointer"
+              className="action-secondary flex-1 !min-h-[44px] !py-2 !px-1.5 min-[380px]:!px-2 !text-[11px] min-[380px]:!text-xs"
               title="Edit service timing & ingredients"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -317,11 +315,24 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             </button>
           )}
 
+          <button
+            type="button"
+            onClick={handleCopyPrice}
+            className={`action-ghost !min-h-[44px] !py-2 !px-1.5 min-[380px]:!px-2 !text-[11px] min-[380px]:!text-xs ${
+              copied ? '!text-emerald-300' : ''
+            }`}
+            title="Copy price to share with client on WhatsApp"
+            aria-label={`Copy price for ${service.name}`}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+            <span>{copied ? 'Copied' : 'Share'}</span>
+          </button>
+
           {onDeleteService && (
             <button
               type="button"
               onClick={() => onDeleteService(service.id, service.name)}
-              className="py-2 px-2 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/40 hover:border-rose-500/30 transition flex items-center justify-center min-h-[44px] min-w-[44px] cursor-pointer"
+              className="action-icon-danger"
               title="Delete service"
               aria-label={`Delete ${service.name}`}
             >
@@ -351,8 +362,10 @@ export default function SimpleModeView({
   onNavigateToTab,
   onRequestQuote,
   hideEstimator = false,
+  initialHealthFilter = 'all',
 }) {
   const { salonInfo = {}, capacity = {}, services = [] } = salonData || {};
+  const safeAnalytics = analytics || {};
   const curr = salonInfo.currency || '₹';
   // Chair count kept for future capacity hints (break-even pace already shows clients/day).
   const _totalStations = Math.max(1, (Number(capacity?.hairStations) || 0) + (Number(capacity?.treatmentRooms) || 0));
@@ -360,7 +373,28 @@ export default function SimpleModeView({
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [activeHealthFilter, setActiveHealthFilter] = useState('all'); // 'all' | 'loss' | 'thin' | 'healthy'
+  const [activeHealthFilter, setActiveHealthFilter] = useState(initialHealthFilter || 'all'); // 'all' | 'loss' | 'thin' | 'healthy'
+
+  // Honor cross-tab navigation (e.g. Dashboard "Fix N prices now" → pre-filtered list).
+  // Reset search/category/budget too so navigation never lands on an empty list.
+  useEffect(() => {
+    if (initialHealthFilter && ['all', 'loss', 'thin', 'healthy'].includes(initialHealthFilter)) {
+      setSearchTerm('');
+      setSelectedCategory('all');
+      setPriceBand('all');
+      setActiveHealthFilter(initialHealthFilter);
+    }
+  }, [initialHealthFilter]);
+
+  // Badge taps from cards toggle (second tap returns to all).
+  const handleBadgeFilter = (next) => {
+    if (typeof next === 'string' && next.startsWith('toggle:')) {
+      const target = next.slice(7);
+      setActiveHealthFilter((prev) => (prev === target ? 'all' : target));
+    } else {
+      setActiveHealthFilter(next);
+    }
+  };
   // Desk lenses: client budget + sorting. Defaults keep the triage view.
   const [priceBand, setPriceBand] = useState('all'); // all | u200 | b200_500 | b500_1000 | o1000
   const [sortKey, setSortKey] = useState('triage'); // triage | profit | priceLow | quick
@@ -379,22 +413,58 @@ export default function SimpleModeView({
       : INITIAL_BATCH;
   const [displayLimit, setDisplayLimit] = useState(getInitialLimit);
 
-  // Evaluate services economics
+  // Keep batch size in sync on rotate/resize (phones ↔ desktop).
+  useEffect(() => {
+    const onResize = () => {
+      setDisplayLimit((prev) => {
+        const target = getInitialLimit();
+        // Only grow on breakpoint cross to avoid yanking scroll while browsing.
+        return prev < target ? target : prev;
+      });
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
+  // Evaluate services economics — never let one corrupt service crash the whole menu.
   const evaluatedServices = useMemo(() => {
-    return services.map((s) => ({
-      ...s,
-      eco: calculateServiceEconomics(s, salonData),
-    }));
+    return (services || []).map((s) => {
+      try {
+        return {
+          ...s,
+          eco: calculateServiceEconomics(s, salonData),
+        };
+      } catch {
+        return {
+          ...s,
+          eco: {
+            healthStatus: 'unknown',
+            currentNetProfit: 0,
+            currentNetMarginPercent: 0,
+            recommendedPrice: Number(s?.currentMenuPrice) || 0,
+            baseCost: 0,
+            productCost: 0,
+            laborCost: 0,
+            overheadCost: 0,
+            assignedStaffName: 'Salon Team',
+          },
+        };
+      }
+    });
   }, [services, salonData]);
 
-  // Counts
-  const lossCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'loss').length, [evaluatedServices]);
-  const thinCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin').length, [evaluatedServices]);
-  const healthyCount = useMemo(() => evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy').length, [evaluatedServices]);
+  // Counts — unknown-status services are excluded from health buckets but still counted in totals.
+  const lossCount = useMemo(() => evaluatedServices.filter((s) => s.eco?.healthStatus === 'loss').length, [evaluatedServices]);
+  const thinCount = useMemo(() => evaluatedServices.filter((s) => s.eco?.healthStatus === 'low-margin').length, [evaluatedServices]);
+  const healthyCount = useMemo(() => evaluatedServices.filter((s) => s.eco?.healthStatus === 'healthy').length, [evaluatedServices]);
 
-  // Categories
+  // Categories (null-safe: services may be null from corrupt storage)
   const categories = useMemo(() => {
-    const cats = new Set(services.map((s) => s.category || 'General'));
+    const cats = new Set((services || []).map((s) => s?.category || 'General'));
     return ['all', ...Array.from(cats)];
   }, [services]);
 
@@ -414,19 +484,19 @@ export default function SimpleModeView({
   };
 
   // Filtered + sorted for the desk. Default triage: losing first.
-  const healthRank = (s) => (s.eco.healthStatus === 'loss' ? 0 : s.eco.healthStatus === 'low-margin' ? 1 : 2);
+  const healthRank = (s) => (s.eco?.healthStatus === 'loss' ? 0 : s.eco?.healthStatus === 'low-margin' ? 1 : s.eco?.healthStatus === 'healthy' ? 2 : 3);
   const sortServices = (list) => {
     const arr = [...list];
-    if (sortKey === 'profit') return arr.sort((a, b) => (Number(b.eco.currentNetProfit) || 0) - (Number(a.eco.currentNetProfit) || 0));
+    if (sortKey === 'profit') return arr.sort((a, b) => (Number(b.eco?.currentNetProfit) || 0) - (Number(a.eco?.currentNetProfit) || 0));
     if (sortKey === 'priceLow') return arr.sort((a, b) => (Number(a.currentMenuPrice) || 0) - (Number(b.currentMenuPrice) || 0));
     if (sortKey === 'quick') return arr.sort((a, b) => (Number(a.durationMinutes) || 0) - (Number(b.durationMinutes) || 0));
-    return arr.sort((a, b) => healthRank(a) - healthRank(b) || (Number(b.eco.currentNetProfit) || 0) - (Number(a.eco.currentNetProfit) || 0) || a.name.localeCompare(b.name));
+    return arr.sort((a, b) => healthRank(a) - healthRank(b) || (Number(b.eco?.currentNetProfit) || 0) - (Number(a.eco?.currentNetProfit) || 0) || String(a.name || '').localeCompare(String(b.name || '')));
   };
   const filteredServices = useMemo(() => {
     const list = evaluatedServices.filter((s) => {
-      if (activeHealthFilter === 'loss' && s.eco.healthStatus !== 'loss') return false;
-      if (activeHealthFilter === 'thin' && s.eco.healthStatus !== 'low-margin') return false;
-      if (activeHealthFilter === 'healthy' && s.eco.healthStatus !== 'healthy') return false;
+      if (activeHealthFilter === 'loss' && s.eco?.healthStatus !== 'loss') return false;
+      if (activeHealthFilter === 'thin' && s.eco?.healthStatus !== 'low-margin') return false;
+      if (activeHealthFilter === 'healthy' && s.eco?.healthStatus !== 'healthy') return false;
       if (selectedCategory !== 'all' && s.category !== selectedCategory) return false;
       if (!inPriceBand(s.currentMenuPrice)) return false;
       if (searchTerm) {
@@ -436,9 +506,9 @@ export default function SimpleModeView({
         // (Prevents "facial" matching every price via empty-string includes.)
         const digits = query.replace(/[^0-9]/g, '');
         const textHit =
-          s.name.toLowerCase().includes(query) ||
+          String(s.name || '').toLowerCase().includes(query) ||
           (s.category || '').toLowerCase().includes(query) ||
-          (s.eco.assignedStaffName || '').toLowerCase().includes(query);
+          (s.eco?.assignedStaffName || '').toLowerCase().includes(query);
         if (textHit) return true;
         if (digits) {
           if (String(s.currentMenuPrice).includes(digits)) return true;
@@ -455,16 +525,17 @@ export default function SimpleModeView({
   // Plain-English headline numbers for the owner (no per-minute jargon)
   const avgKeepPerService = useMemo(() => {
     if (evaluatedServices.length === 0) return 0;
-    const total = evaluatedServices.reduce((sum, s) => sum + (Number(s.eco.currentNetProfit) || 0), 0);
+    const total = evaluatedServices.reduce((sum, s) => sum + (Number(s.eco?.currentNetProfit) || 0), 0);
     return Math.round(total / evaluatedServices.length);
   }, [evaluatedServices]);
 
   // Rupee impact: what one sale of every losing service costs, and a
   // month at ~4 bookings each. This is what makes the owner tap Fix.
+  // Labelled as an estimate (assumes ~4 bookings per service per month).
   const leakOnce = useMemo(() => {
     return Math.round(evaluatedServices.reduce((sum, s) => {
-      if (s.eco.healthStatus !== 'loss') return sum;
-      return sum + Math.max(0, (Number(s.eco.totalCurrentCost) || 0) - (Number(s.currentMenuPrice) || 0));
+      if (s.eco?.healthStatus !== 'loss') return sum;
+      return sum + Math.max(0, (Number(s.eco?.totalCurrentCost) || 0) - (Number(s.eco?.currentNetRevenue ?? s.currentMenuPrice) || 0));
     }, 0));
   }, [evaluatedServices]);
   const leakMonth = leakOnce * 4;
@@ -480,7 +551,10 @@ export default function SimpleModeView({
     return Number(analytics?.breakEvenRevenuePerDay) || (dailyBills > 0 ? Math.round(dailyBills / 0.75) : 0);
   }, [analytics, dailyBills]);
   const clientsPerStation = useMemo(() => {
-    return (Number(analytics?.breakEvenServicesPerDay || 0) / _totalStations).toFixed(1);
+    const perDay = Number(analytics?.breakEvenServicesPerDay);
+    if (!Number.isFinite(perDay) || _totalStations <= 0) return '0.0';
+    const v = perDay / _totalStations;
+    return Number.isFinite(v) ? v.toFixed(1) : '0.0';
   }, [analytics, _totalStations]);
 
   // Shop health bar + per-category loss dots for the category pills.
@@ -494,7 +568,7 @@ export default function SimpleModeView({
       const cat = s.category || 'General';
       if (!map[cat]) map[cat] = { total: 0, loss: 0 };
       map[cat].total += 1;
-      if (s.eco.healthStatus === 'loss') map[cat].loss += 1;
+      if (s.eco?.healthStatus === 'loss') map[cat].loss += 1;
     });
     return map;
   }, [evaluatedServices]);
@@ -506,11 +580,11 @@ export default function SimpleModeView({
     return ids.map((id) => ({ id, price: byId.get(id) }));
   };
   const fixTargets = useMemo(() => {
-    const loss = evaluatedServices.filter((s) => s.eco.healthStatus === 'loss');
-    const thin = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin');
+    const loss = evaluatedServices.filter((s) => s.eco?.healthStatus === 'loss' && Number.isFinite(Number(s.eco?.recommendedPrice)));
+    const thin = evaluatedServices.filter((s) => s.eco?.healthStatus === 'low-margin' && Number.isFinite(Number(s.eco?.recommendedPrice)));
     return { loss, thin };
   }, [evaluatedServices]);
-  const gainOf = (list) => Math.round(list.reduce((sum, s) => sum + Math.max(0, (Number(s.eco.recommendedPrice) || 0) - (Number(s.currentMenuPrice) || 0)), 0));
+  const gainOf = (list) => Math.round(list.reduce((sum, s) => sum + Math.max(0, (Number(s.eco?.recommendedPrice) || 0) - (Number(s.currentMenuPrice) || 0)), 0));
   const handleFixLoss = () => {
     const list = fixTargets.loss;
     if (list.length === 0) return;
@@ -543,7 +617,7 @@ export default function SimpleModeView({
   const fixPreviewList = useMemo(() => {
     const list = [...fixTargets.loss, ...fixTargets.thin];
     return [...list]
-      .sort((a, b) => ((Number(b.eco.recommendedPrice) || 0) - (Number(b.currentMenuPrice) || 0)) - ((Number(a.eco.recommendedPrice) || 0) - (Number(a.currentMenuPrice) || 0)))
+      .sort((a, b) => ((Number(b.eco?.recommendedPrice) || 0) - (Number(b.currentMenuPrice) || 0)) - ((Number(a.eco?.recommendedPrice) || 0) - (Number(a.currentMenuPrice) || 0)))
       .slice(0, 8);
   }, [fixTargets]);
   const resetAllFilters = () => {
@@ -600,20 +674,20 @@ export default function SimpleModeView({
             <div className={`text-lg sm:text-2xl lg:text-3xl font-black mt-1 font-mono tracking-tight ${avgKeepPerService < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
               {avgKeepPerService < 0 ? `-${curr}${Math.abs(avgKeepPerService).toLocaleString('en-IN')}` : `${curr}${avgKeepPerService.toLocaleString('en-IN')}`}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">net profit per service</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block">profit you keep per service · catalog average (not sales-weighted)</span>
           </div>
 
           <div
             className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
             title={`Break-even target: Shop bills ${curr}${dailyOverhead}/day + Staff base pay ${curr}${Math.max(0, dailyBills - dailyOverhead)}/day = ${curr}${dailyBills}/day total fixed costs.`}
           >
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Break-Even Pace</span>
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Daily Target</span>
             <div className="flex items-baseline gap-2 mt-1 flex-wrap">
               <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-white font-mono tabular-nums tracking-tight">
-                ~{analytics.breakEvenServicesPerDay}
+                ~{Number.isFinite(Number(analytics?.breakEvenServicesPerDay)) ? analytics.breakEvenServicesPerDay : 0}
               </span>
               <span className="text-[10px] sm:text-[11px] font-medium text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-                ~{clientsPerStation}/chair
+                ~{Number.isFinite(Number(clientsPerStation)) ? clientsPerStation : 0}/chair
               </span>
             </div>
             <span className="text-[10px] sm:text-[11px] text-emerald-400 font-medium mt-1.5 block truncate">
@@ -628,9 +702,9 @@ export default function SimpleModeView({
             className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
             title={`Monthly shop overheads: rent, power, laundry, WiFi & upkeep (${curr}${dailyOverhead}/day).`}
           >
-            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Monthly Overheads</span>
+            <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Shop Rent &amp; Bills Share</span>
             <div className="text-lg sm:text-2xl lg:text-3xl font-black text-white mt-1 font-mono tracking-tight">
-              {curr}{analytics.monthlyOverheads.toLocaleString('en-IN')}
+              {curr}{(Number.isFinite(Number(analytics?.monthlyOverheads)) ? Number(analytics.monthlyOverheads) : 0).toLocaleString('en-IN')}
             </div>
             <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">rent, power &amp; supplies</span>
             <span className="text-[9px] sm:text-[10px] text-slate-500 block truncate">≈ {curr}{dailyOverhead.toLocaleString('en-IN')}/day</span>
@@ -681,12 +755,22 @@ export default function SimpleModeView({
           </span>
         </div>
 
-        {/* Shop health bar */}
-        <div className="mt-3 flex items-center gap-2 relative z-10" aria-hidden="true">
+        {/* Shop health bar — widths normalized so rounding never overflows 100% */}
+        <div className="mt-3 flex items-center gap-2 relative z-10" role="img" aria-label={`${healthyPct}% of services profitable, ${thinCount} thin, ${lossCount} losing`}>
           <div className="h-1.5 flex-1 rounded-full bg-white/[0.08] overflow-hidden flex">
-            <div className="h-full bg-emerald-400/90 transition-all progress-animated" style={{ width: `${healthyPct}%` }} />
-            <div className="h-full bg-amber-400/90 progress-animated" style={{ width: `${Math.round((thinCount / Math.max(1, evaluatedServices.length)) * 100)}%`, animationDelay: '120ms' }} />
-            <div className="h-full bg-rose-500/90 progress-animated" style={{ width: `${Math.round((lossCount / Math.max(1, evaluatedServices.length)) * 100)}%`, animationDelay: '220ms' }} />
+            {(() => {
+              const total = Math.max(1, evaluatedServices.length);
+              const h = Math.floor((healthyCount / total) * 100);
+              const t = Math.floor((thinCount / total) * 100);
+              const l = Math.max(0, 100 - h - t);
+              return (
+                <>
+                  <div className="h-full bg-emerald-400/90 transition-all progress-animated" style={{ width: `${h}%` }} />
+                  <div className="h-full bg-amber-400/90 progress-animated" style={{ width: `${t}%`, animationDelay: '120ms' }} />
+                  <div className="h-full bg-rose-500/90 progress-animated" style={{ width: `${l}%`, animationDelay: '220ms' }} />
+                </>
+              );
+            })()}
           </div>
           <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">{healthyPct}% safe</span>
         </div>
@@ -723,20 +807,13 @@ export default function SimpleModeView({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
-            <button
-              onClick={() => setActiveHealthFilter(lossCount > 0 ? (activeHealthFilter === 'loss' ? 'all' : 'loss') : (activeHealthFilter === 'thin' ? 'all' : 'thin'))}
-              className="px-4 py-2.5 text-xs font-bold rounded-xl border transition min-h-[42px] flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800"
-            >
-              {lossCount > 0
-                ? (activeHealthFilter === 'loss' ? 'Show All Services' : `View ${lossCount} Losing`)
-                : (activeHealthFilter === 'thin' ? 'Show All Services' : `View ${thinCount} Thin`)}
-            </button>
-
+          {/* Fix actions — hierarchy: L1 Fix (money action, always first on mobile),
+              L3 View (ghost, review-only). Order puts revenue first, scanning second. */}
+          <div className="action-group flex-col sm:flex-row !items-stretch sm:!items-center shrink-0 w-full sm:w-auto" role="toolbar" aria-label="Fix underpriced services">
             {lossCount > 0 && thinCount > 0 && onApplyAllBelowTargetPrices ? (
               <button
                 onClick={handleFixAll}
-                className="btn-press pro-btn-primary px-5 py-2.5 text-xs sm:text-sm rounded-lg shadow-md flex items-center justify-center gap-1.5 min-h-[44px]"
+                className="action-primary order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Fix All {lossCount + thinCount} Prices</span>
@@ -744,7 +821,7 @@ export default function SimpleModeView({
             ) : lossCount > 0 ? (
               <button
                 onClick={handleFixLoss}
-                className="btn-press px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold rounded-lg shadow-md shadow-rose-950/40 flex items-center justify-center gap-1.5 min-h-[44px]"
+                className="action-primary order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Fix Below-Cost Services</span>
@@ -752,12 +829,20 @@ export default function SimpleModeView({
             ) : (
               <button
                 onClick={handleFixThin}
-                className="btn-press px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-amber-950/40 flex items-center justify-center gap-1.5 min-h-[44px]"
+                className="action-primary order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Update Thin Margins</span>
               </button>
             )}
+            <button
+              onClick={() => setActiveHealthFilter(lossCount > 0 ? (activeHealthFilter === 'loss' ? 'all' : 'loss') : (activeHealthFilter === 'thin' ? 'all' : 'thin'))}
+              className="action-ghost order-last w-full sm:w-auto"
+            >
+              {lossCount > 0
+                ? (activeHealthFilter === 'loss' ? 'Show All Services' : `View ${lossCount} Losing`)
+                : (activeHealthFilter === 'thin' ? 'Show All Services' : `View ${thinCount} Thin`)}
+            </button>
           </div>
           </div>
 
@@ -830,25 +915,22 @@ export default function SimpleModeView({
         </div>
       )}
 
-      {/* 3. Quick 10-Second Quote (Prominently Featured for Everyday Users).
-          Hidden while the Quote overlay panel is open to avoid showing two
-          identical quoters stacked on the same phone screen. */}
+      {/* 3. Quick 10-Second Quote — single entry point. The overlay Quote in the
+          top bar / bottom bar is the SAME tool: this inline card is for desk
+          use, the overlay is for chair-side. No duplicate "Floating Quote"
+          button — one Quote action lives in the Live Menu toolbar below. */}
       {!hideEstimator && (
       <div>
         <div className="mb-3 flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
             <span>⚡ Quick Price Quote</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-400 border border-white/[0.08]">
+              desk version
+            </span>
           </h2>
-          {onRequestQuote && (
-            <button
-              type="button"
-              onClick={onRequestQuote}
-              className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5 min-h-[40px]"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              <span>Floating Quote</span>
-            </button>
-          )}
+          <span className="text-[11px] text-slate-500 hidden sm:block">
+            Chair-side? Use Quote in the top bar — same prices.
+          </span>
         </div>
         <QuickPriceEstimator salonData={salonData} />
       </div>
@@ -871,21 +953,14 @@ export default function SimpleModeView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
-            {onRequestQuote && (
-              <button
-                type="button"
-                onClick={onRequestQuote}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold rounded-lg transition active:scale-95 min-h-[40px]"
-              >
-                <Zap className="w-4 h-4" />
-                <span>Quote</span>
-              </button>
-            )}
+          {/* Live Menu toolbar — hierarchy: L2 Add + Print (side-by-side),
+              L3 Quote (ghost, same tool as top bar). Divider separates
+              creation/output from utility so staff scan in one pass. */}
+          <div className="action-group w-full sm:w-auto" role="toolbar" aria-label="Live menu actions">
             {onAddNewService && (
               <button
                 onClick={onAddNewService}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition active:scale-95 min-h-[40px]"
+                className="action-secondary flex-1 sm:flex-none"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Service</span>
@@ -893,11 +968,25 @@ export default function SimpleModeView({
             )}
             <button
               onClick={() => onNavigateToTab('menucard')}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-lg border border-slate-800 transition min-h-[40px]"
+              className="action-secondary flex-1 sm:flex-none"
             >
               <Printer className="w-4 h-4 text-slate-300" />
               <span>Print Rate Card</span>
             </button>
+            {onRequestQuote && (
+              <>
+                <span className="action-group__divider hidden sm:block" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={onRequestQuote}
+                  className="action-ghost flex-1 sm:flex-none"
+                  title="Open chair-side Quote overlay (same prices)"
+                >
+                  <Zap className="w-4 h-4" />
+                  <span>Quote</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -920,34 +1009,31 @@ export default function SimpleModeView({
               />
               {searchTerm && (
                 <button
+                  type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 min-w-[32px] min-h-[32px] flex items-center justify-center"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {/* Quick Health Chips */}
-            <div className="mobile-snap-row flex items-center gap-1.5 shrink-0 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 touch-scroll scrollbar-none">
+            {/* Quick Health Chips — L3 filters, single-select. Active = filled dot + ring.
+                Ghost weight so they never compete with the Fix primary above. */}
+            <div className="mobile-snap-row action-group !gap-1.5 shrink-0 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 touch-scroll scrollbar-none" role="group" aria-label="Filter services by health">
               <button
                 onClick={() => setActiveHealthFilter('all')}
-                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold transition border min-h-[38px] whitespace-nowrap ${
-                  activeHealthFilter === 'all'
-                    ? 'bg-slate-800 text-white border-slate-700'
-                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white'
-                }`}
+                aria-pressed={activeHealthFilter === 'all'}
+                className={`action-ghost flex-1 sm:flex-none whitespace-nowrap ${activeHealthFilter === 'all' ? 'is-active' : ''}`}
               >
                 All ({evaluatedServices.length})
               </button>
 
               <button
                 onClick={() => setActiveHealthFilter(activeHealthFilter === 'loss' ? 'all' : 'loss')}
-                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition border flex items-center justify-center gap-1.5 min-h-[38px] whitespace-nowrap ${
-                  activeHealthFilter === 'loss'
-                    ? 'bg-rose-500/20 text-rose-200 border-rose-500/50 font-bold'
-                    : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:text-rose-200'
-                }`}
+                aria-pressed={activeHealthFilter === 'loss'}
+                className={`action-ghost flex-1 sm:flex-none whitespace-nowrap ${activeHealthFilter === 'loss' ? 'is-active !text-rose-200 !border-rose-500/50 !bg-rose-500/20' : ''}`}
               >
                 <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                 <span>Loss ({lossCount})</span>
@@ -955,11 +1041,8 @@ export default function SimpleModeView({
 
               <button
                 onClick={() => setActiveHealthFilter(activeHealthFilter === 'thin' ? 'all' : 'thin')}
-                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition border flex items-center justify-center gap-1.5 min-h-[38px] whitespace-nowrap ${
-                  activeHealthFilter === 'thin'
-                    ? 'bg-amber-500/20 text-amber-200 border-amber-500/50 font-bold'
-                    : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:text-amber-200'
-                }`}
+                aria-pressed={activeHealthFilter === 'thin'}
+                className={`action-ghost flex-1 sm:flex-none whitespace-nowrap ${activeHealthFilter === 'thin' ? 'is-active !text-amber-200 !border-amber-500/50 !bg-amber-500/20' : ''}`}
               >
                 <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
                 <span>Thin ({thinCount})</span>
@@ -967,11 +1050,8 @@ export default function SimpleModeView({
 
               <button
                 onClick={() => setActiveHealthFilter(activeHealthFilter === 'healthy' ? 'all' : 'healthy')}
-                className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition border flex items-center justify-center gap-1.5 min-h-[38px] whitespace-nowrap ${
-                  activeHealthFilter === 'healthy'
-                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50 font-bold'
-                    : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:text-emerald-200'
-                }`}
+                aria-pressed={activeHealthFilter === 'healthy'}
+                className={`action-ghost flex-1 sm:flex-none whitespace-nowrap ${activeHealthFilter === 'healthy' ? 'is-active !text-emerald-200 !border-emerald-500/50 !bg-emerald-500/20' : ''}`}
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
                 <span>Healthy ({healthyCount})</span>
@@ -1048,8 +1128,11 @@ export default function SimpleModeView({
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
-                {stat && stat.loss > 0 && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true" />}
+                {stat && stat.loss > 0 && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" aria-hidden="true" />
+                )}
                 <span>{cat === 'all' ? 'All Categories' : cat}</span>
+                {stat && stat.loss > 0 && <span className="sr-only">({stat.loss} losing)</span>}
                 <span className={`text-[10px] font-mono ${selectedCategory === cat ? 'text-indigo-100' : 'text-slate-500'}`}>
                   {cat === 'all' ? evaluatedServices.length : (stat ? stat.total : '')}
                 </span>
@@ -1067,8 +1150,8 @@ export default function SimpleModeView({
           {selectedCategory !== 'all' ? ` • ${selectedCategory}` : ''}
         </p>
 
-        {/* Friendly Visual Cards Grid */}
-        <div key={`${activeHealthFilter}_${selectedCategory}_${priceBand}_${sortKey}`} className="mobile-service-grid stagger-enter grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        {/* Friendly Visual Cards Grid — stable key preserves scroll/focus across keystrokes */}
+        <div key="live-menu-grid" className="mobile-service-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {filteredServices.length === 0 ? (
             <div className="col-span-full py-14 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 p-6">
               <p className="font-semibold text-sm text-slate-200">No services match — try a wider budget or word.</p>
@@ -1101,7 +1184,7 @@ export default function SimpleModeView({
                 onSelectServiceDetail={onSelectServiceDetail}
                 onEditService={onEditService}
                 onDeleteService={onDeleteService}
-                onFilterStatus={setActiveHealthFilter}
+                onFilterStatus={handleBadgeFilter}
                 onOpenHairLengthModal={onOpenHairLengthModal}
               />
             ))

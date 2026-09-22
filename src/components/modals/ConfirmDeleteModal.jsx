@@ -21,20 +21,21 @@ export default function ConfirmDeleteModal({
     if (!isOpen) return;
 
     const handleKeyDown = (e) => {
+      // Escape closes; Enter never confirms globally (keyboard users must
+      // explicitly tab to Delete). Prevents nuking a service on dialog open.
       if (e.key === 'Escape') {
         onClose();
-      } else if (e.key === 'Enter' && !e.shiftKey) {
-        // Prevent accidental triggers if focus is on cancel button
-        if (document.activeElement?.getAttribute('data-action') !== 'cancel') {
-          e.preventDefault();
-          onConfirm();
-        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose, onConfirm]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -104,18 +105,18 @@ export default function ConfirmDeleteModal({
           </div>
         </div>
 
-        {/* Footer Actions */}
+        {/* Footer Actions — focus starts on Cancel (safe default) */}
         <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
           <button
             onClick={onClose}
             data-action="cancel"
+            autoFocus
             className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition min-h-[40px] flex items-center justify-center"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            autoFocus
             className={`px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 min-h-[40px] shadow-lg ${
               confirmVariant === 'danger'
                 ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-950/50 active:scale-95'

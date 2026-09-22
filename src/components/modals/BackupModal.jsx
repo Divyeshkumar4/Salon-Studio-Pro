@@ -26,27 +26,43 @@ export default function BackupModal({
   onCloudRestoreNow,
   onOpenAuth,
 }) {
-  if (!isOpen) return null;
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
-  const fileInputRef = useRef(null);
   const [importStatus, setImportStatus] = useState(null); // { type: 'success' | 'error', msg: string }
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [isCloudSaving, setIsCloudSaving] = useState(false);
   const [isCloudRestoring, setIsCloudRestoring] = useState(false);
   const [showRestoreCloudConfirm, setShowRestoreCloudConfirm] = useState(false);
 
+  // Reset stale status when reopened.
+  useEffect(() => {
+    if (isOpen) {
+      setImportStatus(null);
+      setShowResetConfirm(false);
+      setShowRestoreCloudConfirm(false);
+    }
+  }, [isOpen]);
+
   const handleDownloadBackup = () => {
-    const filename = `salon_studio_pro_${salonData.salonInfo.name
+    const rawName = salonData?.salonInfo?.name || 'salon';
+    const filename = `salon_studio_pro_${String(rawName)
       .toLowerCase()
-      .replace(/[^a-z0-9]/g, '_')}_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      .replace(/[^a-z0-9]/g, '_')
+      .slice(0, 40)}_backup_${new Date().toISOString().slice(0, 10)}.json`;
     exportToJsonFile(salonData, filename);
   };
 
@@ -121,11 +137,21 @@ export default function BackupModal({
         type: 'error',
         msg: `Import failed: ${err.message || 'Corrupt or invalid backup file.'}`,
       });
+    } finally {
+      // Allow re-selecting the same file twice (otherwise onChange won't fire).
+      try {
+        if (e.target) e.target.value = '';
+      } catch {}
     }
   };
 
+  if (!isOpen) return null;
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Data security and backup"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

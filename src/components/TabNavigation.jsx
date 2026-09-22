@@ -8,6 +8,8 @@ import {
   Calculator,
   Printer,
   Sparkles,
+  Wallet,
+  Crown,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -30,27 +32,36 @@ export default function TabNavigation({
   // Active Tab Sliding Indicator metrics
   const [indicator, setIndicator] = useState({ left: 0, width: 0, opacity: 0 });
 
-  // Salon-floor cadence order (most-touched first):
-  // 1. Live Menu (every customer, every day) → 2. Rate Card (daily desk
-  // printout) → 3. Combos & Deals (weekly/festive upsells) → 4. Stylists &
-  // Wages (weekly attention: attendance, commissions; payroll at ~₹1,00,000/mo
-  // is the salon's single biggest cost line, larger than overheads ~₹90,400)
-  // → 5. Shop Bills (fixed rent/power, reviewed month-start) → 6. Pricing
-  // Logic (rare training/reference read).
+  // Salon-floor cadence, grouped so desk staff always know WHERE they are:
+  // GROUP 1 "Daily" (every customer, every day): Live Menu → Rate Card → Combos.
+  // GROUP 2 "Manage" (weekly/monthly setup): Stylists → Shop Bills → Pricing Logic.
+  // Grouping + stable ids means mode-switch never disorients: same destination,
+  // same icon, only the label tone changes.
   const simpleTabs = useMemo(() => [
     {
       id: 'overview',
       label: 'Live Menu & Pricing',
       shortLabel: 'Live Menu',
       icon: LayoutDashboard,
+      group: 'daily',
       badge: lossCount > 0 ? `${lossCount} to Fix` : null,
       badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse',
+    },
+    {
+      id: 'daily',
+      label: 'Daily Business',
+      shortLabel: 'Daily Biz',
+      icon: Wallet,
+      group: 'daily',
+      badge: 'Bills & Bookings',
+      badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     },
     {
       id: 'menucard',
       label: 'Print Rate Card',
       shortLabel: 'Rate Card',
       icon: Printer,
+      group: 'daily',
       badge: 'Client Ready',
       badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     },
@@ -59,13 +70,24 @@ export default function TabNavigation({
       label: 'Combo Deals & Lengths',
       shortLabel: 'Combos & Deals',
       icon: Sparkles,
+      group: 'daily',
       badge: null,
+    },
+    {
+      id: 'grow',
+      label: 'Grow & Team',
+      shortLabel: 'Grow & Team',
+      icon: Crown,
+      group: 'daily',
+      badge: 'Members & Payouts',
+      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     },
     {
       id: 'staff',
       label: 'Stylists & Wages',
       shortLabel: 'Stylists',
       icon: Users,
+      group: 'manage',
       badge: null,
     },
     {
@@ -73,6 +95,7 @@ export default function TabNavigation({
       label: 'Shop Bills (Rent & Power)',
       shortLabel: 'Shop Bills',
       icon: Building2,
+      group: 'manage',
       badge: null,
     },
     {
@@ -80,30 +103,39 @@ export default function TabNavigation({
       label: 'How Pricing Works',
       shortLabel: 'Pricing Logic',
       icon: Calculator,
+      group: 'manage',
       badge: null,
     },
   ], [lossCount]);
 
-  // Consulting-pipeline order — mirrors how a salon profitability engagement
-  // runs end-to-end: DIAGNOSE (Dashboard: portfolio health) → FIX (Services:
-  // repair loss-makers) → GROW (Specialist Tools: combos, targets) → PUBLISH
-  // (Rate Card: customer-facing menu) → PROVE (Formulas: math audit) →
-  // INPUTS (Overheads → Staff → Chemicals, kept in TDABC chain order exactly
-  // as the Formulas tab teaches it). Daily-work tabs sit first so every tab
-  // after Specialist Tools is reachable within one short scroll.
+  // Consulting-pipeline order, grouped so Pro users scan in two passes:
+  // GROUP 1 "Operate" (daily revenue work): Dashboard → Services → Tools → Rate Card.
+  // GROUP 2 "Setup" (monthly inputs, TDABC chain order as Formulas teaches):
+  // Overheads → Staff → Chemicals → Math Proof.
   const proTabs = useMemo(() => [
     {
       id: 'overview',
       label: 'Dashboard & Capacity',
       shortLabel: 'Dashboard',
       icon: LayoutDashboard,
+      group: 'operate',
       badge: null,
+    },
+    {
+      id: 'daily',
+      label: 'Daily Business (POS)',
+      shortLabel: 'Daily Business',
+      icon: Wallet,
+      group: 'operate',
+      badge: 'POS & CRM',
+      badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
     },
     {
       id: 'services',
       label: 'Service Pricing Matrix',
       shortLabel: 'Services Matrix',
       icon: Tag,
+      group: 'operate',
       badge: lossCount > 0 ? `${lossCount} Loss` : null,
       badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse',
     },
@@ -112,6 +144,7 @@ export default function TabNavigation({
       label: 'Specialist Tools',
       shortLabel: 'Specialist Tools',
       icon: Sparkles,
+      group: 'operate',
       badge: 'Combos',
       badgeColor: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
     },
@@ -120,7 +153,17 @@ export default function TabNavigation({
       label: 'Menu Card & Audit',
       shortLabel: 'Rate Card & Audit',
       icon: Printer,
+      group: 'operate',
       badge: 'Print / PDF',
+      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    },
+    {
+      id: 'grow',
+      label: 'Grow & Team Hub',
+      shortLabel: 'Grow & Team',
+      icon: Crown,
+      group: 'operate',
+      badge: 'Members & Payouts',
       badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     },
     {
@@ -128,6 +171,7 @@ export default function TabNavigation({
       label: 'Math & Formulas',
       shortLabel: 'Math Proof',
       icon: Calculator,
+      group: 'setup',
       badge: null,
     },
     {
@@ -135,6 +179,7 @@ export default function TabNavigation({
       label: 'Salon Overheads',
       shortLabel: 'Overheads',
       icon: Building2,
+      group: 'setup',
       badge: null,
     },
     {
@@ -142,6 +187,7 @@ export default function TabNavigation({
       label: 'Staff & Payroll',
       shortLabel: 'Staff & Payroll',
       icon: Users,
+      group: 'setup',
       badge: null,
     },
     {
@@ -149,6 +195,7 @@ export default function TabNavigation({
       label: 'Chemicals & Consumables',
       shortLabel: 'Chemicals',
       icon: FlaskConical,
+      group: 'setup',
       badge: null,
     },
   ], [lossCount]);
@@ -327,23 +374,33 @@ export default function TabNavigation({
     };
   }, [syncScrollState, updateIndicator, tabs]);
 
-  // Keyboard navigation for tab buttons (every keypress also scrolls
-  // the newly focused tab into view so keyboard users never lose it)
+  // Keyboard navigation (APG roving tabindex): arrows move focus AND select,
+  // Home/End jump to ends. Focus follows selection so screen readers stay in sync.
+  const focusTabButton = (tabId) => {
+    const el = navRef.current;
+    if (!el) return;
+    const btn = el.querySelector(`[data-tab-id="${tabId}"]`);
+    if (btn && typeof btn.focus === 'function') btn.focus({ preventScroll: true });
+  };
   const handleTabKeyDown = (e, index) => {
+    let targetIdx = null;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      const nextIdx = (index + 1) % tabs.length;
-      handleSelectTab(tabs[nextIdx].id);
+      targetIdx = (index + 1) % tabs.length;
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      const prevIdx = (index - 1 + tabs.length) % tabs.length;
-      handleSelectTab(tabs[prevIdx].id);
+      targetIdx = (index - 1 + tabs.length) % tabs.length;
     } else if (e.key === 'Home') {
       e.preventDefault();
-      handleSelectTab(tabs[0].id);
+      targetIdx = 0;
     } else if (e.key === 'End') {
       e.preventDefault();
-      handleSelectTab(tabs[tabs.length - 1].id);
+      targetIdx = tabs.length - 1;
+    }
+    if (targetIdx !== null && targetIdx !== undefined) {
+      const targetId = tabs[targetIdx].id;
+      handleSelectTab(targetId);
+      requestAnimationFrame(() => focusTabButton(targetId));
     }
   };
 
@@ -356,7 +413,7 @@ export default function TabNavigation({
   return (
     <div
       style={{ backgroundColor: '#060b16' }}
-      className="relative bg-[#060b16] md:bg-[#060b16]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-20 z-30 md:backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
+      className="relative bg-[#060b16] md:bg-[#060b16]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-16 z-30 md:backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center h-13 sm:h-14 py-1 gap-1">
@@ -385,7 +442,7 @@ export default function TabNavigation({
               id="salon-workspaces-nav"
               onScroll={syncScrollState}
               className="relative flex items-center gap-1 sm:gap-1.5 overflow-x-auto overflow-y-hidden py-1.5 scrollbar-none touch-scroll w-full select-none scroll-smooth"
-              aria-label="Salon Workspaces"
+              aria-label={isSimple ? 'Salon Workspaces — Daily revenue first, Manage setup second' : 'Salon Workspaces — Operate first, Setup inputs second'}
               role="tablist"
               aria-orientation="horizontal"
             >
@@ -400,50 +457,67 @@ export default function TabNavigation({
                 className="absolute top-1.5 bottom-1.5 rounded-lg pointer-events-none z-0 bg-indigo-500/25 border border-indigo-400/50 shadow-sm shadow-indigo-950/50"
               />
 
-              {/* Tab Buttons */}
+              {/* Grouped Tab Buttons — Daily/Operate first, Manage/Setup after divider.
+                  One glance tells staff: left = revenue today, right = setup monthly. */}
               {tabs.map((tab, idx) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
+                const prevGroup = idx > 0 ? tabs[idx - 1].group : tab.group;
+                const showDivider = idx > 0 && tab.group !== prevGroup;
+                const groupLabel = showDivider
+                  ? (isSimple
+                      ? (tab.group === 'manage' ? 'Manage' : 'Daily')
+                      : (tab.group === 'setup' ? 'Setup' : 'Operate'))
+                  : (idx === 0 ? (isSimple ? 'Daily' : 'Operate') : null);
 
                 return (
-                  <button
-                    type="button"
-                    key={tab.id}
-                    data-tab-id={tab.id}
-                    id={`tab-${tab.id}`}
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-controls={`panel-${tab.id}`}
-                    tabIndex={0}
-                    onClick={() => handleSelectTab(tab.id)}
-                    onFocus={() => scrollTabIntoView(tab.id, instantScrollPreferred() ? 'auto' : 'smooth')}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    title={tab.label}
-                    className={`btn-press relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
-                      isActive
-                        ? 'text-white font-bold'
-                        : 'text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-all duration-200 ${
-                        isActive
-                          ? 'text-indigo-200 scale-110'
-                          : 'text-slate-500 group-hover:text-slate-300'
-                      }`}
-                    />
-                    <span className="sm:hidden">{tab.shortLabel}</span>
-                    <span className="hidden sm:inline">{tab.label}</span>
-                    {tab.badge && (
-                      <span
-                        className={`ml-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-black border shrink-0 ${
-                          tab.badgeColor || 'bg-slate-800 text-slate-300 border-slate-700'
-                        }`}
-                      >
-                        {tab.badge}
+                  <React.Fragment key={tab.id}>
+                    {showDivider && (
+                      <span className="tab-group-divider" aria-hidden="true" />
+                    )}
+                    {groupLabel && (
+                      <span className="tab-group-label hidden lg:inline" aria-hidden="true">
+                        {groupLabel}
                       </span>
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      data-tab-id={tab.id}
+                      id={`tab-${tab.id}`}
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`panel-${tab.id}`}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => handleSelectTab(tab.id)}
+                      onFocus={() => scrollTabIntoView(tab.id, instantScrollPreferred() ? 'auto' : 'smooth')}
+                      onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                      title={showDivider ? `${groupLabel}: ${tab.label}` : tab.label}
+                      className={`btn-press relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
+                        isActive
+                          ? 'text-white font-bold'
+                          : 'text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-all duration-200 ${
+                          isActive
+                            ? 'text-indigo-200 scale-110'
+                            : 'text-slate-500 group-hover:text-slate-300'
+                        }`}
+                      />
+                      <span className="sm:hidden">{tab.shortLabel}</span>
+                      <span className="hidden sm:inline">{tab.label}</span>
+                      {tab.badge && (
+                        <span
+                          className={`ml-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-black border shrink-0 ${
+                            tab.badgeColor || 'bg-slate-800 text-slate-300 border-slate-700'
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  </React.Fragment>
                 );
               })}
             </nav>

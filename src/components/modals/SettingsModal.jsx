@@ -7,23 +7,31 @@ export default function SettingsModal({
   salonData,
   onSaveSettings,
 }) {
-  if (!isOpen) return null;
+  const { salonInfo = {}, capacity = {} } = salonData || {};
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  const { salonInfo = {}, capacity = {} } = salonData || {};
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
   const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
   const [tagline, setTagline] = useState(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
   const [stylistName, setStylistName] = useState(salonInfo.stylistName || 'Paresh Sharma');
+  const [phone, setPhone] = useState(salonInfo.phone || '');
+  const [address, setAddress] = useState(salonInfo.address || '');
+  const [gstin, setGstin] = useState(salonInfo.gstin || '');
   const [currency, setCurrency] = useState(salonInfo.currency || '₹');
   const [defaultTargetMargin, setDefaultTargetMargin] = useState(salonInfo.defaultTargetMargin || 35);
+  const [maxManualDiscount, setMaxManualDiscount] = useState(salonInfo.maxManualDiscount ?? 40);
   const [pricingModel, setPricingModel] = useState(salonInfo.pricingModel || 'margin');
   const [roundingMethod, setRoundingMethod] = useState(salonInfo.roundingMethod || 'nearest-10');
   const [defaultCostingStaffId, setDefaultCostingStaffId] = useState(salonInfo.defaultCostingStaffId || 'blended');
@@ -48,8 +56,72 @@ export default function SettingsModal({
   const [wizardDailyClients, setWizardDailyClients] = useState(18);
   const [wizardAvgMins, setWizardAvgMins] = useState(45);
 
+  const [formError, setFormError] = useState('');
+  // Re-sync all fields when reopened (modal stays mounted across opens).
+  useEffect(() => {
+    if (!isOpen) return;
+    setName(salonInfo.name || 'SHIV UNISEX SALON');
+    setTagline(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
+    setStylistName(salonInfo.stylistName || 'Paresh Sharma');
+    setPhone(salonInfo.phone || '');
+    setAddress(salonInfo.address || '');
+    setGstin(salonInfo.gstin || '');
+    setCurrency(salonInfo.currency || '₹');
+    setDefaultTargetMargin(salonInfo.defaultTargetMargin || 35);
+    setMaxManualDiscount(salonInfo.maxManualDiscount ?? 40);
+    setPricingModel(salonInfo.pricingModel || 'margin');
+    setRoundingMethod(salonInfo.roundingMethod || 'nearest-10');
+    setDefaultCostingStaffId(salonInfo.defaultCostingStaffId || 'blended');
+    setApplyStaffToAllServices(false);
+    setGstEnabled(salonInfo.gstEnabled === true || (salonInfo.gstEnabled === undefined && Number(salonInfo.taxRatePercent) > 0));
+    setTaxRatePercent(salonInfo.taxRatePercent !== undefined && Number(salonInfo.taxRatePercent) > 0 ? salonInfo.taxRatePercent : 18);
+    setTaxInclusive(salonInfo.taxInclusive !== false);
+    setHairStations(capacity?.hairStations !== undefined ? capacity.hairStations : 4);
+    setWashStations(capacity?.washStations !== undefined ? capacity.washStations : 2);
+    setTreatmentRooms(capacity?.treatmentRooms !== undefined ? capacity.treatmentRooms : 1);
+    setWorkingDaysPerMonth(capacity?.workingDaysPerMonth || 26);
+    setOperatingHoursPerDay(capacity?.operatingHoursPerDay || 10);
+    setChairUtilizationPercent(capacity?.chairUtilizationPercent || 65);
+    setShowOccWizard(false);
+    setFormError('');
+  }, [isOpen]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanGstin = gstin.trim().toUpperCase();
+    if (gstEnabled && cleanGstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/.test(cleanGstin)) {
+      setFormError('GSTIN looks invalid — it must be 15 characters (e.g. 27ABCDE1234F1Z5). Fix it or clear the field.');
+      return;
+    }
+    const marginNum = Number(defaultTargetMargin);
+    if (!Number.isFinite(marginNum) || marginNum < 5 || marginNum > 80) {
+      setFormError('Target profit must be between 5% and 80%.');
+      return;
+    }
+    const cleanPhone = phone.trim();
+    if (cleanPhone && String(cleanPhone).replace(/\D/g, '').length < 10) {
+      setFormError('Salon phone must have at least 10 digits (it prints on bills).');
+      return;
+    }
+    if (gstEnabled && !(Number(taxRatePercent) > 0)) {
+      setFormError('GST is enabled but the rate is 0% — set 5%, 12% or 18%, or turn GST off.');
+      return;
+    }
+    const days = Number(workingDaysPerMonth);
+    if (!Number.isFinite(days) || days < 1 || days > 31) {
+      setFormError('Working days must be between 1 and 31 per month.');
+      return;
+    }
+    const hours = Number(operatingHoursPerDay);
+    if (!Number.isFinite(hours) || hours < 1 || hours > 16) {
+      setFormError('Hours open must be between 1 and 16 per day.');
+      return;
+    }
+    const wash = Number(washStations);
+    if (!Number.isFinite(wash) || wash < 0 || wash > 20) {
+      setFormError('Wash basins must be between 0 and 20.');
+      return;
+    }
     const parsedHair = Number.isFinite(Number(hairStations)) ? Math.max(0, Number(hairStations)) : 0;
     const parsedRooms = Number.isFinite(Number(treatmentRooms)) ? Math.max(0, Number(treatmentRooms)) : 0;
     const safeHairStations = (parsedHair + parsedRooms >= 1) ? parsedHair : 1;
@@ -57,17 +129,21 @@ export default function SettingsModal({
     onSaveSettings({
       salonInfo: {
         ...salonInfo,
-        name: name.trim(),
+        name: name.trim() || 'SHIV UNISEX SALON',
         tagline: tagline.trim(),
         stylistName: stylistName.trim(),
+        phone: cleanPhone,
+        address: address.trim(),
+        gstin: cleanGstin,
         currency,
-        defaultTargetMargin: Number(defaultTargetMargin) || 35,
-        pricingModel,
+        defaultTargetMargin: Math.round(marginNum),
+        maxManualDiscount: Math.max(0, Math.min(90, Number(maxManualDiscount) ?? 40)),
+        pricingModel: pricingModel === 'markup' ? 'markup' : 'margin',
         roundingMethod,
         defaultCostingStaffId,
         gstEnabled: Boolean(gstEnabled),
         taxRatePercent: gstEnabled ? Math.max(0, Math.min(50, Number(taxRatePercent) || 0)) : 0,
-        taxInclusive,
+        taxInclusive: gstEnabled ? taxInclusive : true,
       },
       applyStaffToAllServices: applyStaffToAllServices ? defaultCostingStaffId : undefined,
       capacity: {
@@ -82,6 +158,8 @@ export default function SettingsModal({
     });
     onClose();
   };
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -122,6 +200,11 @@ export default function SettingsModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
+          {formError && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
+              {formError}
+            </div>
+          )}
           {/* Salon Identity */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -145,6 +228,30 @@ export default function SettingsModal({
                   type="text"
                   value={stylistName}
                   onChange={(e) => setStylistName(e.target.value)}
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Phone (prints on bills)</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="e.g. 98765 43210"
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Shop Address (prints on bills)</label>
+                <input
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="e.g. Shop 4, MG Road"
                   className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
               </div>
@@ -199,15 +306,31 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Target Net Margin %</label>
+                <label htmlFor="settings-margin" className="text-xs font-medium text-slate-400 block mb-1.5">Target Net Margin % (5–80)</label>
                 <input
+                  id="settings-margin"
                   type="number"
-                  min="10"
+                  min="5"
                   max="80"
                   value={defaultTargetMargin}
                   onChange={(e) => setDefaultTargetMargin(e.target.value)}
                   className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Max Staff Discount at Billing %</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="90"
+                  value={maxManualDiscount}
+                  onChange={(e) => setMaxManualDiscount(e.target.value)}
+                  className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
+                />
+                <span className="text-[10px] text-slate-400 block mt-1">
+                  Caps the bill discount slider. Membership & coupon plans are owner-created, so they ignore this cap.
+                </span>
               </div>
 
               <div>
@@ -286,6 +409,9 @@ export default function SettingsModal({
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={gstEnabled}
+                  aria-label="GST registration"
                   onClick={() => setGstEnabled(!gstEnabled)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     gstEnabled ? 'bg-emerald-500' : 'bg-slate-700'
@@ -382,6 +508,19 @@ export default function SettingsModal({
                         In India, retail salon rate cards are standardly <strong>Tax Inclusive</strong> so customers pay what is printed.
                       </span>
                     </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-slate-400 block mb-1.5">
+                      GSTIN (prints on bills — required for valid GST invoices)
+                    </label>
+                    <input
+                      type="text"
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                      placeholder="e.g. 27ABCDE1234F1Z5"
+                      maxLength={15}
+                      className="w-full bg-[#0D1424] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-indigo-500 font-mono uppercase"
+                    />
                   </div>
                 </div>
               )}

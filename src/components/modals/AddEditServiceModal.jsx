@@ -29,8 +29,6 @@ export default function AddEditServiceModal({
   serviceToEdit,
   salonData,
 }) {
-  if (!isOpen) return null;
-
   const { products = [], staff = [], salonInfo = {} } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
@@ -67,8 +65,29 @@ export default function AddEditServiceModal({
   const [isAddIngredientModalOpen, setIsAddIngredientModalOpen] = useState(false);
   const [ingredientAddMode, setIngredientAddMode] = useState('inventory'); // 'inventory' | 'custom'
 
+  // Sync form when a different service is opened (modal stays mounted across opens)
+  useEffect(() => {
+    if (!isOpen) return;
+    setName(serviceToEdit?.name || '');
+    setCategory(serviceToEdit?.category || 'Hair');
+    setDescription(serviceToEdit?.description || '');
+    setDurationMinutes(serviceToEdit?.durationMinutes ?? 30);
+    setHandsOnMinutes(
+      serviceToEdit?.handsOnMinutes !== undefined ? serviceToEdit.handsOnMinutes : (serviceToEdit?.durationMinutes ?? 30)
+    );
+    setCurrentMenuPrice(serviceToEdit?.currentMenuPrice ?? 300);
+    setTargetMarginPercent(serviceToEdit?.targetMarginPercent ?? salonInfo.defaultTargetMargin ?? 35);
+    setPreferredStaffId(serviceToEdit?.preferredStaffId || salonInfo.defaultCostingStaffId || staff[0]?.id || 'blended');
+    setMaterials(serviceToEdit?.materials || []);
+    setAutoSyncPrice(!serviceToEdit);
+    setLocalAddedProducts([]);
+    setIsAddIngredientModalOpen(false);
+    setFormError('');
+  }, [isOpen, serviceToEdit?.id]);
+
   // Handle Escape key to close modal (or submodal if open)
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (isAddIngredientModalOpen) {
@@ -79,8 +98,13 @@ export default function AddEditServiceModal({
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, isAddIngredientModalOpen]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose, isAddIngredientModalOpen]);
 
   // Inventory selection state (starts empty)
   const [invProductId, setInvProductId] = useState('');
@@ -100,6 +124,7 @@ export default function AddEditServiceModal({
   // If editing an existing service, default to false to preserve current menu price until adjusted.
   // If creating a new service, default to true.
   const [autoSyncPrice, setAutoSyncPrice] = useState(!serviceToEdit);
+  const [formError, setFormError] = useState('');
   const materialsEndRef = useRef(null);
 
   // Fast product lookup map
@@ -292,10 +317,20 @@ export default function AddEditServiceModal({
     e?.preventDefault();
     if (!invProductId || !Number(invQuantity) || Number(invQuantity) <= 0) return;
 
-    const nextMaterials = [
-      ...materials,
-      { productId: invProductId, quantity: Number(invQuantity) },
-    ];
+    // Merge duplicate ingredient rows instead of double-counting cost.
+    const qtyToAdd = Number(invQuantity);
+    const existingIdx = materials.findIndex((m) => m.productId === invProductId);
+    let nextMaterials;
+    if (existingIdx >= 0) {
+      nextMaterials = materials.map((m, i) =>
+        i === existingIdx ? { ...m, quantity: (Number(m.quantity) || 0) + qtyToAdd } : m
+      );
+    } else {
+      nextMaterials = [
+        ...materials,
+        { productId: invProductId, quantity: qtyToAdd },
+      ];
+    }
     setMaterials(nextMaterials);
     setIsAddIngredientModalOpen(false);
 
@@ -321,11 +356,13 @@ export default function AddEditServiceModal({
   const handleConfirmAddCustomProduct = (e) => {
     e?.preventDefault();
     if (!customName.trim() || !Number(customPackSize) || !Number(customQuantity)) return;
+    if (Number(customPackSize) <= 0 || Number(customQuantity) <= 0) return;
+    if (Number(customPackCost) < 0) return;
 
-    const pSize = Math.max(1, Number(customPackSize) || 1);
+    const pSize = Math.max(0.1, Number(customPackSize) || 1);
     const pCost = Math.max(0, Number(customPackCost) || 0);
     const unitCost = pCost / pSize;
-    const newProdId = `prod-${Date.now()}`;
+    const newProdId = `prod-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
     const newProd = {
       id: newProdId,
       name: customName.trim(),
@@ -422,22 +459,39 @@ export default function AddEditServiceModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setFormError('Please enter a service name (e.g. Haircut, Facial).');
+      return;
+    }
+    const durNum = Number(durationMinutes);
+    if (!Number.isFinite(durNum) || durNum < 1 || durNum > 480) {
+      setFormError('Chair time must be between 1 and 480 minutes.');
+      return;
+    }
+    const priceNum = Number(currentMenuPrice);
+    if (!Number.isFinite(priceNum) || priceNum < 0) {
+      setFormError('Menu price cannot be negative.');
+      return;
+    }
+    if (priceNum > 100000) {
+      setFormError('Menu price looks unusually high — please double-check (max ₹1,00,000).');
+      return;
+    }
 
-    const totalMins = Math.max(1, Math.round(Number(durationMinutes) || 30));
+    const totalMins = Math.max(1, Math.round(durNum || 30));
     const rawHands = handsOnMinutes === '' ? totalMins : Number(handsOnMinutes);
     const handsOn = Math.min(totalMins, Math.max(0, Math.round(Number.isFinite(rawHands) ? rawHands : totalMins)));
-    const menuPrice = Math.max(0, Number(currentMenuPrice) || 0);
+    const menuPrice = Math.max(0, priceNum || 0);
     const margin = Math.max(5, Math.min(90, Number(targetMarginPercent) || 35));
 
     onSave({
-      id: serviceToEdit?.id || `srv-${Date.now()}`,
+      id: serviceToEdit?.id || `srv-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       name: name.trim(),
-      category: category.trim() || 'General',
-      description: description.trim(),
+      category: (category || '').trim() || 'General',
+      description: (description || '').trim(),
       durationMinutes: totalMins,
       handsOnMinutes: handsOn,
-      currentMenuPrice: menuPrice,
+      currentMenuPrice: Math.round(menuPrice),
       targetMarginPercent: margin,
       preferredStaffId,
       materials: materials
@@ -450,8 +504,10 @@ export default function AddEditServiceModal({
     onClose();
   };
 
-  const isLoss = eco.healthStatus === 'loss';
-  const isLowMargin = eco.healthStatus === 'low-margin';
+  const isLoss = eco?.healthStatus === 'loss';
+  const isLowMargin = eco?.healthStatus === 'low-margin';
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -511,6 +567,11 @@ export default function AddEditServiceModal({
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden min-h-0">
+          {formError && (
+            <div role="alert" className="mx-3 sm:mx-5 mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
+              {formError}
+            </div>
+          )}
           <div className="p-3 sm:p-5 flex-1 overflow-y-auto lg:overflow-hidden min-h-0 space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6">
             
             {/* LEFT COLUMN: Service Details, Timing, Staff & Recipe (7 cols on desktop) */}

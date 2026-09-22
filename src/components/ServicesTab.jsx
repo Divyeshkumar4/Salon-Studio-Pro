@@ -37,9 +37,12 @@ const ServiceCard = React.memo(function ServiceCard({
   onDeleteService,
   onOpenHairLengthModal,
 }) {
-  const { eco } = service;
-  const isLoss = eco.healthStatus === 'loss';
-  const isLow = eco.healthStatus === 'low-margin';
+  const { eco: rawEco } = service;
+  const eco = { productCost: 0, laborCost: 0, overheadCost: 0, currentCommissionAmt: 0, totalCurrentCost: 0, baseCost: 0, recommendedPrice: Number(service?.currentMenuPrice) || 0, commissionPercent: 0, assignedStaffName: 'Salon Team', ...(rawEco || {}) };
+  const safeEco = eco;
+  const isLoss = safeEco.healthStatus === 'loss';
+  const isLow = safeEco.healthStatus === 'low-margin';
+  const isUnknown = !isLoss && !isLow && safeEco.healthStatus !== 'healthy';
   const isVariable = isHairVariableService(service);
 
   return (
@@ -64,7 +67,7 @@ const ServiceCard = React.memo(function ServiceCard({
             </h3>
           </div>
 
-          {/* Health Status Pill */}
+          {/* Health Status Pill (unknown never masquerades as Healthy) */}
           <div className="shrink-0">
             {isLoss ? (
               <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 shadow-sm">
@@ -75,6 +78,10 @@ const ServiceCard = React.memo(function ServiceCard({
               <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
                 <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
                 <span>Thin</span>
+              </span>
+            ) : isUnknown ? (
+              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40 flex items-center gap-1 shadow-sm">
+                <span>Check</span>
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
@@ -248,7 +255,8 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
   onDeleteService,
   onOpenHairLengthModal,
 }) {
-  const { eco } = service;
+  const { eco: rawEco2 } = service;
+  const eco = { productCost: 0, laborCost: 0, overheadCost: 0, currentCommissionAmt: 0, totalCurrentCost: 0, baseCost: 0, recommendedPrice: Number(service?.currentMenuPrice) || 0, commissionPercent: 0, assignedStaffName: 'Salon Team', ...(rawEco2 || {}) };
   const isLoss = eco.healthStatus === 'loss';
   const isLow = eco.healthStatus === 'low-margin';
   const isVariable = isHairVariableService(service);
@@ -415,26 +423,44 @@ export default function ServicesTab({
   const [sortBy, setSortBy] = useState('default');
   const [viewMode, setViewMode] = useState('cards'); // 'cards' (beginner-friendly) vs 'table' (dense)
 
+  const prevFilterRef = React.useRef(initialHealthFilter);
   useEffect(() => {
-    if (initialHealthFilter) {
+    // Only reset pagination when the filter actually changes (not on every parent re-render).
+    if (initialHealthFilter && initialHealthFilter !== prevFilterRef.current) {
+      prevFilterRef.current = initialHealthFilter;
       setHealthFilter(initialHealthFilter);
+      setDisplayLimit(getInitialLimit());
     }
   }, [initialHealthFilter]);
 
-  // Extract unique categories
+  // Extract unique categories — 'General' bucket matches MenuCard 'Other' via shared fallback.
   const categories = useMemo(() => {
-    const cats = new Set(salonData.services.map((s) => s.category || 'General'));
+    const cats = new Set((salonData.services || []).map((s) => s.category || 'General'));
     return ['all', ...Array.from(cats)];
   }, [salonData.services]);
 
-  // Calculate economics for all services
+  // Calculate economics for all services — one corrupt service must never blank the matrix.
   const evaluatedServices = useMemo(() => {
-    return salonData.services.map((service) => {
-      const eco = calculateServiceEconomics(service, salonData);
-      return {
-        ...service,
-        eco,
-      };
+    return (salonData.services || []).map((service) => {
+      try {
+        const eco = calculateServiceEconomics(service, salonData);
+        return {
+          ...service,
+          eco,
+        };
+      } catch {
+        return {
+          ...service,
+          eco: {
+            healthStatus: 'unknown',
+            currentNetProfit: 0,
+            currentNetMarginPercent: 0,
+            recommendedPrice: Number(service?.currentMenuPrice) || 0,
+            priceDifference: 0,
+            baseCost: 0,
+          },
+        };
+      }
     });
   }, [salonData]);
 
@@ -443,20 +469,23 @@ export default function ServicesTab({
     return evaluatedServices
       .filter((item) => {
         if (searchTerm) {
-          const term = searchTerm.toLowerCase();
-          const matchName = item.name.toLowerCase().includes(term);
-          const matchCat = (item.category || '').toLowerCase().includes(term);
-          const matchDesc = (item.description || '').toLowerCase().includes(term);
-          if (!matchName && !matchCat && !matchDesc) return false;
+          const term = searchTerm.trim().toLowerCase();
+          if (term) {
+            const matchName = String(item.name || '').toLowerCase().includes(term);
+            const matchCat = (item.category || '').toLowerCase().includes(term);
+            const matchDesc = (item.description || '').toLowerCase().includes(term);
+            if (!matchName && !matchCat && !matchDesc) return false;
+          }
         }
 
-        if (selectedCategory !== 'all' && item.category !== selectedCategory) {
+        if (selectedCategory !== 'all' && (item.category || 'General') !== selectedCategory) {
           return false;
         }
 
-        if (healthFilter === 'loss' && item.eco.healthStatus !== 'loss') return false;
-        if (healthFilter === 'low-margin' && item.eco.healthStatus !== 'low-margin') return false;
-        if (healthFilter === 'healthy' && item.eco.healthStatus !== 'healthy') return false;
+        // Unknown-status services stay visible under "all" but are hidden by specific filters.
+        if (healthFilter === 'loss' && item.eco?.healthStatus !== 'loss') return false;
+        if (healthFilter === 'low-margin' && item.eco?.healthStatus !== 'low-margin') return false;
+        if (healthFilter === 'healthy' && item.eco?.healthStatus !== 'healthy') return false;
 
         return true;
       })
@@ -469,9 +498,9 @@ export default function ServicesTab({
       });
   }, [evaluatedServices, searchTerm, selectedCategory, healthFilter, sortBy]);
 
-  const lossCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'loss').length;
-  const lowMarginCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin').length;
-  const healthyCount = evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy').length;
+  const lossCount = evaluatedServices.filter((s) => s.eco?.healthStatus === 'loss').length;
+  const lowMarginCount = evaluatedServices.filter((s) => s.eco?.healthStatus === 'low-margin').length;
+  const healthyCount = evaluatedServices.filter((s) => s.eco?.healthStatus === 'healthy').length;
 
   const INITIAL_BATCH = 24;
   const MOBILE_INITIAL_BATCH = 12;
@@ -609,14 +638,15 @@ export default function ServicesTab({
       )}
 
       {/* Search & Filter Bar */}
-      <div className="bg-[#0d1528] border border-slate-800 p-4 rounded-xl space-y-3">
+      <div className="bg-[#0d1528] border border-slate-800 p-4 rounded-xl space-y-3 no-print">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search services by name, category, or product..."
+              placeholder="Search services by name or category..."
+              aria-label="Search services by name or category"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               enterKeyHint="search"
@@ -628,7 +658,8 @@ export default function ServicesTab({
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
                 title="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -721,16 +752,17 @@ export default function ServicesTab({
       {/* ================= VIEW 1: FRIENDLY VISUAL CARDS VIEW (DEFAULT) ================= */}
       {viewMode === 'cards' && (
         <div className="space-y-6">
-          <div key={`${healthFilter}_${selectedCategory}_${sortBy}`} className="mobile-service-grid stagger-enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div key="services-grid" className="mobile-service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredServices.length === 0 ? (
               <div className="col-span-full text-center py-16 text-slate-400 bg-[#0d1528] rounded-xl border border-slate-800 p-4">
-                <p className="font-medium text-sm">No services found matching your search.</p>
+                <p className="font-medium text-sm">No services found{searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ''} — try a different word or reset filters.</p>
                 <button
                   type="button"
                   onClick={() => {
                     setSearchTerm('');
                     setSelectedCategory('all');
                     setHealthFilter('all');
+                    setSortBy('default');
                   }}
                   className="mt-3 text-xs text-indigo-300 hover:underline font-medium cursor-pointer"
                 >
@@ -753,9 +785,34 @@ export default function ServicesTab({
             )}
           </div>
 
+          {/* Print: full filtered list (screen shows paginated slice to stay fast) */}
+          <div className="hidden print:block">
+            <p className="text-sm font-bold">Service Pricing — {filteredServices.length} services (printed {new Date().toLocaleDateString('en-IN')})</p>
+            <table className="w-full text-xs mt-2">
+              <thead>
+                <tr>
+                  <th className="text-left">Service</th>
+                  <th className="text-right">Menu Price</th>
+                  <th className="text-right">Safe Price</th>
+                  <th className="text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredServices.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name} ({s.category})</td>
+                    <td className="text-right">{curr}{s.currentMenuPrice}</td>
+                    <td className="text-right">{curr}{s.eco?.recommendedPrice}</td>
+                    <td className="text-right">{s.eco?.healthStatus}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           {/* Progressive Load / Pagination Controls */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#0d1528] border border-slate-800 text-xs text-slate-400">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#0d1528] border border-slate-800 text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services
@@ -845,9 +902,33 @@ export default function ServicesTab({
             </table>
           </div>
 
+          {/* Print: full filtered list for table view too (screen stays paginated) */}
+          <div className="hidden print:block">
+            <table className="w-full text-xs mt-2">
+              <thead>
+                <tr>
+                  <th className="text-left">Service</th>
+                  <th className="text-right">Menu Price</th>
+                  <th className="text-right">Safe Price</th>
+                  <th className="text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredServices.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name} ({s.category})</td>
+                    <td className="text-right">{curr}{s.currentMenuPrice}</td>
+                    <td className="text-right">{curr}{s.eco?.recommendedPrice}</td>
+                    <td className="text-right">{s.eco?.healthStatus}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           {/* Progressive Load / Pagination Controls for Table View */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#080d1a] border-t border-slate-800 text-xs text-slate-400">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#080d1a] border-t border-slate-800 text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services

@@ -30,86 +30,151 @@ export default function HairLengthMatrixModal({
   onAddLengthVariantsToMenu,
   onUpdateServicePrice,
 }) {
-  if (!isOpen) return null;
-
-  const { salonInfo, services } = salonData;
+  const { salonInfo = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
-  // Filter variable services for selector
+  // Filter variable services for selector — never fall back to non-hair services.
+  // If nothing is hair-variable, show an empty state instead of offering facials/waxing.
   const variableServices = useMemo(() => {
     const list = Array.isArray(services) ? services : [];
-    const filtered = list.filter(isHairVariableService);
-    return filtered.length > 0 ? filtered : list;
+    return list.filter(isHairVariableService);
   }, [services]);
 
   const [selectedServiceId, setSelectedServiceId] = useState(
-    service?.id || variableServices[0]?.id || services?.[0]?.id || ''
+    service?.id || ''
   );
-
-  useEffect(() => {
-    if (service?.id) {
-      setSelectedServiceId(service.id);
-    }
-  }, [service]);
-
-  const activeService = useMemo(() => {
-    return (services || []).find((s) => s.id === selectedServiceId) || service || services?.[0];
-  }, [services, selectedServiceId, service]);
-
   const [activeLength, setActiveLength] = useState('medium');
   const [activeDensity, setActiveDensity] = useState('normal');
   const [copiedQuote, setCopiedQuote] = useState(false);
   const [createdNotice, setCreatedNotice] = useState(false);
+  const [justCreatedIds, setJustCreatedIds] = useState([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedServiceId(service?.id || variableServices[0]?.id || '');
+      setActiveLength('medium');
+      setActiveDensity('normal');
+      setCreatedNotice(false);
+      setJustCreatedIds([]);
+      setCopiedQuote(false);
+    }
+  }, [isOpen, service?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
+
+  const activeService = useMemo(() => {
+    return (services || []).find((s) => s.id === selectedServiceId) || service || variableServices?.[0] || null;
+  }, [services, selectedServiceId, service, variableServices]);
 
   // Full 8-combination matrix calculation
   const fullMatrixData = useMemo(() => {
-    if (!activeService) return null;
+    if (!isOpen || !activeService) return null;
     return calculateFullHairMatrix(activeService, salonData);
-  }, [activeService, salonData]);
+  }, [isOpen, activeService, salonData]);
 
   // Specific single selection evaluation
   const activeQuoteEco = useMemo(() => {
-    if (!activeService) return null;
+    if (!isOpen || !activeService) return null;
     return calculateLengthAdjustedPricing(activeService, activeLength, salonData, activeDensity);
-  }, [activeService, activeLength, activeDensity, salonData]);
+  }, [isOpen, activeService, activeLength, activeDensity, salonData]);
+
+  if (!isOpen) return null;
+
+  const [isCreating, setIsCreating] = useState(false);
+  const handleCreateMenuVariants = () => {
+    if (!activeService || !onAddLengthVariantsToMenu || isCreating) return;
+    // Block variant-of-variant: explicit flag first (category detector can still match),
+    // then strict end-anchored name check (avoids false positives like "(Short Stories)").
+    if (activeService.isVariableLength === false || /\s\((short|medium|long|extra long)\)\s*$/i.test(String(activeService.name || ''))) {
+      setCreatedNotice(true);
+      setTimeout(() => setCreatedNotice(false), 3000);
+      return;
+    }
+    // Idempotency: skip variants that already exist (prevents double-click duplicates).
+    const baseName = String(activeService.name || '').replace(/\s*\((Short|Medium|Long|Extra Long)\)\s*$/i, '').trim() || activeService.name;
+    setIsCreating(true);
+    const lengthKeys = ['short', 'medium', 'long', 'extraLong'];
+    const existingNames = new Set((services || []).map((s) => String(s?.name || '').toLowerCase()));
+    const newId = () => {
+      try {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) return `srv-${crypto.randomUUID()}`;
+      } catch {}
+      return `srv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    };
+    const newVariants = lengthKeys
+      .map((lKey) => {
+        const tierEco = calculateLengthAdjustedPricing(activeService, lKey, salonData, 'normal');
+        const tierInfo = HAIR_LENGTH_TIERS[lKey];
+        const variantName = `${baseName} (${tierInfo.shortLabel})`;
+        if (existingNames.has(variantName.toLowerCase())) return null;
+        return {
+          ...activeService,
+          id: newId(),
+          name: variantName,
+          durationMinutes: tierEco.durationMinutes,
+          handsOnMinutes: tierEco.handsOnMinutes,
+          currentMenuPrice: tierEco.recommendedPrice,
+          materials: (activeService.materials || []).map((m) => ({
+            ...m,
+            quantity: Math.round((Number(m.quantity) || 0) * tierInfo.productMultiplier * 10) / 10,
+          })),
+          description: `${activeService.description || activeService.name} for ${tierInfo.label}`,
+          isVariableLength: false,
+        };
+      })
+      .filter(Boolean);
+
+    if (newVariants.length === 0) {
+      setCreatedNotice(true);
+      setTimeout(() => setCreatedNotice(false), 3000);
+      setIsCreating(false);
+      return;
+    }
+    setJustCreatedIds(newVariants.map((v) => v.id));
+    onAddLengthVariantsToMenu(newVariants);
+    setCreatedNotice(true);
+    setTimeout(() => {
+      setCreatedNotice(false);
+      setIsCreating(false);
+    }, 3000);
+  };
 
   const handleCopyQuote = () => {
     if (!activeQuoteEco) return;
-    const text = `💇 ${activeService.name}\n• Length: ${HAIR_LENGTH_TIERS[activeLength]?.label}\n• Density: ${HAIR_DENSITY_TIERS[activeDensity]?.label}\n• Estimated Duration: ${activeQuoteEco.durationMinutes} mins\n• Recommended Rate: ${curr}${activeQuoteEco.recommendedPrice}/-`;
-    navigator.clipboard?.writeText(text);
-    setCopiedQuote(true);
-    setTimeout(() => setCopiedQuote(false), 2000);
-  };
-
-  const handleCreateMenuVariants = () => {
-    if (!activeService || !onAddLengthVariantsToMenu) return;
-    const lengthKeys = ['short', 'medium', 'long', 'extraLong'];
-    const newVariants = lengthKeys.map((lKey) => {
-      const tierEco = calculateLengthAdjustedPricing(activeService, lKey, salonData, 'normal');
-      const tierInfo = HAIR_LENGTH_TIERS[lKey];
-      return {
-        ...activeService,
-        id: `srv-${Date.now()}-${lKey}`,
-        name: `${activeService.name} (${tierInfo.shortLabel})`,
-        durationMinutes: tierEco.durationMinutes,
-        handsOnMinutes: tierEco.handsOnMinutes,
-        currentMenuPrice: tierEco.recommendedPrice,
-        materials: (activeService.materials || []).map((m) => ({
-          ...m,
-          quantity: Math.round((Number(m.quantity) || 0) * tierInfo.productMultiplier * 10) / 10,
-        })),
-        description: `${activeService.description || activeService.name} for ${tierInfo.label}`,
-        isVariableLength: false,
+    const text = `💇 ${activeService?.name}\n• Length: ${HAIR_LENGTH_TIERS[activeLength]?.label}\n• Density: ${HAIR_DENSITY_TIERS[activeDensity]?.label}\n• Estimated Duration: ${activeQuoteEco.durationMinutes} mins\n• Recommended Rate: ${curr}${activeQuoteEco.recommendedPrice}/-`;
+    try {
+      const done = () => {
+        setCopiedQuote(true);
+        setTimeout(() => setCopiedQuote(false), 2000);
       };
-    });
-
-    onAddLengthVariantsToMenu(newVariants);
-    setCreatedNotice(true);
-    setTimeout(() => setCreatedNotice(false), 3000);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        done();
+      }
+    } catch {
+      setCopiedQuote(true);
+      setTimeout(() => setCopiedQuote(false), 2000);
+    }
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Hair length pricing matrix"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -503,10 +568,11 @@ export default function HairLengthMatrixModal({
                 <button
                   type="button"
                   onClick={handleCreateMenuVariants}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-950/40 cursor-pointer active:scale-95"
+                  disabled={isCreating}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-950/40 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Add 4 Length Variants to Menu</span>
+                  <span>{isCreating ? 'Adding…' : 'Add 4 Length Variants to Menu'}</span>
                 </button>
               )}
             </div>

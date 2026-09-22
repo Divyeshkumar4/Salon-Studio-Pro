@@ -1,16 +1,14 @@
 import React from 'react';
-import { AlertOctagon, CheckCircle2, Zap, ArrowRight } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, ArrowRight } from 'lucide-react';
 
 /**
- * MobileSalonDock — phones-only (<768px via `md:hidden` at call site).
- * Chair-side priorities for Shiv Unisex Salon staff holding the phone
- * in one hand while the client waits:
- *  1. Loss / thin status in plain English (zero jargon — Simple Mode safe)
- *  2. One-tap "Fix losses" (same handler as desktop, shared state)
- *  3. One-tap "Quote" (opens the 10-second estimator)
+ * MobileSalonDock — phones-only alert banner (<768px via `md:hidden` at call site).
+ * ROLE (owns ONE job): loss/thin alert + one-tap Fix. Nothing else.
+ * Quote lives ONLY in the bottom thumb bar — the dock never duplicates it,
+ * so staff learn: "red banner = fix, bottom bar = quote."
  *
- * Sticky ONLY when action is needed (loss / thin). When everything is
- * healthy the card scrolls away naturally so it never hogs the screen.
+ * Sticky ONLY when action is needed (loss / thin). When healthy it renders
+ * a compact non-sticky status with NO button (bottom bar already quotes).
  *
  * Desktop is untouched: this component is never rendered on md+ screens.
  */
@@ -19,9 +17,11 @@ export default function MobileSalonDock({
   thinCount = 0,
   healthyCount = 0,
   onFixLosses,
-  onOpenQuote,
-  isEstimatorOpen = false,
+  onOpenQuote, // kept for API compat — Quote now lives only in bottom bar
+  isEstimatorOpen = false, // kept for API compat — see above
 }) {
+  void onOpenQuote;
+  void isEstimatorOpen;
   const needsFix = lossCount > 0;
   const needsPolish = !needsFix && thinCount > 0;
   const needsAttention = needsFix || needsPolish;
@@ -81,46 +81,23 @@ export default function MobileSalonDock({
             </p>
           </div>
 
-          {/* One-thumb actions: Fix stays primary, Quote stays reachable */}
+          {/* One-thumb action: Fix ONLY. Quote is bottom-bar's job — no duplicate
+              here, so the banner never competes with the thumb bar. */}
           <div className="shrink-0 flex items-center gap-2">
-            {needsFix ? (
-              <>
-                <button
-                  type="button"
-                  onClick={onOpenQuote}
-                  aria-label="Open quick price quote"
-                  aria-expanded={isEstimatorOpen}
-                  className={`w-12 h-12 rounded-2xl border flex items-center justify-center active:scale-95 transition ${
-                    isEstimatorOpen
-                      ? 'bg-amber-400 text-slate-950 border-amber-300'
-                      : 'bg-white/[0.06] text-amber-200 border-white/10'
-                  }`}
-                >
-                  <Zap className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onFixLosses}
-                  className="min-h-[48px] min-w-[76px] px-4 rounded-2xl bg-rose-500 hover:bg-rose-400 active:bg-rose-400 text-white text-[13px] font-black flex items-center justify-center gap-1.5 shadow-md shadow-rose-950/50 active:scale-95 transition"
-                >
-                  <span>Fix {lossCount}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </>
-            ) : (
+            {needsAttention ? (
               <button
                 type="button"
-                onClick={onOpenQuote}
-                className={`shrink-0 min-h-[48px] min-w-[88px] px-4 rounded-2xl text-[13px] font-black flex items-center justify-center gap-1.5 active:scale-95 transition border ${
-                  isEstimatorOpen
-                    ? 'bg-amber-400 text-slate-950 border-amber-300'
-                    : 'bg-amber-500/15 text-amber-200 border-amber-500/40'
-                }`}
-                aria-expanded={isEstimatorOpen}
+                onClick={onFixLosses}
+                className="action-primary !min-h-[48px] !min-w-[76px] !px-4 !rounded-2xl !text-[13px]"
               >
-                <Zap className="w-4 h-4" />
-                <span>Quote</span>
+                <span>Fix {needsFix ? lossCount : thinCount}</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
+            ) : (
+              <span className="status-chip" aria-hidden="true">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                <span>Safe</span>
+              </span>
             )}
           </div>
         </div>

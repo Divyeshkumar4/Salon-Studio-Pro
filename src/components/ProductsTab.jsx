@@ -21,6 +21,7 @@ function ProductMobileCard({
   packCost,
   onEditProduct,
   onDeleteProduct,
+  onDeleteWithWarning,
 }) {
   return (
     <div className="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
@@ -53,7 +54,7 @@ function ProductMobileCard({
           </button>
           <button
             type="button"
-            onClick={() => onDeleteProduct(product.id, product.name)}
+            onClick={() => (onDeleteWithWarning ? onDeleteWithWarning(product) : onDeleteProduct(product.id, product.name))}
             className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[36px] min-w-[36px] flex items-center justify-center border border-slate-700/50 active:scale-95 cursor-pointer"
             title="Delete product"
             aria-label={`Delete ${product.name}`}
@@ -101,8 +102,13 @@ export default function ProductsTab({
   onEditProduct,
   onDeleteProduct,
 }) {
-  const { salonInfo, products } = salonData;
+  const { salonInfo = {}, products = [], services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
+  const recipeUseCount = (id) => (services || []).filter((s) => (s.materials || []).some((m) => m.productId === id)).length;
+  const handleDeleteWithWarning = (product) => {
+    const n = recipeUseCount(product.id);
+    onDeleteProduct(product.id, `${product.name}${n > 0 ? ` (used in ${n} recipe${n === 1 ? '' : 's'} — costs will drop)` : ''}`);
+  };
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -114,15 +120,17 @@ export default function ProductsTab({
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+    return (products || []).filter((p) => {
+      if (selectedCategory !== 'all' && (p.category || 'General') !== selectedCategory) return false;
       if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        return (
-          p.name.toLowerCase().includes(query) ||
-          (p.brand || '').toLowerCase().includes(query) ||
-          (p.category || '').toLowerCase().includes(query)
-        );
+        const query = searchQuery.trim().toLowerCase();
+        if (query) {
+          return (
+            String(p.name || '').toLowerCase().includes(query) ||
+            (p.brand || '').toLowerCase().includes(query) ||
+            (p.category || '').toLowerCase().includes(query)
+          );
+        }
       }
       return true;
     });
@@ -162,6 +170,7 @@ export default function ProductsTab({
             <input
               type="text"
               placeholder="Search by product, brand, or category..."
+              aria-label="Search products by name, brand, or category"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner min-h-[44px]"
@@ -178,11 +187,26 @@ export default function ProductsTab({
             )}
           </div>
 
-          {/* View Mode Switcher: Cards vs Table */}
-          <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 shrink-0">
+          {/* View Mode Switcher: Auto + Cards + Table */}
+          <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Product view mode">
+            <button
+              type="button"
+              onClick={() => setViewMode('auto')}
+              aria-pressed={viewMode === 'auto'}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
+                viewMode === 'auto'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+              title="Auto View (cards on phone, table on desktop)"
+            >
+              <span className="hidden sm:inline">Auto</span>
+              <span className="sm:hidden">Auto</span>
+            </button>
             <button
               type="button"
               onClick={() => setViewMode('cards')}
+              aria-pressed={viewMode === 'cards'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
@@ -196,6 +220,7 @@ export default function ProductsTab({
             <button
               type="button"
               onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
@@ -229,17 +254,28 @@ export default function ProductsTab({
       {/* Products Display (Cards or Table) */}
       {filteredProducts.length === 0 ? (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-12 text-center text-slate-400">
-          <p className="font-semibold text-sm">No chemicals or products found matching your criteria.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('all');
-            }}
-            className="mt-3 text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
-          >
-            Reset all filters
-          </button>
+          <p className="font-semibold text-sm">{(products || []).length === 0 ? 'No products yet — add creams, colors and disposables to cost every service truly.' : `No chemicals or products found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
+          <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+              }}
+              className="text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
+            >
+              Reset all filters
+            </button>
+            {(products || []).length === 0 && (
+              <button
+                type="button"
+                onClick={onAddProduct}
+                className="text-xs px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg"
+              >
+                Add First Product
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -259,6 +295,7 @@ export default function ProductsTab({
                     packCost={packCost}
                     onEditProduct={onEditProduct}
                     onDeleteProduct={onDeleteProduct}
+                    onDeleteWithWarning={handleDeleteWithWarning}
                   />
                 );
               })}
@@ -329,7 +366,8 @@ export default function ProductsTab({
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
                               <button
-                                onClick={() => onDeleteProduct(product.id, product.name)}
+                                type="button"
+                                onClick={() => handleDeleteWithWarning(product)}
                                 className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[34px] min-w-[34px] flex items-center justify-center cursor-pointer active:scale-95"
                                 title="Delete product"
                                 aria-label={`Delete ${product.name}`}

@@ -115,12 +115,13 @@ export default function FormulasTab({ salonData }) {
     [selectedService, salonData]
   );
 
-  // Service picker search
+  // Service picker search (null-safe for corrupt imports)
   const filteredServices = useMemo(() => {
     if (!serviceSearch.trim()) return services || [];
+    const q = serviceSearch.trim().toLowerCase();
     return (services || []).filter((s) =>
-      s.name.toLowerCase().includes(serviceSearch.toLowerCase()) ||
-      (s.category && s.category.toLowerCase().includes(serviceSearch.toLowerCase()))
+      String(s?.name || '').toLowerCase().includes(q) ||
+      String(s?.category || '').toLowerCase().includes(q)
     );
   }, [services, serviceSearch]);
 
@@ -606,7 +607,9 @@ export default function FormulasTab({ salonData }) {
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <div className="relative w-full sm:w-56">
                     <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
+                    <label htmlFor="formulas-service-search" className="sr-only">Search service</label>
                     <input
+                      id="formulas-service-search"
                       type="text"
                       placeholder="Search service..."
                       value={serviceSearch}
@@ -614,7 +617,9 @@ export default function FormulasTab({ salonData }) {
                       className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
+                  <label htmlFor="formulas-service-pick" className="sr-only">Pick service</label>
                   <select
+                    id="formulas-service-pick"
                     value={selectedServiceId}
                     onChange={(e) => setSelectedServiceId(e.target.value)}
                     className="bg-slate-950 text-white text-xs border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500 min-w-[150px]"
@@ -799,6 +804,8 @@ export default function FormulasTab({ salonData }) {
                       value={simDiscountPercent}
                       onChange={(e) => setSimDiscountPercent(Number(e.target.value))}
                       className="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                      aria-label="Simulated discount percentage"
+                      aria-valuetext={`${simDiscountPercent}% off`}
                     />
                     <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 font-mono text-xs space-y-1.5">
                       <div className="flex justify-between text-slate-400">
@@ -895,6 +902,8 @@ export default function FormulasTab({ salonData }) {
                       value={simUtilization}
                       onChange={(e) => setSimUtilization(Number(e.target.value))}
                       className="w-full accent-indigo-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                      aria-label="Simulated chair occupancy percentage"
+                      aria-valuetext={`${simUtilization}% occupancy`}
                     />
                     <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 font-mono text-xs space-y-1.5">
                       <div className="flex justify-between text-slate-400">
@@ -1104,6 +1113,8 @@ export default function FormulasTab({ salonData }) {
                     >
                       <button
                         onClick={() => setOpenFaq(openFaq === item.id ? null : item.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={`${item.id}-answer`}
                         className="w-full p-4 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-white hover:text-rose-300 transition"
                       >
                         <span>{item.q}</span>
@@ -1114,7 +1125,7 @@ export default function FormulasTab({ salonData }) {
                         )}
                       </button>
                       {isOpen && (
-                        <div className="px-4 pb-4 pt-1 text-xs text-slate-300 leading-relaxed border-t border-slate-800/60 bg-slate-900/40">
+                        <div id={`${item.id}-answer`} className="px-4 pb-4 pt-1 text-xs text-slate-300 leading-relaxed border-t border-slate-800/60 bg-slate-900/40">
                           {item.a}
                         </div>
                       )}
@@ -1268,6 +1279,7 @@ export default function FormulasTab({ salonData }) {
                 <div className="text-emerald-300 font-bold">
                   RecommendedPrice = BaseCost ÷ [1 − (TargetMargin% + Commission%)/100]
                 </div>
+                <div className="text-slate-400">GST-registered salons gross up afterwards: menu price = pre-tax price × (1 + GST%). The example below uses 0% GST; with 18% GST the menu price is higher but net margin is unchanged.</div>
                 <div className="text-slate-400 pt-2"># Invariant Equality Check on Hair Cut:</div>
                 <div>BaseCost = {curr}{selectedServiceEco ? selectedServiceEco.baseCost.toFixed(2) : '199.43'}, Margin = 35%, Commission = 10% → Divisor = 0.55</div>
                 <div>Raw Recommended Price = {curr}{selectedServiceEco ? (selectedServiceEco.baseCost / 0.55).toFixed(2) : '362.60'}</div>
@@ -1344,6 +1356,7 @@ export default function FormulasTab({ salonData }) {
                   </tbody>
                 </table>
               </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">Thick / dense hair multiplies on top: +30% product (1.30x) and +20% time (1.20x). A long + thick service therefore uses 1.45 × 1.30 product and 1.25 × 1.20 chair time.</p>
             </div>
           )}
 

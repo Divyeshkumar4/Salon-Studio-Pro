@@ -9,25 +9,43 @@ export default function AddEditProductModal({
   currency = '₹',
   existingProducts = [],
 }) {
-  if (!isOpen) return null;
+  const [name, setName] = useState(productToEdit?.name || '');
+  const [brand, setBrand] = useState(productToEdit?.brand || '');
+  const [category, setCategory] = useState(productToEdit?.category || 'Hair Care');
+  const [packSize, setPackSize] = useState(productToEdit?.packSize ?? 1000);
+  const [unit, setUnit] = useState(productToEdit?.unit || 'ml');
+  const [packCost, setPackCost] = useState(productToEdit?.packCost ?? 1200);
+  const [wastagePercent, setWastagePercent] = useState(productToEdit?.wastagePercent ?? 5);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
+    if (isOpen) {
+      setName(productToEdit?.name || '');
+      setBrand(productToEdit?.brand || '');
+      setCategory(productToEdit?.category || 'Hair Care');
+      setPackSize(productToEdit?.packSize ?? 1000);
+      setUnit(productToEdit?.unit || 'ml');
+      setPackCost(productToEdit?.packCost ?? 1200);
+      setWastagePercent(productToEdit?.wastagePercent ?? 5);
+      setFormError('');
+    }
+  }, [isOpen, productToEdit?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
-  const [name, setName] = useState(productToEdit?.name || '');
-  const [brand, setBrand] = useState(productToEdit?.brand || '');
-  const [category, setCategory] = useState(productToEdit?.category || 'Hair Care');
-  const [packSize, setPackSize] = useState(productToEdit?.packSize || 1000);
-  const [unit, setUnit] = useState(productToEdit?.unit || 'ml');
-  const [packCost, setPackCost] = useState(productToEdit?.packCost || 1200);
-  const [wastagePercent, setWastagePercent] = useState(productToEdit?.wastagePercent || 5);
-
-  // Extract unique categories from existing inventory
+  // Extract unique categories from existing inventory (hooks above early return)
   const existingCategories = useMemo(() => {
     const cats = new Set([
       'Hair Care',
@@ -92,31 +110,64 @@ export default function AddEditProductModal({
     { label: '15% Thick Cream', value: 15, desc: 'Heavy wax, spa masks' },
   ];
 
-  const parsedPackSize = Number(packSize) || 1;
-  const parsedPackCost = Number(packCost) || 0;
-  const calculatedUnitCost = parsedPackSize > 0 ? parsedPackCost / parsedPackSize : 0;
-  const effectiveUnitCostWithWastage = calculatedUnitCost * (1 + (Number(wastagePercent) || 0) / 100);
+  const parsedPackSize = Number(packSize);
+  const parsedPackCost = Number(packCost);
+  const safePackSize = Number.isFinite(parsedPackSize) && parsedPackSize > 0 ? parsedPackSize : 0;
+  const safePackCost = Number.isFinite(parsedPackCost) && parsedPackCost >= 0 ? parsedPackCost : 0;
+  const safeWastage = Math.max(0, Math.min(60, Number(wastagePercent) || 0));
+  const calculatedUnitCost = safePackSize > 0 ? safePackCost / safePackSize : 0;
+  const effectiveUnitCostWithWastage = calculatedUnitCost * (1 + safeWastage / 100);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setFormError('Please enter a product name.');
+      return;
+    }
+    if (!Number.isFinite(parsedPackSize) || parsedPackSize <= 0) {
+      setFormError('Pack size must be a positive number greater than zero.');
+      return;
+    }
+    if (parsedPackSize > 1000000) {
+      setFormError('Pack size looks unusually large — please check the unit (ml/g vs kg).');
+      return;
+    }
+    if (!Number.isFinite(parsedPackCost) || parsedPackCost < 0) {
+      setFormError('Purchase cost cannot be negative.');
+      return;
+    }
+    const w = Number(wastagePercent);
+    if (!Number.isFinite(w) || w < 0 || w > 60) {
+      setFormError('Wastage must be between 0% and 60%.');
+      return;
+    }
+    // Guard discrete units: pack size of 1000 bottles is almost always a unit mistake.
+    if ((unit === 'bottle' || unit === 'tube' || unit === 'sachet' || unit === 'units') && parsedPackSize > 1000) {
+      setFormError(`Pack size ${parsedPackSize} ${unit} looks wrong — discrete packs are usually under 1000.`);
+      return;
+    }
 
     onSave({
-      id: productToEdit?.id || `prod-${Date.now()}`,
+      id: productToEdit?.id || `prod-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       name: name.trim(),
-      brand: brand.trim() || 'Generic',
-      category: category.trim() || 'General',
+      brand: (brand || '').trim() || 'Generic',
+      category: (category || '').trim() || 'General',
       packSize: parsedPackSize,
       unit,
       packCost: parsedPackCost,
       costPerUnit: Number(calculatedUnitCost.toFixed(4)),
-      wastagePercent: Number(wastagePercent) || 0,
+      wastagePercent: w,
     });
     onClose();
   };
 
+  if (!isOpen) return null;
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={productToEdit ? 'Edit product' : 'Add product'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -145,6 +196,11 @@ export default function AddEditProductModal({
 
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto touch-scroll">
+          {formError && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
+              {formError}
+            </div>
+          )}
           {/* 0. Product Type Selector (Chemical vs Consumable) */}
           <div className="bg-slate-950/80 p-1 rounded-2xl border border-slate-800 flex items-center shadow-inner">
             <button
@@ -390,13 +446,13 @@ export default function AddEditProductModal({
               ))}
             </div>
 
-            {/* Custom wastage number input if needed */}
+            {/* Custom wastage number input if needed (0–60% allowed, matches validator) */}
             <div className="flex items-center gap-2 pt-1">
               <span className="text-[11px] text-slate-500">Custom Wastage:</span>
               <input
                 type="number"
                 min="0"
-                max="30"
+                max="60"
                 value={wastagePercent}
                 onChange={(e) => setWastagePercent(e.target.value)}
                 className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-indigo-500 focus:outline-none"

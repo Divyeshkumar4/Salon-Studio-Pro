@@ -21,11 +21,12 @@ export default function StaffTab({
   onEditStaff,
   onDeleteStaff,
 }) {
-  const { salonInfo, capacity, staff } = salonData;
+  const { salonInfo = {}, capacity = {}, staff = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
   const { totalPayroll: totalMonthlyPayroll } = calculateMonthlyFixedCommitment(salonData);
   const blendedRate = calculateBlendedSalonLaborRate(staff, capacity);
+  const serviceUseCount = (id) => (salonData?.services || []).filter((s) => s.preferredStaffId === id).length;
 
   return (
     <div className="space-y-6">
@@ -103,8 +104,8 @@ export default function StaffTab({
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      <span>{member.name}</span>
-                      {member.name.includes('Paresh') && (
+                      <span>{member.name || 'Unnamed stylist'}</span>
+                      {String(member.name || '').includes('Paresh') && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-200 border border-indigo-500/25">
                           Lead
                         </span>
@@ -123,12 +124,23 @@ export default function StaffTab({
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
-                  {staff.length > 1 && (
+                  {staff.length > 1 ? (
                     <button
-                      onClick={() => onDeleteStaff(member.id, member.name)}
+                      onClick={() => onDeleteStaff(member.id, `${member.name}${serviceUseCount(member.id) > 0 ? ` (used in ${serviceUseCount(member.id)} service${serviceUseCount(member.id) === 1 ? '' : 's'} — they will fall back to team average)` : ''}`)}
                       className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
-                      title="Delete stylist"
+                      title={serviceUseCount(member.id) > 0 ? `Delete stylist — ${serviceUseCount(member.id)} service(s) will use team average` : 'Delete stylist'}
                       aria-label={`Delete ${member.name}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      aria-label="Cannot delete last stylist — add another stylist first"
+                      title="Add another stylist first — the last stylist cannot be deleted"
+                      className="p-2 rounded-xl bg-slate-800/40 text-slate-600 border border-slate-800 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-not-allowed"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

@@ -646,6 +646,132 @@ h2.premium-serif,
 .pro-accent-success { border: 1px solid var(--success-line); border-left: 3px solid var(--success); }
 .pro-accent-brand { border: 1px solid var(--brand-line); border-left: 3px solid var(--brand); }
 
+/* ── Action hierarchy — UI/UX organisation system ──
+   ONE primary per region. Everything else steps down:
+   L1 Primary (money/revenue action only) → .action-primary
+   L2 Secondary (useful, not urgent)      → .action-secondary
+   L3 Ghost / quiet (filters, toggles)   → .action-ghost (+ .is-active)
+   L4 Icon-only danger (delete)          → .action-icon-danger
+   L0 Status (NOT a button — info only)  → .status-chip (non-interactive look)
+   Toolbar grouping: wrap related buttons in .action-group so spacing,
+   dividers and wrap behaviour stay consistent everywhere. */
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.action-group--divided > * + * {
+  position: relative;
+}
+.action-group__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+.action-primary,
+.action-secondary,
+.action-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.action-primary:active,
+.action-secondary:active,
+.action-ghost:active { transform: scale(0.97); }
+/* L1 — single money action per card/toolbar. Indigo = brand money action. */
+.action-primary {
+  background: linear-gradient(180deg, #818cf8 0%, var(--brand) 55%, var(--brand-deep) 100%);
+  color: #fff;
+  border: 1px solid rgba(129, 140, 248, 0.55);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  padding: 10px 18px;
+  font-size: 13px;
+  min-height: 44px;
+}
+.action-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+/* L2 — supporting actions: Quote, Print, Add, View. Quiet slate. */
+.action-secondary {
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  font-size: 12px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.action-secondary:hover { background: rgba(148, 163, 184, 0.14); border-color: var(--line-strong); }
+/* L3 — filters, chips, toggles. Smallest visual weight. */
+.action-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  font-size: 12px;
+  min-height: 38px;
+  font-weight: 600;
+}
+.action-ghost:hover { background: rgba(148, 163, 184, 0.08); color: var(--text-1); }
+.action-ghost.is-active {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: var(--brand-line);
+  color: #c7d2fe;
+}
+/* L4 — icon-only destructive. Always last, always quiet until hover. */
+.action-icon-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-3);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+.action-icon-danger:hover { background: var(--danger-soft); color: #fda4af; border-color: var(--danger-line); }
+.action-icon-danger:active { transform: scale(0.95); }
+/* L0 — status chips look informative, never clickable-primary. */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: rgba(148, 163, 184, 0.06);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+/* Grouped workspace tabs: section label + divider inside the strip. */
+.tab-group-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 0 4px 0 10px;
+  white-space: nowrap;
+  user-select: none;
+}
+.tab-group-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 8px 4px;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
 /* Calmer scrollbars, consistent touch targets */
 button, a, select, input[type="checkbox"], input[type="radio"] {
   min-height: 0;

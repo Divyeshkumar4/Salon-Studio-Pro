@@ -9,48 +9,101 @@ export default function AddEditStaffModal({
   capacity,
   currency = '₹',
 }) {
-  if (!isOpen) return null;
+  const [name, setName] = useState(staffToEdit?.name || '');
+  const [role, setRole] = useState(staffToEdit?.role || 'Senior Stylist');
+  const [monthlyBaseSalary, setMonthlyBaseSalary] = useState(staffToEdit?.monthlyBaseSalary ?? 25000);
+  const [commissionPercent, setCommissionPercent] = useState(staffToEdit?.commissionPercent ?? 8);
+  const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState(
+    staffToEdit?.workingDaysPerMonth ?? capacity?.workingDaysPerMonth ?? 26
+  );
+  const [workingHoursPerDay, setWorkingHoursPerDay] = useState(
+    staffToEdit?.workingHoursPerDay ?? capacity?.operatingHoursPerDay ?? 10
+  );
+  const [billableEfficiencyPercent, setBillableEfficiencyPercent] = useState(
+    staffToEdit?.billableEfficiencyPercent ?? 65
+  );
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
+    if (isOpen) {
+      setName(staffToEdit?.name || '');
+      setRole(staffToEdit?.role || 'Senior Stylist');
+      setMonthlyBaseSalary(staffToEdit?.monthlyBaseSalary ?? 25000);
+      setCommissionPercent(staffToEdit?.commissionPercent ?? 8);
+      setWorkingDaysPerMonth(staffToEdit?.workingDaysPerMonth ?? capacity?.workingDaysPerMonth ?? 26);
+      setWorkingHoursPerDay(staffToEdit?.workingHoursPerDay ?? capacity?.operatingHoursPerDay ?? 10);
+      setBillableEfficiencyPercent(staffToEdit?.billableEfficiencyPercent ?? 65);
+      setFormError('');
+      setShowEffWizard(false);
+    }
+  }, [isOpen, staffToEdit?.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
-  const [name, setName] = useState(staffToEdit?.name || '');
-  const [role, setRole] = useState(staffToEdit?.role || 'Senior Stylist');
-  const [monthlyBaseSalary, setMonthlyBaseSalary] = useState(staffToEdit?.monthlyBaseSalary || 25000);
-  const [commissionPercent, setCommissionPercent] = useState(staffToEdit?.commissionPercent || 8);
-  const [workingDaysPerMonth, setWorkingDaysPerMonth] = useState(
-    staffToEdit?.workingDaysPerMonth || capacity?.workingDaysPerMonth || 26
-  );
-  const [workingHoursPerDay, setWorkingHoursPerDay] = useState(
-    staffToEdit?.workingHoursPerDay || capacity?.operatingHoursPerDay || 10
-  );
-  const [billableEfficiencyPercent, setBillableEfficiencyPercent] = useState(
-    staffToEdit?.billableEfficiencyPercent || 65
-  );
-
-  // Smart Stylist Efficiency Calculator Wizard state
+  // Smart Stylist Efficiency Calculator Wizard state (hooks must stay above early return)
   const [showEffWizard, setShowEffWizard] = useState(false);
   const [staffDailyClients, setStaffDailyClients] = useState(6);
   const [staffAvgMins, setStaffAvgMins] = useState(60);
 
+  if (!isOpen) return null;
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setFormError('Please enter the stylist name.');
+      return;
+    }
+    const salary = Number(monthlyBaseSalary);
+    if (!Number.isFinite(salary) || salary <= 0) {
+      setFormError('Monthly salary must be a positive number greater than zero.');
+      return;
+    }
+    if (salary > 500000) {
+      setFormError('Salary looks unusually high — please double-check (max ₹5,00,000).');
+      return;
+    }
+    const comm = Number(commissionPercent);
+    if (!Number.isFinite(comm) || comm < 0 || comm > 50) {
+      setFormError('Commission must be between 0% and 50%. Higher values make prices unachievable.');
+      return;
+    }
+    const days = Number(workingDaysPerMonth);
+    if (!Number.isFinite(days) || days < 1 || days > 31) {
+      setFormError('Working days must be between 1 and 31 per month.');
+      return;
+    }
+    const hrs = Number(workingHoursPerDay);
+    if (!Number.isFinite(hrs) || hrs < 1 || hrs > 16) {
+      setFormError('Shift hours must be between 1 and 16 per day.');
+      return;
+    }
+    const eff = Number(billableEfficiencyPercent);
+    if (!Number.isFinite(eff) || eff < 10 || eff > 95) {
+      setFormError('Hands-on time must be between 10% and 95%.');
+      return;
+    }
 
     onSave({
-      id: staffToEdit?.id || `staff-${Date.now()}`,
+      id: staffToEdit?.id || `staff-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       name: name.trim(),
-      role: role.trim(),
-      monthlyBaseSalary: Number(monthlyBaseSalary) || 0,
-      commissionPercent: Number(commissionPercent) || 0,
-      workingDaysPerMonth: Number(workingDaysPerMonth) || 26,
-      workingHoursPerDay: Number(workingHoursPerDay) || 10,
-      billableEfficiencyPercent: Number(billableEfficiencyPercent) || 65,
+      role: (role || 'Stylist').trim() || 'Stylist',
+      monthlyBaseSalary: salary,
+      commissionPercent: comm,
+      workingDaysPerMonth: Math.round(days),
+      workingHoursPerDay: hrs,
+      billableEfficiencyPercent: eff,
       avatarColor: staffToEdit?.avatarColor || 'amber',
     });
     onClose();
@@ -58,6 +111,9 @@ export default function AddEditStaffModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={staffToEdit ? 'Edit stylist profile' : 'Add new stylist'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -93,11 +149,18 @@ export default function AddEditStaffModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto touch-scroll">
+          {formError && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
+              {formError}
+            </div>
+          )}
           <div>
-            <label className="text-xs font-medium text-slate-400 block mb-1.5">Stylist Full Name *</label>
+            <label htmlFor="staff-name" className="text-xs font-medium text-slate-400 block mb-1.5">Stylist Full Name *</label>
             <input
+              id="staff-name"
               type="text"
               required
+              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Paresh Sharma, Rahul Verma"
@@ -106,8 +169,9 @@ export default function AddEditStaffModal({
           </div>
 
           <div>
-            <label className="text-xs font-medium text-slate-400 block mb-1.5">Role / Specialization</label>
+            <label htmlFor="staff-role" className="text-xs font-medium text-slate-400 block mb-1.5">Role / Specialization</label>
             <input
+              id="staff-role"
               type="text"
               value={role}
               onChange={(e) => setRole(e.target.value)}
@@ -118,11 +182,13 @@ export default function AddEditStaffModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Salary ({currency}) *</label>
+              <label htmlFor="staff-salary" className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Salary ({currency}) *</label>
               <input
+                id="staff-salary"
                 type="number"
                 required
-                min="0"
+                min="1"
+                step="any"
                 value={monthlyBaseSalary}
                 onChange={(e) => setMonthlyBaseSalary(e.target.value)}
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
@@ -130,11 +196,13 @@ export default function AddEditStaffModal({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Service Commission %</label>
+              <label htmlFor="staff-commission" className="text-xs font-medium text-slate-400 block mb-1.5">Service Commission % (0–50)</label>
               <input
+                id="staff-commission"
                 type="number"
                 min="0"
                 max="50"
+                step="any"
                 value={commissionPercent}
                 onChange={(e) => setCommissionPercent(e.target.value)}
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold font-mono outline-none"
@@ -144,10 +212,11 @@ export default function AddEditStaffModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month</label>
+              <label htmlFor="staff-days" className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month (1–31)</label>
               <input
+                id="staff-days"
                 type="number"
-                min="10"
+                min="1"
                 max="31"
                 value={workingDaysPerMonth}
                 onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
@@ -156,11 +225,13 @@ export default function AddEditStaffModal({
             </div>
 
             <div>
-              <label className="text-xs font-medium text-slate-400 block mb-1.5">Shift Hours / Day</label>
+              <label htmlFor="staff-hours" className="text-xs font-medium text-slate-400 block mb-1.5">Shift Hours / Day (1–16)</label>
               <input
+                id="staff-hours"
                 type="number"
-                min="4"
+                min="1"
                 max="16"
+                step="any"
                 value={workingHoursPerDay}
                 onChange={(e) => setWorkingHoursPerDay(e.target.value)}
                 className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-mono outline-none"

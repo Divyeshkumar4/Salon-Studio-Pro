@@ -234,9 +234,10 @@ export default function Navbar({
           {/* ============================================================ */}
           
           {/* --- A. Tablet & Desktop Actions (>= 768px) ---
-              Rearranged: status cluster (account + math) → primary tools (quote + rate card) → menu.
-              Compact, no overlap: avatar initial instead of full email, icon-only status below xl. */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-1.5 shrink-0 flex-nowrap min-w-0">
+              Hierarchy: STATUS (quiet, info-only) → PRIMARY (Rate Card) +
+              SECONDARY (Quote) → OVERFLOW (Settings). Only ONE primary per bar
+              so desk staff never hesitate. Status never competes with money actions. */}
+          <div className="hidden md:flex items-center gap-1 lg:gap-1.5 shrink-0 flex-nowrap min-w-0 action-group" role="toolbar" aria-label="Salon actions: status, daily tools, settings">
             
             {/* 1. Account status — compact avatar, full email lives in tooltip/dropdown only */}
             {currentUser && syncStatus === 'error' ? (
@@ -334,7 +335,7 @@ export default function Navbar({
               </button>
             )}
 
-            {/* 2. Math status — quiet trust badge, not a competing CTA. Icon-only below xl. */}
+            {/* 2. Math status — L0 info-only. Quiet trust badge, never a competing CTA. */}
             {integrity && !integrity.isHealthy ? (
               <button
                 type="button"
@@ -384,43 +385,45 @@ export default function Navbar({
               </button>
             )}
 
-            {/* Divider: separates status from daily tools */}
-            <div className="h-5 w-px bg-slate-800/80 mx-0.5 shrink-0" aria-hidden="true" />
+            {/* Divider: status (info-only) ends here, money actions begin */}
+            <div className="action-group__divider" aria-hidden="true" />
 
-            {/* 3. Quick Quote (10-Second Instant Estimator) — daily tool */}
+            {/* L2 Secondary: Quick Quote — daily tool, never louder than Rate Card */}
             <button
               type="button"
               onClick={onToggleEstimator}
-              className={`flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 border min-h-[36px] cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+              aria-expanded={isEstimatorOpen}
+              className={`action-secondary !min-h-[36px] !py-1.5 !px-2 xl:!px-3 !text-xs shrink-0 ${
                 isEstimatorOpen
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-indigo-500/40'
+                  ? '!bg-indigo-600 !text-white !border-indigo-500'
+                  : ''
               }`}
-              title="Quick price quote"
+              title="Quick price quote (10-second estimator while client waits)"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Quick Quote</span>
               <span className="xl:hidden">Quote</span>
             </button>
 
-            {/* 4. Customer Rate Card — primary solid CTA */}
+            {/* L1 Primary: Customer Rate Card — the ONE solid CTA in this bar */}
             <button
               type="button"
               onClick={() => setActiveTab('menucard')}
-              className={`flex items-center gap-1.5 px-2 xl:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[36px] cursor-pointer active:scale-95 whitespace-nowrap shrink-0 ${
+              aria-current={activeTab === 'menucard' ? 'page' : undefined}
+              className={`action-primary !min-h-[36px] !py-1.5 !px-2 xl:!px-3.5 !text-xs shrink-0 ${
                 activeTab === 'menucard'
-                  ? 'bg-white text-slate-950 font-bold'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                  ? '!bg-white !text-slate-950 !border-white'
+                  : ''
               }`}
-              title="Client rate card"
+              title="Client rate card — print / show at desk"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Rate Card</span>
               <span className="xl:hidden">Menu</span>
             </button>
 
-            {/* Divider before menu */}
-            <div className="h-5 w-px bg-slate-800/80 mx-0.5 shrink-0" aria-hidden="true" />
+            {/* Divider before overflow menu */}
+            <div className="action-group__divider" aria-hidden="true" />
 
             {/* 5. Settings & Salon Controls Dropdown */}
             <div className="relative shrink-0" ref={settingsMenuRef}>
@@ -600,6 +603,8 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
               className="relative p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
               aria-label={mobileMenuOpen ? 'Close salon tools menu' : 'Open salon tools menu'}
               title="More options & salon settings"
@@ -640,6 +645,10 @@ export default function Navbar({
           {/* Drawer Slide-down Panel */}
           <div
             ref={drawerRef}
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Salon tools menu"
             style={{ backgroundColor: '#060b16' }}
             className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#060b16] border-b border-white/[0.06] shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
           >
@@ -873,6 +882,38 @@ export default function Navbar({
                   >
                     <span>🌿</span>
                     <span className="truncate">{userMode === 'simple' ? 'Live Menu' : 'Dashboard'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('daily');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                      activeTab === 'daily'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
+                    }`}
+                  >
+                    <span>💰</span>
+                    <span className="truncate">{userMode === 'simple' ? 'Daily Business' : 'Daily Business (POS)'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('grow');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                      activeTab === 'grow'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
+                    }`}
+                  >
+                    <span>👑</span>
+                    <span className="truncate">{userMode === 'simple' ? 'Grow & Team' : 'Grow & Team Hub'}</span>
                   </button>
 
                   {userMode === 'pro' && (

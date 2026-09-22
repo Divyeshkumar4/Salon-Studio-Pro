@@ -6,12 +6,16 @@ export const defaultSalonData = {
     name: "SHIV UNISEX SALON",
     tagline: "Styled with Passion, Crafted with Care",
     stylistName: "Paresh Sharma (Hair Dresser)",
+    phone: "",
+    address: "",
+    gstin: "",
     currency: "₹",
     gstEnabled: false, // GST is an OPT-IN feature (small salons below ₹20L turnover are exempt)
     taxRatePercent: 0, // When GST feature is active: standard 18% or 5% composition
     taxInclusive: true, // Whether customer price includes tax (when GST enabled)
     roundingMethod: "nearest-10", // 'none', 'nearest-10', 'nearest-50', 'psychological-99'
     pricingModel: "margin", // 'margin' vs 'markup'
+    maxManualDiscount: 40, // owner cap on the POS discount slider (member/coupon plans unaffected)
     defaultTargetMargin: 35, // 35% net profit margin target
     defaultCostingStaffId: "blended", // 'blended' (Salon Team Average - Default) or specific staff ID
   },
@@ -1490,4 +1494,33 @@ export const defaultSalonData = {
       description: "Full face hair removal by threading",
     },
   ],
+
+  // ── Daily Business Hub (operations layer) ──
+  // Empty by default; filled as the salon records real bills, clients & bookings.
+  // Kept in the same localStorage + JSON backup + cloud payload as pricing data.
+  sales: [],
+  clients: [],
+  appointments: [],
+
+  // ── Sprint 2: Grow & Team layer ──
+  // Pre-seeded so the value is visible on first open; fully editable/deletable.
+  membershipPlans: [
+    { id: "mem-gold", name: "Gold Member", price: 2000, discountPercent: 15, validityDays: 180, description: "15% off all services for 6 months. Best for regulars." },
+    { id: "mem-silver", name: "Silver Member", price: 999, discountPercent: 10, validityDays: 90, description: "10% off all services for 3 months." },
+  ],
+  clientMemberships: [],
+  giftCards: [],
+  coupons: [
+    { id: "cpn-welcome10", code: "WELCOME10", percent: 10, minBill: 500, active: true, description: "First-visit offer to convert walk-ins." },
+    { id: "cpn-festive15", code: "FESTIVE15", percent: 15, minBill: 1500, active: true, description: "Festive upsell: works on combos above Rs.1500." },
+  ],
+  attendance: [],
+  purchases: [],
+  packagePlans: [
+    { id: "pack-glow5000", name: "Glow Wallet 5000", price: 5000, value: 6000, validityDays: 180, description: "Pay Rs.5000, get Rs.6000 service value. Locked to buyer." },
+  ],
+  clientPackages: [],
+  // Fraud-proofing + GST: sequential invoice counter and append-only register log.
+  invoiceSeq: 0,
+  activityLog: [],
 };

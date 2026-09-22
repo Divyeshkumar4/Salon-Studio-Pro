@@ -60,7 +60,18 @@ export default function ServiceDetailModal({
   );
   const [tempCurrentPrice, setTempCurrentPrice] = useState(safeService.currentMenuPrice || 0);
 
-  // Compute live economics based on modal tweaks
+  // Re-sync when a different service is opened (modal stays mounted).
+  useEffect(() => {
+    if (!isOpen) return;
+    setLengthKey('medium');
+    setDensityKey('normal');
+    setTempMargin(safeService.targetMarginPercent || salonInfo?.defaultTargetMargin || 35);
+    setTempDuration(safeService.durationMinutes || 30);
+    setTempStaffId(safeService.preferredStaffId || salonData?.salonInfo?.defaultCostingStaffId || salonData?.staff?.[0]?.id || 'blended');
+    setTempCurrentPrice(safeService.currentMenuPrice || 0);
+  }, [isOpen, service?.id]);
+
+  // Compute live economics based on modal tweaks (guarded: no calc when closed)
   const simulatedService = {
     ...safeService,
     targetMarginPercent: tempMargin,
@@ -69,15 +80,23 @@ export default function ServiceDetailModal({
     currentMenuPrice: tempCurrentPrice,
   };
 
-  const eco = calculateServiceEconomics(simulatedService, salonData);
+  const eco = React.useMemo(() => {
+    if (!isOpen || !service) return null;
+    try {
+      return calculateServiceEconomics(simulatedService, salonData);
+    } catch {
+      return null;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, service?.id, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
 
   const lengthEco = React.useMemo(() => {
-    if (!isVariable) return null;
+    if (!isOpen || !isVariable || !service) return null;
     return calculateLengthAdjustedPricing(simulatedService, lengthKey, salonData, densityKey);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVariable, lengthKey, densityKey, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
+  }, [isOpen, isVariable, lengthKey, densityKey, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
 
-  if (!isOpen || !service) return null;
+  if (!isOpen || !service || !eco) return null;
 
   // Percentages of total salon cost per client (including commission)
   const totalCost = eco.totalCurrentCost > 0 ? eco.totalCurrentCost : (eco.baseCost > 0 ? eco.baseCost : 1);
@@ -448,11 +467,18 @@ export default function ServiceDetailModal({
                 <label className="text-xs font-medium text-slate-400 block mb-1.5">{isSimple ? 'Chair time (minutes)' : 'Duration (minutes)'}</label>
                 <input
                   type="number"
-                  min="5"
-                  max="360"
+                  min="1"
+                  max="480"
                   step="5"
                   value={tempDuration}
-                  onChange={(e) => setTempDuration(Number(e.target.value))}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    setTempDuration(Number.isFinite(n) ? Math.max(1, Math.min(480, Math.round(n))) : 30);
+                  }}
+                  onBlur={(e) => {
+                    const n = Number(e.target.value);
+                    if (!Number.isFinite(n) || n < 1) setTempDuration(30);
+                  }}
                   className="w-full bg-[#0D1424] border border-white/[0.08] focus:border-indigo-500/80 rounded-xl px-3.5 py-2.5 text-white font-bold text-base sm:text-sm outline-none font-mono"
                 />
               </div>

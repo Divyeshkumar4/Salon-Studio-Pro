@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sparkles, Clock, FlaskConical, Users, Check, Zap, X, Copy } from 'lucide-react';
 import { calculateHourlyOverheadRate, calculateStaffLaborRate, calculateBlendedSalonLaborRate, applyRounding, getEffectiveTaxRate } from '../utils/pricingCalculations';
 
@@ -8,7 +8,11 @@ import { calculateHourlyOverheadRate, calculateStaffLaborRate, calculateBlendedS
  * optionally copy it; adding menu items stays in Add/Edit Service flows.
  */
 export default function QuickPriceEstimator({ salonData, onClose }) {
-  const { salonInfo, capacity, expenses, staff } = salonData;
+  const safeData = salonData || {};
+  const salonInfo = safeData.salonInfo || {};
+  const capacity = safeData.capacity || {};
+  const expenses = Array.isArray(safeData.expenses) ? safeData.expenses : [];
+  const staff = Array.isArray(safeData.staff) ? safeData.staff : [];
   const curr = salonInfo.currency || '₹';
 
   const [estMinutes, setEstMinutes] = useState(45);
@@ -17,23 +21,35 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
   const [estProfitLevel, setEstProfitLevel] = useState(35); // 25, 35, 50
   const [isCopied, setIsCopied] = useState(false);
 
+  // If the saved default stylist was deleted, fall back to team average (never blank select).
+  useEffect(() => {
+    if (estStaffId !== 'blended' && !(staff || []).some((s) => s.id === estStaffId)) {
+      setEstStaffId('blended');
+    }
+  }, [staff, estStaffId]);
+
   const overheadRates = calculateHourlyOverheadRate(expenses, capacity);
   const staffRates = estStaffId === 'blended'
     ? calculateBlendedSalonLaborRate(staff, capacity)
-    : calculateStaffLaborRate(staff.find((s) => s.id === estStaffId) || staff[0], capacity);
+    : calculateStaffLaborRate((staff || []).find((s) => s.id === estStaffId) || null, capacity);
 
-  const overheadCost = overheadRates.minuteRate * estMinutes;
-  const laborCost = staffRates.minuteRate * estMinutes;
-  const baseCost = estProductCost + laborCost + overheadCost;
+  const safeMinutes = Number.isFinite(Number(estMinutes)) ? Math.max(1, Math.min(480, Number(estMinutes))) : 45;
+  const safeProductCost = Number.isFinite(Number(estProductCost)) ? Math.max(0, Number(estProductCost)) : 0;
+  const overheadCost = Number.isFinite(overheadRates.minuteRate) ? overheadRates.minuteRate * safeMinutes : 0;
+  const laborCost = Number.isFinite(staffRates.minuteRate) ? staffRates.minuteRate * safeMinutes : 0;
+  const baseCost = safeProductCost + laborCost + overheadCost;
 
-  const commissionPercent = staffRates.commissionPercent || 0;
+  const commissionPercent = Number.isFinite(staffRates.commissionPercent) ? staffRates.commissionPercent : 0;
+  const totalDeduction = estProfitLevel + commissionPercent;
+  const isUnachievable = totalDeduction >= 95;
   let rawPrice = 0;
   if (salonInfo.pricingModel === 'markup') {
-    rawPrice = baseCost * (1 + (estProfitLevel + commissionPercent) / 100);
+    rawPrice = baseCost * (1 + totalDeduction / 100);
   } else {
-    const divisor = Math.max(0.05, 1 - (estProfitLevel + commissionPercent) / 100);
+    const divisor = Math.max(0.05, 1 - totalDeduction / 100);
     rawPrice = baseCost / divisor;
   }
+  if (!Number.isFinite(rawPrice) || rawPrice < 0) rawPrice = 0;
 
   // Tax/GST Calculations (GST is an opt-in feature, 0% when disabled)
   const taxRate = getEffectiveTaxRate(salonInfo);
@@ -66,26 +82,32 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
 
   const commissionAmt = netRevenue * (commissionPercent / 100);
   const netProfit = netRevenue - (baseCost + commissionAmt);
+  const displayMargin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
+  const isLossQuote = netProfit < 0;
 
-  // Percentages for the visual breakdown bar
+  // Percentages for the visual breakdown bar — never hide a loss behind a 0% clamp.
   const safeBase = Math.max(1, netRevenue);
-  const prodPct = Math.min(100, Math.max(0, (estProductCost / safeBase) * 100));
+  const prodPct = Math.min(100, Math.max(0, (safeProductCost / safeBase) * 100));
   const laborPct = Math.min(100, Math.max(0, (laborCost / safeBase) * 100));
   const overheadPct = Math.min(100, Math.max(0, (overheadCost / safeBase) * 100));
   const commPct = Math.min(100, Math.max(0, (commissionAmt / safeBase) * 100));
-  const profitPct = Math.max(0, 100 - (prodPct + laborPct + overheadPct + commPct));
+  const rawProfitPct = 100 - (prodPct + laborPct + overheadPct + commPct);
+  const profitPct = Math.max(0, Math.min(100, rawProfitPct));
 
   const handleCopyQuote = async () => {
-    const text = `Salon Quote: ${curr}${recommendedPrice}/- (${estMinutes} mins, products ~${curr}${estProductCost})`;
+    // Quote the actual amount the client pays (tax-inclusive display price), not the pre-tax figure.
+    const text = `Salon Quote: ${curr}${clientDisplayPrice}/- (${safeMinutes} mins, products ~${curr}${safeProductCost})${taxRate > 0 && !isTaxInclusive ? ` + ${curr}${Math.round(taxAmount)} tax` : ''}`;
+    let ok = false;
     try {
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
+        ok = true;
       }
     } catch (e) {
-      // Clipboard unavailable (older browsers) — still show feedback.
+      ok = false;
     }
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 1400);
+    setIsCopied(ok);
+    if (ok) setTimeout(() => setIsCopied(false), 1400);
   };
 
   return (
@@ -169,16 +191,20 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             </span>
             <span className="font-bold text-white font-mono tabular-nums text-sm">{estMinutes} mins</span>
           </div>
+          <label htmlFor="quote-chair-time" className="sr-only">Chair time in minutes</label>
           <input
+            id="quote-chair-time"
             type="range"
             min="10"
             max="240"
             step="5"
             value={estMinutes}
+            aria-label="Chair time in minutes"
+            aria-valuetext={`${estMinutes} minutes`}
             onChange={(e) => setEstMinutes(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
           />
-          <div className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
+          <div role="group" aria-label="Chair time presets" className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[15, 30, 45, 60, 90, 120].map((m) => (
               <button
                 key={m}
@@ -207,12 +233,16 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             </span>
             <span className="font-bold text-white font-mono tabular-nums text-sm">{curr}{estProductCost}</span>
           </div>
+          <label htmlFor="quote-creams-cost" className="sr-only">Creams and products cost</label>
           <input
+            id="quote-creams-cost"
             type="range"
             min="0"
             max="800"
             step="10"
             value={estProductCost}
+            aria-label="Creams and products cost"
+            aria-valuetext={`${curr}${estProductCost}`}
             onChange={(e) => setEstProductCost(Number(e.target.value))}
             className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           />
@@ -243,26 +273,27 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
 
         {/* Step 3: Stylist */}
         <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
-          <label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+          <label htmlFor="quote-stylist" className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
             <span className="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-black flex items-center justify-center shrink-0">3</span>
             <Users className="w-4 h-4 text-slate-300" />
             <span>Who does it?</span>
           </label>
           <select
+            id="quote-stylist"
             value={estStaffId}
             onChange={(e) => setEstStaffId(e.target.value)}
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-indigo-500 font-medium min-h-[44px]"
           >
             <option value="blended">Salon Team Average (any stylist)</option>
-            {staff.map((s) => (
+            {(staff || []).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.role})
               </option>
             ))}
           </select>
           <span className="text-[10px] text-slate-400 block font-mono truncate">
-            {estStaffId === 'blended' ? 'Team average: ' : 'Stylist cost: '}
-            {curr}{staffRates.minuteRate.toFixed(2)}/min{staffRates.commissionPercent > 0 ? ` + ${staffRates.commissionPercent}% commission` : ''}
+            {estStaffId === 'blended' ? 'Team average: ' : 'Stylist pay for time: '}
+            {curr}{Number.isFinite(staffRates.minuteRate) ? staffRates.minuteRate.toFixed(2) : '0.00'}/min{staffRates.commissionPercent > 0 ? ` + ${staffRates.commissionPercent}% pay` : ''}
           </span>
         </div>
 
@@ -274,6 +305,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           </span>
           <div className="grid grid-cols-3 gap-1.5">
             <button
+              type="button"
               onClick={() => setEstProfitLevel(25)}
               aria-pressed={estProfitLevel === 25}
               className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
@@ -285,6 +317,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               25%
             </button>
             <button
+              type="button"
               onClick={() => setEstProfitLevel(35)}
               aria-pressed={estProfitLevel === 35}
               className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[48px] active:scale-95 ${
@@ -296,6 +329,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               35%
             </button>
             <button
+              type="button"
               onClick={() => setEstProfitLevel(50)}
               aria-pressed={estProfitLevel === 50}
               className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
@@ -308,7 +342,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             </button>
           </div>
           <span className="text-[10px] text-slate-400 block text-center font-medium">
-            {estProfitLevel}% clean net margin
+            {estProfitLevel}% profit you keep
           </span>
         </div>
       </div>
@@ -316,11 +350,21 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       {/* Visual Cost Breakdown Segmented Bar */}
       <div className="bg-slate-950/80 p-4 rounded-xl sm:rounded-2xl border border-slate-800/80 space-y-2.5 relative z-10">
         <div className="flex justify-between items-center text-xs flex-wrap gap-1">
-          <span className="text-slate-400 font-semibold">Cost Breakdown:</span>
+          <span className="text-slate-400 font-semibold">What it costs you:</span>
           <span className="text-slate-300 font-mono font-bold">
-            Total Cost Floor: <span className="text-amber-400">{curr}{baseCost.toFixed(0)}</span>
+            Minimum cost to cover: <span className="text-amber-400">{curr}{baseCost.toFixed(0)}</span>
           </span>
         </div>
+        {isUnachievable && (
+          <div role="alert" className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-[11px] text-rose-300">
+            Profit + stylist pay is {totalDeduction}% — above 95% is not achievable. Lower the profit level.
+          </div>
+        )}
+        {isLossQuote && (
+          <div role="alert" className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-[11px] text-rose-300">
+            This quote loses {curr}{Math.abs(netProfit).toFixed(0)} — raise the price before promising it.
+          </div>
+        )}
 
         {/* Visual Progress Bar */}
         <div className="h-3 w-full bg-slate-900 rounded-full overflow-hidden flex border border-slate-800">
@@ -385,13 +429,14 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         <div className="space-y-1 text-center sm:text-left">
           <div className="text-sm sm:text-base font-semibold text-white flex items-center gap-2 justify-center sm:justify-start">
             <span>Recommended Quote:</span>
-            <span className="text-2xl sm:text-3xl font-bold text-white font-mono tabular-nums tracking-tight">{curr}{recommendedPrice}/-</span>
+            <span className="text-2xl sm:text-3xl font-bold text-white font-mono tabular-nums tracking-tight">{curr}{clientDisplayPrice}/-</span>
           </div>
           <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
             <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              You keep <strong>{curr}{netProfit.toFixed(0)}</strong> profit ({netRevenue > 0 ? ((netProfit / netRevenue) * 100).toFixed(0) : estProfitLevel}% margin) after all costs
-              {taxRate > 0 && isTaxInclusive ? ` (includes ${curr}${Math.round(taxAmount)} GST)` : ''}.
+              You keep <strong>{curr}{netProfit.toFixed(0)}</strong> profit ({displayMargin.toFixed(0)}% profit you keep) after all costs
+              {taxRate > 0 && isTaxInclusive ? ` (includes ${curr}${Math.round(taxAmount)} GST)` : ''}
+              {taxRate > 0 && !isTaxInclusive ? ` (+ ${curr}${Math.round(taxAmount)} tax at checkout)` : ''}.
             </span>
           </div>
         </div>

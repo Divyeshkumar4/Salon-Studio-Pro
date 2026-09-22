@@ -6,6 +6,8 @@ import { Check, X } from 'lucide-react';
  * Solves the problem where erasing input moves service to loss or wipes the field.
  * Allows users to clear input, type any new price, and commits cleanly on blur, Enter, or checkmark tap.
  */
+const MAX_PRICE = 100000;
+
 export default function InlinePriceInput({
   value,
   onUpdate,
@@ -17,15 +19,19 @@ export default function InlinePriceInput({
 }) {
   const [localValue, setLocalValue] = useState(value !== undefined && value !== null ? String(value) : '');
   const [isFocused, setIsFocused] = useState(false);
+  const [hint, setHint] = useState('');
   const inputRef = useRef(null);
   const isCancelledRef = useRef(false);
   const lastCommittedRef = useRef(value);
 
-  // Sync with incoming value when NOT currently focused by the user
+  // Sync with incoming value when NOT currently focused by the user.
+  // Do not overwrite lastCommitted while editing — otherwise a bulk "Fix prices"
+  // firing mid-edit would be silently clobbered on the next commit.
   useEffect(() => {
-    lastCommittedRef.current = value;
     if (!isFocused) {
+      lastCommittedRef.current = value;
       setLocalValue(value !== undefined && value !== null ? String(value) : '');
+      setHint('');
     }
   }, [value, isFocused]);
 
@@ -35,20 +41,32 @@ export default function InlinePriceInput({
     if (trimmed === '') {
       // Revert to original value if left blank
       setLocalValue(String(value ?? 0));
+      setHint('');
       return;
     }
 
     const parsed = parseFloat(trimmed);
-    if (!isNaN(parsed) && parsed >= min) {
-      const rounded = Math.round(parsed);
-      setLocalValue(String(rounded));
-      if (rounded !== lastCommittedRef.current) {
-        lastCommittedRef.current = rounded;
-        onUpdate(rounded);
-      }
-    } else {
-      // Revert to valid value if invalid
+    if (!Number.isFinite(parsed) || parsed < min) {
+      // Negative / invalid: revert with feedback instead of silently turning "-500" into "500".
       setLocalValue(String(value ?? 0));
+      setHint(parsed < min ? `Min ${currency}${min}` : 'Invalid price');
+      return;
+    }
+    if (parsed > MAX_PRICE) {
+      setLocalValue(String(value ?? 0));
+      setHint(`Max ${currency}${MAX_PRICE.toLocaleString('en-IN')}`);
+      return;
+    }
+    const rounded = Math.round(parsed);
+    if (rounded !== parsed) {
+      setHint(`Rounded to ${currency}${rounded}`);
+    } else {
+      setHint('');
+    }
+    setLocalValue(String(rounded));
+    if (rounded !== lastCommittedRef.current) {
+      lastCommittedRef.current = rounded;
+      onUpdate(rounded);
     }
   };
 
@@ -62,11 +80,14 @@ export default function InlinePriceInput({
   const handleChange = (e) => {
     // Sanitize pasted/typed input: keep digits and a single decimal point so
     // "₹499.99" pastes as 499.99 (rounded on commit) instead of 49999.
+    // Preserve a leading "-" so "-500" shows as invalid instead of silently becoming "500".
     const raw = e.target.value;
+    const hasLeadingMinus = /^\s*-/.test(raw);
     const cleaned = raw.replace(/[^0-9.]/g, '');
     const parts = cleaned.split('.');
     const digitsOnly = parts.length <= 1 ? cleaned : `${parts[0]}.${parts.slice(1).join('')}`;
-    setLocalValue(digitsOnly);
+    setLocalValue((hasLeadingMinus ? '-' : '') + digitsOnly);
+    if (hint) setHint('');
   };
 
   const handleFocus = (e) => {
@@ -97,6 +118,7 @@ export default function InlinePriceInput({
 
   const isModified = isFocused && localValue !== '' && localValue !== String(value);
 
+  const hintId = React.useId ? React.useId() : undefined;
   return (
     <div
       className={`inline-flex items-center gap-1 bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
@@ -104,13 +126,14 @@ export default function InlinePriceInput({
           ? 'border-indigo-500 ring-2 ring-indigo-500/30 shadow-indigo-950/40'
           : 'border-slate-700/80 hover:border-slate-600'
       } ${className}`}
+      title={hint || undefined}
     >
       <span className="text-slate-500 text-xs font-bold select-none">{currency}</span>
       <input
         ref={inputRef}
         type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
+        inputMode="decimal"
+        pattern="[0-9.]*"
         value={localValue}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -118,8 +141,13 @@ export default function InlinePriceInput({
         onKeyDown={handleKeyDown}
         placeholder="0"
         aria-label={ariaLabel}
+        aria-invalid={hint ? 'true' : undefined}
+        aria-describedby={hint && hintId ? hintId : undefined}
         className={`w-16 sm:w-20 bg-transparent text-right font-black text-white text-base focus:outline-none font-mono min-h-[36px] ${inputClassName}`}
       />
+      {hint && hintId && (
+        <span id={hintId} role="status" className="sr-only">{hint}</span>
+      )}
 
       {/* On-Screen Mobile/Touch Quick Confirm & Cancel Buttons when editing */}
       {isFocused && (

@@ -1,0 +1,374 @@
+// Sprint 2 — Grow & Team pure helpers. No TDABC formulas here; only ops aggregation.
+// Loyalty policy (single source): 1 point per Rs.100, 1 point = Rs.1, redeem max 20% of bill.
+export const LOYALTY = Object.freeze({ pointsPerRs: 100, rupeePerPoint: 1, maxRedeemPercent: 20 });
+
+export function toNum(v, fb = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fb;
+}
+
+export function listOf(d, key) {
+  const l = d?.[key];
+  return Array.isArray(l) ? l : [];
+}
+
+export function makeCode(prefix) {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return `${prefix}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  } catch {}
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}${rand}`;
+}
+
+export function giftCode(existing = []) {
+  // Unique loop: gift codes must never collide (revenue misattribution).
+  const seen = new Set((Array.isArray(existing) ? existing : []).map((g) => String(g?.code || '').toUpperCase()));
+  for (let i = 0; i < 20; i++) {
+    let code = '';
+    try {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) code = `GIFT-${crypto.randomUUID().slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`;
+    } catch {}
+    if (!code) {
+      const rand = Math.random().toString(36).slice(2, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
+      code = `GIFT-${rand}`;
+    }
+    if (!seen.has(code)) return code;
+  }
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
+  return `GIFT-${rand}${Date.now().toString(36).toUpperCase()}`;
+}
+
+// ── Memberships ──
+export function activeMembershipFor(clientMemberships, client) {
+  const name = (client?.name || client?.clientName || '').trim().toLowerCase();
+  const phone = normalizePhoneKey(client?.phone || client?.clientPhone);
+  const now = Date.now();
+  const cands = listOf({ clientMemberships }, 'clientMemberships').filter((m) => {
+    if ((m?.status || 'active') !== 'active') return false;
+    const samePhone = phone && normalizePhoneKey(m?.phone) === phone && phone.length >= 7;
+    const sameName = !phone && (m?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
+    if (!samePhone && !sameName) return false;
+    try {
+      if (m?.endsISO && new Date(m.endsISO).getTime() < now) return false;
+    } catch {}
+    return true;
+  });
+  // highest discount wins
+  cands.sort((a, b) => toNum(b.discountPercent, 0) - toNum(a.discountPercent, 0));
+  return cands[0] || null;
+}
+
+export function membershipEndsISO(startsISO, validityDays) {
+  try {
+    const s = new Date(startsISO || Date.now());
+    const d = new Date(s);
+    d.setDate(s.getDate() + Math.max(1, toNum(validityDays, 90)));
+    return d.toISOString();
+  } catch {
+    const d = new Date();
+    d.setDate(d.getDate() + 90);
+    return d.toISOString();
+  }
+}
+
+// ── Coupons ──
+export function findCoupon(coupons, code) {
+  const c = String(code || '').trim().toUpperCase();
+  if (!c) return null;
+  return listOf({ coupons }, 'coupons').find((k) => String(k?.code || '').trim().toUpperCase() === c) || null;
+}
+
+function localDayKey(d) {
+  try {
+    const dt = d instanceof Date ? d : new Date(d);
+    if (Number.isNaN(dt.getTime())) return '';
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  } catch { return ''; }
+}
+
+export function validateCoupon(coupon, subtotal, refDate = new Date()) {
+  if (!coupon) return { ok: false, reason: 'No such code.' };
+  if (coupon.active === false) return { ok: false, reason: 'Code is switched off.' };
+  try {
+    if (coupon.expiresISO) {
+      const exp = new Date(coupon.expiresISO);
+      const now = refDate instanceof Date ? refDate : new Date();
+      // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
+      if (!Number.isNaN(exp.getTime()) && localDayKey(exp) < localDayKey(now)) {
+        return { ok: false, reason: `Code expired ${String(coupon.expiresISO).slice(0, 10)}.` };
+      }
+    }
+  } catch {}
+  const min = toNum(coupon.minBill, 0);
+  if (toNum(subtotal, 0) < min) return { ok: false, reason: `Needs min bill Rs.${min}.` };
+  return { ok: true, percent: Math.max(0, Math.min(90, toNum(coupon.percent, 0))) };
+}
+
+// ── Fraud-proofing: append-only register log (cap 300, newest first) ──
+// Staff can void bills; they cannot erase the log. Owners review it in Day Close.
+export function appendLog(list, entry) {
+  const arr = Array.isArray(list) ? [...list] : [];
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  arr.unshift({
+    id: `log-${Date.now().toString(36).toUpperCase()}${rand}`,
+    ts: new Date().toISOString(),
+    kind: entry?.kind || 'note',
+    text: String(entry?.text || '').slice(0, 240),
+    amount: toNum(entry?.amount, 0),
+  });
+  return arr.slice(0, 300);
+}
+
+export function nextBillNo(seq) {
+  return `INV-${String(Math.max(1, Math.floor(toNum(seq, 1)))).padStart(4, '0')}`;
+}
+
+// ── Gift cards ──
+export function findGiftCard(giftCards, code) {
+  const c = String(code || '').trim().toUpperCase();
+  if (!c) return null;
+  return listOf({ giftCards }, 'giftCards').find((g) => String(g?.code || '').trim().toUpperCase() === c) || null;
+}
+
+export function giftBalance(g) {
+  return Math.max(0, toNum(g?.balance, 0));
+}
+
+// ── Loyalty ──
+export function loyaltyEarnedFor(amount) {
+  return Math.floor(Math.max(0, toNum(amount, 0)) / LOYALTY.pointsPerRs);
+}
+
+export function maxLoyaltyRedeemRs(total, points) {
+  const cap = Math.floor(Math.max(0, toNum(total, 0)) * (LOYALTY.maxRedeemPercent / 100));
+  return Math.max(0, Math.min(Math.floor(toNum(points, 0) * LOYALTY.rupeePerPoint), cap));
+}
+
+export function normalizePhoneKey(phone) {
+  // Indian numbers arrive as 9876543210, 919876543210, +91-98765-43210.
+  // Matching uses the last 10 digits so country-code variants merge to one client.
+  const d = String(phone || '').replace(/\D/g, '');
+  if (d.length > 10) return d.slice(-10);
+  return d;
+}
+
+export function matchClient(clients, name, phone) {
+  const p = normalizePhoneKey(phone);
+  const n = String(name || '').trim().toLowerCase();
+  const arr = Array.isArray(clients) ? clients : [];
+  if (p.length >= 7) {
+    const hit = arr.find((c) => normalizePhoneKey(c?.phone) === p);
+    if (hit) return hit;
+  }
+  if (n && n !== 'walk-in') {
+    const hit = arr.find((c) => (c?.name || '').trim().toLowerCase() === n && !String(c?.phone || '').replace(/\D/g, ''));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+// ── Prepaid packages (client-locked wallets with bonus value + expiry) ──
+export function activePackagesFor(clientPackages, client) {
+  const name = (client?.name || client?.clientName || '').trim().toLowerCase();
+  const phone = normalizePhoneKey(client?.phone || client?.clientPhone);
+  const nowDay = localDayKey(new Date());
+  return listOf({ clientPackages }, 'clientPackages')
+    .filter((p) => {
+      if ((p?.status || 'active') !== 'active') return false;
+      if (toNum(p?.balance, 0) <= 0) return false;
+      const samePhone = phone && normalizePhoneKey(p?.phone) === phone && phone.length >= 7;
+      const sameName = !phone && (p?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
+      if (!samePhone && !sameName) return false;
+      try {
+        // Day-granular like gifts/coupons: a pack valid "till today" works all day IST.
+        if (p?.endsISO && localDayKey(new Date(p.endsISO)) < nowDay) return false;
+      } catch {}
+      return true;
+    })
+    .sort((a, b) => toNum(b.balance, 0) - toNum(a.balance, 0));
+}
+
+export function packageOutstanding(clientPackages) {
+  return listOf({ clientPackages }, 'clientPackages')
+    .filter((p) => (p?.status || 'active') === 'active')
+    .reduce((s, p) => s + Math.max(0, toNum(p?.balance, 0)), 0);
+}
+
+// ── Gift-card expiry ──
+// Cards issued from Sprint 3 carry expiresISO (default +365 days). Older cards
+// without it are grandfathered as no-expiry so past sales stay valid.
+export function giftExpiryStatus(g, refDate = new Date()) {
+  try {
+    if (!g?.expiresISO) return { expired: false, label: '' };
+    const exp = new Date(g.expiresISO);
+    if (Number.isNaN(exp.getTime())) return { expired: false, label: '' };
+    const now = refDate instanceof Date ? refDate : new Date();
+    // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
+    const sameDay = localDayKey(exp) >= localDayKey(now);
+    if (sameDay) return { expired: false, label: `valid till ${String(g.expiresISO).slice(0, 10)}` };
+    return { expired: true, label: `expired ${String(g.expiresISO).slice(0, 10)}` };
+  } catch {
+    return { expired: false, label: '' };
+  }
+}
+
+export function giftExpiryISO(fromDate = new Date(), days = 365) {
+  try {
+    const d = new Date(fromDate);
+    d.setDate(d.getDate() + Math.max(1, toNum(days, 365)));
+    return d.toISOString();
+  } catch {
+    const d = new Date();
+    d.setDate(d.getDate() + 365);
+    return d.toISOString();
+  }
+}
+
+// ── Monthly P&L (cash view — labelled honestly, no double-counting) ──
+export function monthSales(sales, mKey) {
+  return (Array.isArray(sales) ? sales : []).filter((s) => {
+    const k = typeof s?.localDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s.localDate)
+      ? s.localDate.slice(0, 7)
+      : String(s?.dateISO || '').slice(0, 7);
+    return k === mKey;
+  });
+}
+
+export function monthPurchases(purchases, mKey) {
+  return (Array.isArray(purchases) ? purchases : []).filter((p) => purchaseDayKey(p).slice(0, 7) === mKey);
+}
+
+// Pending-payment bills are revenue owed, not cash in drawer. Reports must
+// disclose them instead of silently counting them as collected.
+export function pendingTotalFor(sales) {
+  return (Array.isArray(sales) ? sales : [])
+    .filter((s) => String(s?.paymentMode || '').toLowerCase() === 'pending')
+    .reduce((sum, s) => sum + Math.max(0, toNum(s?.total, 0)), 0);
+}
+
+export function billTaxAmount(sale, taxRate, taxInclusive) {
+  // Stored-first: POS bills since the tax-hardening sprint carry their exact
+  // taxAmount. Older bills fall back to estimation so history still reports.
+  if (sale && Number.isFinite(Number(sale.taxAmount)) && Number(sale.taxAmount) >= 0) {
+    return Number(sale.taxAmount);
+  }
+  const r = Math.max(0, toNum(taxRate, 0));
+  if (r <= 0) return 0;
+  const t = Math.max(0, toNum(sale?.total, 0));
+  if (taxInclusive !== false) return t - t / (1 + r / 100);
+  return t * (r / 100);
+}
+
+export function gstEstimateFor(sales, taxRate, taxInclusive) {
+  const r = Math.max(0, toNum(taxRate, 0));
+  if (r <= 0) return 0;
+  let tax = 0;
+  for (const s of Array.isArray(sales) ? sales : []) tax += billTaxAmount(s, r, taxInclusive);
+  return Math.round(tax);
+}
+
+export function computeBillTax(total, taxRate, taxInclusive) {
+  const r = Math.max(0, toNum(taxRate, 0));
+  const t = Math.max(0, toNum(total, 0));
+  if (r <= 0 || t <= 0) return 0;
+  if (taxInclusive !== false) return Math.round(t - t / (1 + r / 100));
+  return Math.round(t * (r / 100));
+}
+
+// ── Attendance / payroll ──
+export function monthKey(dateISO) {
+  try {
+    const d = new Date(dateISO);
+    if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 7);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  } catch {
+    return new Date().toISOString().slice(0, 7);
+  }
+}
+
+export function attendanceSummary(attendance, staffList, mKey) {
+  const rows = (Array.isArray(staffList) ? staffList : []).map((st) => {
+    const marks = (Array.isArray(attendance) ? attendance : []).filter(
+      (a) => a?.staffId === st.id && String(a?.dateISO || '').slice(0, 7) === mKey
+    );
+    let present = 0, half = 0, absent = 0, leave = 0;
+    for (const m of marks) {
+      if (m.status === 'present') present++;
+      else if (m.status === 'half') half++;
+      else if (m.status === 'leave') leave++;
+      else absent++;
+    }
+    return { staff: st, present, half, absent, leave, total: marks.length, payableDays: present + half * 0.5 };
+  });
+  return rows;
+}
+
+export function commissionDueFor(sales, staffId, staffList, mKey) {
+  const st = (Array.isArray(staffList) ? staffList : []).find((x) => x?.id === staffId);
+  const pct = Math.max(0, Math.min(100, toNum(st?.commissionPercent, 0)));
+  if (pct <= 0) return { revenue: 0, due: 0, pct, bills: 0 };
+  let revenue = 0, bills = 0;
+  for (const s of Array.isArray(sales) ? sales : []) {
+    if (s?.staffId !== staffId) continue;
+    const mk = typeof s?.localDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s.localDate)
+      ? s.localDate.slice(0, 7)
+      : String(s?.dateISO || '').slice(0, 7);
+    if (mk !== mKey) continue;
+    revenue += toNum(s?.total, 0);
+    bills++;
+  }
+  return { revenue, bills, pct, due: Math.round(revenue * (pct / 100)) };
+}
+
+export function salaryForMonth(staffMember, payableDays, workingDaysPerMonth) {
+  const monthly = Math.max(0, toNum(staffMember?.monthlyBaseSalary, 0));
+  const denom = Math.max(1, toNum(workingDaysPerMonth, 26));
+  return Math.round(monthly * (Math.max(0, payableDays) / denom));
+}
+
+// ── Purchases / day-close ──
+export function purchaseDayKey(p) {
+  // Same midnight-TZ reasoning as saleDateKey: prefer captured local date.
+  try {
+    const local = p?.localDate;
+    if (typeof local === 'string' && /^\d{4}-\d{2}-\d{2}/.test(local)) return local.slice(0, 10);
+    const iso = p?.dateISO || '';
+    if (typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso)) return iso.slice(0, 10);
+  } catch {}
+  return '';
+}
+
+export function purchasesForDate(purchases, dateKey) {
+  return listOf({ purchases }, 'purchases').filter((p) => purchaseDayKey(p) === dateKey);
+}
+
+export function purchasesTotal(purchases) {
+  return listOf({ purchases }, 'purchases').reduce((s, p) => s + toNum(p?.totalCost, 0), 0);
+}
+
+export function toCSV(rows, headers) {
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [headers.map(esc).join(',')];
+  for (const r of rows) lines.push(r.map(esc).join(','));
+  return lines.join('\n');
+}
+
+export function downloadCSV(filename, csv) {
+  try {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}

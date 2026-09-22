@@ -122,14 +122,16 @@ export default function ExpensesTab({
   const categories = ['all', ...categorySummary.map((c) => c.name)];
 
   const filteredExpenses = useMemo(() => {
-    return expenses.filter((e) => {
-      if (filterCategory !== 'all' && e.category !== filterCategory) return false;
+    return (expenses || []).filter((e) => {
+      if (filterCategory !== 'all' && (e.category || 'Other') !== filterCategory) return false;
       if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        return (
-          e.name.toLowerCase().includes(query) ||
-          (e.category || '').toLowerCase().includes(query)
-        );
+        const query = searchQuery.trim().toLowerCase();
+        if (query) {
+          return (
+            String(e.name || '').toLowerCase().includes(query) ||
+            (e.category || '').toLowerCase().includes(query)
+          );
+        }
       }
       return true;
     });
@@ -266,11 +268,26 @@ export default function ExpensesTab({
             )}
           </div>
 
-          {/* View Mode Toggle: Cards vs Table */}
-          <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 shrink-0">
+          {/* View Mode Toggle: Cards vs Table vs Auto */}
+          <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Expense view mode">
+            <button
+              type="button"
+              onClick={() => setViewMode('auto')}
+              aria-pressed={viewMode === 'auto'}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
+                viewMode === 'auto'
+                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+              title="Auto View (cards on phone, table on desktop)"
+            >
+              <span className="hidden sm:inline">Auto</span>
+              <span className="sm:hidden">Auto</span>
+            </button>
             <button
               type="button"
               onClick={() => setViewMode('cards')}
+              aria-pressed={viewMode === 'cards'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
@@ -284,6 +301,7 @@ export default function ExpensesTab({
             <button
               type="button"
               onClick={() => setViewMode('table')}
+              aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
                   ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
@@ -317,17 +335,28 @@ export default function ExpensesTab({
       {/* Expense Items Display */}
       {filteredExpenses.length === 0 ? (
         <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-12 text-center text-slate-400">
-          <p className="font-semibold text-sm">No overhead expenses found matching your criteria.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setFilterCategory('all');
-            }}
-            className="mt-3 text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
-          >
-            Reset all filters
-          </button>
+          <p className="font-semibold text-sm">{(expenses || []).length === 0 ? 'No shop bills added yet — add rent, power and upkeep to get true prices.' : `No overhead expenses found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
+          <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setFilterCategory('all');
+              }}
+              className="text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
+            >
+              Reset all filters
+            </button>
+            {(expenses || []).length === 0 && (
+              <button
+                type="button"
+                onClick={onAddExpense}
+                className="text-xs px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg"
+              >
+                Add First Expense
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -414,16 +443,20 @@ export default function ExpensesTab({
                           <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
+                                type="button"
                                 onClick={() => onEditExpense(expense)}
                                 className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50 active:scale-95"
                                 title="Edit expense"
+                                aria-label={`Edit ${expense.name}`}
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
                               <button
+                                type="button"
                                 onClick={() => onDeleteExpense(expense.id, expense.name)}
                                 className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50 cursor-pointer active:scale-95"
                                 title="Delete expense"
+                                aria-label={`Delete ${expense.name}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

@@ -1,0 +1,201 @@
+// Daily Business Hub — pure sales / client / appointment analytics.
+// Separate from pricingCalculations.js (TDABC engine) on purpose:
+// this file never touches costing formulas, it only aggregates recorded bills.
+
+export function toFinite(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function todayKey(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function saleDateKey(sale) {
+  // Prefer the local calendar date captured at billing time. Slicing a UTC
+  // ISO string shifts the day for bills saved after ~12:30am IST, putting
+  // real sales on the wrong day-close/reports. Legacy bills without
+  // localDate fall back to the old behavior so history never breaks.
+  try {
+    const local = sale?.localDate;
+    if (typeof local === 'string' && /^\d{4}-\d{2}-\d{2}/.test(local)) return local.slice(0, 10);
+    const iso = sale?.dateISO || sale?.createdAt || '';
+    if (typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso)) return iso.slice(0, 10);
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime())) return todayKey(d);
+  } catch {}
+  return todayKey();
+}
+
+export function saleMonthKey(sale) {
+  return saleDateKey(sale).slice(0, 7);
+}
+
+export function getSalesList(salonData) {
+  const list = salonData?.sales;
+  return Array.isArray(list) ? list : [];
+}
+
+export function getTodaySales(salonData, refDate = new Date()) {
+  const key = todayKey(refDate);
+  return getSalesList(salonData).filter((s) => saleDateKey(s) === key);
+}
+
+export function sumSales(sales) {
+  return (Array.isArray(sales) ? sales : []).reduce(
+    (acc, s) => ({
+      revenue: acc.revenue + toFinite(s?.total, 0),
+      profit: acc.profit + toFinite(s?.profit, 0),
+      bills: acc.bills + 1,
+    }),
+    { revenue: 0, profit: 0, bills: 0 }
+  );
+}
+
+export function getLast7DaysSeries(salonData, refDate = new Date()) {
+  const out = [];
+  const base = refDate instanceof Date ? new Date(refDate) : new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    const key = todayKey(d);
+    const daySales = getSalesList(salonData).filter((s) => saleDateKey(s) === key);
+    const t = sumSales(daySales);
+    out.push({
+      key,
+      label: d.toLocaleDateString('en-IN', { weekday: 'short' }),
+      dateLabel: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+      ...t,
+    });
+  }
+  return out;
+}
+
+export function getPaymentSplit(sales) {
+  // Split-tender aware: gift/package portions are tendered separately, Pending is owed.
+  const map = {};
+  for (const s of Array.isArray(sales) ? sales : []) {
+    const total = Math.max(0, toFinite(s?.total, 0));
+    const gift = Math.max(0, Math.min(total, toFinite(s?.giftAmount, 0)));
+    const pack = Math.max(0, Math.min(total - gift, toFinite(s?.packageRedeemed, 0)));
+    const cash = Math.max(0, total - gift - pack);
+    const mode = (s?.paymentMode || 'Cash').toString();
+    if (gift > 0) map['Gift Card'] = (map['Gift Card'] || 0) + gift;
+    if (pack > 0) map['Package'] = (map['Package'] || 0) + pack;
+    if (mode.toLowerCase() === 'pending') map['Pending (owed)'] = (map['Pending (owed)'] || 0) + total;
+    else map[mode] = (map[mode] || 0) + cash;
+  }
+  return Object.entries(map)
+    .map(([mode, total]) => ({ mode, total }))
+    .sort((a, b) => b.total - a.total);
+}
+
+export function getStaffLeaderboard(sales, staffList = []) {
+  const map = {};
+  for (const s of Array.isArray(sales) ? sales : []) {
+    const id = s?.staffId || 'blended';
+    if (!map[id]) map[id] = { staffId: id, revenue: 0, profit: 0, bills: 0 };
+    map[id].revenue += toFinite(s?.total, 0);
+    map[id].profit += toFinite(s?.profit, 0);
+    map[id].bills += 1;
+  }
+  const nameOf = (id) => {
+    if (id === 'blended') return 'Team / Walk-in';
+    const st = (Array.isArray(staffList) ? staffList : []).find((x) => x?.id === id);
+    return st?.name || 'Former staff';
+  };
+  return Object.values(map)
+    .map((r) => ({ ...r, name: nameOf(r.staffId) }))
+    .sort((a, b) => b.revenue - a.revenue);
+}
+
+export function getTopServices(sales, limit = 5) {
+  const map = {};
+  for (const s of Array.isArray(sales) ? sales : []) {
+    for (const it of Array.isArray(s?.items) ? s.items : []) {
+      const key = it?.serviceId || it?.name || 'unknown';
+      if (!map[key]) map[key] = { name: it?.name || 'Service', qty: 0, revenue: 0 };
+      map[key].qty += toFinite(it?.qty, 1) || 1;
+      map[key].revenue += toFinite(it?.price, 0) * (toFinite(it?.qty, 1) || 1);
+    }
+  }
+  return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, limit);
+}
+
+export function getClientList(salonData) {
+  const list = salonData?.clients;
+  return Array.isArray(list) ? list : [];
+}
+
+export function getLapsedClients(salonData, daysThreshold = 30, refDate = new Date()) {
+  const now = refDate instanceof Date ? refDate : new Date();
+  return getClientList(salonData)
+    .map((c) => {
+      let daysSince = 9999;
+      try {
+        const last = new Date(c?.lastVisitISO || c?.lastVisit || 0);
+        if (!Number.isNaN(last.getTime())) {
+          daysSince = Math.floor((now.getTime() - last.getTime()) / 86400000);
+        }
+      } catch {}
+      return { ...c, daysSince };
+    })
+    .filter((c) => (c?.visits || 0) > 0 && c.daysSince >= daysThreshold)
+    .sort((a, b) => b.daysSince - a.daysSince);
+}
+
+export function getAppointmentsForDate(salonData, dateKey) {
+  const list = Array.isArray(salonData?.appointments) ? salonData.appointments : [];
+  return list
+    .filter((a) => (a?.dateISO || '').slice(0, 10) === dateKey)
+    .sort((a, b) => String(a?.time || '').localeCompare(String(b?.time || '')));
+}
+
+export function uniqueBillId() {
+  // Date.now() alone collides when two phones bill in the same millisecond —
+  // and cloud last-write-wins would then silently eat one bill. Random suffix
+  // makes collisions practically impossible.
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `sale-${Date.now().toString(36).toUpperCase()}${rand}`;
+}
+
+export function buildBillText({ salonName, sale, salonInfo }) {
+  const info = salonInfo || {};
+  const lines = [];
+  lines.push(`${salonName || 'Salon'} — Bill Receipt`);
+  if (info.phone || info.address) lines.push(`${info.phone || ''}${info.phone && info.address ? ' • ' : ''}${info.address || ''}`);
+  if (info.gstin) lines.push(`GSTIN: ${info.gstin}`);
+  lines.push(`Bill: ${sale?.billNo || sale?.id || ''} | ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
+  if (sale?.clientName) lines.push(`Client: ${sale.clientName}${sale?.clientPhone ? ` (${sale.clientPhone})` : ''}`);
+  if (sale?.staffName) lines.push(`Stylist: ${sale.staffName}`);
+  lines.push('------------------------------');
+  for (const it of Array.isArray(sale?.items) ? sale.items : []) {
+    const qty = toFinite(it?.qty, 1) || 1;
+    lines.push(`${it?.name || 'Service'} x${qty} — Rs.${Math.round(toFinite(it?.price, 0) * qty)}`);
+  }
+  lines.push('------------------------------');
+  lines.push(`Subtotal: Rs.${Math.round(toFinite(sale?.subtotal, sale?.total))}`);
+  if (toFinite(sale?.discountPercent, 0) > 0) {
+    lines.push(`Discount: ${toFinite(sale?.discountPercent, 0)}%${sale?.couponCode ? ` (${sale.couponCode})` : ''}${sale?.memberDiscountApplied > 0 ? ' [member]' : ''}`);
+  }
+  if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Loyalty points used: Rs.${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
+  if (toFinite(sale?.giftAmount, 0) > 0) lines.push(`Gift card ${sale.giftCardCode || ''}: Rs.${Math.round(toFinite(sale.giftAmount, 0))}`);
+  if (toFinite(sale?.packageRedeemed, 0) > 0) lines.push(`Package balance used: Rs.${Math.round(toFinite(sale.packageRedeemed, 0))}`);
+  if (toFinite(sale?.taxAmount, 0) > 0) lines.push(`Incl. GST: Rs.${Math.round(toFinite(sale.taxAmount, 0))}`);
+  lines.push(`Total: Rs.${Math.round(toFinite(sale?.total, 0))} (${sale?.paymentMode || 'Cash'})`);
+  if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Loyalty earned: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} pts`);
+  lines.push('Thank you! Visit again.');
+  return lines.join('\n');
+}
+
+export function buildWhatsAppLink(phone, text) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  const msg = encodeURIComponent(text || '');
+  // wa.me without number opens share picker; with digits opens direct chat.
+  return digits.length >= 10 ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
+}

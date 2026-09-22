@@ -46,19 +46,25 @@ export default function OverviewTab({
   const { salonInfo = {}, capacity = {} } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
+  const safeAnalytics = analytics || {};
+  const hasServices = (safeAnalytics.totalServices || 0) > 0;
   const hairStations = Math.max(0, Number(capacity.hairStations) || 0);
   const treatmentRooms = Math.max(0, Number(capacity.treatmentRooms) || 0);
   const totalStations = Math.max(1, hairStations + treatmentRooms);
   const workingDays = Math.max(1, Number(capacity.workingDaysPerMonth) || 26);
   const hoursPerDay = Math.max(1, Number(capacity.operatingHoursPerDay) || 10);
-  const actualBusy = Number(capacity.chairUtilizationPercent) || 65;
+  // 0% busy is a valid edge (closed/test) — do not force it to 65%.
+  const rawBusy = Number(capacity.chairUtilizationPercent);
+  const actualBusy = Number.isFinite(rawBusy) ? Math.max(0, Math.min(100, rawBusy)) : 65;
 
   const dailyTotalFixed = useMemo(() => {
-    return Number(analytics?.dailyFixedCommitment) || Math.round((analytics?.totalFixedMonthlyCommitment || 0) / workingDays);
+    const v = safeAnalytics.dailyFixedCommitment;
+    if (Number.isFinite(Number(v))) return Number(v);
+    return Math.round((Number(safeAnalytics.totalFixedMonthlyCommitment) || 0) / workingDays);
   }, [analytics, workingDays]);
 
   const dailyBills = useMemo(() => {
-    return Math.round(Number(analytics?.dailyOverheadCost) || 0);
+    return Math.round(Number(safeAnalytics.dailyOverheadCost) || 0);
   }, [analytics]);
 
   const dailyPayroll = useMemo(() => {
@@ -66,19 +72,26 @@ export default function OverviewTab({
   }, [dailyTotalFixed, dailyBills]);
 
   const clientsPerChairDay = useMemo(() => {
-    return analytics?.breakEvenClientsPerChairDay || Number(((analytics?.breakEvenServicesPerDay || 0) / totalStations).toFixed(1));
+    const v = safeAnalytics.breakEvenClientsPerChairDay;
+    if (Number.isFinite(Number(v))) return Number(v);
+    const perDay = Number(safeAnalytics.breakEvenServicesPerDay) || 0;
+    return Number((perDay / totalStations).toFixed(1));
   }, [analytics, totalStations]);
 
+  // No phantom defaults: empty catalog shows 0 with an explicit empty-state, not fake ₹724.
   const avgTicket = useMemo(() => {
-    return Math.round(Number(analytics?.avgCurrentPrice) || 724);
+    const v = Number(safeAnalytics.avgCurrentPrice);
+    return hasServices && Number.isFinite(v) ? Math.round(v) : 0;
   }, [analytics]);
 
   const avgCM = useMemo(() => {
-    return Math.round(Number(analytics?.avgContributionMargin) || 541);
+    const v = Number(safeAnalytics.avgContributionMargin);
+    return hasServices && Number.isFinite(v) ? Math.round(v) : 0;
   }, [analytics]);
 
   const dailyBERevenue = useMemo(() => {
-    if (analytics?.breakEvenRevenuePerDay) return analytics.breakEvenRevenuePerDay;
+    const v = Number(safeAnalytics.breakEvenRevenuePerDay);
+    if (Number.isFinite(v) && v > 0) return Math.round(v);
     if (dailyTotalFixed > 0 && avgCM > 0 && avgTicket > 0) {
       const cmr = avgCM / avgTicket;
       return Math.round(dailyTotalFixed / cmr);
@@ -87,16 +100,22 @@ export default function OverviewTab({
   }, [analytics, dailyTotalFixed, avgCM, avgTicket]);
 
   const monthlyBERevenue = useMemo(() => {
-    return analytics?.breakEvenRevenuePerMonth || (dailyBERevenue * workingDays);
+    const v = Number(safeAnalytics.breakEvenRevenuePerMonth);
+    if (Number.isFinite(v) && v > 0) return Math.round(v);
+    return dailyBERevenue * workingDays;
   }, [analytics, dailyBERevenue, workingDays]);
 
   const cmrPercent = useMemo(() => {
-    if (analytics?.contributionMarginRatio) return Number(analytics.contributionMarginRatio).toFixed(1);
-    return avgTicket > 0 ? ((avgCM / avgTicket) * 100).toFixed(1) : '75.0';
+    const v = Number(safeAnalytics.contributionMarginRatio);
+    if (Number.isFinite(v)) return v.toFixed(1);
+    if (!hasServices) return '0.0';
+    return avgTicket > 0 ? ((avgCM / avgTicket) * 100).toFixed(1) : '0.0';
   }, [analytics, avgCM, avgTicket]);
 
   const avgNetMargin = useMemo(() => {
-    return Math.round(Number(analytics?.avgCurrentMargin) || 29);
+    const v = Number(safeAnalytics.avgCurrentMargin);
+    if (!hasServices) return 0;
+    return Number.isFinite(v) ? Math.round(v) : 0;
   }, [analytics]);
 
   const [selectedTicketTier, setSelectedTicketTier] = useState('avg'); // 'low' | 'mix' | 'avg'
@@ -121,17 +140,18 @@ export default function OverviewTab({
   const [simBusy, setSimBusy] = useState(actualBusy);
   const [simProfit, setSimProfit] = useState(Number(salonInfo.defaultTargetMargin) || 35);
 
+  const safeSalonData = salonData || {};
   const simOverhead = useMemo(() => {
-    return calculateHourlyOverheadRate(salonData.expenses, {
+    return calculateHourlyOverheadRate(safeSalonData.expenses, {
       ...capacity,
       chairUtilizationPercent: simBusy,
     });
-  }, [salonData.expenses, capacity, simBusy]);
+  }, [safeSalonData.expenses, capacity, simBusy]);
 
   const sampleService = useMemo(() => {
-    const list = Array.isArray(salonData.services) ? salonData.services : [];
+    const list = Array.isArray(safeSalonData.services) ? safeSalonData.services : [];
     return list.find((s) => s.name === 'Hair Cut') || list[0] || null;
-  }, [salonData.services]);
+  }, [safeSalonData.services]);
 
   const simSample = useMemo(() => {
     if (!sampleService) return { price: 0, baseCost: 0 };
@@ -145,34 +165,40 @@ export default function OverviewTab({
         { ...sampleService, targetMarginPercent: simProfit },
         simData
       );
-      return { price: eco.recommendedPrice || 0, baseCost: eco.baseCost || 0 };
+      const price = Number(eco?.recommendedPrice);
+      return {
+        price: Number.isFinite(price) ? price : 0,
+        baseCost: Number(eco?.baseCost) || 0,
+      };
     } catch {
       return { price: 0, baseCost: 0 };
     }
   }, [sampleService, salonData, capacity, salonInfo, simBusy, simProfit]);
 
   // Baseline per-min vs simulated — proves busy% → cost → price link
-  const basePerMin = Number(analytics.minuteOverheadRate) || 0;
+  const basePerMin = Number(safeAnalytics.minuteOverheadRate) || 0;
   const simPerMin = Number(simOverhead.minuteRate) || 0;
   const perMinDelta = simPerMin - basePerMin;
   const busyLabel =
     simBusy < 40 ? 'Off-season' : simBusy < 55 ? 'Quiet days' : simBusy <= 75 ? 'Steady flow' : 'Festive rush';
 
   // ── Health headline ──
-  const total = Math.max(1, analytics.totalServices || 0);
-  const healthyPct = Math.round(((analytics.healthyCount || 0) / total) * 100);
-  const needsFix = (analytics.lossCount || 0) + (analytics.lowMarginCount || 0);
+  const total = Math.max(1, safeAnalytics.totalServices || 0);
+  const healthyPct = Math.round(((safeAnalytics.healthyCount || 0) / total) * 100);
+  const needsFix = (safeAnalytics.lossCount || 0) + (safeAnalytics.lowMarginCount || 0);
   const isAllHealthy = needsFix === 0;
 
-  const healthTone = isAllHealthy
+  const healthTone = !hasServices
+    ? 'Add your first service to see live profit health.'
+    : isAllHealthy
     ? 'All prices healthy — great job protecting profit.'
-    : analytics.lossCount > 0
-      ? `${analytics.lossCount} price${analytics.lossCount === 1 ? ' is' : 's are'} below cost — you pay from your pocket on every booking.`
-      : `${analytics.lowMarginCount} price${analytics.lowMarginCount === 1 ? ' has' : 's have'} thin profit — small cost rise wipes it out.`;
+    : safeAnalytics.lossCount > 0
+      ? `${safeAnalytics.lossCount} price${safeAnalytics.lossCount === 1 ? ' is' : 's are'} below cost — you pay from your pocket on every booking.`
+      : `${safeAnalytics.lowMarginCount} price${safeAnalytics.lowMarginCount === 1 ? ' has' : 's have'} thin profit — small cost rise wipes it out.`;
 
   // ── Attention + winners ──
   const attentionList = useMemo(() => {
-    const list = Array.isArray(analytics.serviceEconomics) ? analytics.serviceEconomics : [];
+    const list = Array.isArray(safeAnalytics.serviceEconomics) ? safeAnalytics.serviceEconomics : [];
     return list
       .filter((s) => s.healthStatus !== 'healthy')
       .sort((a, b) => {
@@ -181,19 +207,19 @@ export default function OverviewTab({
         return (a.currentNetProfit || 0) - (b.currentNetProfit || 0);
       })
       .slice(0, 5);
-  }, [analytics.serviceEconomics]);
+  }, [analytics]);
 
   const winnersList = useMemo(() => {
-    const list = Array.isArray(analytics.serviceEconomics) ? analytics.serviceEconomics : [];
+    const list = Array.isArray(safeAnalytics.serviceEconomics) ? safeAnalytics.serviceEconomics : [];
     return list
       .filter((s) => s.healthStatus === 'healthy')
       .sort((a, b) => (b.currentNetProfit || 0) - (a.currentNetProfit || 0))
       .slice(0, 5);
-  }, [analytics.serviceEconomics]);
+  }, [analytics]);
 
   // ── Money flow: % + ₹ totals + donut ──
   const moneyTotals = useMemo(() => {
-    const list = Array.isArray(analytics.serviceEconomics) ? analytics.serviceEconomics : [];
+    const list = Array.isArray(safeAnalytics.serviceEconomics) ? safeAnalytics.serviceEconomics : [];
     let revenue = 0;
     let creams = 0;
     let pay = 0;
@@ -282,12 +308,13 @@ export default function OverviewTab({
       },
     ];
     // Bar widths use non-negative shares; donut clamps the same way.
+    // Zero-value segments render 0% (no phantom 4%) so bar and donut agree.
     const positiveTotal = defs.reduce((s, x) => s + Math.max(0, x.value), 0) || 1;
     return defs.map((s) => ({
       ...s,
-      widthPct: Math.max(4, Math.min(100, (Math.max(0, s.value) / positiveTotal) * 100)),
+      widthPct: Math.min(100, (Math.max(0, s.value) / positiveTotal) * 100),
     }));
-  }, [analytics.cogsRatio, analytics.laborRatio, analytics.overheadRatio, analytics.profitRatio, moneyTotals]);
+  }, [analytics]);
 
   const donutStyle = useMemo(() => {
     const positiveSum = flowSegments.reduce((t, x) => t + Math.max(0, x.value), 0) || 1;
@@ -455,9 +482,10 @@ export default function OverviewTab({
             <button
               type="button"
               onClick={() => onNavigateToServices('healthy')}
-              className="pro-btn-secondary px-5 py-2.5 text-xs flex items-center justify-center gap-1.5 min-h-[44px] btn-press"
+              disabled={!safeAnalytics.healthyCount}
+              className="pro-btn-secondary px-5 py-2.5 text-xs flex items-center justify-center gap-1.5 min-h-[44px] btn-press disabled:opacity-50"
             >
-              <span>View top {Math.min(5, analytics.healthyCount || 0)} earners</span>
+              <span>{safeAnalytics.healthyCount > 0 ? `View top ${Math.min(5, safeAnalytics.healthyCount)} earners` : 'No earners yet'}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <p className="text-[10px] pro-text-3 text-center leading-relaxed hidden lg:block">
@@ -482,8 +510,8 @@ export default function OverviewTab({
               {curr}{Math.round(dailyTotalFixed).toLocaleString('en-IN')}
               <span className="text-xs font-semibold pro-text-3 ml-1.5">/ day</span>
             </p>
-            <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-800 mt-3" aria-hidden="true">
-              <div className="bg-sky-400 h-full" style={{ width: `${dailyTotalFixed > 0 ? Math.round((dailyBills / dailyTotalFixed) * 100) : 53}%` }} />
+            <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-800 mt-3" role="img" aria-label={`Shop bills ${curr}${Math.round(dailyBills)} of ${curr}${Math.round(dailyTotalFixed)} daily fixed costs`}>
+              <div className="bg-sky-400 h-full" style={{ width: `${dailyTotalFixed > 0 ? Math.round((dailyBills / dailyTotalFixed) * 100) : 0}%` }} />
               <div className="bg-violet-400 h-full flex-1" />
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2.5 text-[11px] leading-snug">
@@ -639,8 +667,19 @@ export default function OverviewTab({
                 <div className="p-2.5 rounded-[10px] bg-slate-900/60 border border-white/[0.06] space-y-1">
                   <div className="text-[10px] font-bold pro-text-3 uppercase tracking-wider">Per average client (~{curr}{avgTicket})</div>
                   <div className="flex justify-between pro-text-2"><span>Client billing:</span><span className="pro-money">{curr}{avgTicket}</span></div>
-                  <div className="flex justify-between text-rose-300"><span>− Creams & consumables:</span><span className="pro-money">−~{curr}{Math.round(avgTicket * (analytics?.cogsRatio ? analytics.cogsRatio / 100 : 0.103))}</span></div>
-                  <div className="flex justify-between text-amber-300"><span>− Stylist commission:</span><span className="pro-money">−~{curr}{Math.round(avgTicket * 0.10)}</span></div>
+                  {(() => {
+                    const cogsFrac = Number.isFinite(Number(safeAnalytics.cogsRatio)) ? Number(safeAnalytics.cogsRatio) / 100 : 0;
+                    const staffList = Array.isArray(salonData.staff) ? salonData.staff : [];
+                    const avgCommFrac = staffList.length > 0
+                      ? (staffList.reduce((s, st) => s + (Number(st.commissionPercent) || 0), 0) / staffList.length) / 100
+                      : 0.08;
+                    return (
+                      <>
+                        <div className="flex justify-between text-rose-300"><span>− Creams & consumables:</span><span className="pro-money">−~{curr}{Math.round(avgTicket * cogsFrac)}</span></div>
+                        <div className="flex justify-between text-amber-300"><span>− Stylist pay ({Math.round(avgCommFrac * 100)}% avg):</span><span className="pro-money">−~{curr}{Math.round(avgTicket * avgCommFrac)}</span></div>
+                      </>
+                    );
+                  })()}
                   <div className="flex justify-between text-emerald-300 font-bold pt-1.5 mt-1 border-t border-white/[0.06]">
                     <span>= Left to pay shop bills:</span>
                     <span className="pro-money">~{curr}{avgCM} ({cmrPercent}%)</span>
@@ -713,8 +752,8 @@ export default function OverviewTab({
                 {/* 4. Chemical / Keratin Ticket */}
                 <div className="pro-panel p-3 flex flex-col h-full">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-bold pro-text-2 truncate">{sensitivityData.highName || 'Chemical & treatments'}</span>
-                    <span className="pro-money pro-text-3 shrink-0">{curr}{sensitivityData.highTicket.toLocaleString('en-IN')}</span>
+                    <span className="font-bold pro-text-2 truncate">{sensitivityData?.highName || 'Chemical & treatments'}</span>
+                    <span className="pro-money pro-text-3 shrink-0">{curr}{(Number(sensitivityData?.highTicket) || 0).toLocaleString('en-IN')}</span>
                   </div>
                   <div className="text-lg font-black text-white pro-money mt-1.5">
                     ~{sensitivityData.dailyClientsHigh} <span className="text-xs font-medium pro-text-3">/ day</span>
@@ -733,7 +772,7 @@ export default function OverviewTab({
                   Low hurdle
                 </span>
                 <span className="text-[11px] pro-text-2 leading-relaxed">
-                  Each chair needs <strong className="text-white">~{sensitivityData.chairCapacityPercent}%</strong> occupancy (~{Math.round((Number(sensitivityData.perChairMix) * 45) / 6) / 10}h of {hoursPerDay}h) to clear rent, power and base pay.
+                  Each chair needs <strong className="text-white">~{sensitivityData?.chairCapacityPercent ?? 0}%</strong> occupancy (~{(Math.round((Number(sensitivityData?.perChairMix || 0) * 45) / 6) / 10).toFixed(1)}h of {hoursPerDay}h, assumes ~45 min average chair time) to clear rent, power and base pay.
                 </span>
               </div>
               <div className="text-[11px] text-white pro-money font-bold shrink-0">
@@ -765,26 +804,26 @@ export default function OverviewTab({
             title={`Total billable chair capacity: ${totalStations} physical stations × ${workingDays} days × ${hoursPerDay} hours/day × ${actualBusy}% utilization = ${Math.round(analytics.billableChairHours || 0)} billable chair-hours/month.`}
           >
             <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Billable Chair Hours</p>
-            <p className="text-white font-black pro-money text-lg mt-0.5">{Math.round(analytics.billableChairHours || 0)}h/mo</p>
+            <p className="text-white font-black pro-money text-lg mt-0.5">{Math.round(safeAnalytics.billableChairHours || 0)}h/mo</p>
             <p className="pro-text-3 text-[11px] mt-0.5">
-              {curr}{(analytics.hourlyOverheadRate || 0).toFixed(1)}/station-hr · {totalStations} stn × {workingDays}d × {hoursPerDay}h × {actualBusy}%
+              {curr}{(Number(safeAnalytics.hourlyOverheadRate) || 0).toFixed(1)}/station-hr · {totalStations} stn × {workingDays}d × {hoursPerDay}h × {actualBusy}%
             </p>
           </div>
           <div
             className="pro-panel p-3.5"
-            title={`Total fixed contractual obligations combining facility overheads (${curr}${analytics.monthlyOverheads.toLocaleString('en-IN')}) and stylist base salaries (${curr}${(analytics.totalStaffSalaries || (analytics.totalFixedMonthlyCommitment - analytics.monthlyOverheads)).toLocaleString('en-IN')}).`}
+            title={`Total fixed contractual obligations combining facility overheads (${curr}${(Number(safeAnalytics.monthlyOverheads) || 0).toLocaleString('en-IN')}) and stylist base salaries (${curr}${(Number(safeAnalytics.totalStaffSalaries) || (Number(safeAnalytics.totalFixedMonthlyCommitment) - Number(safeAnalytics.monthlyOverheads)) || 0).toLocaleString('en-IN')}).`}
           >
             <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Total Fixed Commitments</p>
-            <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{Math.round(analytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo</p>
-            <p className="pro-text-3 text-[11px] mt-0.5">{curr}{dailyTotalFixed.toLocaleString('en-IN')}/day · bills {curr}{Math.round(analytics.monthlyOverheads / 1000)}k + payroll {curr}{Math.round(dailyPayroll * workingDays / 1000)}k</p>
+            <p className="text-white font-black pro-money text-lg mt-0.5">{curr}{Math.round(safeAnalytics.totalFixedMonthlyCommitment || 0).toLocaleString('en-IN')}/mo</p>
+            <p className="pro-text-3 text-[11px] mt-0.5">{curr}{dailyTotalFixed.toLocaleString('en-IN')}/day · bills {curr}{Math.round((Number(safeAnalytics.monthlyOverheads) || 0) / 1000)}k + payroll {curr}{Math.round(dailyPayroll * workingDays / 1000)}k</p>
           </div>
           <div
             className="pro-panel p-3.5"
-            title={`The unweighted arithmetic average of net margins across all ${analytics.totalServices} menu catalog services. Dragged lower by micro services (threading, waxing). Turnover-weighted portfolio margin is ${(analytics.profitRatio || 0).toFixed(1)}%.`}
+            title={`The unweighted arithmetic average of net margins across all ${safeAnalytics.totalServices || 0} menu catalog services. Dragged lower by micro services (threading, waxing). Turnover-weighted portfolio margin is ${(Number(safeAnalytics.profitRatio) || 0).toFixed(1)}%.`}
           >
             <p className="pro-text-3 font-bold uppercase text-[10px] tracking-wider">Catalog Avg. Margin</p>
-            <p className="text-white font-black pro-money text-lg mt-0.5">{(analytics.avgCurrentMargin || 0).toFixed(1)}%</p>
-            <p className="pro-text-3 text-[11px] mt-0.5">Unweighted mean of {analytics.totalServices} items · Target ~{(analytics.avgTargetMargin || 0).toFixed(0)}%</p>
+            <p className="text-white font-black pro-money text-lg mt-0.5">{(Number(safeAnalytics.avgCurrentMargin) || 0).toFixed(1)}%</p>
+            <p className="pro-text-3 text-[11px] mt-0.5">Catalog average (not sales-weighted) of {safeAnalytics.totalServices || 0} items · Target ~{(Number(safeAnalytics.avgTargetMargin) || 0).toFixed(0)}%</p>
           </div>
         </div>
       </section>
@@ -942,6 +981,7 @@ export default function OverviewTab({
                 onChange={(e) => setSimBusy(Number(e.target.value))}
                 className="w-full mt-3"
                 aria-label="How busy are your chairs, percent"
+                aria-valuetext={`${simBusy}% ${simBusy < 40 ? 'off-season' : simBusy < 55 ? 'quiet days' : simBusy <= 75 ? 'steady flow' : 'festive rush'}`}
               />
               <div className="flex justify-between text-[10px] pro-text-3 mt-1">
                 <span>15% low</span>
@@ -979,6 +1019,7 @@ export default function OverviewTab({
                 onChange={(e) => setSimProfit(Number(e.target.value))}
                 className="w-full mt-3"
                 aria-label="Profit you want to keep, percent"
+                aria-valuetext={`${simProfit}% profit`}
               />
               <div className="flex justify-between text-[10px] pro-text-3 mt-1">
                 <span>15% budget</span>
@@ -1011,7 +1052,7 @@ export default function OverviewTab({
                 Safe price for {sampleService ? `“${sampleService.name}”` : 'sample service'} at {simBusy}% busy + {simProfit}% profit
               </p>
               <p className="text-2xl sm:text-3xl font-black text-white pro-money mt-1">
-                {curr}{Number(simSample.price).toLocaleString('en-IN')}
+                {curr}{(Number.isFinite(Number(simSample.price)) ? Number(simSample.price) : 0).toLocaleString('en-IN')}
               </p>
               <p className="text-[11px] pro-text-3 mt-0.5">
                 Covers creams + stylist time + chair share ({curr}{simPerMin.toFixed(2)}/min × {sampleService?.durationMinutes || 35} mins chair time) + your {simProfit}% profit.
@@ -1061,7 +1102,7 @@ export default function OverviewTab({
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-white truncate">{s.serviceName}</p>
                     <p className="text-[11px] pro-text-3 mt-0.5">
-                      Menu {curr}{s.currentMenuPrice} · Cost {curr}{Math.round(s.totalCurrentCost)} · Safe {curr}{s.recommendedPrice}
+                      Menu {curr}{s.currentMenuPrice} · Cost {curr}{Math.round(Number(s.totalCurrentCost) || 0)} · Safe {curr}{Number.isFinite(Number(s.recommendedPrice)) ? Number(s.recommendedPrice).toLocaleString('en-IN') : '—'}
                     </p>
                   </div>
                   <span className={`shrink-0 text-[10px] font-black px-2 py-1 rounded-full border ${
@@ -1090,7 +1131,7 @@ export default function OverviewTab({
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
             <h3 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Top Margin Services ({analytics.healthyCount})
+              Top Margin Services ({safeAnalytics.healthyCount || 0})
             </h3>
             <button
               type="button"
@@ -1111,7 +1152,7 @@ export default function OverviewTab({
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-white truncate">{s.serviceName}</p>
                     <p className="text-[11px] pro-text-3 mt-0.5">
-                      Keeps {curr}{Math.round(s.currentNetProfit)} profit ({s.currentNetMarginPercent.toFixed(0)}%) per booking
+                      Keeps {curr}{Math.round(Number(s.currentNetProfit) || 0)} profit ({(Number(s.currentNetMarginPercent) || 0).toFixed(0)}%) per booking
                     </p>
                   </div>
                   <strong className="shrink-0 text-sm font-black text-emerald-300 pro-money">

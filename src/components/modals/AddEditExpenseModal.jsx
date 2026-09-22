@@ -8,20 +8,38 @@ export default function AddEditExpenseModal({
   expenseToEdit,
   currency = '₹',
 }) {
-  if (!isOpen) return null;
+  const [name, setName] = useState(expenseToEdit?.name || '');
+  const [category, setCategory] = useState(expenseToEdit?.category || 'Premises');
+  const [amount, setAmount] = useState(expenseToEdit?.amount ?? 5000);
+  const [frequency, setFrequency] = useState(expenseToEdit?.frequency || 'monthly');
+  const [formError, setFormError] = useState('');
+
+  // Sync when a different expense is opened for editing (modal stays mounted across opens)
+  useEffect(() => {
+    if (isOpen) {
+      setName(expenseToEdit?.name || '');
+      setCategory(expenseToEdit?.category || 'Premises');
+      setAmount(expenseToEdit?.amount ?? 5000);
+      setFrequency(expenseToEdit?.frequency || 'monthly');
+      setFormError('');
+    }
+  }, [isOpen, expenseToEdit?.id]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, onClose]);
 
-  const [name, setName] = useState(expenseToEdit?.name || '');
-  const [category, setCategory] = useState(expenseToEdit?.category || 'Premises');
-  const [amount, setAmount] = useState(expenseToEdit?.amount || 5000);
-  const [frequency, setFrequency] = useState(expenseToEdit?.frequency || 'monthly');
+  if (!isOpen) return null;
 
   const categories = [
     'Premises',
@@ -38,14 +56,28 @@ export default function AddEditExpenseModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setFormError('Please enter an expense name (e.g. Shop Rent).');
+      return;
+    }
+    const parsed = Number(amount);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setFormError('Amount must be a positive number greater than zero.');
+      return;
+    }
+    if (parsed > 10000000) {
+      setFormError('Amount looks unusually large — please double-check (max ₹1,00,00,000).');
+      return;
+    }
+    // Quarterly is supported by the costing engine — preserve it instead of forcing monthly.
+    const safeFreq = ['monthly', 'annual', 'quarterly', 'weekly', 'daily'].includes(frequency) ? frequency : 'monthly';
 
     onSave({
-      id: expenseToEdit?.id || `exp-${Date.now()}`,
+      id: expenseToEdit?.id || `exp-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
       name: name.trim(),
-      category: category.trim(),
-      amount: Number(amount) || 0,
-      frequency,
+      category: (category || 'Other').trim() || 'Other',
+      amount: parsed,
+      frequency: safeFreq,
       isEssential: true,
     });
     onClose();
@@ -53,6 +85,9 @@ export default function AddEditExpenseModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={expenseToEdit ? 'Edit overhead expense' : 'Add overhead expense'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -79,22 +114,31 @@ export default function AddEditExpenseModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto touch-scroll">
+          {formError && (
+            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
+              {formError}
+            </div>
+          )}
           <div>
-            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Expense Name *</label>
+            <label htmlFor="expense-name" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Expense Name *</label>
             <input
+              id="expense-name"
               type="text"
               required
+              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Shop Rent, Power Bill, Wi-Fi"
+              aria-invalid={formError ? 'true' : undefined}
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Category</label>
+              <label htmlFor="expense-category" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Category</label>
               <select
+                id="expense-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
@@ -108,14 +152,16 @@ export default function AddEditExpenseModal({
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Frequency</label>
+              <label htmlFor="expense-frequency" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Frequency</label>
               <select
+                id="expense-frequency"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
                 className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
               >
                 <option value="monthly">Monthly</option>
                 <option value="annual">Annual (divided by 12)</option>
+                <option value="quarterly">Quarterly (divided by 3)</option>
                 <option value="weekly">Weekly</option>
                 <option value="daily">Daily (working days)</option>
               </select>
@@ -123,15 +169,18 @@ export default function AddEditExpenseModal({
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Amount ({currency}) *</label>
+            <label htmlFor="expense-amount" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Amount ({currency}) *</label>
             <input
+              id="expense-amount"
               type="number"
               required
-              min="0"
+              min="1"
+              step="any"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
             />
+            <p className="text-[11px] text-slate-500 mt-1">Must be more than zero. Daily amounts are multiplied by working days.</p>
           </div>
 
           <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-end gap-3 shrink-0">

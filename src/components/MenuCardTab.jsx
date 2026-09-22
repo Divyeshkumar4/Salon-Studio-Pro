@@ -39,7 +39,7 @@ export default function MenuCardTab({
   onApplyAllRecommendedPrices,
   onApplyThinRecommendedPrices,
 }) {
-  const { salonInfo, services } = salonData;
+  const { salonInfo = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'lengthRates' | 'audit'
@@ -56,12 +56,31 @@ export default function MenuCardTab({
   const [auditSort, setAuditSort] = useState('loss-first'); // worst-first is the salon-floor priority
   const [showAuditHelp, setShowAuditHelp] = useState(false);
 
-  // Pre-calculate economics for audit view
+  // Pre-calculate economics for audit view — one corrupt service must never blank the card.
   const evaluatedServices = useMemo(() => {
-    return services.map((s) => ({
-      ...s,
-      eco: calculateServiceEconomics(s, salonData),
-    }));
+    return (services || []).map((s) => {
+      try {
+        return {
+          ...s,
+          eco: calculateServiceEconomics(s, salonData),
+        };
+      } catch {
+        return {
+          ...s,
+          eco: {
+            healthStatus: 'unknown',
+            currentNetProfit: 0,
+            currentNetMarginPercent: 0,
+            recommendedPrice: Number(s?.currentMenuPrice) || 0,
+            priceDifference: 0,
+            baseCost: 0,
+            productCost: 0,
+            laborCost: 0,
+            overheadCost: 0,
+          },
+        };
+      }
+    });
   }, [services, salonData]);
 
   // Hair length variable services for specialized length rate card
@@ -69,11 +88,11 @@ export default function MenuCardTab({
     return evaluatedServices.filter((s) => isHairVariableService(s));
   }, [evaluatedServices]);
 
-  // Group services by category for the customer card
+  // Group services by category for the customer card — 'General' fallback matches ServicesTab.
   const groupedCategories = useMemo(() => {
     const groups = {};
     for (const item of evaluatedServices) {
-      const cat = item.category || 'Other';
+      const cat = item.category || 'General';
       if (!groups[cat]) groups[cat] = [];
       groups[cat].push(item);
     }
@@ -82,14 +101,14 @@ export default function MenuCardTab({
 
   // ---- Owner Audit: portfolio summary (pure derivations, no math re-implementation) ----
   const auditCategories = useMemo(() => {
-    const cats = new Set(evaluatedServices.map((s) => s.category || 'Other'));
+    const cats = new Set(evaluatedServices.map((s) => s.category || 'General'));
     return ['all', ...Array.from(cats)];
   }, [evaluatedServices]);
 
   const auditSummary = useMemo(() => {
-    const loss = evaluatedServices.filter((s) => s.eco.healthStatus === 'loss');
-    const thin = evaluatedServices.filter((s) => s.eco.healthStatus === 'low-margin');
-    const healthy = evaluatedServices.filter((s) => s.eco.healthStatus === 'healthy');
+    const loss = evaluatedServices.filter((s) => s.eco?.healthStatus === 'loss');
+    const thin = evaluatedServices.filter((s) => s.eco?.healthStatus === 'low-margin');
+    const healthy = evaluatedServices.filter((s) => s.eco?.healthStatus === 'healthy');
     const totalLossPerBooking = loss.reduce((sum, s) => sum + Math.abs(Math.min(0, s.eco.currentNetProfit)), 0);
     const recoverablePerBooking = [...loss, ...thin].reduce(
       (sum, s) => sum + Math.max(0, s.eco.recommendedNetProfit - s.eco.currentNetProfit),
@@ -106,14 +125,14 @@ export default function MenuCardTab({
 
   // ---- Owner Audit: search + filter + sort (worst-first default) ----
   const filteredAuditServices = useMemo(() => {
-    const term = auditSearch.trim().toLowerCase();
+    const term = (auditSearch || '').trim().toLowerCase();
     const list = evaluatedServices.filter((s) => {
       if (term) {
-        const hay = `${s.name || ''} ${(s.category || '')}`.toLowerCase();
+        const hay = `${s.name || ''} ${(s.category || '')} ${s.description || ''}`.toLowerCase();
         if (!hay.includes(term)) return false;
       }
-      if (auditCategory !== 'all' && (s.category || 'Other') !== auditCategory) return false;
-      if (auditHealth !== 'all' && s.eco.healthStatus !== auditHealth) return false;
+      if (auditCategory !== 'all' && (s.category || 'General') !== auditCategory) return false;
+      if (auditHealth !== 'all' && s.eco?.healthStatus !== auditHealth) return false;
       return true;
     });
     const sorted = [...list];
@@ -147,16 +166,22 @@ export default function MenuCardTab({
   };
 
   const handlePrint = () => {
-    if (printTheme === 'light') {
-      document.body.classList.add('print-light-theme');
-    } else {
+    const applyTheme = () => {
+      if (printTheme === 'light') {
+        document.body.classList.add('print-light-theme');
+      } else {
+        document.body.classList.remove('print-light-theme');
+      }
+    };
+    applyTheme();
+    const cleanup = () => {
       document.body.classList.remove('print-light-theme');
-    }
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
     window.print();
-    // Safety cleanup after print dialog
-    setTimeout(() => {
-      document.body.classList.remove('print-light-theme');
-    }, 1000);
+    // Fallback cleanup if afterprint doesn't fire (dialog cancelled quickly).
+    setTimeout(cleanup, 3000);
   };
 
   const handleExportCSV = () => {
@@ -176,28 +201,34 @@ export default function MenuCardTab({
       'Status',
     ];
 
-    const exportList = filteredAuditServices.length > 0 ? filteredAuditServices : evaluatedServices;
+    // Export exactly what the owner sees — even when filters match zero rows (header-only CSV).
+    const exportList = filteredAuditServices;
+    const cleanCell = (v) => String(v ?? '').replace(/"/g, '""').replace(/[\r\n]+/g, ' ');
+    const statusLabel = (h) => (h === 'loss' ? 'Losing' : h === 'low-margin' ? 'Thin' : h === 'healthy' ? 'Safe' : 'Check');
     const rows = exportList.map((s) => [
-      `"${(s.category || '').replace(/"/g, '""')}"`,
-      `"${(s.name || '').replace(/"/g, '""')}"`,
+      `"${cleanCell(s.category || '')}"`,
+      `"${cleanCell(s.name || '')}"`,
       s.durationMinutes,
-      s.eco.productCost.toFixed(2),
-      s.eco.laborCost.toFixed(2),
-      s.eco.overheadCost.toFixed(2),
-      s.eco.baseCost.toFixed(2),
+      (Number(s.eco?.productCost) || 0).toFixed(2),
+      (Number(s.eco?.laborCost) || 0).toFixed(2),
+      (Number(s.eco?.overheadCost) || 0).toFixed(2),
+      (Number(s.eco?.totalCurrentCost) || 0).toFixed(2),
       s.currentMenuPrice,
-      s.eco.recommendedPrice,
-      s.eco.currentNetProfit.toFixed(2),
-      s.eco.currentNetMarginPercent.toFixed(1) + '%',
-      s.eco.healthStatus,
+      s.eco?.recommendedPrice,
+      (Number(s.eco?.currentNetProfit) || 0).toFixed(2),
+      (Number(s.eco?.currentNetMarginPercent) || 0).toFixed(1) + '%',
+      statusLabel(s.eco?.healthStatus),
     ]);
 
-    const csvContent = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const csvContent = '﻿' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `${salonInfo.name.toLowerCase().replace(/\s+/g, '_')}_cost_audit.csv`);
+    const safeName = String(salonInfo?.name || 'salon').toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 40) || 'salon';
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const filterTag = `${auditHealth !== 'all' ? auditHealth : 'all'}-${auditCategory !== 'all' ? String(auditCategory).toLowerCase().replace(/[^a-z0-9]+/g, '') : 'all'}`.slice(0, 40);
+    link.setAttribute('download', `${safeName}_audit_${dateTag}_${filterTag}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

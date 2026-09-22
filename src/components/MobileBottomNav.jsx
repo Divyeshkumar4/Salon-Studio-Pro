@@ -12,12 +12,11 @@ import {
  * MobileBottomNav — native-style thumb-zone bar for phones (< 768px).
  * md:hidden by design: desktop workspace is intentionally untouched.
  *
- * Salon-floor priorities (one-thumb, chair-side):
- * 1. Menu/Pricing — every client, every day (loss badge lives here)
- * 2. Quote — 10-second estimator while client waits
- * 3. Rate Card — show / print at the desk
- * 4. Account — cloud sync state at a glance
- * 5. More — full drawer (Bills, Stylists, Tools, Backup)
+ * ORGANISED into 3 visual groups so thumbs learn positions once:
+ * DESTINATIONS (tabs — indigo active): Menu/Pricing · Rate Card
+ * ACTION (overlay — amber, never a tab): Quote — SOLE mobile Quote entry.
+ *   The top dock + desk toolbars never duplicate it.
+ * SYSTEM (quiet, no active dot): Account · More drawer.
  */
 export default function MobileBottomNav({
   activeTab,
@@ -80,8 +79,9 @@ export default function MobileBottomNav({
           {isPrimaryActive ? activeDot : <span className="w-5 h-1 mt-1" />}
         </button>
 
-        {/* 2. Quick Quote — exclusive overlay destination. While open it owns
-            the active dot and the Menu/Rate Card dots are suppressed. */}
+        {/* 2. Quick Quote — SOLE mobile Quote entry (amber = action, not a tab).
+            Exclusive overlay: while open it owns the active dot and the
+            Menu/Rate Card dots are suppressed. Top dock never duplicates it. */}
         <button
           type="button"
           onClick={onToggleEstimator}
@@ -92,7 +92,7 @@ export default function MobileBottomNav({
           }`}
           aria-label="Quick Price Quote (overlay)"
           aria-expanded={isQuoteOpen}
-          aria-current={isQuoteOpen ? 'page' : undefined}
+          aria-pressed={isQuoteOpen}
         >
           <span className={`p-1 rounded-xl ${isQuoteOpen ? 'bg-black/10' : ''}`}>
             <Zap className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-slate-400'}`} />
@@ -103,7 +103,7 @@ export default function MobileBottomNav({
             : <span className="w-5 h-1 mt-1" aria-hidden="true" />}
         </button>
 
-        {/* 3. Rate Card */}
+        {/* 3. Rate Card — second destination (indigo family, same as Menu) */}
         <button
           type="button"
           onClick={() => setActiveTab('menucard')}
@@ -120,7 +120,10 @@ export default function MobileBottomNav({
           {isRateCardActive ? activeDot : <span className="w-5 h-1 mt-1" />}
         </button>
 
-        {/* 4. Cloud Account */}
+        {/* Group divider: destinations + action end here, system begins */}
+        <span className="w-px self-stretch my-2 bg-white/[0.08] shrink-0" aria-hidden="true" />
+
+        {/* 4. Cloud Account — SYSTEM, never a destination dot */}
         <button
           type="button"
           onClick={onOpenAuth}
