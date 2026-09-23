@@ -363,7 +363,7 @@ export default function OverviewTab({
       </div>
 
       {/* ── MENU HEALTH ──────────────────────────────────────────── */}
-      <section aria-label="Menu health" className="surface-card rounded-2xl p-5 sm:p-6 overflow-hidden relative">
+      <section aria-label="Menu health" className="surface-card rounded-2xl p-4 sm:p-6 overflow-hidden relative">
         <div className="relative flex flex-col lg:flex-row lg:items-start gap-5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -778,7 +778,7 @@ export default function OverviewTab({
       </section>
 
       {/* ── PRO NUMBERS — always visible in Pro mode ── */}
-      <section aria-label="Pro audit numbers" className="surface-card rounded-2xl p-5 sm:p-6 pro-accent-brand">
+      <section aria-label="Pro audit numbers" className="surface-card rounded-2xl p-4 sm:p-6 pro-accent-brand">
         <div className="flex items-center gap-2">
           <AlertOctagon className="w-4 h-4 text-gold-300" />
           <h2 className="text-sm sm:text-base font-extrabold text-white">Pro Audit &amp; Core Metrics</h2>
@@ -825,7 +825,7 @@ export default function OverviewTab({
       {/* ── MONEY FLOW + SIMULATOR — side by side ── */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {/* ── WHERE MONEY GOES ── */}
-        <section aria-label="Where your money goes" className="surface-card rounded-2xl p-5 sm:p-6">
+        <section aria-label="Where your money goes" className="surface-card rounded-2xl p-4 sm:p-6">
           <p className="pro-section-label">Money flow</p>
           <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1">
             Revenue Allocation (Per {curr}100 Billed)
@@ -910,7 +910,7 @@ export default function OverviewTab({
         </section>
 
         {/* ── WHAT-IF PLAYGROUND — busy% + profit% TOGETHER ───────── */}
-        <section aria-label="What-if playground" className="surface-card rounded-2xl p-5 sm:p-6 no-print flex flex-col">
+        <section aria-label="What-if playground" className="surface-card rounded-2xl p-4 sm:p-6 no-print flex flex-col">
           <p className="pro-section-label">Sensitivity simulator · preview only</p>
           <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight mt-1 flex items-center gap-2">
             <Sliders className="w-5 h-5 text-gold-300" />

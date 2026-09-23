@@ -5,7 +5,6 @@ import { loadSalonData, saveSalonData, mergeWithDefaultSalonData } from './utils
 import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity } from './utils/pricingCalculations';
 
 import Navbar from './components/Navbar';
-import TabNavigation from './components/TabNavigation';
 import OverviewTab from './components/OverviewTab';
 import ServicesTab from './components/ServicesTab';
 import ExpensesTab from './components/ExpensesTab';
@@ -1369,20 +1368,10 @@ export default function App() {
         breadcrumb={shellBreadcrumb}
       />
 
-      {/* Phase 2: sidebar owns desktop routing — horizontal strip is mobile-only.
-          Contextual sub-tabs (if any) live inline inside each view's canvas. */}
-      <div className="md:hidden">
-        <TabNavigation
-          activeTab={activeTab}
-          setActiveTab={handleTabChange}
-          lossCount={analytics.lossCount}
-          userMode={userMode}
-        />
-      </div>
-
-      {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored) */}
+      {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored).
+          Mobile navigation lives exclusively in the bottom dock + More drawer. */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="max-w-7xl w-full mx-auto px-4 py-6 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
+        <div className="max-w-7xl w-full mx-auto px-3.5 py-4 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-sm text-rose-200">
             <strong>Phone storage is full — changes are NOT being saved.</strong> Export a JSON backup (top-right Backup) and archive old bills before closing this tab, or data will be lost.

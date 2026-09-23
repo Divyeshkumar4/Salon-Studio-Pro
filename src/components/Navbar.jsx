@@ -25,6 +25,14 @@ import {
   ExternalLink,
   PanelLeft,
   Search,
+  LayoutDashboard,
+  Wallet,
+  Tag,
+  Building2,
+  Users,
+  FlaskConical,
+  Crown,
+  Printer,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo';
 
@@ -130,7 +138,7 @@ export default function Navbar({
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-2 min-[380px]:px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'var(--header-height)' }}>
+        <div className="flex items-center justify-between h-12 md:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'auto' }}>
           {/* Phase 1: sidebar collapse toggle (desktop only) */}
           {onToggleSidebar && (
             <button
@@ -162,35 +170,14 @@ export default function Navbar({
               title="Salon Studio Pro — Return to Home Overview"
               aria-label="Salon Studio Pro Home Overview"
             >
-              {/* Professional Emblem Icon — shrinks on 320px phones so the
-                  salon name is never squeezed out of the bar */}
+              {/* Compact workspace branding — short name only, details live in drawer */}
               <div className="relative shrink-0 flex items-center justify-center">
-                <div className="scale-[0.78] min-[380px]:scale-[0.85] sm:scale-100 origin-left transition-transform duration-300 group-hover:scale-105">
-                  <SalonLogo size={34} />
-                </div>
+                <SalonLogo size={26} />
               </div>
-
-              {/* Salon Name & Stylist Subtext.
-                  Phones: app badge is hidden (it lives in the drawer header,
-                  footer + document title) so the SALON name owns the row.
-                  Full name from 380px, compact "SHIV SALON" below that. */}
-              <div className="min-w-0 flex-1 truncate sm:overflow-visible">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="hidden min-[380px]:block font-bold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wide text-white whitespace-nowrap truncate sm:overflow-visible min-w-0">
-                    {salonInfo.name || 'SHIV UNISEX SALON'}
-                  </span>
-                  <span className="min-[380px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate min-w-0">
-                    SHIV SALON
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-gold-500/12 text-gold-200 border border-gold-500/30 uppercase tracking-widest shrink-0">
-                    <Sparkles className="w-2.5 h-2.5 text-gold-300" />
-                    <span>Salon Studio Pro</span>
-                  </span>
-                </div>
-                {/* Stylist subtext visible on medium+ screens */}
-                <p className="text-[10px] sm:text-[11px] text-slate-400 hidden md:block tracking-wide whitespace-nowrap truncate sm:overflow-visible mt-0.5">
-                  <span className="text-slate-200 font-medium">{salonInfo.stylistName || 'Paresh Sharma'}</span> • Pricing Workspace
-                </p>
+              <div className="min-w-0 flex-1 truncate">
+                <span className="block font-semibold text-sm tracking-tight text-white whitespace-nowrap truncate min-w-0">
+                  SHIV SALON
+                </span>
               </div>
             </button>
           </div>
@@ -242,7 +229,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] sm:min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
                     ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -260,7 +247,7 @@ export default function Navbar({
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] sm:min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
                     ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -580,30 +567,32 @@ export default function Navbar({
           </div>
 
           {/* --- B. Mobile Actions Hub (< 768px) ---
-              Account lives in the bottom bar + More drawer, so the header
-              keeps only the drawer toggle to stop 320px crowding. */}
+              Single avatar opens the Account + Workspaces drawer. Bottom dock
+              owns Quote/More — no duplicate text buttons up here. */}
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            {/* Mobile Drawer Toggle Button */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(true)}
+              aria-haspopup="dialog"
               aria-controls="mobile-nav-drawer"
-              className="relative p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 active:scale-95 shadow-sm cursor-pointer"
-              aria-label={mobileMenuOpen ? 'Close salon tools menu' : 'Open salon tools menu'}
-              title="More options & salon settings"
+              className="relative flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 active:scale-95 cursor-pointer"
+              aria-label={currentUser ? `Open account and workspaces menu (signed in as ${currentUser.email})` : 'Open account and workspaces menu'}
+              title="Account, tools & workspaces"
             >
-              {mobileMenuOpen ? (
-                <X className="w-4 h-4 text-rose-400 transition-transform rotate-90" />
-              ) : (
-                <Menu className="w-4 h-4 text-gold-300" />
-              )}
-              {currentUser && !mobileMenuOpen && (
+              <span
+                className="relative flex items-center justify-center w-8 h-8 rounded-full text-xs font-black"
+                style={{ backgroundColor: currentUser ? 'rgba(61,163,113,0.12)' : 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', color: currentUser ? '#6ee7b7' : '#a8a29e' }}
+                aria-hidden="true"
+              >
+                {currentUser ? (currentUser.email?.[0] || 'U').toUpperCase() : <User className="w-4 h-4" />}
+              </span>
+              {currentUser && (
                 <span
-                  className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-[#0c0a09] ${
+                  className={`absolute bottom-1 right-1 w-2 h-2 rounded-full ${
                     syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' :
                     syncStatus === 'error' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'
                   }`}
+                  style={{ boxShadow: '0 0 0 2px #0c0a09' }}
                   aria-hidden="true"
                 />
               )}
@@ -750,8 +739,8 @@ export default function Navbar({
 
               {/* 2. Fast Actions & Salon Tools Grid */}
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
-                  ⚡ Quick Tools & Actions
+                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2 px-1">
+                  Quick Tools
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {/* Quick Estimator Button */}
@@ -826,195 +815,59 @@ export default function Navbar({
                     </div>
                   </button>
 
-                  {/* How Pricing Works Button */}
+                  {/* How Pricing Works — subtle ghost row under the 2x2 grid */}
                   <button
                     type="button"
                     onClick={() => {
                       onOpenHowItWorks();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 col-span-2 cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 p-2 rounded-xl text-[11px] font-semibold text-neutral-500 hover:text-neutral-200 hover:bg-white/[0.04] transition col-span-2 cursor-pointer min-h-[40px]"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-white truncate">How Pricing Works</div>
-                      <div className="text-[10px] text-slate-400 truncate">60-second plain English guide on costs & profit</div>
-                    </div>
+                    <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>How pricing works — 60-second guide</span>
                   </button>
                 </div>
               </div>
 
-              {/* 3. Direct Workspaces Grid */}
+              {/* 3. All Workspaces — iOS inset grouped list (matches desktop sidebar) */}
               <div className="pt-2 border-t border-slate-800/80">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
-                  🧭 Salon Workspaces
+                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2 px-1">
+                  All Workspaces
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('overview');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'overview'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>🌿</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Live Menu' : 'Dashboard'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('daily');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'daily'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>💰</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Daily Business' : 'Daily Business (POS)'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('grow');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'grow'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>👑</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Grow & Team' : 'Grow & Team Hub'}</span>
-                  </button>
-
-                  {userMode === 'pro' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab('services');
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                        activeTab === 'services'
-                          ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                          : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                      }`}
-                    >
-                      <span>🏷️</span>
-                      <span className="truncate">Price Matrix</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('expenses');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'expenses'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>💡</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Shop Bills' : 'Overheads'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('staff');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'staff'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>✂️</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Stylists' : 'Staff & Payroll'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('tools');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'tools'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>✨</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Combos & Deals' : 'Specialist Tools'}</span>
-                  </button>
-
-                  {userMode === 'pro' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab('products');
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                        activeTab === 'products'
-                          ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                          : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                      }`}
-                    >
-                      <span>🧪</span>
-                      <span className="truncate">Chemicals</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('formulas');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'formulas'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>🧮</span>
-                    <span className="truncate">{userMode === 'simple' ? 'Pricing Logic' : 'Math Proof'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('menucard');
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                      activeTab === 'menucard'
-                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                        : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <span>📄</span>
-                    <span className="truncate">Rate Card</span>
-                  </button>
+                <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl divide-y divide-white/[0.06] overflow-hidden" role="list" aria-label="All salon workspaces">
+                  {[
+                    { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
+                    { id: 'daily', label: 'Daily Business (POS)', Icon: Wallet },
+                    { id: 'services', label: 'Services', Icon: Tag },
+                    { id: 'expenses', label: 'Expenses', Icon: Building2 },
+                    { id: 'staff', label: 'Staff', Icon: Users },
+                    { id: 'products', label: 'Products', Icon: FlaskConical },
+                    { id: 'grow', label: 'Grow & Team', Icon: Crown },
+                    { id: 'menucard', label: 'Menu Card', Icon: Printer },
+                    { id: 'formulas', label: 'Formulas', Icon: Calculator },
+                    { id: 'tools', label: 'Business Tools', Icon: Sparkles },
+                  ].map(({ id, label, Icon }) => {
+                    const selected = activeTab === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(id);
+                          setMobileMenuOpen(false);
+                        }}
+                        aria-current={selected ? 'page' : undefined}
+                        className={`w-full h-12 px-4 flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer min-h-[48px] ${selected ? 'bg-gold-500/10' : 'hover:bg-white/[0.04] active:bg-white/[0.06]'}`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 ${selected ? 'text-gold-200' : 'text-neutral-500'}`} aria-hidden="true" />
+                          <span className={`text-sm truncate ${selected ? 'font-semibold text-white' : 'font-medium text-neutral-200'}`}>{label}</span>
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
