@@ -167,7 +167,7 @@ export default function AddEditProductModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={productToEdit ? 'Edit product' : 'Add product'}
+      aria-label={productToEdit ? 'Edit product in salon inventory' : 'Add new product to salon inventory'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -183,7 +183,7 @@ export default function AddEditProductModal({
             <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               <FlaskConical className="w-5 h-5" />
             </div>
-            <span>{productToEdit ? 'Edit Chemical or Product' : 'Add Chemical or Consumable'}</span>
+            <span>{productToEdit ? 'Edit Chemical Product' : 'Add Chemical or Consumable'}</span>
           </h3>
           <button
             onClick={onClose}
@@ -238,14 +238,14 @@ export default function AddEditProductModal({
           {/* 1. Product Name */}
           <div>
             <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-              Product / Material Name *
+              Product or Consumable Name *
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Majirel Hair Color Shade 5.3, Clarifying Shampoo"
+              placeholder="e.g. Majirel Hair Color Shade 5.3, Clarifying Shampoo, Foil Strips"
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
           </div>
@@ -253,7 +253,7 @@ export default function AddEditProductModal({
           {/* 2. Brand / Supplier with Dropdown & Custom Option */}
           <div>
             <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-              Brand / Supplier
+              Brand / Manufacturer
             </label>
             <select
               value={existingBrands.includes(brand) ? brand : '__custom__'}
@@ -273,7 +273,7 @@ export default function AddEditProductModal({
                 </option>
               ))}
               <option value="__custom__" className="bg-slate-900 text-amber-300 font-bold">
-                ➕ Add Custom / New Brand...
+                ➕ Add New Brand / Manufacturer...
               </option>
             </select>
 
@@ -284,7 +284,7 @@ export default function AddEditProductModal({
                   type="text"
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
-                  placeholder="Type new brand name here..."
+                  placeholder="Type brand name (e.g. Olaplex, Wella)..."
                   className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 shadow-inner"
                 />
               </div>
@@ -312,7 +312,7 @@ export default function AddEditProductModal({
           {/* 3. Category with Dropdown & Custom Option */}
           <div>
             <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-              Category
+              Product Category
             </label>
             <select
               value={existingCategories.includes(category) ? category : '__custom__'}
@@ -332,7 +332,7 @@ export default function AddEditProductModal({
                 </option>
               ))}
               <option value="__custom__" className="bg-slate-900 text-amber-300 font-bold">
-                ➕ Add Custom / New Category...
+                ➕ Add New Category...
               </option>
             </select>
 
@@ -343,7 +343,7 @@ export default function AddEditProductModal({
                   type="text"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Type new category name here..."
+                  placeholder="Type category (e.g. Beard Care, Scalp Treatment)..."
                   className="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 shadow-inner"
                 />
               </div>
@@ -372,7 +372,7 @@ export default function AddEditProductModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
               <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                Pack Size
+                Pack Size / Volume *
               </label>
               <input
                 type="number"
@@ -386,7 +386,7 @@ export default function AddEditProductModal({
 
             <div>
               <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                Measurement Unit
+                Measurement Unit *
               </label>
               <select
                 value={unit}
@@ -403,7 +403,7 @@ export default function AddEditProductModal({
 
             <div>
               <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                Purchase Cost ({currency})
+                Purchase Cost ({currency}) *
               </label>
               <input
                 type="number"
@@ -420,10 +420,10 @@ export default function AddEditProductModal({
           <div className="pt-2 border-t border-slate-800/80 space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
-                Chemical Wastage Factor (%)
+                Wastage &amp; Spillage Allowance (%)
               </label>
               <span className="text-xs font-mono font-bold text-amber-400">
-                {wastagePercent}% loss
+                {wastagePercent}% buffer allowance
               </span>
             </div>
 
@@ -448,7 +448,7 @@ export default function AddEditProductModal({
 
             {/* Custom wastage number input if needed (0–60% allowed, matches validator) */}
             <div className="flex items-center gap-2 pt-1">
-              <span className="text-[11px] text-slate-500">Custom Wastage:</span>
+              <span className="text-[11px] text-slate-500">Custom Buffer:</span>
               <input
                 type="number"
                 min="0"
@@ -465,7 +465,7 @@ export default function AddEditProductModal({
           <div className="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4 shadow-inner">
             <div>
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
-                Pure Material Cost:
+                Pure Unit Cost (without buffer):
               </span>
               <span className="text-sm sm:text-base font-black text-white font-mono mt-0.5 block">
                 {currency}{calculatedUnitCost.toFixed(3)} / {unit}
@@ -473,7 +473,7 @@ export default function AddEditProductModal({
             </div>
             <div>
               <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider block">
-                Effective Cost (+{wastagePercent}% waste):
+                Effective Cost (+{wastagePercent}% buffer):
               </span>
               <span className="text-sm sm:text-base font-black text-amber-400 font-mono mt-0.5 block">
                 {currency}{effectiveUnitCostWithWastage.toFixed(3)} / {unit}
@@ -494,7 +494,7 @@ export default function AddEditProductModal({
               type="submit"
               className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
-              {productToEdit ? 'Save Changes' : 'Add Product'}
+              {productToEdit ? 'Save Product Changes' : 'Add Product to Inventory'}
             </button>
           </div>
         </form>

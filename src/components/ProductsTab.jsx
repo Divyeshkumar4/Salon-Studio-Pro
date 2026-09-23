@@ -47,7 +47,7 @@ function ProductMobileCard({
             type="button"
             onClick={() => onEditProduct(product)}
             className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[36px] min-w-[36px] flex items-center justify-center border border-slate-700/50 active:scale-95"
-            title="Edit product"
+            title="Edit product details, pack size, and unit cost"
             aria-label={`Edit ${product.name}`}
           >
             <Edit2 className="w-3.5 h-3.5" />
@@ -56,7 +56,7 @@ function ProductMobileCard({
             type="button"
             onClick={() => (onDeleteWithWarning ? onDeleteWithWarning(product) : onDeleteProduct(product.id, product.name))}
             className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[36px] min-w-[36px] flex items-center justify-center border border-slate-700/50 active:scale-95 cursor-pointer"
-            title="Delete product"
+            title="Remove product from inventory"
             aria-label={`Delete ${product.name}`}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -85,11 +85,11 @@ function ProductMobileCard({
         </div>
 
         <div>
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Buffer</span>
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Wastage Buffer</span>
           <span className="text-xs sm:text-sm font-black text-slate-300 font-mono block">
             {product.wastagePercent || 0}%
           </span>
-          <span className="text-[10px] text-slate-500 font-normal">spill/waste</span>
+          <span className="text-[10px] text-slate-500 font-normal">spill allowance</span>
         </div>
       </div>
     </div>
@@ -107,7 +107,7 @@ export default function ProductsTab({
   const recipeUseCount = (id) => (services || []).filter((s) => (s.materials || []).some((m) => m.productId === id)).length;
   const handleDeleteWithWarning = (product) => {
     const n = recipeUseCount(product.id);
-    onDeleteProduct(product.id, `${product.name}${n > 0 ? ` (used in ${n} recipe${n === 1 ? '' : 's'} — costs will drop)` : ''}`);
+    onDeleteProduct(product.id, `${product.name}${n > 0 ? ` (used in ${n} recipe${n === 1 ? '' : 's'} — service chemical costs will decrease)` : ''}`);
   };
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -141,7 +141,7 @@ export default function ProductsTab({
       {/* Top Banner */}
       <div className="bg-[#141110] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <p className="h-kicker"><span className="h-kicker__index">01</span> Inventory</p>
+          <p className="h-kicker"><span className="h-kicker__index">01</span> Chemical & consumable inventory</p>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
               <FlaskConical className="w-5 h-5" />
@@ -151,7 +151,7 @@ export default function ProductsTab({
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Professional inventory tracking container sizes, purchase costs, per-unit recipe rates, and buffer allowances.
+            Professional chemical inventory tracking container sizes, purchase costs, per-gram/ml recipe rates, and wastage buffers.
           </p>
         </div>
         <button
@@ -170,7 +170,7 @@ export default function ProductsTab({
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by product, brand, or category..."
+              placeholder="Search chemical library by product, brand, or category..."
               aria-label="Search products by name, brand, or category"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -199,7 +199,7 @@ export default function ProductsTab({
                   ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
-              title="Auto View (cards on phone, table on desktop)"
+              title="Auto View (cards on mobile, table on desktop)"
             >
               <span className="hidden sm:inline">Auto</span>
               <span className="sm:hidden">Auto</span>
@@ -213,7 +213,7 @@ export default function ProductsTab({
                   ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
-              title="Cards View (Mobile Optimized)"
+              title="Cards View"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Cards</span>
@@ -227,7 +227,7 @@ export default function ProductsTab({
                   ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
-              title="Table View (Full Columns)"
+              title="Table View"
             >
               <TableIcon className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Table</span>
@@ -255,7 +255,7 @@ export default function ProductsTab({
       {/* Products Display (Cards or Table) */}
       {filteredProducts.length === 0 ? (
         <div className="bg-[#141110] border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
-          <p className="font-semibold text-sm">{(products || []).length === 0 ? 'No products yet — add creams, colors and disposables to cost every service truly.' : `No chemicals or products found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
+          <p className="font-semibold text-sm">{(products || []).length === 0 ? 'No chemical products added yet — add hair colors, developer, treatments, and disposables to calculate true service costs.' : `No chemicals or products found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
           <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
             <button
               type="button"
@@ -265,7 +265,7 @@ export default function ProductsTab({
               }}
               className="text-xs text-gold-300 hover:underline font-bold cursor-pointer"
             >
-              Reset all filters
+              Reset All Filters
             </button>
             {(products || []).length === 0 && (
               <button
@@ -273,7 +273,7 @@ export default function ProductsTab({
                 onClick={onAddProduct}
                 className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg"
               >
-                Add First Product
+                + Add First Product
               </button>
             )}
           </div>
@@ -317,13 +317,13 @@ export default function ProductsTab({
                   <thead className="bg-[#100e0c] border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
                     <tr>
                       <th className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#100e0c] z-20 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[190px]">
-                        Product Name & Brand
+                        Product & Brand
                       </th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Category</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Package Size</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Pack Price</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap text-white">Cost Per Unit</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">Buffer %</th>
+                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Pack Cost</th>
+                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap text-white">Unit Cost</th>
+                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-center whitespace-nowrap">Wastage Buffer</th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Actions</th>
                     </tr>
                   </thead>
@@ -361,7 +361,7 @@ export default function ProductsTab({
                               <button
                                 onClick={() => onEditProduct(product)}
                                 className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 min-h-[34px] min-w-[34px] flex items-center justify-center active:scale-95"
-                                title="Edit product"
+                                title="Edit product details, pack size, and unit cost"
                                 aria-label={`Edit ${product.name}`}
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -370,7 +370,7 @@ export default function ProductsTab({
                                 type="button"
                                 onClick={() => handleDeleteWithWarning(product)}
                                 className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[34px] min-w-[34px] flex items-center justify-center cursor-pointer active:scale-95"
-                                title="Delete product"
+                                title="Remove product from inventory"
                                 aria-label={`Delete ${product.name}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

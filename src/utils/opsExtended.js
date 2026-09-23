@@ -90,20 +90,20 @@ function localDayKey(d) {
 }
 
 export function validateCoupon(coupon, subtotal, refDate = new Date()) {
-  if (!coupon) return { ok: false, reason: 'No such code.' };
-  if (coupon.active === false) return { ok: false, reason: 'Code is switched off.' };
+  if (!coupon) return { ok: false, reason: 'Promotional code not found. Please verify the code.' };
+  if (coupon.active === false) return { ok: false, reason: 'This promotional code is currently inactive.' };
   try {
     if (coupon.expiresISO) {
       const exp = new Date(coupon.expiresISO);
       const now = refDate instanceof Date ? refDate : new Date();
       // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
       if (!Number.isNaN(exp.getTime()) && localDayKey(exp) < localDayKey(now)) {
-        return { ok: false, reason: `Code expired ${String(coupon.expiresISO).slice(0, 10)}.` };
+        return { ok: false, reason: `This promotional code expired on ${String(coupon.expiresISO).slice(0, 10)}.` };
       }
     }
   } catch {}
   const min = toNum(coupon.minBill, 0);
-  if (toNum(subtotal, 0) < min) return { ok: false, reason: `Needs min bill Rs.${min}.` };
+  if (toNum(subtotal, 0) < min) return { ok: false, reason: `Minimum bill subtotal of ₹${min} required to apply this code.` };
   return { ok: true, percent: Math.max(0, Math.min(90, toNum(coupon.percent, 0))) };
 }
 
@@ -208,8 +208,8 @@ export function giftExpiryStatus(g, refDate = new Date()) {
     const now = refDate instanceof Date ? refDate : new Date();
     // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
     const sameDay = localDayKey(exp) >= localDayKey(now);
-    if (sameDay) return { expired: false, label: `valid till ${String(g.expiresISO).slice(0, 10)}` };
-    return { expired: true, label: `expired ${String(g.expiresISO).slice(0, 10)}` };
+    if (sameDay) return { expired: false, label: `Valid through ${String(g.expiresISO).slice(0, 10)}` };
+    return { expired: true, label: `Expired on ${String(g.expiresISO).slice(0, 10)}` };
   } catch {
     return { expired: false, label: '' };
   }

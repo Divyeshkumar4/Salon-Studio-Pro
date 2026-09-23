@@ -113,7 +113,7 @@ export default function AddEditStaffModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={staffToEdit ? 'Edit stylist profile' : 'Add new stylist'}
+      aria-label={staffToEdit ? 'Edit stylist profile and compensation' : 'Add new stylist profile'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -131,10 +131,10 @@ export default function AddEditStaffModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                {staffToEdit ? 'Edit Stylist Profile' : 'Add New Stylist'}
+                {staffToEdit ? 'Edit Stylist Profile & Compensation' : 'Add New Stylist to Team'}
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Set payroll, commission rate, and billable chair occupancy
+                Configure base monthly payroll, service commission rate, and billable chair occupancy
               </p>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function AddEditStaffModal({
           </div>
 
           <div>
-            <label htmlFor="staff-role" className="text-xs font-medium text-slate-400 block mb-1.5">Role / Specialization</label>
+            <label htmlFor="staff-role" className="text-xs font-medium text-slate-400 block mb-1.5">Role &amp; Specialization</label>
             <input
               id="staff-role"
               type="text"
@@ -182,7 +182,7 @@ export default function AddEditStaffModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="staff-salary" className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Salary ({currency}) *</label>
+              <label htmlFor="staff-salary" className="text-xs font-medium text-slate-400 block mb-1.5">Contracted Monthly Salary ({currency}) *</label>
               <input
                 id="staff-salary"
                 type="number"
@@ -196,7 +196,7 @@ export default function AddEditStaffModal({
             </div>
 
             <div>
-              <label htmlFor="staff-commission" className="text-xs font-medium text-slate-400 block mb-1.5">Service Commission % (0–50)</label>
+              <label htmlFor="staff-commission" className="text-xs font-medium text-slate-400 block mb-1.5">Service Performance Commission (%)</label>
               <input
                 id="staff-commission"
                 type="number"
@@ -212,7 +212,7 @@ export default function AddEditStaffModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="staff-days" className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month (1–31)</label>
+              <label htmlFor="staff-days" className="text-xs font-medium text-slate-400 block mb-1.5">Working Days per Month (1–31)</label>
               <input
                 id="staff-days"
                 type="number"
@@ -225,7 +225,7 @@ export default function AddEditStaffModal({
             </div>
 
             <div>
-              <label htmlFor="staff-hours" className="text-xs font-medium text-slate-400 block mb-1.5">Shift Hours / Day (1–16)</label>
+              <label htmlFor="staff-hours" className="text-xs font-medium text-slate-400 block mb-1.5">Shift Hours per Day (1–16)</label>
               <input
                 id="staff-hours"
                 type="number"
@@ -244,23 +244,23 @@ export default function AddEditStaffModal({
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span>Stylist Hands-On Client Time:</span>
+                  <span>Billable Chair Occupancy &amp; Hands-On Time:</span>
                   <span className="text-amber-400 font-mono text-sm">{billableEfficiencyPercent}%</span>
                   <span className="text-[11px] text-slate-400">
-                    (~{((Number(workingHoursPerDay) || 10) * (billableEfficiencyPercent / 100)).toFixed(1)}h client work)
+                    (~{((Number(workingHoursPerDay) || 10) * (billableEfficiencyPercent / 100)).toFixed(1)}h active client styling)
                   </span>
                 </span>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Active haircut/color time vs. lunch, breaks, tool prep & waiting.
+                  Percentage of the shift spent directly styling clients versus consultation, breaks, sanitation, and waiting.
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setShowEffWizard(!showEffWizard)}
-                className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2 shrink-0"
+                className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline underline-offset-2 shrink-0 cursor-pointer"
               >
-                <span>{showEffWizard ? 'Hide Calculator' : 'Help Me Calculate My %'}</span>
+                <span>{showEffWizard ? 'Hide Workload Calculator' : 'Help Me Estimate Efficiency %'}</span>
               </button>
             </div>
 
@@ -269,40 +269,40 @@ export default function AddEditStaffModal({
               <button
                 type="button"
                 onClick={() => setBillableEfficiencyPercent(50)}
-                className={`p-2.5 rounded-xl text-left border transition ${
+                className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                   billableEfficiencyPercent === 50
                     ? 'bg-amber-500/20 border-amber-400 text-white shadow-sm'
                     : 'bg-[#141110] border-white/[0.06] text-slate-400 hover:text-white'
                 }`}
               >
-                <span className="block text-xs font-bold text-slate-200">☕ Relaxed (50%)</span>
-                <span className="block text-[10px] text-slate-500 mt-0.5">~5 hrs hands-on / shift</span>
+                <span className="block text-xs font-bold text-slate-200">☕ Relaxed Pace (50%)</span>
+                <span className="block text-[10px] text-slate-500 mt-0.5">~5 hrs active styling / 10h shift</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setBillableEfficiencyPercent(65)}
-                className={`p-2.5 rounded-xl text-left border transition ${
+                className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                   billableEfficiencyPercent === 65
                     ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
                     : 'bg-[#141110] border-white/[0.06] text-slate-400 hover:text-white'
                 }`}
               >
-                <span className="block text-xs font-bold text-emerald-300">✂️ Balanced (65%)</span>
-                <span className="block text-[10px] text-slate-400 mt-0.5">~6.5 hrs hands-on + breaks</span>
+                <span className="block text-xs font-bold text-emerald-300">✂️ Balanced Standard (65%)</span>
+                <span className="block text-[10px] text-slate-400 mt-0.5">~6.5 hrs active styling + breaks</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setBillableEfficiencyPercent(75)}
-                className={`p-2.5 rounded-xl text-left border transition ${
+                className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
                   billableEfficiencyPercent === 75
                     ? 'bg-rose-500/20 border-rose-400 text-white shadow-sm'
                     : 'bg-[#141110] border-white/[0.06] text-slate-400 hover:text-white'
                 }`}
               >
-                <span className="block text-xs font-bold text-rose-300">⚡ Busy (75%)</span>
-                <span className="block text-[10px] text-slate-500 mt-0.5">~7.5 hrs back-to-back</span>
+                <span className="block text-xs font-bold text-rose-300">⚡ High Capacity (75%)</span>
+                <span className="block text-[10px] text-slate-500 mt-0.5">~7.5 hrs back-to-back appointments</span>
               </button>
             </div>
 
@@ -310,11 +310,11 @@ export default function AddEditStaffModal({
             {showEffWizard && (
               <div className="bg-[#100e0c] p-3.5 rounded-xl border border-amber-500/40 space-y-3 animate-in fade-in duration-200">
                 <span className="text-xs font-bold text-amber-300 block">
-                  ⚡ 15-Second Stylist Workload Calculator:
+                  ⚡ 15-Second Chair Workload Calculator:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="text-slate-400 block mb-1">Clients this stylist attends/day:</label>
+                    <label className="text-slate-400 block mb-1">Average client appointments attended per day:</label>
                     <input
                       type="number"
                       min="1"
@@ -326,7 +326,7 @@ export default function AddEditStaffModal({
                   </div>
 
                   <div>
-                    <label className="text-slate-400 block mb-1">Average hands-on mins/client:</label>
+                    <label className="text-slate-400 block mb-1">Average hands-on minutes per appointment:</label>
                     <input
                       type="number"
                       min="15"
@@ -350,7 +350,7 @@ export default function AddEditStaffModal({
                     <div className="space-y-2 pt-2 border-t border-white/[0.06] text-xs">
                       {/* Visual Shift Timeline */}
                       <div className="space-y-1">
-                        <span className="text-[11px] text-slate-400">Day in the Life ({workingHoursPerDay}h Shift):</span>
+                        <span className="text-[11px] text-slate-400">Shift Schedule Breakdown ({workingHoursPerDay}h Shift):</span>
                         <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
                           <div
                             style={{ width: `${computedEff}%` }}
@@ -370,14 +370,14 @@ export default function AddEditStaffModal({
                         </div>
                         <div className="flex justify-between text-[10px] text-slate-400">
                           <span className="text-emerald-400 font-semibold">🟩 {clientHours}h Client Work ({computedEff}%)</span>
-                          <span>🟨 1.5h Lunch</span>
-                          <span>🟦 {idleHours}h Prep/Wait</span>
+                          <span>🟨 1.5h Lunch & Rest</span>
+                          <span>🟦 {idleHours}h Sanitation/Wait</span>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-slate-200">
-                          Result: <strong className="text-amber-300 font-bold">{computedEff}% Hands-on Time</strong>
+                          Calculated Efficiency: <strong className="text-amber-300 font-bold">{computedEff}% Billable Time</strong>
                         </span>
                         <button
                           type="button"
@@ -385,7 +385,7 @@ export default function AddEditStaffModal({
                             setBillableEfficiencyPercent(computedEff);
                             setShowEffWizard(false);
                           }}
-                          className="px-3.5 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-xl text-xs min-h-[36px] transition shadow-md shadow-black/50"
+                          className="px-3.5 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-xl text-xs min-h-[36px] transition shadow-md shadow-black/50 cursor-pointer active:scale-95"
                         >
                           Apply {computedEff}%
                         </button>
@@ -401,15 +401,15 @@ export default function AddEditStaffModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[44px] flex items-center justify-center transition"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[44px] flex items-center justify-center transition cursor-pointer active:scale-95"
             >
-              Save Stylist
+              Save Stylist Profile
             </button>
           </div>
         </form>

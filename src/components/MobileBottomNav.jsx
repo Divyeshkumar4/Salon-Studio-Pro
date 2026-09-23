@@ -64,11 +64,11 @@ export default function MobileBottomNav({
           type="button"
           onClick={() => setActiveTab('overview')}
           className={`${baseBtn} ${destBtn(isOverviewActive)}`}
-          aria-label="Overview home"
+          aria-label="Executive Dashboard"
           aria-current={isOverviewActive ? 'page' : undefined}
         >
           <LayoutGrid className={`w-[22px] h-[22px] ${destIcon(isOverviewActive)}`} aria-hidden="true" />
-          <span className={isOverviewActive ? activeLabel : inactiveLabel}>Overview</span>
+          <span className={isOverviewActive ? activeLabel : inactiveLabel}>Dashboard</span>
           {isOverviewActive ? activeDot : idleDot}
         </button>
 
@@ -77,11 +77,11 @@ export default function MobileBottomNav({
           type="button"
           onClick={() => setActiveTab('daily')}
           className={`${baseBtn} ${destBtn(isDailyActive)}`}
-          aria-label="Daily business register"
+          aria-label="Daily Register & POS"
           aria-current={isDailyActive ? 'page' : undefined}
         >
           <Receipt className={`w-[22px] h-[22px] ${destIcon(isDailyActive)}`} aria-hidden="true" />
-          <span className={isDailyActive ? activeLabel : inactiveLabel}>Daily POS</span>
+          <span className={isDailyActive ? activeLabel : inactiveLabel}>Register</span>
           {isDailyActive ? activeDot : idleDot}
         </button>
 
@@ -119,7 +119,7 @@ export default function MobileBottomNav({
           aria-pressed={isQuoteOpen}
         >
           <Sparkles className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-neutral-400'}`} aria-hidden="true" />
-          <span className={isQuoteOpen ? 'text-[10px] font-semibold text-slate-950 tracking-tight leading-none whitespace-nowrap' : inactiveLabel}>Quick Quote</span>
+          <span className={isQuoteOpen ? 'text-[10px] font-semibold text-slate-950 tracking-tight leading-none whitespace-nowrap' : inactiveLabel}>Quote</span>
           {isQuoteOpen
             ? <span className="w-1 h-1 rounded-full mt-0.5 bg-slate-950" aria-hidden="true" />
             : idleDot}

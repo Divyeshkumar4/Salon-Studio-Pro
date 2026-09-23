@@ -130,16 +130,16 @@ export default function App() {
 
   const shellBreadcrumb = useMemo(() => {
     const map = {
-      overview: { group: 'Operations', label: 'Dashboard' },
-      daily: { group: 'Operations', label: 'Daily Business' },
-      services: { group: 'Management', label: 'Services' },
-      expenses: { group: 'Management', label: 'Expenses' },
-      staff: { group: 'Management', label: 'Staff' },
-      products: { group: 'Management', label: 'Products' },
-      grow: { group: 'Management', label: 'Grow Team' },
-      menucard: { group: 'Tools & Config', label: 'Menu Card' },
-      formulas: { group: 'Tools & Config', label: 'Formulas' },
-      tools: { group: 'Tools & Config', label: 'Business Tools' },
+      overview: { group: 'Operations', label: 'Executive Dashboard' },
+      daily: { group: 'Operations', label: 'Daily Business & POS' },
+      services: { group: 'Management', label: 'Services & Pricing' },
+      expenses: { group: 'Management', label: 'Operating Expenses' },
+      staff: { group: 'Management', label: 'Stylist Compensation' },
+      products: { group: 'Management', label: 'Chemical Inventory' },
+      grow: { group: 'Management', label: 'Client Retention & Team' },
+      menucard: { group: 'Strategy & Tools', label: 'Client Rate Card' },
+      formulas: { group: 'Strategy & Tools', label: 'Financial Proofs' },
+      tools: { group: 'Strategy & Tools', label: 'Business Growth Tools' },
     };
     return map[activeTab] || { group: 'Operations', label: activeTab };
   }, [activeTab]);

@@ -63,21 +63,21 @@ export default function MobileSalonDock({
             )}
           </div>
 
-          {/* Status copy — plain English, Simple-Mode safe */}
+          {/* Status copy — plain English, professional and clear */}
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-white leading-tight truncate">
               {needsFix
-                ? `${lossCount} losing money — fix now`
+                ? `${lossCount} Below Cost — Action Needed`
                 : needsPolish
-                  ? `${thinCount} thin profit — polish`
-                  : 'All prices healthy'}
+                  ? `${thinCount} Narrow Margins — Review`
+                  : 'All Menu Prices Protect Profit'}
             </p>
             <p className="text-[11px] text-slate-300 leading-tight mt-0.5 truncate">
               {needsFix
-                ? 'You pay out-of-pocket on these'
+                ? 'Current pricing does not cover delivery costs'
                 : needsPolish
-                  ? 'Covers cost, profit too small'
-                  : `${healthyCount} services protect profit`}
+                  ? 'Covers direct costs with tight margin buffer'
+                  : `${healthyCount} services protect target margins`}
             </p>
           </div>
 
@@ -96,7 +96,7 @@ export default function MobileSalonDock({
             ) : (
               <span className="status-chip" aria-hidden="true">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                <span>Safe</span>
+                <span>Protected</span>
               </span>
             )}
           </div>

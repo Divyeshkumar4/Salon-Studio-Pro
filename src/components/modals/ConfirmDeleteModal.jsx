@@ -10,11 +10,11 @@ export default function ConfirmDeleteModal({
   isOpen,
   onClose,
   onConfirm,
-  title = 'Delete Item',
-  message = 'Are you sure you want to delete this item? This action cannot be undone.',
+  title = 'Confirm Removal',
+  message = 'Are you sure you want to permanently remove this record? This action cannot be undone.',
   itemName = '',
   itemType = '',
-  confirmText = 'Delete',
+  confirmText = 'Delete Record',
   confirmVariant = 'danger',
 }) {
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function ConfirmDeleteModal({
           {itemName && (
             <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
               <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
-                Target Item
+                Selected Record
               </span>
               <p className="text-sm font-black text-white mt-0.5 truncate font-mono">
                 {itemName}
@@ -100,7 +100,7 @@ export default function ConfirmDeleteModal({
           <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl p-3 flex items-start gap-2.5">
             <Trash2 className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
             <span className="text-[11px] text-rose-200/90 leading-tight">
-              Calculations across your salon portfolio, overhead rate per chair-minute, and menu margins will update immediately.
+              All dependent costing models, salon overhead rates per chair-minute, and menu margins will recalculate immediately.
             </span>
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function ConfirmDeleteModal({
             autoFocus
             className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition min-h-[40px] flex items-center justify-center"
           >
-            Cancel
+            Keep Record
           </button>
           <button
             onClick={onConfirm}

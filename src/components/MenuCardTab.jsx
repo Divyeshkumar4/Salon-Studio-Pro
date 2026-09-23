@@ -202,20 +202,20 @@ export default function MenuCardTab({
       'Category',
       'Service Name',
       'Chair Time (mins)',
-      'Creams & Products Cost',
-      'Stylist Pay for Time',
-      'Shop Rent & Bills Share',
-      'Total Minimum Cost to Salon',
-      'Your Current Price',
-      'Safe Price (covers cost + profit)',
-      'Profit You Keep',
-      'Profit %',
-      'Status',
+      'Products & Chemical Formulas Cost',
+      'Stylist Direct Labor Cost',
+      'Facility & Chair Overhead Share',
+      'Base Cost (Zero-Margin Floor)',
+      'Current Menu Price',
+      'Target Safe Price (TDABC Benchmark)',
+      'Retained Net Margin',
+      'Net Margin %',
+      'Portfolio Margin Status',
     ];
 
     // Export exactly what the owner sees — even when filters match zero rows (header-only CSV).
     const exportList = filteredAuditServices;
-    const statusLabel = (h) => (h === 'loss' ? 'Losing' : h === 'low-margin' ? 'Thin' : h === 'healthy' ? 'Safe' : 'Check');
+    const statusLabel = (h) => (h === 'loss' ? 'Below Cost' : h === 'low-margin' ? 'Narrow Margin' : h === 'healthy' ? 'Healthy Target' : 'Audit Required');
     const rows = exportList.map((s) => [
       sanitizeCsvCell(s.category || ''),
       sanitizeCsvCell(s.name || ''),
@@ -251,17 +251,17 @@ export default function MenuCardTab({
       {/* Action Bar (Hidden when printing) */}
       <div className="surface-card rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print">
         <div>
-          <p className="h-kicker"><span className="h-kicker__index">01</span> Client rate card</p>
+          <p className="h-kicker"><span className="h-kicker__index">01</span> Rate Cards &amp; Financial Audit</p>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/25 text-gold-300">
               <Printer className="w-5 h-5" />
             </div>
             <h2 className="text-lg font-bold text-white tracking-tight">
-              Client Menu & Cost Audit
+              Rate Cards &amp; Portfolio Profitability Audit
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Client rate cards and private owner cost audits. Print or export to PDF.
+            Present luxury client-facing rate cards or conduct confidential owner profitability audits with 1-click price realignment.
           </p>
         </div>
 
@@ -286,7 +286,7 @@ export default function MenuCardTab({
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Hair Length Rates
+              Hair Length Matrix
             </button>
             <button
               onClick={() => setViewMode('audit')}
@@ -296,7 +296,7 @@ export default function MenuCardTab({
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Owner Cost Audit
+              Confidential Margin Audit
             </button>
           </div>
 
@@ -311,10 +311,10 @@ export default function MenuCardTab({
                     ? 'bg-gold-500 text-[#1a1408] shadow-md shadow-black/40'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Dark premium print"
+                title="Dark luxury beauty salon print aesthetic"
               >
                 <Moon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Dark</span>
+                <span className="hidden sm:inline">Dark Luxury</span>
               </button>
               <button
                 type="button"
@@ -324,10 +324,10 @@ export default function MenuCardTab({
                     ? 'bg-gold-500 text-[#1a1408] shadow-md shadow-black/40'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Ink-saver clean white paper print"
+                title="Ink-saver clean white paper print (Recommended for desktop printers)"
               >
                 <Sun className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Ink-Saver White</span>
+                <span className="hidden sm:inline">Ink-Saver Light</span>
               </button>
             </div>
           )}
@@ -337,10 +337,10 @@ export default function MenuCardTab({
             <button
               onClick={handleExportCSV}
               className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-bold rounded-xl border border-slate-700/80 transition min-h-[44px] active:scale-95 shadow-sm cursor-pointer"
-              title="Download as CSV spreadsheet"
+              title="Download portfolio audit as a CSV spreadsheet"
             >
               <FileSpreadsheet className="w-4 h-4 text-slate-400" />
-              <span>Export CSV</span>
+              <span>Export Audit CSV</span>
             </button>
           )}
 
@@ -348,11 +348,11 @@ export default function MenuCardTab({
             onClick={handlePrint}
             className="flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-black rounded-xl shadow-lg shadow-black/40 transition active:scale-95 min-h-[44px] cursor-pointer"
           >
-              <Printer className="w-4 h-4 text-white" />
-              <span>Print / Save PDF</span>
-            </button>
-          </div>
+            <Printer className="w-4 h-4 text-[#1a1408]" />
+            <span>Print / Save PDF Rate Card</span>
+          </button>
         </div>
+      </div>
 
       {/* ================= MODE 1: CLIENT MENU CARD (SHIV UNISEX SALON EDITION) ================= */}
       {viewMode === 'customer' && (
@@ -648,13 +648,13 @@ export default function MenuCardTab({
               <div className="min-w-0">
                 <div className="font-bold text-white tracking-tight flex items-center gap-1.5 flex-wrap">
                   <Award className="w-4 h-4 text-gold-300 shrink-0" />
-                  <span>Owner Cost & Margin Audit</span>
+                  <span>Confidential Margin &amp; Unit Cost Audit</span>
                   <span className="text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-widest bg-gold-500/12 text-gold-200 border border-gold-500/25">
-                    Confidential
+                    Owner Confidential
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                  Internal management view. Cost and margin breakdown for {evaluatedServices.length} menu services.
+                  Executive management audit: Real-time Time-Driven Activity-Based Costing (TDABC) breakdown across all {evaluatedServices.length} menu services.
                 </p>
                 <button
                   type="button"
@@ -663,7 +663,7 @@ export default function MenuCardTab({
                   aria-expanded={showAuditHelp}
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
-                  {showAuditHelp ? 'Hide guide' : 'How do I read this sheet?'}
+                  {showAuditHelp ? 'Hide interpretation guide' : 'How do I interpret these metrics?'}
                 </button>
               </div>
             </div>
@@ -678,7 +678,7 @@ export default function MenuCardTab({
                     ? 'bg-gold-500 text-[#1a1408] shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Easy cards view"
+                title="Visual card grid layout"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>Cards</span>
@@ -691,7 +691,7 @@ export default function MenuCardTab({
                     ? 'bg-gold-500 text-[#1a1408] shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Compact table view"
+                title="High-density matrix table view"
               >
                 <TableIcon className="w-3.5 h-3.5" />
                 <span>Table</span>
@@ -701,14 +701,14 @@ export default function MenuCardTab({
 
           {/* Plain-English guide (collapsible, never prints) */}
           {showAuditHelp && (
-            <div className="px-4 sm:px-5 py-3 bg-gold-500/[0.06] border-b border-gold-500/20 text-xs text-slate-300 leading-relaxed no-print">
-              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 max-w-4xl">
-                <p><strong className="text-white">Min. Cost</strong> = creams + stylist pay + shop share. Never charge below this.</p>
-                <p><strong className="text-white">Your Price</strong> = what clients pay today from your menu.</p>
-                <p><strong className="text-white">Safe Price</strong> = covers all costs + your profit target. Math-verified.</p>
-                <p><strong className="text-white">You Keep</strong> = money left in your pocket per client after all costs.</p>
-                <p><strong className="text-rose-300">Losing</strong> = you pay from your pocket for every booking. Fix first.</p>
-                <p><strong className="text-amber-300">Thin</strong> = covers cost but profit is too small to be safe.</p>
+            <div className="px-4 sm:px-5 py-3.5 bg-gold-500/[0.06] border-b border-gold-500/20 text-xs text-slate-300 leading-relaxed no-print">
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 max-w-4xl">
+                <p><strong className="text-white">Base Cost (Min. Floor):</strong> Direct chemical formulas + billable stylist minutes + chair facility overhead. Never price below this floor.</p>
+                <p><strong className="text-white">Current Menu Price:</strong> Published price currently billed to salon clients at front desk checkout.</p>
+                <p><strong className="text-white">Target Safe Price:</strong> Exact TDABC formula covering full direct costs, stylist commission, and your target net profit margin.</p>
+                <p><strong className="text-white">Retained Margin:</strong> True net earnings remaining per client booking after chemical recipes, stylist compensation, and rent are paid.</p>
+                <p><strong className="text-rose-300">Below Cost:</strong> Service operates at an immediate cash deficit on every booking. Immediate price realignment recommended.</p>
+                <p><strong className="text-amber-300">Narrow Margin:</strong> Generates a minor buffer, but vulnerability to client discounts or chemical over-application leads to deficit.</p>
               </div>
             </div>
           )}
@@ -717,37 +717,37 @@ export default function MenuCardTab({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 p-3.5 sm:p-4 bg-slate-950/50 border-b border-slate-800">
             <div className="pro-panel p-3 rounded-xl pro-accent-danger bg-rose-950/20">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-rose-300 uppercase tracking-wide">
-                <TrendingDown className="w-3.5 h-3.5" /> Losing money
+                <TrendingDown className="w-3.5 h-3.5" /> Below Cost Services
               </div>
               <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.lossCount}</div>
               <div className="text-[11px] text-slate-400">
                 {auditSummary.lossCount > 0
-                  ? `~${curr}${Math.round(auditSummary.totalLossPerBooking).toLocaleString('en-IN')} lost per round of bookings`
-                  : 'No service below cost. Well done.'}
+                  ? `~${curr}${Math.round(auditSummary.totalLossPerBooking).toLocaleString('en-IN')} cumulative cash deficit per booking cycle`
+                  : 'Zero services priced below base cost. Portfolio protected.'}
               </div>
             </div>
             <div className="pro-panel p-3 rounded-xl pro-accent-warning bg-amber-950/20">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase tracking-wide">
-                <AlertCircle className="w-3.5 h-3.5" /> Thin profit
+                <AlertCircle className="w-3.5 h-3.5" /> Narrow Margin Buffer
               </div>
               <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.thinCount}</div>
-              <div className="text-[11px] text-slate-400">Covers cost, but one discount wipes profit</div>
+              <div className="text-[11px] text-slate-400">Covers base cost, but small discounts eliminate net margin</div>
             </div>
             <div className="pro-panel p-3 rounded-xl pro-accent-success bg-emerald-950/20">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 uppercase tracking-wide">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Safe &amp; healthy
+                <CheckCircle2 className="w-3.5 h-3.5" /> Healthy Target Margin
               </div>
               <div className="text-xl font-black text-white font-mono mt-1">{auditSummary.healthyCount}</div>
-              <div className="text-[11px] text-slate-400">Meeting your profit target</div>
+              <div className="text-[11px] text-slate-400">Achieving or exceeding target profit margin benchmark</div>
             </div>
             <div className="pro-panel p-3 rounded-xl pro-accent-brand bg-gold-500/[0.07]">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-gold-200 uppercase tracking-wide">
-                <TrendingUp className="w-3.5 h-3.5" /> You can recover
+                <TrendingUp className="w-3.5 h-3.5" /> Recoverable Net Profit
               </div>
               <div className="text-xl font-black text-white font-mono mt-1">
                 {curr}{Math.round(auditSummary.recoverablePerBooking).toLocaleString('en-IN')}
               </div>
-              <div className="text-[11px] text-slate-400">Extra per round if losing + thin move to Safe Price</div>
+              <div className="text-[11px] text-slate-400">Additional net margin unlocked by realigning below-cost services</div>
             </div>
           </div>
 
@@ -755,7 +755,7 @@ export default function MenuCardTab({
           {(auditSummary.lossCount > 0 || auditSummary.thinCount > 0) && (
             <div className="px-3.5 sm:px-4 py-3 flex flex-col md:flex-row md:items-center gap-2.5 bg-slate-950/70 border-b border-slate-800 no-print">
               <p className="text-xs text-slate-300 flex-1">
-                <strong className="text-white">Quick fix:</strong> raise only the underpriced services to their Safe Price. Healthy prices stay untouched.
+                <strong className="text-white">Immediate Profitability Protection:</strong> Realign loss-making and narrow-margin services to their mathematically recommended safe prices with a single click. Healthy services above target are never altered.
               </p>
               <div className="flex flex-wrap gap-2">
                 {auditSummary.lossCount > 0 && (
@@ -764,10 +764,10 @@ export default function MenuCardTab({
                     onClick={() => onApplyAllRecommendedPrices && onApplyAllRecommendedPrices()}
                     disabled={!onApplyAllRecommendedPrices}
                     className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 min-h-[44px] active:scale-95"
-                    title="Raise all losing services to their Safe Price"
+                    title="Raise all below-cost services to their recommended safe prices"
                   >
                     <Wrench className="w-3.5 h-3.5" />
-                    Fix {auditSummary.lossCount} losing now
+                    Realign {auditSummary.lossCount} Below-Cost Services
                   </button>
                 )}
                 {auditSummary.thinCount > 0 && (
@@ -776,10 +776,10 @@ export default function MenuCardTab({
                     onClick={() => onApplyThinRecommendedPrices && onApplyThinRecommendedPrices()}
                     disabled={!onApplyThinRecommendedPrices}
                     className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-amber-200 font-semibold text-xs rounded-xl border border-amber-500/40 transition flex items-center gap-1.5 min-h-[44px] active:scale-95"
-                    title="Raise thin-profit services to their Safe Price"
+                    title="Raise narrow-margin services to target safe prices"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    Improve {auditSummary.thinCount} thin
+                    Protect {auditSummary.thinCount} Narrow-Margin Services
                   </button>
                 )}
               </div>
@@ -795,7 +795,7 @@ export default function MenuCardTab({
                   type="text"
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
-                  placeholder="Search service… e.g. rebonding, facial, wax"
+                  placeholder="Search services by name, category, or chemical treatment…"
                   enterKeyHint="search"
                   inputMode="search"
                   autoComplete="off"
@@ -807,7 +807,7 @@ export default function MenuCardTab({
                     type="button"
                     onClick={() => setAuditSearch('')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-1"
-                    title="Clear search"
+                    title="Clear search query"
                     aria-label="Clear audit search"
                   >
                     <X className="w-4 h-4" />
@@ -819,11 +819,11 @@ export default function MenuCardTab({
                   value={auditCategory}
                   onChange={(e) => setAuditCategory(e.target.value)}
                   className="pro-input px-3 py-2.5 text-xs font-semibold min-h-[44px] max-w-[180px]"
-                  aria-label="Filter by category"
-                  title="Filter by category"
+                  aria-label="Filter by salon category"
+                  title="Filter by salon category"
                 >
                   {auditCategories.map((c) => (
-                    <option key={c} value={c}>{c === 'all' ? 'All categories' : c}</option>
+                    <option key={c} value={c}>{c === 'all' ? 'All Categories' : c}</option>
                   ))}
                 </select>
                 <div className="flex items-center gap-1.5">
@@ -833,13 +833,13 @@ export default function MenuCardTab({
                     onChange={(e) => setAuditSort(e.target.value)}
                     className="pro-input px-3 py-2.5 text-xs font-semibold min-h-[44px]"
                     aria-label="Sort audit services"
-                    title="Worst-first helps you fix biggest losses first"
+                    title="Prioritize by highest cash deficit to protect business margin"
                   >
-                    <option value="loss-first">Biggest loss first</option>
-                    <option value="gap-desc">Biggest price gap first</option>
-                    <option value="margin-asc">Lowest profit % first</option>
-                    <option value="profit-desc">Highest profit first</option>
-                    <option value="name-asc">Name A to Z</option>
+                    <option value="loss-first">Highest Cash Deficit First</option>
+                    <option value="gap-desc">Largest Price Gap First</option>
+                    <option value="margin-asc">Lowest Profit Margin (%) First</option>
+                    <option value="profit-desc">Highest Net Profit First</option>
+                    <option value="name-asc">Alphabetical (A to Z)</option>
                   </select>
                 </div>
               </div>
@@ -847,10 +847,10 @@ export default function MenuCardTab({
 
             <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-0.5 touch-scroll scrollbar-none -mx-1 px-1">
               {[
-                { key: 'all', label: `All (${evaluatedServices.length})` },
-                { key: 'loss', label: `Losing (${auditSummary.lossCount})` },
-                { key: 'low-margin', label: `Thin (${auditSummary.thinCount})` },
-                { key: 'healthy', label: `Safe (${auditSummary.healthyCount})` },
+                { key: 'all', label: `All Services (${evaluatedServices.length})` },
+                { key: 'loss', label: `Below Cost (${auditSummary.lossCount})` },
+                { key: 'low-margin', label: `Narrow Margin (${auditSummary.thinCount})` },
+                { key: 'healthy', label: `Healthy Margin (${auditSummary.healthyCount})` },
               ].map((f) => (
                 <button
                   key={f.key}
@@ -881,11 +881,11 @@ export default function MenuCardTab({
                   onClick={resetAuditFilters}
                   className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap min-h-[44px]"
                 >
-                  Clear filters
+                  Clear Filters
                 </button>
               )}
               <span className="ml-auto text-[11px] text-slate-500 whitespace-nowrap pl-2">
-                Showing {filteredAuditServices.length} of {evaluatedServices.length}
+                Displaying {filteredAuditServices.length} of {evaluatedServices.length} services
               </span>
             </div>
           </div>
@@ -893,13 +893,13 @@ export default function MenuCardTab({
           {filteredAuditServices.length === 0 ? (
             <div className="p-10 text-center">
               <p className="text-sm font-semibold text-white">No services match your filters</p>
-              <p className="text-xs text-slate-400 mt-1">Try a different search word, or clear filters to see the full audit.</p>
+              <p className="text-xs text-slate-400 mt-1">Refine your search term or clear filters to view the complete salon service catalog.</p>
               <button
                 type="button"
                 onClick={resetAuditFilters}
                 className="mt-3 px-4 py-2.5 pro-btn-secondary text-xs font-bold min-h-[44px]"
               >
-                Show all {evaluatedServices.length} services
+                Display all {evaluatedServices.length} services
               </button>
             </div>
           ) : (
@@ -939,21 +939,21 @@ export default function MenuCardTab({
                             </h4>
                             <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-1">
                               <Clock className="w-3.5 h-3.5 text-slate-500" />
-                              <span>{service.durationMinutes} mins in chair</span>
+                              <span>{service.durationMinutes} mins chair duration</span>
                             </div>
                           </div>
                           <div className="shrink-0 pt-0.5">
                             {isLoss ? (
                               <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-200 border border-rose-500/40 flex items-center gap-1">
-                                <AlertOctagon className="w-3.5 h-3.5" /> Losing
+                                <AlertOctagon className="w-3.5 h-3.5" /> Below Cost
                               </span>
                             ) : isLow ? (
                               <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-200 border border-amber-500/40 flex items-center gap-1">
-                                <AlertCircle className="w-3.5 h-3.5" /> Thin
+                                <AlertCircle className="w-3.5 h-3.5" /> Narrow Margin
                               </span>
                             ) : (
                               <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Safe
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Healthy Margin
                               </span>
                             )}
                           </div>
@@ -961,16 +961,16 @@ export default function MenuCardTab({
 
                         {/* Where the money goes — plain words, exact numbers */}
                         <div className="grid grid-cols-3 gap-1.5 my-3 p-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px]">
-                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Creams, colours, wax and disposables used">
-                            <span className="text-[10px] text-slate-400 block font-semibold">Creams</span>
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Direct chemical recipes and disposable consumables">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Chemicals</span>
                             <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.productCost.toFixed(0)}</span>
                           </div>
-                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Stylist pay for hands-on time">
-                            <span className="text-[10px] text-slate-400 block font-semibold">Stylist pay</span>
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Stylist labor compensation for hands-on styling duration">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Stylist Labor</span>
                             <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.laborCost.toFixed(0)}</span>
                           </div>
-                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Rent, power, AC and bills share for chair time">
-                            <span className="text-[10px] text-slate-400 block font-semibold">Shop share</span>
+                          <div className="text-center p-1.5 rounded-lg bg-slate-950/70" title="Facility rent, electricity, air conditioning & upkeep allocation">
+                            <span className="text-[10px] text-slate-400 block font-semibold">Chair Overhead</span>
                             <span className="font-bold text-slate-100 font-mono">{curr}{service.eco.overheadCost.toFixed(0)}</span>
                           </div>
                         </div>
@@ -978,33 +978,33 @@ export default function MenuCardTab({
 
                       <div className="pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[13px]">
                         <div className="flex justify-between items-center">
-                          <span className="text-slate-400 text-xs" title="Minimum cost to salon — never charge below this">Min. cost to you</span>
+                          <span className="text-slate-400 text-xs" title="Minimum base cost to salon — pricing below this level causes immediate losses">Base Cost Floor</span>
                           <span className="font-black text-white font-mono">{curr}{service.eco.baseCost.toFixed(0)}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-slate-400 text-xs">Your price today</span>
+                          <span className="text-slate-400 text-xs">Current Menu Price</span>
                           <span className="font-black text-white font-mono">{curr}{Number(service.currentMenuPrice).toLocaleString('en-IN')}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-amber-300/90 text-xs font-semibold" title="Covers all costs plus your profit target">Safe price</span>
+                          <span className="text-amber-300/90 text-xs font-semibold" title="Mathematically verified TDABC price covering costs, commissions and target profit">Target Safe Price</span>
                           <span className="font-black text-amber-300 font-mono">{curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}</span>
                         </div>
                         {needsFix && gap > 0 && (
                           <p className="text-[11px] text-slate-400">
-                            Raise by <strong className="text-white font-mono">{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to stop the leak.
+                            Realign by <strong className="text-white font-mono">+{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to eliminate operational deficit.
                           </p>
                         )}
                         <div className={`flex justify-between items-center pt-2 border-t border-slate-800 font-bold ${
                           service.eco.currentNetProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'
                         }`}>
-                          <span className="text-xs">{service.eco.currentNetProfit >= 0 ? 'You keep' : 'You lose'}</span>
+                          <span className="text-xs">{service.eco.currentNetProfit >= 0 ? 'Retained Net Margin' : 'Net Out-of-Pocket Loss'}</span>
                           <span className="font-mono text-sm">
                             {service.eco.currentNetProfit >= 0 ? `+${curr}${service.eco.currentNetProfit.toFixed(0)}` : `-${curr}${Math.abs(service.eco.currentNetProfit).toFixed(0)}`}
                             {' '}({service.eco.currentNetMarginPercent.toFixed(1)}%)
                           </span>
                         </div>
                         {/* Profit bar — instant visual scan */}
-                        <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden" title={`Profit ${marginPct.toFixed(1)}%`}>
+                        <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden" title={`Retained Net Margin: ${marginPct.toFixed(1)}%`}>
                           <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barWidth}%` }} />
                         </div>
                         {needsFix && onUpdateServicePrice && service.sug && service.sug.shouldShowApply && (
@@ -1023,9 +1023,9 @@ export default function MenuCardTab({
                             type="button"
                             onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
                             className="no-print w-full mt-1 px-3 py-2.5 rounded-xl text-xs font-bold bg-gold-500 hover:bg-gold-400 text-[#1a1408] transition min-h-[48px] active:scale-[0.98]"
-                            title={`Set ${service.name} to its Safe Price of ${curr}${service.eco.recommendedPrice}`}
+                            title={`Set ${service.name} to its Target Safe Price of ${curr}${service.eco.recommendedPrice}`}
                           >
-                            Use Safe Price {curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}
+                            Set to Safe Price {curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}
                           </button>
                         )}
                       </div>
@@ -1044,26 +1044,26 @@ export default function MenuCardTab({
                   <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] font-bold">
                     <tr>
                       <th className="py-3 px-4 font-semibold min-w-[220px] sm:sticky sm:left-0 bg-slate-950 z-20">
-                        Service
-                        <span className="block text-[10px] font-normal text-slate-500">Name • category • chair time</span>
+                        Service Details
+                        <span className="block text-[10px] font-normal text-slate-500">Name • category • chair duration</span>
                       </th>
-                      <th className="py-3 px-3 whitespace-nowrap text-right" title="Minimum cost to salon: creams + stylist pay + shop share. Never charge below this.">
-                        Min. cost
-                        <span className="block text-[10px] font-normal text-slate-500">creams + pay + shop</span>
+                      <th className="py-3 px-3 whitespace-nowrap text-right" title="Base Cost: Direct chemical formulas + stylist labor + facility overhead share">
+                        Base Cost Floor
+                        <span className="block text-[10px] font-normal text-slate-500">creams + labor + facility</span>
                       </th>
-                      <th className="py-3 px-3 whitespace-nowrap text-right" title="What clients pay today from your menu">
-                        Your price
+                      <th className="py-3 px-3 whitespace-nowrap text-right" title="Published price currently billed to clients">
+                        Current Menu Price
                       </th>
-                      <th className="py-3 px-3 whitespace-nowrap text-right text-amber-300" title="Covers all costs plus your profit target. Math-verified.">
-                        Safe price
-                        <span className="block text-[10px] font-normal text-amber-200/70">covers cost + profit</span>
+                      <th className="py-3 px-3 whitespace-nowrap text-right text-amber-300" title="Mathematically verified price covering full costs and profit targets">
+                        Target Safe Price
+                        <span className="block text-[10px] font-normal text-amber-200/70">covers cost + target margin</span>
                       </th>
-                      <th className="py-3 px-3 whitespace-nowrap text-right min-w-[150px]" title="Money left in your pocket per client after all costs">
-                        You keep
-                        <span className="block text-[10px] font-normal text-slate-500">profit + profit %</span>
+                      <th className="py-3 px-3 whitespace-nowrap text-right min-w-[150px]" title="Net profit remaining per client booking after all expenses">
+                        Retained Net Profit
+                        <span className="block text-[10px] font-normal text-slate-500">amount + margin %</span>
                       </th>
-                      <th className="py-3 px-3 whitespace-nowrap" title="Losing = below cost. Thin = too little profit. Safe = on target.">
-                        Status
+                      <th className="py-3 px-3 whitespace-nowrap" title="Below Cost = immediate loss. Narrow Margin = thin buffer. Healthy = on target.">
+                        Margin Status
                       </th>
                       <th className="py-3 px-3 whitespace-nowrap text-right no-print">Action</th>
                     </tr>
@@ -1080,11 +1080,11 @@ export default function MenuCardTab({
                       <tr key={service.id} className={`transition hover:bg-slate-800/40 ${isLoss ? 'bg-rose-950/[0.12]' : isLow ? 'bg-amber-950/[0.08]' : ''}`}>
                         <td className="py-3 px-4 sm:sticky sm:left-0 bg-slate-900/95 sm:bg-slate-900 z-10 min-w-[220px]">
                           <div className="font-semibold text-slate-100 text-[13px] leading-snug break-words">{service.name}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">{service.category} • {service.durationMinutes}m in chair</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">{service.category} • {service.durationMinutes}m chair duration</div>
                         </td>
                         <td className="py-3 px-3 text-right whitespace-nowrap">
                           <div className="font-bold text-white font-mono">{curr}{service.eco.baseCost.toFixed(0)}</div>
-                          <div className="text-[10px] text-slate-500 font-mono" title={`Creams ${curr}${service.eco.productCost.toFixed(0)} + Stylist pay ${curr}${service.eco.laborCost.toFixed(0)} + Shop share ${curr}${service.eco.overheadCost.toFixed(0)}`}>
+                          <div className="text-[10px] text-slate-500 font-mono" title={`Chemicals ${curr}${service.eco.productCost.toFixed(0)} + Stylist labor ${curr}${service.eco.laborCost.toFixed(0)} + Facility overhead ${curr}${service.eco.overheadCost.toFixed(0)}`}>
                             {curr}{service.eco.productCost.toFixed(0)} + {curr}{service.eco.laborCost.toFixed(0)} + {curr}{service.eco.overheadCost.toFixed(0)}
                           </div>
                         </td>
@@ -1094,7 +1094,7 @@ export default function MenuCardTab({
                           {service.eco.priceDifference > 0 ? (
                             <div className="text-[10px] text-slate-400 font-mono">+{curr}{Math.round(service.eco.priceDifference).toLocaleString('en-IN')} needed</div>
                           ) : (
-                            <div className="text-[10px] text-emerald-400">on target</div>
+                            <div className="text-[10px] text-emerald-400">On Target ✓</div>
                           )}
                         </td>
                         <td className="py-3 px-3 text-right whitespace-nowrap min-w-[150px]">
@@ -1102,17 +1102,17 @@ export default function MenuCardTab({
                             {service.eco.currentNetProfit >= 0 ? `+${curr}${service.eco.currentNetProfit.toFixed(0)}` : `-${curr}${Math.abs(service.eco.currentNetProfit).toFixed(0)}`}
                             <span className="text-[11px] font-semibold"> ({marginPct.toFixed(1)}%)</span>
                           </div>
-                          <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5 ml-auto max-w-[120px]" title={`Profit ${marginPct.toFixed(1)}%`}>
+                          <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5 ml-auto max-w-[120px]" title={`Retained Margin: ${marginPct.toFixed(1)}%`}>
                             <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barWidth}%` }} />
                           </div>
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap">
                           {isLoss ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-200 border border-rose-500/40"><AlertOctagon className="w-3.5 h-3.5" />Losing</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-200 border border-rose-500/40"><AlertOctagon className="w-3.5 h-3.5" />Below Cost</span>
                           ) : isLow ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/40"><AlertCircle className="w-3.5 h-3.5" />Thin</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/40"><AlertCircle className="w-3.5 h-3.5" />Narrow Margin</span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-500/40"><CheckCircle2 className="w-3.5 h-3.5" />Safe</span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-500/40"><CheckCircle2 className="w-3.5 h-3.5" />Healthy Margin</span>
                           )}
                         </td>
                         <td className="py-3 px-3 text-right whitespace-nowrap no-print">
@@ -1128,7 +1128,7 @@ export default function MenuCardTab({
                               type="button"
                               onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
                               className="px-3 py-2 rounded-lg text-[11px] font-bold bg-gold-500 hover:bg-gold-400 text-[#1a1408] transition min-h-[40px] active:scale-95"
-                              title={`Set to Safe Price ${curr}${service.eco.recommendedPrice}`}
+                              title={`Set to Target Safe Price ${curr}${service.eco.recommendedPrice}`}
                             >
                               Use {curr}{Number(service.eco.recommendedPrice).toLocaleString('en-IN')}
                             </button>
@@ -1143,7 +1143,7 @@ export default function MenuCardTab({
                 </table>
               </div>
               <p className="px-4 py-2.5 text-[11px] text-slate-500 border-t border-slate-800">
-                Showing {filteredAuditServices.length} of {evaluatedServices.length} services • Sorted worst-first so biggest leaks are on top • Export CSV downloads exactly what you see.
+                Displaying {filteredAuditServices.length} of {evaluatedServices.length} services • Sorted by highest cash deficit first • Export Audit CSV produces a complete unrounded financial spreadsheet.
               </p>
             </div>
           )}

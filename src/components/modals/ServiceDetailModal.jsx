@@ -132,7 +132,7 @@ export default function ServiceDetailModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Service cost breakdown"
+      aria-label="Service unit economics and profit breakdown"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -167,7 +167,7 @@ export default function ServiceDetailModal({
                 title="Edit service details, chair timing, or chemical recipe"
               >
                 <Scissors className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Edit Recipe</span>
+                <span className="hidden sm:inline">Edit Recipe & Timings</span>
               </button>
             )}
             {onDeleteService && (
@@ -175,8 +175,8 @@ export default function ServiceDetailModal({
                 type="button"
                 onClick={() => onDeleteService(service.id, service.name)}
                 className="p-2 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-transparent hover:border-rose-500/30 transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-                title="Delete this service"
-                aria-label="Delete service"
+                title="Remove this service from salon menu"
+                aria-label="Remove service"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -197,10 +197,10 @@ export default function ServiceDetailModal({
           {/* Top Quick Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">Total Salon Cost</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Total Unit Cost</span>
               <span className="text-lg font-bold text-white font-mono">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5" title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)} + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}>
-                Base: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
+              <span className="text-[10px] text-slate-400 block mt-0.5" title={`Base Floor Cost: ${curr}${eco.baseCost.toFixed(1)} + Stylist Commission: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}>
+                Base Floor: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
               </span>
             </div>
 
@@ -208,65 +208,65 @@ export default function ServiceDetailModal({
               <span className="text-[11px] text-slate-400 block font-medium">Current Menu Price</span>
               <span className="text-lg font-bold text-slate-200 font-mono">{curr}{tempCurrentPrice}</span>
               <span className={`text-[10px] block mt-0.5 font-semibold ${eco.healthStatus === 'loss' ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {eco.healthStatus === 'loss' ? 'Selling at Loss' : `${eco.currentNetMarginPercent.toFixed(0)}% Margin`}
+                {eco.healthStatus === 'loss' ? 'Selling Below Base Cost' : `${eco.currentNetMarginPercent.toFixed(0)}% Net Margin`}
               </span>
             </div>
 
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-gold-500/30">
-              <span className="text-[11px] text-gold-300 block font-medium">Recommended Price</span>
+              <span className="text-[11px] text-gold-300 block font-medium">Target Safe Price</span>
               <span className="text-xl font-extrabold text-white font-mono tabular-nums">{curr}{eco.recommendedPrice}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">At {tempMargin}% Target</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">Protects {tempMargin}% Target Margin</span>
             </div>
 
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-emerald-500/30">
-              <span className="text-[11px] text-emerald-400 block font-medium">Projected Net Profit</span>
+              <span className="text-[11px] text-emerald-400 block font-medium">Retained Net Profit</span>
               <span className="text-xl font-extrabold text-emerald-400 font-mono">+{curr}{eco.recommendedNetProfit.toFixed(0)}</span>
-              <span className="text-[10px] text-emerald-400/80 block mt-0.5">Per client visit</span>
+              <span className="text-[10px] text-emerald-400/80 block mt-0.5">Retained per appointment</span>
             </div>
           </div>
 
           {/* Cost Composition Visual Bar */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">Cost Anatomy per Client ({curr}{eco.totalCurrentCost.toFixed(1)})</span>
-              <span className="text-slate-400 font-mono text-[11px]">Base Floor: {curr}{eco.baseCost.toFixed(1)}</span>
+              <span className="font-semibold text-slate-200">4-Pillar Cost Anatomy ({curr}{eco.totalCurrentCost.toFixed(1)} Total)</span>
+              <span className="text-slate-400 font-mono text-[11px]">Base Floor Cost: {curr}{eco.baseCost.toFixed(1)}</span>
             </div>
             <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
               <div
                 style={{ width: `${prodPct}%` }}
                 className="bg-gold-600 hover:opacity-80 transition cursor-pointer"
-                title={`Product Consumables: ${curr}${eco.productCost.toFixed(1)} (${prodPct.toFixed(0)}%)`}
+                title={`Chemicals & Consumables: ${curr}${eco.productCost.toFixed(1)} (${prodPct.toFixed(0)}%)`}
               />
               <div
                 style={{ width: `${laborPct}%` }}
                 className="bg-gold-400 hover:opacity-80 transition cursor-pointer"
-                title={`Stylist Labor: ${curr}${eco.laborCost.toFixed(1)} (${laborPct.toFixed(0)}%)`}
+                title={`Stylist Direct Labor: ${curr}${eco.laborCost.toFixed(1)} (${laborPct.toFixed(0)}%)`}
               />
               <div
                 style={{ width: `${overheadPct}%` }}
                 className="bg-stone-400 hover:opacity-80 transition cursor-pointer"
-                title={`Salon Overheads: ${curr}${eco.overheadCost.toFixed(1)} (${overheadPct.toFixed(0)}%)`}
+                title={`Facility & Chair Overhead: ${curr}${eco.overheadCost.toFixed(1)} (${overheadPct.toFixed(0)}%)`}
               />
               {eco.currentCommissionAmt > 0 && (
                 <div
                   style={{ width: `${commPct}%` }}
                   className="bg-amber-500 hover:opacity-80 transition cursor-pointer"
-                  title={`Stylist Commission (${eco.commissionPercent}%): ${curr}${eco.currentCommissionAmt.toFixed(1)} (${commPct.toFixed(0)}%)`}
+                  title={`Stylist Performance Commission (${eco.commissionPercent}%): ${curr}${eco.currentCommissionAmt.toFixed(1)} (${commPct.toFixed(0)}%)`}
                 />
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-gold-600 shrink-0" />
-                Products: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
+                Chemicals: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
               </span>
               <span className="flex items-center gap-1.5" title={`Stylist Labor Rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0" />
-                Labor: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}% • {curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min)
+                Stylist Labor: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}% • {curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min)
               </span>
-              <span className="flex items-center gap-1.5" title={`Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
+              <span className="flex items-center gap-1.5" title={`Chair Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0" />
-                Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
+                Chair Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
               </span>
               {eco.commissionPercent > 0 && (
                 <span className="flex items-center gap-1.5">
@@ -281,15 +281,15 @@ export default function ServiceDetailModal({
           <div className="bg-[#100e0c] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between items-center text-slate-400 text-[11px]">
-                <span>Base Break-Even (Products + Time + Rent):</span>
+                <span>Base Floor Cost (Chemicals + Labor + Facility Overhead):</span>
                 <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
               </div>
               <div className="flex justify-between items-center text-amber-400 text-[11px]">
-                <span>+ Stylist Commission ({eco.commissionPercent}% of {curr}{tempCurrentPrice}):</span>
+                <span>+ Stylist Commission ({eco.commissionPercent}% of {curr}{tempCurrentPrice} menu rate):</span>
                 <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
               </div>
               <div className="flex justify-between items-center text-slate-300 text-[11px] pt-1.5 border-t border-white/[0.06] font-bold">
-                <span>= Total Cost to Salon on this client:</span>
+                <span>= Total Salon Cost on this Appointment:</span>
                 <span className="text-white text-sm">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
               </div>
             </div>
@@ -301,7 +301,7 @@ export default function ServiceDetailModal({
             }`}>
               <div>
                 <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
-                  Current Net Profit Kept
+                  Current Retained Net Profit
                 </span>
                 <span className="text-base sm:text-lg font-black font-mono mt-0.5 block">
                   {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
@@ -314,7 +314,7 @@ export default function ServiceDetailModal({
                   {eco.currentNetMarginPercent.toFixed(1)}%
                 </span>
                 <span className="text-[9px] text-slate-400 block">
-                  {eco.currentNetProfit < 0 ? 'Loss on client' : 'Net margin rate'}
+                  {eco.currentNetProfit < 0 ? 'Operating at a loss' : 'Net profit margin'}
                 </span>
               </div>
             </div>
@@ -324,24 +324,24 @@ export default function ServiceDetailModal({
           <div className="space-y-2">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <FlaskConical className="w-3.5 h-3.5 text-gold-300" />
-              <span>Chemicals & Consumables Recipe ({eco.materialsBreakdown.length} items)</span>
+              <span>Chemical Recipe & Consumables ({eco.materialsBreakdown.length} items)</span>
             </h4>
             <div className="bg-[#100e0c] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
               <table className="w-full text-left text-[11px] sm:text-xs min-w-[280px]">
                 <thead className="bg-[#100e0c] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
                   <tr>
-                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5">Product Item</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Quantity</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Unit Cost</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center">Wastage</th>
-                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right">Cost</th>
+                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5">Product / Consumable</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Qty Used</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Cost / Unit</th>
+                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center">Wastage Buffer</th>
+                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right">Line Cost</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.04] font-mono text-slate-300">
                   {eco.materialsBreakdown.length === 0 ? (
                     <tr>
                       <td colSpan="5" className="py-4 text-center text-slate-500 font-sans">
-                        No product recipe attached (pure labor/service).
+                        No chemical products attached — pure service & labor appointment.
                       </td>
                     </tr>
                   ) : (
@@ -376,14 +376,14 @@ export default function ServiceDetailModal({
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Scissors className="w-3.5 h-3.5" />
-                  <span>Hair Length & Density Price Scaling</span>
+                  <span>Hair Length & Density Rate Simulator</span>
                 </h4>
-                <span className="text-[10px] text-slate-400 font-mono">2D Multiplier</span>
+                <span className="text-[10px] text-slate-400 font-mono">2-Way Pricing Matrix</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Hair Length</label>
+                  <label className="text-[11px] text-slate-400 block mb-1 font-medium">Client Hair Length</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {Object.entries(HAIR_LENGTH_TIERS).map(([k, t]) => (
                       <button
@@ -404,7 +404,7 @@ export default function ServiceDetailModal({
                 </div>
 
                 <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">Hair Thickness</label>
+                  <label className="text-[11px] text-slate-400 block mb-1 font-medium">Client Hair Density</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     {Object.entries(HAIR_DENSITY_TIERS).map(([k, t]) => (
                       <button
@@ -418,7 +418,7 @@ export default function ServiceDetailModal({
                         }`}
                       >
                         <div className="text-[11px] font-bold text-white truncate">{t.shortLabel}</div>
-                        <div className="text-[9px] text-slate-400">{k === 'thick' ? '+30% chem' : 'Standard'}</div>
+                        <div className="text-[9px] text-slate-400">{k === 'thick' ? '+30% chemicals' : 'Standard'}</div>
                       </button>
                     ))}
                   </div>
@@ -428,11 +428,11 @@ export default function ServiceDetailModal({
               <div className="bg-[#100e0c] p-3 rounded-xl border border-white/[0.06] flex items-center justify-between text-xs">
                 <div>
                   <span className="text-slate-400 text-[11px]">
-                    Quote for <strong>{HAIR_LENGTH_TIERS[lengthKey]?.shortLabel}</strong> with{' '}
+                    Custom Quote for <strong>{HAIR_LENGTH_TIERS[lengthKey]?.shortLabel}</strong> •{' '}
                     <strong>{HAIR_DENSITY_TIERS[densityKey]?.shortLabel}</strong>:
                   </span>
                   <div className="text-slate-400 text-[10px] mt-0.5">
-                    {lengthEco.durationMinutes} mins • Chemical Cost: {curr}{lengthEco.productCost.toFixed(0)}
+                    {lengthEco.durationMinutes} chair mins • Chemical Cost: {curr}{lengthEco.productCost.toFixed(0)}
                   </div>
                 </div>
                 <div className="text-right">
@@ -440,7 +440,7 @@ export default function ServiceDetailModal({
                     {curr}{lengthEco.recommendedPrice}/-
                   </div>
                   <div className="text-[10px] text-emerald-400 font-bold">
-                    +{curr}{lengthEco.recommendedNetProfit.toFixed(0)} Profit ({lengthEco.recommendedNetMarginPercent.toFixed(0)}%)
+                    +{curr}{lengthEco.recommendedNetProfit.toFixed(0)} Net Profit ({lengthEco.recommendedNetMarginPercent.toFixed(0)}%)
                   </div>
                 </div>
               </div>
@@ -451,13 +451,13 @@ export default function ServiceDetailModal({
           <div className="bg-[#100e0c] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-4">
             <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Simulate Pricing Adjustments</span>
+              <span>Live Pricing & Margin Simulator</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Duration */}
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Duration (minutes)</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Total Chair Duration (Minutes)</label>
                 <input
                   type="number"
                   min="1"
@@ -478,11 +478,11 @@ export default function ServiceDetailModal({
 
               {/* Assigned Stylist */}
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Stylist Assigned</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Assigned Stylist / Pay Grade</label>
                 <select
                   value={tempStaffId}
                   onChange={(e) => setTempStaffId(e.target.value)}
-                  className="w-full bg-[#141110] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-white font-medium text-base sm:text-sm outline-none"
+                  className="w-full bg-[#141110] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-white font-medium text-base sm:text-sm outline-none cursor-pointer"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended)</option>
                   {salonData.staff.map((s) => (
@@ -496,7 +496,7 @@ export default function ServiceDetailModal({
               {/* Target Margin Slider */}
               <div>
                 <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                  <span className="font-medium">Target Margin</span>
+                  <span className="font-medium">Target Profit Margin</span>
                   <span className="text-gold-200 font-bold font-mono">{tempMargin}%</span>
                 </div>
                 <input
@@ -540,15 +540,15 @@ export default function ServiceDetailModal({
           )}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-slate-400 text-center sm:text-left">
-            Formula: Base Cost ({curr}{eco.baseCost.toFixed(0)}) ÷ (1 - {tempMargin}% margin - {eco.commissionPercent}% comm) = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span>
+            TDABC Formula: Base Floor ({curr}{eco.baseCost.toFixed(0)}) ÷ (100% − {tempMargin}% margin − {eco.commissionPercent}% comm) = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               onClick={handleSaveAllChanges}
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-black/50 min-h-[44px] flex items-center justify-center"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-black/50 min-h-[44px] flex items-center justify-center cursor-pointer active:scale-95"
             >
-              Save Changes
+              Save Service Adjustments
             </button>
           </div>
           </div>

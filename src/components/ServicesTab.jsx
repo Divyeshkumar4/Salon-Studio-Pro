@@ -104,17 +104,17 @@ const ServiceCard = React.memo(function ServiceCard({
             {isLoss ? (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center gap-1">
                 <AlertOctagon className="w-3.5 h-3.5" />
-                <span>Loss</span>
+                <span>Below Cost</span>
               </span>
             ) : isLow ? (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5" />
-                <span>Thin</span>
+                <span>Narrow Margin</span>
               </span>
             ) : isUnknown ? (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08] flex items-center gap-1">
                 <Info className="w-3.5 h-3.5" />
-                <span>Check</span>
+                <span>Needs Review</span>
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
@@ -140,21 +140,21 @@ const ServiceCard = React.memo(function ServiceCard({
           <div className="flex justify-between text-slate-300">
             <span className="flex items-center gap-1.5">
               <FlaskConical className="w-3.5 h-3.5 text-slate-400" />
-              Products & Chemicals:
+              Products & Materials:
             </span>
             <span className="font-mono tabular-nums text-slate-100">{curr}{fmt0(eco.productCost)}</span>
           </div>
           <div className="flex justify-between text-slate-300">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
-              Stylist Labor:
+              Stylist Direct Labor:
             </span>
             <span className="font-mono tabular-nums text-slate-100">{curr}{fmt0(eco.laborCost)}</span>
           </div>
           <div className="flex justify-between text-slate-300">
             <span className="flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-slate-400" />
-              Overhead Share:
+              Chair Overhead Allocation:
             </span>
             <span className="font-mono tabular-nums text-slate-100">{curr}{fmt0(eco.overheadCost)}</span>
           </div>
@@ -171,7 +171,7 @@ const ServiceCard = React.memo(function ServiceCard({
             <span>Total Cost to Deliver:</span>
             <span
               className="font-mono text-white text-sm cursor-help"
-              title={`Exact: ${curr}${fmt2(eco.productCost)} + ${curr}${fmt2(eco.laborCost)} + ${curr}${fmt2(eco.overheadCost)}${num(eco.commissionPercent, 0) > 0 ? ` + ${curr}${fmt2(eco.currentCommissionAmt)} comm` : ''} = ${curr}${fmt2(eco.totalCurrentCost)} (rounded to nearest ${curr})`}
+              title={`Exact: Products ${curr}${fmt2(eco.productCost)} + Direct Labor ${curr}${fmt2(eco.laborCost)} + Facility Overhead ${curr}${fmt2(eco.overheadCost)}${num(eco.commissionPercent, 0) > 0 ? ` + Stylist Commission ${curr}${fmt2(eco.currentCommissionAmt)}` : ''} = Total Delivery Cost ${curr}${fmt2(eco.totalCurrentCost)}`}
             >
               {curr}{Math.round(num(eco.totalCurrentCost)).toLocaleString('en-IN')}
             </span>
@@ -179,7 +179,7 @@ const ServiceCard = React.memo(function ServiceCard({
         </div>
       </div>
 
-      {/* Pricing Action Area — menu price beside smart target (original 2-col split, zero extra rows) */}
+      {/* Pricing Action Area — menu price beside smart target */}
       <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
         <div className="mobile-price-stack flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -189,7 +189,7 @@ const ServiceCard = React.memo(function ServiceCard({
                 value={service.currentMenuPrice}
                 onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
                 currency={curr}
-                ariaLabel={`Menu price for ${service.name}`}
+                ariaLabel={`Current menu price for ${service.name}`}
               />
             </div>
           </div>
@@ -220,7 +220,7 @@ const ServiceCard = React.memo(function ServiceCard({
             {gstNote && <span className="text-[10px] text-slate-400 block text-right mt-0.5">{gstNote}</span>}
           </div>
         </div>
-        {/* Why rationale: full card width below the price row — never inside the narrow column */}
+        {/* Why rationale: full card width below the price row */}
         {showSugWhy && sug && (
           <PriceSuggestionWhy suggestion={sug} curr={curr} />
         )}
@@ -237,7 +237,7 @@ const ServiceCard = React.memo(function ServiceCard({
               : 'bg-slate-950/80 text-slate-300 border border-slate-800/80'
           }`}
         >
-          <span>{isLoss ? 'Loss per booking:' : isUnknown ? 'Needs review:' : 'Net profit kept:'}</span>
+          <span>{isLoss ? 'Net loss per booking:' : isUnknown ? 'Cost data incomplete:' : 'Retained profit per client:'}</span>
           <strong
             className={`font-mono text-sm ${
               isLoss ? 'text-rose-400 font-black' : isLow ? 'text-amber-400 font-black' : isUnknown ? 'text-slate-300 font-bold' : 'text-emerald-400 font-black'
@@ -246,14 +246,14 @@ const ServiceCard = React.memo(function ServiceCard({
             {isLoss
               ? `-${curr}${Math.abs(num(eco.currentNetProfit)).toFixed(0)}`
               : isUnknown
-              ? 'Check costs'
+              ? 'Review Costs'
               : `+${curr}${num(eco.currentNetProfit).toFixed(0)} (${num(eco.currentNetMarginPercent).toFixed(0)}%)`}
           </strong>
         </div>
         {recipeIncomplete && (
           <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>Recipe incomplete — {recipeCount - linkedCount} product{recipeCount - linkedCount === 1 ? '' : 's'} missing, cost may be understated.</span>
+            <span>Recipe incomplete — {recipeCount - linkedCount} product{recipeCount - linkedCount === 1 ? '' : 's'} missing from chemical inventory. Total cost may be understated.</span>
           </p>
         )}
 
@@ -269,24 +269,24 @@ const ServiceCard = React.memo(function ServiceCard({
           </button>
         )}
 
-        {/* Buttons — Apply lives inside SmartPriceApply now (phased + guarded); this row keeps inspect/edit/delete */}
+        {/* Buttons — Inspect, Edit, Delete */}
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => onSelectServiceDetail(service)}
             className="flex-1 p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 flex items-center justify-center gap-1.5 text-xs font-semibold"
-            title="Inspect service recipe and cost breakdown"
+            title="Inspect chemical formula, stylist labor, and profit breakdown"
             aria-label={`Inspect ${service.name || 'service'}`}
           >
             <ExternalLink className="w-4 h-4" />
-            <span className="hidden sm:inline">Details</span>
+            <span className="hidden sm:inline">Inspect</span>
           </button>
 
           <button
             type="button"
             onClick={() => onEditService(service)}
             className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
-            title="Edit service details"
+            title="Edit service details and chemical formula"
             aria-label={`Edit ${service.name || 'service'}`}
           >
             <Edit2 className="w-4 h-4" />
@@ -296,7 +296,7 @@ const ServiceCard = React.memo(function ServiceCard({
             type="button"
             onClick={() => onDeleteService(service.id, service.name)}
             className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
-            title="Delete service"
+            title="Remove service from catalog"
             aria-label={`Delete ${service.name || 'service'}`}
           >
             <Trash2 className="w-4 h-4" />
@@ -360,9 +360,9 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
               {service.category || 'General'} • {eco.assignedStaffName || 'Salon Team'}
             </span>
             {recipeIncompleteRow && (
-              <span title={`${recipeCountRow - linkedCountRow} product(s) in the recipe no longer exist — product cost is understated`} className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-bold inline-flex items-center gap-1">
+              <span title={`${recipeCountRow - linkedCountRow} product(s) missing from chemical inventory — product cost is understated`} className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-bold inline-flex items-center gap-1">
                 <AlertTriangle className="w-2.5 h-2.5" />
-                <span>Recipe gap</span>
+                <span>Recipe Gap</span>
               </span>
             )}
             {isVariable && onOpenHairLengthModal && (
@@ -403,7 +403,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
 
       <td
         className="px-4 py-3.5 whitespace-nowrap text-right font-bold text-white font-mono tabular-nums text-xs sm:text-sm cursor-help"
-        title={`Exact breakdown: Base cost ${curr}${fmt2(eco.baseCost)} (Products: ${curr}${fmt2(eco.productCost)} + Labor: ${curr}${fmt2(eco.laborCost)} + Overhead: ${curr}${fmt2(eco.overheadCost)}) + Commission: ${curr}${fmt2(eco.currentCommissionAmt)} = Total ${curr}${fmt2(eco.totalCurrentCost)}`}
+        title={`Exact breakdown: Base cost ${curr}${fmt2(eco.baseCost)} (Products: ${curr}${fmt2(eco.productCost)} + Labor: ${curr}${fmt2(eco.laborCost)} + Overhead: ${curr}${fmt2(eco.overheadCost)}) + Commission: ${curr}${fmt2(eco.currentCommissionAmt)} = Total Cost to Deliver ${curr}${fmt2(eco.totalCurrentCost)}`}
       >
         {curr}{fmt1(eco.totalCurrentCost)}
       </td>
@@ -425,33 +425,32 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
         </div>
         {gstNoteRow && <div className="text-[10px] text-slate-400 font-medium">{gstNoteRow}</div>}
         {sugRow && num(sugRow.diff, 0) > 0 && (
-          <div className={`text-[10px] font-mono font-bold ${sugRow.action === 'fix-urgent' || sugRow.action === 'fix-urgent-phased' ? 'text-rose-300' : sugRow.hasPhasedOption ? 'text-amber-300' : 'text-gold-200'}`} title={sugRow.hasPhasedOption ? `Big jump — Step-1 ${curr}${Math.round(num(sugRow.phasedPrice, 0))} is gentler` : `You would keep ${curr}${Math.round(num(sugRow.profitAfter, 0))}/client`}>
+          <div className={`text-[10px] font-mono font-bold ${sugRow.action === 'fix-urgent' || sugRow.action === 'fix-urgent-phased' ? 'text-rose-300' : sugRow.hasPhasedOption ? 'text-amber-300' : 'text-gold-200'}`} title={sugRow.hasPhasedOption ? `Large price jump — 25% safe Step-1 preserves client retention` : `Retained profit per client: ${curr}${Math.round(num(sugRow.profitAfter, 0))}`}>
             +{curr}{Math.round(num(sugRow.diff, 0))} (+{num(sugRow.diffPct, 0).toFixed(0)}%){sugRow.hasPhasedOption ? ' · 2 steps' : ''}
           </div>
         )}
-        {/* Keep needs no sub-line: the Action cell already says ✓ Keep (single source). */}
       </td>
 
       <td className="px-4 py-3.5 whitespace-nowrap">
         {isLoss ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
             <AlertOctagon className="w-3.5 h-3.5" />
-            <span>Loss (-{curr}{Math.abs(num(eco.currentNetProfit)).toFixed(0)})</span>
+            <span>Below Cost (-{curr}{Math.abs(num(eco.currentNetProfit)).toFixed(0)})</span>
           </span>
         ) : isLow ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>Thin (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
+            <span>Narrow (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
           </span>
         ) : isUnknownRow ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08]" title="Incomplete cost data — review before trusting this row">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08]" title="Incomplete cost data — review chemical formula and labor before trusting this row">
             <Info className="w-3.5 h-3.5" />
-            <span>Check</span>
+            <span>Review</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Profit (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
+            <span>Protected (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
           </span>
         )}
       </td>
@@ -470,7 +469,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             type="button"
             onClick={() => onSelectServiceDetail(service)}
-            title="Inspect complete chemical & labor recipe"
+            title="Inspect complete chemical formula, stylist labor, and overhead breakdown"
             aria-label={`Inspect ${service.name || 'service'}`}
             className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
@@ -480,7 +479,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             type="button"
             onClick={() => onEditService(service)}
-            title="Edit Service Details"
+            title="Edit service details"
             aria-label={`Edit ${service.name || 'service'}`}
             className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
@@ -490,7 +489,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
           <button
             type="button"
             onClick={() => onDeleteService(service.id, service.name)}
-            title="Delete Service"
+            title="Remove service from catalog"
             aria-label={`Delete ${service.name || 'service'}`}
             className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-rose-500/20 md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
@@ -701,17 +700,17 @@ export default function ServicesTab({
       {/* Top Banner & Quick Controls */}
       <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#141110] border border-slate-800 p-4 sm:p-5 rounded-xl">
         <div>
-          <p className="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Menu economics</p>
+          <p className="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Catalog Economics & Pricing Matrix</p>
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-              Service Menu & Pricing Matrix
+              Service Catalog & Margin Engine
             </h2>
             <span aria-live="polite" className="text-xs px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 font-mono border border-slate-700">
-              {filteredServices.length} items
+              {filteredServices.length} services
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Live unit economics across your menu. Track product usage, hands-on styling time, and facility overhead against live retail prices.
+            Real-time TDABC unit economics across the salon catalog. Track chemical recipes, hands-on styling time, and facility chair overhead against current retail menu prices.
           </p>
         </div>
 
@@ -722,7 +721,7 @@ export default function ServicesTab({
               type="button"
               onClick={() => onOpenHairLengthModal(null)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition min-h-[38px] cursor-pointer active:scale-95"
-              title="Open Hair Length & Density Pricing Matrix"
+              title="Open Hair Length & Density Pricing Matrix (8 Tiers)"
             >
               <Scissors className="w-3.5 h-3.5 text-gold-300" />
               <span>Hair Length Matrix</span>
@@ -730,7 +729,7 @@ export default function ServicesTab({
           )}
 
           {/* Card vs Table View Switcher */}
-          <div className="bg-[#100e0c] p-1 rounded-lg border border-slate-800 flex items-center" role="group" aria-label="Matrix view mode">
+          <div className="bg-[#100e0c] p-1 rounded-lg border border-slate-800 flex items-center" role="group" aria-label="Service matrix layout mode">
             <button
               type="button"
               aria-pressed={viewMode === 'cards'}
@@ -779,7 +778,7 @@ export default function ServicesTab({
             </div>
             <div>
               <h3 className="font-semibold text-white text-sm sm:text-base flex items-center gap-2 flex-wrap">
-                <span>Margin Safeguards</span>
+                <span>Catalog Margin Safeguards</span>
                 {lossCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-xs bg-rose-500/15 text-rose-200 border border-rose-500/30">
                     {lossCount} Below Cost
@@ -787,12 +786,12 @@ export default function ServicesTab({
                 )}
                 {lowMarginCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-xs bg-amber-500/15 text-amber-200 border border-amber-500/30">
-                    {lowMarginCount} Thin Margins
+                    {lowMarginCount} Narrow Margins
                   </span>
                 )}
               </h3>
               <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-                Underpriced services detected. Update them to target-margin rates in one click while keeping healthy prices unchanged.
+                Underpriced services erode profitability on every booking. Recalibrate them to safe target margins in one click while leaving healthy prices untouched.
                 {portfolioPlan && portfolioPlan.fixableCount > 0 && (
                   <span className="block mt-1 text-emerald-300 font-semibold">
                     <FixAllImpactLine plan={portfolioPlan} curr={curr} />
@@ -808,10 +807,10 @@ export default function ServicesTab({
                 type="button"
                 onClick={onApplyAllBelowTargetPrices}
                 className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
-                title="Fix every below-target service in one click"
+                title="Update all below-target services to target-margin prices in one click"
               >
                 <Check className="w-4 h-4" />
-                <span>Fix All {lossCount + lowMarginCount}</span>
+                <span>Fix All {lossCount + lowMarginCount} Underpriced</span>
               </button>
             )}
             {lossCount > 0 && onApplyAllRecommendedPrices && (
@@ -819,6 +818,7 @@ export default function ServicesTab({
                 type="button"
                 onClick={onApplyAllRecommendedPrices}
                 className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
+                title="Update all loss-making services to recommended prices"
               >
                 <Check className="w-4 h-4" />
                 <span>Fix {lossCount} Loss Services</span>
@@ -830,9 +830,10 @@ export default function ServicesTab({
                 type="button"
                 onClick={onApplyThinRecommendedPrices}
                 className="flex-1 md:flex-initial px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold text-xs rounded-lg border border-amber-500/40 hover:border-amber-400/60 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
+                title="Update all narrow-margin services to target prices"
               >
                 <Check className="w-4 h-4" />
-                <span>Update {lowMarginCount} Thin Services</span>
+                <span>Calibrate {lowMarginCount} Narrow Services</span>
               </button>
             )}
           </div>
@@ -881,7 +882,7 @@ export default function ServicesTab({
                   : 'bg-slate-900/60 text-slate-400 hover:text-white border-slate-800/80 hover:border-slate-700'
               }`}
             >
-              All ({allServices.length})
+              All Services ({allServices.length})
             </button>
             <button
               type="button"
@@ -907,7 +908,7 @@ export default function ServicesTab({
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-              <span>Thin Margins ({lowMarginCount})</span>
+              <span>Narrow Margins ({lowMarginCount})</span>
             </button>
             <button
               type="button"
@@ -920,7 +921,7 @@ export default function ServicesTab({
               }`}
             >
               <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-              <span>Loss ({lossCount})</span>
+              <span>Below Cost ({lossCount})</span>
             </button>
             {unknownCount > 0 && (
               <button
@@ -934,14 +935,14 @@ export default function ServicesTab({
                     : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-slate-800/80'
                 }`}
               >
-                <span>Check ({unknownCount})</span>
+                <span>Needs Review ({unknownCount})</span>
               </button>
             )}
           </div>
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2 shrink-0">
-            <label htmlFor="services-sort" className="text-xs text-slate-400 hidden lg:inline font-medium">Sort:</label>
+            <label htmlFor="services-sort" className="text-xs text-slate-400 hidden lg:inline font-medium">Sort By:</label>
             <select
               id="services-sort"
               aria-label="Sort services"
@@ -951,9 +952,9 @@ export default function ServicesTab({
             >
               <option value="default">Menu Order (Default)</option>
               <option value="diff-desc">Underpriced First</option>
-              <option value="margin-asc">Lowest Margin First</option>
-              <option value="price-desc">Highest Price First</option>
-              <option value="duration-desc">Longest Duration First</option>
+              <option value="margin-asc">Lowest Margin % First</option>
+              <option value="price-desc">Highest Menu Price First</option>
+              <option value="duration-desc">Longest Chair Duration First</option>
             </select>
           </div>
         </div>
@@ -989,14 +990,14 @@ export default function ServicesTab({
                     <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
                       <Scissors className="w-5 h-5 text-neutral-400" aria-hidden="true" />
                     </div>
-                    <p className="mt-3 font-semibold text-sm text-white">No services on the menu yet</p>
-                    <p className="text-xs mt-1 text-neutral-400">Add your first service to unlock pricing, profit checks and the rate card.</p>
+                    <p className="mt-3 font-semibold text-sm text-white">No services in catalog yet</p>
+                    <p className="text-xs mt-1 text-neutral-400">Add your first service or restore from a backup to unlock TDABC unit economics, break-even simulation, and client rate cards.</p>
                     <button
                       type="button"
                       onClick={onAddNewService}
                       className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                     >
-                      + Add Your First Service
+                      + Add First Service
                     </button>
                   </div>
                 ) : (
@@ -1004,8 +1005,8 @@ export default function ServicesTab({
                     <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
                       <Search className="w-5 h-5 text-neutral-400" aria-hidden="true" />
                     </div>
-                    <p className="mt-3 font-medium text-sm text-white">No matching services{searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ''}</p>
-                    <p className="text-xs mt-1 text-neutral-400">Try a different word or clear the current filters.</p>
+                    <p className="mt-3 font-medium text-sm text-white">No matching services found{searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ''}</p>
+                    <p className="text-xs mt-1 text-neutral-400">Try adjusting your search query, searching by stylist name, or resetting active filters.</p>
                     <button
                       type="button"
                       onClick={() => {
@@ -1016,7 +1017,7 @@ export default function ServicesTab({
                       }}
                       className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                     >
-                      Reset all filters
+                      Reset All Filters
                     </button>
                   </div>
                 )}
@@ -1037,7 +1038,7 @@ export default function ServicesTab({
             )}
           </div>
 
-          {/* Print: full filtered list (screen shows paginated slice to stay fast) */}
+          {/* Print: full filtered list */}
           <div className="hidden print:block">
             <p className="text-sm font-bold">Service Pricing — {filteredServices.length} services (printed {new Date().toLocaleDateString('en-IN')})</p>
             <table className="w-full text-xs mt-2">
@@ -1045,8 +1046,8 @@ export default function ServicesTab({
                 <tr>
                   <th className="text-left">Service</th>
                   <th className="text-right">Menu Price</th>
-                  <th className="text-right">Safe Price</th>
-                  <th className="text-right">Status</th>
+                  <th className="text-right">Target Safe Price</th>
+                  <th className="text-right">Margin Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -1055,7 +1056,7 @@ export default function ServicesTab({
                     <td>{s.name} ({s.category})</td>
                     <td className="text-right">{curr}{Math.round(num(s.currentMenuPrice)).toLocaleString('en-IN')}</td>
                     <td className="text-right">{curr}{Math.round(num(s.eco?.recommendedPrice, num(s.currentMenuPrice))).toLocaleString('en-IN')}</td>
-                    <td className="text-right">{s.eco?.healthStatus || 'check'}</td>
+                    <td className="text-right">{s.eco?.healthStatus || 'Needs Review'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1095,8 +1096,8 @@ export default function ServicesTab({
         <div className="surface-card rounded-xl overflow-hidden">
           {/* Horizontal Scroll Hint Banner for Mobile */}
           <div className="md:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
-            <span>Scroll horizontally to view all cost columns and actions</span>
-            <span className="text-slate-300 font-semibold font-mono">11 Cols</span>
+            <span>Scroll horizontally to inspect chemical costs, stylist labor, overhead shares, and margin actions</span>
+            <span className="text-slate-300 font-semibold font-mono">11 Columns</span>
           </div>
 
           <div className="mobile-table-scroll overflow-x-auto touch-scroll">
@@ -1106,7 +1107,7 @@ export default function ServicesTab({
                   <th className="px-4 py-3.5 sm:sticky sm:left-0 z-20 min-w-[130px] sm:min-w-[200px] font-medium" style={{ backgroundColor: 'var(--surface-card-hex)' }}>
                     Service & Category
                   </th>
-                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Time</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Chair Time</th>
                   <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Products</th>
                   <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Stylist Labor</th>
                   <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Overhead</th>
@@ -1114,7 +1115,7 @@ export default function ServicesTab({
                   <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums text-neutral-200">Total Cost</th>
                   <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Current Price</th>
                   <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Target Price</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap font-medium">Profit Status</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap font-medium">Margin Health</th>
                   <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium">Actions</th>
                 </tr>
               </thead>
@@ -1127,14 +1128,14 @@ export default function ServicesTab({
                           <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
                             <Scissors className="w-5 h-5 text-neutral-400" aria-hidden="true" />
                           </div>
-                          <p className="mt-3 font-semibold text-sm text-white">No services on the menu yet</p>
-                          <p className="mt-1 text-xs text-neutral-400">Add your first service to unlock pricing, profit checks and the rate card.</p>
+                          <p className="mt-3 font-semibold text-sm text-white">No services in catalog yet</p>
+                          <p className="mt-1 text-xs text-neutral-400">Add your first service or restore from a backup to unlock TDABC unit economics, break-even simulation, and client rate cards.</p>
                           <button
                             type="button"
                             onClick={onAddNewService}
                             className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                           >
-                            + Add Your First Service
+                            + Add First Service
                           </button>
                         </div>
                       ) : (
@@ -1142,8 +1143,8 @@ export default function ServicesTab({
                           <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
                             <Search className="w-5 h-5 text-neutral-400" aria-hidden="true" />
                           </div>
-                          <p className="mt-3 font-semibold text-sm text-white">No matching services</p>
-                          <p className="mt-1 text-xs text-neutral-400">Try a different word or clear the current filters.</p>
+                          <p className="mt-3 font-semibold text-sm text-white">No matching services found</p>
+                          <p className="mt-1 text-xs text-neutral-400">Try adjusting your search query, searching by stylist name, or resetting active filters.</p>
                           <button
                             type="button"
                             onClick={() => {
@@ -1154,7 +1155,7 @@ export default function ServicesTab({
                             }}
                             className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                           >
-                            Reset all filters
+                            Reset All Filters
                           </button>
                         </div>
                       )}
@@ -1178,15 +1179,15 @@ export default function ServicesTab({
             </table>
           </div>
 
-          {/* Print: full filtered list for table view too (screen stays paginated) */}
+          {/* Print: full filtered list for table view */}
           <div className="hidden print:block">
             <table className="w-full text-xs mt-2">
               <thead>
                 <tr>
                   <th className="text-left">Service</th>
                   <th className="text-right">Menu Price</th>
-                  <th className="text-right">Safe Price</th>
-                  <th className="text-right">Status</th>
+                  <th className="text-right">Target Safe Price</th>
+                  <th className="text-right">Margin Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -1195,7 +1196,7 @@ export default function ServicesTab({
                     <td>{s.name} ({s.category})</td>
                     <td className="text-right">{curr}{Math.round(num(s.currentMenuPrice)).toLocaleString('en-IN')}</td>
                     <td className="text-right">{curr}{Math.round(num(s.eco?.recommendedPrice, num(s.currentMenuPrice))).toLocaleString('en-IN')}</td>
-                    <td className="text-right">{s.eco?.healthStatus || 'check'}</td>
+                    <td className="text-right">{s.eco?.healthStatus || 'Needs Review'}</td>
                   </tr>
                 ))}
               </tbody>

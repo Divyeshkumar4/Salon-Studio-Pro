@@ -522,7 +522,7 @@ export default function AddEditServiceModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Add or edit service"
+      aria-label={serviceToEdit ? 'Edit salon service and unit economics' : 'Add new salon service'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -541,27 +541,27 @@ export default function AddEditServiceModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm sm:text-lg font-bold text-white truncate">
-                  {serviceToEdit ? 'Edit Salon Service' : 'Add New Salon Service'}
+                  {serviceToEdit ? 'Edit Salon Service & Pricing' : 'Add New Salon Service'}
                 </h3>
                 {isLoss ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 animate-pulse">
                     <AlertTriangle className="w-3 h-3 text-rose-400" />
-                    Below Cost ({curr}{(eco.baseCost - cleanPrice).toFixed(0)} loss)
+                    Below Base Cost ({curr}{(eco.baseCost - cleanPrice).toFixed(0)} loss per visit)
                   </span>
                 ) : isLowMargin ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
                     <TrendingUp className="w-3 h-3 text-amber-400" />
-                    Thin Margin ({eco.currentNetMarginPercent.toFixed(0)}%)
+                    Thin Margin ({eco.currentNetMarginPercent.toFixed(0)}% net)
                   </span>
                 ) : (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-400" />
-                    Profitable ({eco.currentNetMarginPercent.toFixed(0)}%)
+                    Healthy Margin ({eco.currentNetMarginPercent.toFixed(0)}% net)
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5 truncate hidden sm:block">
-                Precision Salon Unit Economics &amp; Profit Safeguard
+                Time-Driven Activity-Based Costing &amp; Retained Margin Safeguard
               </p>
             </div>
           </div>
@@ -596,7 +596,7 @@ export default function AddEditServiceModal({
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Keratin Smooth, Hair Cut"
+                      placeholder="e.g. Keratin Smoothing Treatment, Precision Haircut"
                       className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 focus:ring-1 focus:ring-gold-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                   </div>
@@ -610,9 +610,9 @@ export default function AddEditServiceModal({
                           if (e.target.value) setCategory(e.target.value);
                         }}
                         className="text-[10px] bg-slate-800 text-gold-200 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
-                        title="Pick existing category"
+                        title="Pick existing category from menu"
                       >
-                        <option value="" disabled>▼ Pick</option>
+                        <option value="" disabled>▼ Pick Existing</option>
                         {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
                           <option key={cat} value={cat} className="bg-slate-900 text-white">
                             {cat}
@@ -626,7 +626,7 @@ export default function AddEditServiceModal({
                       list="service-category-list"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
-                      placeholder="e.g. Hair, Facial"
+                      placeholder="e.g. Hair, Facial & Skin"
                       className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 focus:ring-1 focus:ring-gold-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                     <datalist id="service-category-list">
@@ -638,12 +638,12 @@ export default function AddEditServiceModal({
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-400 block mb-1.5">Description (Optional)</label>
+                  <label className="text-xs font-medium text-slate-400 block mb-1.5">Service Description & Styling Notes (Optional)</label>
                   <input
                     type="text"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Short client notes, technique summary or steps"
+                    placeholder="Styling steps, client consultation notes, or aftercare instructions"
                     className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
                   />
                 </div>
@@ -655,11 +655,11 @@ export default function AddEditServiceModal({
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-gold-300" />
                     <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
-                      Chair Occupancy & Stylist Timing
+                      Chair Occupancy & Stylist Hands-On Timing
                     </span>
                   </div>
                   <span className="text-[11px] font-mono text-slate-300">
-                    <strong className="text-gold-200">{totalMins}m</strong> Chair • <strong className="text-amber-300">{handsOnMins}m</strong> Active
+                    <strong className="text-gold-200">{totalMins}m</strong> Chair Occupancy • <strong className="text-amber-300">{handsOnMins}m</strong> Stylist Hands-On
                   </span>
                 </div>
 
@@ -668,7 +668,7 @@ export default function AddEditServiceModal({
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-medium text-slate-300 block" title="Total client visit duration occupying a physical chair/station">
-                        Total Chair Time (mins)
+                        Total Chair Duration (mins) *
                       </label>
                       <span className="text-[10px] text-slate-400 font-mono">{durationMinutes} mins</span>
                     </div>
@@ -701,7 +701,7 @@ export default function AddEditServiceModal({
                       ))}
                     </div>
                     <span className="text-[10px] text-slate-500 block">
-                      Shop rent, electricity & overheads apply to full {durationMinutes || 30}m chair time.
+                      Facility rent, power, AC, and chair overhead allocate to the full {durationMinutes || 30}m chair duration.
                     </span>
                   </div>
 
@@ -709,7 +709,7 @@ export default function AddEditServiceModal({
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-medium text-slate-300 block truncate" title="Active hands-on time by stylist (cutting, applying). Remaining time is chemical processing/waiting.">
-                        Hands-On Stylist Time
+                        Stylist Hands-On Labor Time (mins) *
                       </label>
                       {Number(handsOnMinutes) !== Number(durationMinutes) && (
                         <button
@@ -744,7 +744,7 @@ export default function AddEditServiceModal({
                             : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
                         }`}
                       >
-                        100% Active
+                        100% Active Hands-On
                       </button>
                       {totalMins >= 60 && (
                         <>
@@ -753,14 +753,14 @@ export default function AddEditServiceModal({
                             onClick={() => setHandsOnMinutes(Math.round(totalMins * 0.5))}
                             className="px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05] transition cursor-pointer"
                           >
-                            50% Active
+                            50% Active Hands-On
                           </button>
                           <button
                             type="button"
                             onClick={() => setHandsOnMinutes(Math.round(totalMins * 0.75))}
                             className="px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05] transition cursor-pointer"
                           >
-                            75% Active
+                            75% Active Hands-On
                           </button>
                         </>
                       )}
@@ -769,9 +769,9 @@ export default function AddEditServiceModal({
                       {Number(handsOnMinutes) > Number(durationMinutes) ? (
                         <span className="text-amber-400 font-medium">⚠️ Hands-on exceeds chair time</span>
                       ) : totalMins > handsOnMins ? (
-                        <span className="text-gold-300 font-medium">{totalMins - handsOnMins}m wait/processing (stylist free)</span>
+                        <span className="text-gold-300 font-medium">{totalMins - handsOnMins}m client processing/wait time (stylist free for another guest)</span>
                       ) : (
-                        '100% active hands-on stylist work'
+                        '100% active hands-on stylist labor'
                       )}
                     </span>
                   </div>
@@ -782,7 +782,7 @@ export default function AddEditServiceModal({
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-medium text-slate-300 block flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Assigned Stylist & Commission Rate</span>
+                      <span>Assigned Stylist Tier & Commission Rate</span>
                     </label>
                     <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                       {eco.commissionPercent}% Commission
@@ -809,7 +809,7 @@ export default function AddEditServiceModal({
                       Role: <strong className="text-slate-200 font-medium">{preferredStaffId === 'blended' ? 'Blended Salon Team' : staff.find((s) => s.id === preferredStaffId)?.role || 'Stylist'}</strong>
                     </span>
                     <span className="text-slate-400 font-mono">
-                      Wage: <strong className="text-amber-300">{curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/min</strong> • Comm: <strong className="text-amber-300">{eco.commissionPercent}%</strong>
+                      Labor Rate: <strong className="text-amber-300">{curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/min</strong> • Commission: <strong className="text-amber-300">{eco.commissionPercent}%</strong>
                     </span>
                   </div>
                 </div>
@@ -821,7 +821,7 @@ export default function AddEditServiceModal({
                   <div className="flex items-center gap-2">
                     <FlaskConical className="w-4 h-4 text-gold-300" />
                     <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
-                      Chemical & Consumable Recipe
+                      Chemical Recipe & Consumables
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/[0.06] text-slate-300 border border-white/[0.06]">
                       {materials.length} {materials.length === 1 ? 'item' : 'items'} • {curr}{eco.productCost.toFixed(2)}
@@ -833,15 +833,15 @@ export default function AddEditServiceModal({
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add Ingredient</span>
+                    <span>Add Product Ingredient</span>
                   </button>
                 </div>
 
                 {materials.length === 0 ? (
                   <div className="p-4 rounded-2xl bg-[#100e0c] border border-dashed border-white/[0.08] text-center text-xs text-slate-400 space-y-1">
-                    <p className="font-medium text-slate-300">No chemical recipe attached</p>
+                    <p className="font-medium text-slate-300">No chemical recipe attached to this service</p>
                     <p className="text-[11px] text-slate-500">
-                      Standard service with zero chemical consumption. Click "+ Add Ingredient" if creams, dyes, or disposables are used.
+                      Pure labor & styling service without chemical consumption. Click "+ Add Product Ingredient" to attach color tubes, developer, treatments, or disposables.
                     </p>
                   </div>
                 ) : (
@@ -935,17 +935,17 @@ export default function AddEditServiceModal({
                         ? 'bg-gold-500/20 text-gold-200 border-gold-500/40 hover:bg-gold-500/30'
                         : 'bg-white/[0.05] text-slate-300 border-white/[0.08] hover:bg-white/[0.08]'
                     }`}
-                    title={autoSyncPrice ? "Price locked to target margin (click for custom)" : "Custom price set (click to lock to target margin)"}
+                    title={autoSyncPrice ? "Menu rate is locked to target margin (click to enter custom price)" : "Custom price set (click to lock to target margin)"}
                   >
-                    {autoSyncPrice ? '⚡ Auto-Calculate' : '✏️ Custom Price'}
+                    {autoSyncPrice ? '⚡ Auto-Calculate' : '✏️ Custom Menu Price'}
                   </button>
                 </div>
 
                 {/* Selling Price Display & Input */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-300 block">Menu Price ({curr})</label>
-                    <span className="text-[10px] text-slate-400 font-mono">Customer Rate</span>
+                    <label className="text-xs font-medium text-slate-300 block">Current Menu Rate ({curr})</label>
+                    <span className="text-[10px] text-slate-400 font-mono">Client-Facing Rate</span>
                   </div>
                   
                   <div className="relative">
@@ -997,7 +997,7 @@ export default function AddEditServiceModal({
                   ) : (
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#100e0c] p-2 rounded-xl border border-white/[0.04]">
                       <span className="text-slate-400">
-                        Recommended Price: <strong className="text-gold-200 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
+                        Target Safe Price: <strong className="text-gold-200 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
                       </span>
                       {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
                         <button
@@ -1005,7 +1005,7 @@ export default function AddEditServiceModal({
                           onClick={handleApplyRecommended}
                           className="text-[10px] px-2 py-0.5 rounded-md bg-gold-500/20 hover:bg-gold-500/30 text-gold-200 border border-gold-500/40 font-bold transition cursor-pointer"
                         >
-                          Apply {curr}{eco.recommendedPrice}
+                          Set Safe Price {curr}{eco.recommendedPrice}
                         </button>
                       )}
                     </div>
@@ -1015,7 +1015,7 @@ export default function AddEditServiceModal({
                 {/* Target Profit Margin Controller */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-slate-300 block">Target Profit Margin (%)</label>
+                    <label className="text-xs font-medium text-slate-300 block">Target Net Profit Margin (%)</label>
                     <span className="text-xs font-bold text-gold-200 font-mono">{targetMarginPercent}% Margin</span>
                   </div>
 
@@ -1050,7 +1050,7 @@ export default function AddEditServiceModal({
                   </div>
 
                   <span className="text-[10px] text-slate-500 block leading-tight">
-                    Price = Base Cost ÷ (100% - {targetMarginPercent}% Margin - {eco.commissionPercent}% Comm)
+                    Safe Price = Base Floor ÷ (100% − {targetMarginPercent}% Target Margin − {eco.commissionPercent}% Commission)
                   </span>
                 </div>
               </div>
@@ -1060,7 +1060,7 @@ export default function AddEditServiceModal({
                 <div className="flex items-center justify-between border-b border-white/[0.05] pb-2">
                   <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Coins className="w-3.5 h-3.5 text-gold-300" />
-                    <span>Cost Anatomy per Client</span>
+                    <span>4-Pillar Cost Anatomy per Client</span>
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">
                     Base Floor: <strong className="text-gold-200">{curr}{eco.baseCost.toFixed(1)}</strong>
@@ -1070,14 +1070,14 @@ export default function AddEditServiceModal({
                 <div className="grid grid-cols-2 gap-2.5">
                   {/* Creams & Products */}
                   <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
-                    <span className="text-[10px] text-slate-400 font-medium block">Creams & Products</span>
+                    <span className="text-[10px] text-slate-400 font-medium block">Chemicals & Products</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.productCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-500 block mt-0.5 truncate">{materials.length} recipe items</span>
                   </div>
 
                   {/* Stylist Base Wage */}
                   <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
-                    <span className="text-[10px] text-slate-400 font-medium block">Stylist Time Pay</span>
+                    <span className="text-[10px] text-slate-400 font-medium block">Stylist Hands-On Labor</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.laborCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Direct labor minute rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
                       {handsOnMins}m @ <strong className="text-amber-400 font-mono">{curr}{(eco.laborMinuteRate ?? 0).toFixed(2)}/m</strong>
@@ -1086,7 +1086,7 @@ export default function AddEditServiceModal({
 
                   {/* Rent & Shop Bills */}
                   <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
-                    <span className="text-[10px] text-slate-400 font-medium block">Rent & Shop Bills</span>
+                    <span className="text-[10px] text-slate-400 font-medium block">Facility & Chair Overhead</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.overheadCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Shop overhead rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
                       {totalMins}m @ <strong className="text-gold-300 font-mono">{curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/m</strong>
@@ -1096,14 +1096,14 @@ export default function AddEditServiceModal({
                   {/* Stylist Commission */}
                   <div className="p-2.5 rounded-xl bg-[#100e0c] border border-amber-500/20 bg-amber-500/[0.03]">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-amber-300 font-medium block">Stylist Comm</span>
+                      <span className="text-[10px] text-amber-300 font-medium block">Stylist Commission</span>
                       <span className="text-[9px] font-bold text-amber-400 font-mono">
                         {eco.commissionPercent}%
                       </span>
                     </div>
                     <span className="text-sm font-bold text-slate-200 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate">
-                      Cut of {curr}{cleanPrice} price
+                      Cut of {curr}{cleanPrice} menu rate
                     </span>
                   </div>
                 </div>
@@ -1113,15 +1113,15 @@ export default function AddEditServiceModal({
               <div className="bg-[#141110] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
                 <div className="space-y-1.5 text-xs font-mono">
                   <div className="flex justify-between items-center text-slate-400 text-[11px]">
-                    <span>Base Break-Even (Products + Time + Rent):</span>
+                    <span>Base Floor Cost (Chemicals + Labor + Facility Overhead):</span>
                     <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
                   </div>
                   <div className="flex justify-between items-center text-amber-400 text-[11px]">
-                    <span>+ Stylist Commission ({eco.commissionPercent}%):</span>
+                    <span>+ Stylist Commission ({eco.commissionPercent}% of menu rate):</span>
                     <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
                   </div>
                   <div className="flex justify-between items-center text-slate-400 text-[11px] pt-1 border-t border-white/[0.05]">
-                    <span>= Total Cost to Salon on this client:</span>
+                    <span>= Total Salon Cost on this Appointment:</span>
                     <span className="text-white font-bold">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
                   </div>
                 </div>
@@ -1134,7 +1134,7 @@ export default function AddEditServiceModal({
                 }`}>
                   <div>
                     <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
-                      Net Profit Kept in Pocket
+                      Retained Net Profit per Visit
                     </span>
                     <span className="text-lg sm:text-xl font-black font-mono mt-0.5 block">
                       {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
@@ -1147,14 +1147,14 @@ export default function AddEditServiceModal({
                       {eco.currentNetMarginPercent.toFixed(1)}%
                     </span>
                     <span className="text-[9px] text-slate-400 block">
-                      {eco.currentNetProfit < 0 ? 'Loss on client' : 'Net margin rate'}
+                      {eco.currentNetProfit < 0 ? 'Operating below base cost' : 'Retained profit margin'}
                     </span>
                   </div>
                 </div>
 
                 {/* Stylist Total Earnings Summary */}
                 <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.04] flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">Stylist Total Take-Home:</span>
+                  <span className="text-slate-400">Stylist Total Appointment Earnings:</span>
                   <span className="font-mono text-amber-300 font-bold">
                     {curr}{(eco.laborCost + eco.currentCommissionAmt).toFixed(1)}{' '}
                     <span className="text-[9px] text-slate-400 font-normal">
@@ -1171,7 +1171,7 @@ export default function AddEditServiceModal({
           <div className="p-3 sm:p-4 bg-[#100e0c] border-t border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
             {/* Quick Live Recap (Left) */}
             <div className="min-w-0 flex items-center gap-2">
-              <span className="text-xs text-slate-400 hidden sm:inline">Price:</span>
+              <span className="text-xs text-slate-400 hidden sm:inline">Menu Price:</span>
               <span className="text-sm sm:text-base font-black text-white font-mono">{curr}{cleanPrice}</span>
               <span className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-md ${
                 eco.currentNetProfit < 0
@@ -1195,7 +1195,7 @@ export default function AddEditServiceModal({
                 type="submit"
                 className="px-5 sm:px-6 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
               >
-                Save Service
+                Save Service & Economics
               </button>
             </div>
           </div>
@@ -1221,8 +1221,8 @@ export default function AddEditServiceModal({
                   <FlaskConical className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-sm sm:text-base font-bold text-white">Add Ingredient to Recipe</h4>
-                  <p className="text-[11px] text-slate-400">Select an existing inventory product or create a brand new one</p>
+                  <h4 className="text-sm sm:text-base font-bold text-white">Add Chemical Ingredient or Consumable</h4>
+                  <p className="text-[11px] text-slate-400">Select an existing product from salon inventory or define a brand-new chemical</p>
                 </div>
               </div>
               <button
@@ -1260,7 +1260,7 @@ export default function AddEditServiceModal({
                   }`}
                 >
                   <PackagePlus className="w-3.5 h-3.5" />
-                  <span>Create Brand New Product</span>
+                  <span>Create Brand-New Product</span>
                 </button>
               </div>
             </div>
@@ -1285,7 +1285,7 @@ export default function AddEditServiceModal({
                       }}
                       className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
                     >
-                      <option value="">-- Choose an ingredient / consumable --</option>
+                      <option value="">-- Choose a product or consumable from inventory --</option>
                       {(allProducts || []).filter((p) => p && typeof p === 'object').map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} ({p.unit || 'unit'} @ {curr}{(Number(p.costPerUnit) || 0).toFixed(2)})
@@ -1306,14 +1306,14 @@ export default function AddEditServiceModal({
                         <span className="text-amber-300 font-mono font-bold block">
                           {curr}{(Number(productMap.get(invProductId)?.costPerUnit) || 0).toFixed(2)} / {productMap.get(invProductId)?.unit || 'unit'}
                         </span>
-                        <span className="text-[10px] text-slate-500">+{productMap.get(invProductId)?.wastagePercent || 0}% wastage</span>
+                        <span className="text-[10px] text-slate-500">+{productMap.get(invProductId)?.wastagePercent || 0}% wastage buffer</span>
                       </div>
                     </div>
                   )}
 
                   <div>
                     <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                      Quantity Used in Service *
+                      Quantity Consumed per Service *
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -1333,7 +1333,7 @@ export default function AddEditServiceModal({
 
                   {invProductId && Number(invQuantity) > 0 && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs">
-                      <span className="text-emerald-300 font-medium">Added to Service Cost:</span>
+                      <span className="text-emerald-300 font-medium">Product Recipe Cost Added:</span>
                       <span className="text-emerald-300 font-mono font-bold text-sm">
                         {curr}{getMaterialCost(invProductId, invQuantity).toFixed(2)}
                       </span>
@@ -1355,7 +1355,7 @@ export default function AddEditServiceModal({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Brand</label>
+                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Brand / Supplier</label>
                       <input
                         type="text"
                         value={customBrand}
@@ -1397,7 +1397,7 @@ export default function AddEditServiceModal({
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Unit</label>
+                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Measurement Unit</label>
                       <select
                         value={customUnit}
                         onChange={(e) => setCustomUnit(e.target.value)}
@@ -1410,7 +1410,7 @@ export default function AddEditServiceModal({
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Pack Cost ({curr}) *</label>
+                      <label className="text-xs font-medium text-slate-400 block mb-1.5">Pack Purchase Cost ({curr}) *</label>
                       <input
                         type="number"
                         min="0"
@@ -1423,7 +1423,7 @@ export default function AddEditServiceModal({
                   </div>
 
                   <div>
-                    <label className="text-xs font-medium text-slate-400 block mb-1.5">Quantity Used in Service *</label>
+                    <label className="text-xs font-medium text-slate-400 block mb-1.5">Quantity Consumed per Service *</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -1442,7 +1442,7 @@ export default function AddEditServiceModal({
 
                   {Number(customPackSize) > 0 && Number(customPackCost) > 0 && (
                     <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-between text-xs">
-                      <span className="text-slate-400">Unit Cost:</span>
+                      <span className="text-slate-400">Calculated Unit Cost:</span>
                       <span className="text-amber-300 font-mono font-bold">
                         {curr}{(Number(customPackCost) / Number(customPackSize)).toFixed(2)} / {customUnit}
                       </span>

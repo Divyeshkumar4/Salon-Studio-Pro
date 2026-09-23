@@ -169,16 +169,16 @@ export default function BackupModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Data Security & Backup
+                Data Security, Backup &amp; Recovery
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Salon Studio Pro • Browser auto-save and offline JSON snapshots
+                Continuous local auto-save, encrypted cloud sync, and offline JSON archive exports.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -192,7 +192,7 @@ export default function BackupModal({
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs text-slate-300 leading-relaxed">
               <strong className="text-emerald-300 block mb-0.5">Continuous Auto-Save Active</strong>
-              Every product price, employee salary, overhead expense, and menu price is immediately saved to your browser's private local storage. You will never lose your changes on page refresh.
+              Every product price, employee payroll rate, facility overhead bill, and menu service is instantly saved to your browser&apos;s private storage. Your data survives browser restarts and page refreshes.
             </div>
           </div>
 
@@ -205,7 +205,7 @@ export default function BackupModal({
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>Cloud Backup & Multi-Device Sync</span>
+                    <span>Cloud Backup &amp; Multi-Device Sync</span>
                     {currentUser ? (
                       syncStatus === 'syncing' ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
@@ -230,7 +230,7 @@ export default function BackupModal({
                   </h4>
                   <p className="text-xs text-slate-400 mt-0.5">
                     {currentUser
-                      ? `Connected to account: ${currentUser.email}. All 88 services, formulas, expenses & settings are synced.`
+                      ? `Connected to account: ${currentUser.email}. All ${salonData?.services?.length || 88} services, formulas, expenses & settings are securely synced.`
                       : 'Sign in to automatically sync your complete salon setup across phones, tablets, and laptops.'}
                   </p>
                 </div>
@@ -243,10 +243,10 @@ export default function BackupModal({
                     onClose();
                     onOpenAuth && onOpenAuth();
                   }}
-                  className="w-full sm:w-auto px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-bold rounded-xl transition shadow-md shadow-black/40 shrink-0 flex items-center justify-center gap-1.5"
+                  className="w-full sm:w-auto px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-bold rounded-xl transition shadow-md shadow-black/40 shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span>Connect Cloud</span>
+                  <span>Connect Cloud Account</span>
                 </button>
               ) : null}
             </div>
@@ -262,21 +262,21 @@ export default function BackupModal({
                     type="button"
                     onClick={handleManualCloudBackup}
                     disabled={isCloudSaving}
-                    className="px-3 py-1.5 bg-gold-500/12 hover:bg-gold-500/30 text-gold-200 border border-gold-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-gold-500/12 hover:bg-gold-500/30 text-gold-200 border border-gold-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     {isCloudSaving ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Cloud className="w-3.5 h-3.5" />
                     )}
-                    <span>{isCloudSaving ? 'Saving...' : 'Backup to Cloud Now'}</span>
+                    <span>{isCloudSaving ? 'Backing Up...' : 'Backup to Cloud Now'}</span>
                   </button>
 
                   {!showRestoreCloudConfirm ? (
                     <button
                       type="button"
                       onClick={() => setShowRestoreCloudConfirm(true)}
-                      className="px-3 py-1.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.1] rounded-xl text-xs font-semibold transition"
+                      className="px-3 py-1.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.1] rounded-xl text-xs font-semibold transition cursor-pointer"
                     >
                       Restore from Cloud
                     </button>
@@ -287,14 +287,14 @@ export default function BackupModal({
                         type="button"
                         onClick={handleManualCloudRestore}
                         disabled={isCloudRestoring}
-                        className="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold"
+                        className="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold cursor-pointer"
                       >
-                        {isCloudRestoring ? 'Pulling...' : 'Yes, Pull'}
+                        {isCloudRestoring ? 'Pulling...' : 'Yes, Restore'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowRestoreCloudConfirm(false)}
-                        className="px-1.5 py-0.5 text-slate-400 hover:text-white text-[10px]"
+                        className="px-1.5 py-0.5 text-slate-400 hover:text-white text-[10px] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -308,32 +308,32 @@ export default function BackupModal({
           {/* Complete Snapshot Inventory Summary */}
           <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-2">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-              Included in Every Backup (100% Complete):
+              Complete Data Snapshot Inventory (100% Retained):
             </span>
             <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                <span className="truncate">{salonData.services?.length || 88} Menu Services & Recipes</span>
+                <span className="truncate">{salonData.services?.length || 88} Menu Services &amp; Recipes</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-                <span className="truncate">{salonData.products?.length || 0} Products & Chemical Rates</span>
+                <span className="truncate">{salonData.products?.length || 0} Products &amp; Chemical Rates</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
-                <span className="truncate">{salonData.expenses?.length || 0} Monthly Shop Overheads</span>
+                <span className="truncate">{salonData.expenses?.length || 0} Monthly Facility Overheads</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                <span className="truncate">{salonData.staff?.length || 0} Stylists, Wages & Rates</span>
+                <span className="truncate">{salonData.staff?.length || 0} Stylists, Wages &amp; Rates</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
-                <span className="truncate">Chairs & Station Capacity</span>
+                <span className="truncate">Chairs &amp; Station Capacity</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-stone-400 shrink-0" />
-                <span className="truncate">GST Mode & Target Margins</span>
+                <span className="truncate">GST Architecture &amp; Target Margins</span>
               </div>
             </div>
           </div>
@@ -343,17 +343,17 @@ export default function BackupModal({
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <DownloadCloud className="w-4 h-4 text-gold-300" />
-                <span>Export Full Backup (.json)</span>
+                <span>Export Offline JSON Backup (.json)</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Download a permanent offline copy containing all {salonData.services?.length || 88} services, recipes, products, and overhead bills.
+                Download a permanent offline snapshot containing all {salonData.services?.length || 88} services, chemical recipes, product inventory, and overhead bills.
               </p>
             </div>
             <button
               onClick={handleDownloadBackup}
-              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center cursor-pointer"
             >
-              Export JSON
+              Export JSON Backup
             </button>
           </div>
 
@@ -362,10 +362,10 @@ export default function BackupModal({
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
                 <UploadCloud className="w-4 h-4 text-gold-300" />
-                <span>Restore from Backup</span>
+                <span>Restore from Offline Backup</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Upload a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> file to restore your entire salon database without missing any data.
+                Select a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> archive to restore your entire salon catalog and settings with zero data loss.
               </p>
             </div>
             <input
@@ -377,9 +377,9 @@ export default function BackupModal({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center cursor-pointer"
             >
-              Upload File
+              Select Backup File
             </button>
           </div>
 
@@ -406,23 +406,23 @@ export default function BackupModal({
             {!showResetConfirm ? (
               <button
                 onClick={() => setShowResetConfirm(true)}
-                className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition py-1.5"
+                className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition py-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset to Original Shiv Unisex Salon Factory Preset</span>
+                <span>Reset to Master Catalog (Shiv Unisex Salon Factory Preset)</span>
               </button>
             ) : (
               <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 space-y-3 text-xs">
                 <div className="flex items-center gap-2 text-rose-300 font-bold">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Are you sure? This replaces your current edits with initial factory defaults.</span>
+                  <span>Are you sure? This replaces all custom edits with the official 88 Shiv Unisex Salon master services and standard presets.</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 justify-end pt-1">
                   <button
                     onClick={() => setShowResetConfirm(false)}
-                    className="px-3.5 py-1.5 bg-white/[0.06] text-slate-300 rounded-xl hover:bg-white/[0.1] min-h-[36px] transition font-medium"
+                    className="px-3.5 py-1.5 bg-white/[0.06] text-slate-300 rounded-xl hover:bg-white/[0.1] min-h-[36px] transition font-medium cursor-pointer"
                   >
-                    Cancel
+                    Keep Current Edits
                   </button>
                   <button
                     onClick={() => {
@@ -430,9 +430,9 @@ export default function BackupModal({
                       setShowResetConfirm(false);
                       onClose();
                     }}
-                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-black/50"
+                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-black/50 cursor-pointer"
                   >
-                    Yes, Reset Everything
+                    Yes, Reset to Master Catalog
                   </button>
                 </div>
               </div>
@@ -444,7 +444,7 @@ export default function BackupModal({
         <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
+            className="w-full sm:w-auto px-6 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
           >
             Close
           </button>

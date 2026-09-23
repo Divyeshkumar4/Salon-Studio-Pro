@@ -11,7 +11,7 @@ const inr = (v, curr) => `${curr}${Math.round(num(v, 0)).toLocaleString(curr ===
 /** Confidence as a quiet dot (full note lives in the Why panel). */
 function ConfidenceDot({ level }) {
   const color = level === 'high' ? 'bg-emerald-400' : level === 'medium' ? 'bg-amber-400' : 'bg-slate-500';
-  const label = level === 'high' ? 'High price surety' : level === 'medium' ? 'Medium price surety — verify recipe and timing' : 'Low price surety — check costs first';
+  const label = level === 'high' ? 'High price surety — verified chemical recipe and hands-on styling time' : level === 'medium' ? 'Medium price surety — review chemical volume and stylist timing' : 'Preliminary estimate — incomplete chemical or labor cost data';
   return (
     <span className="inline-flex items-center" role="img" aria-label={label} title={`Price surety: ${label}`}>
       <span aria-hidden="true" className={`w-2 h-2 rounded-full ring-1 ring-black/40 ${color}`} />
@@ -33,9 +33,6 @@ function ConfidenceDot({ level }) {
  * - `showPrice={false}` lets the parent own the price display (avoids
  *   showing the same number twice on dense cards); the strip then owns
  *   only the action + rationale.
- *
- * Dual-mode: simple uses "Safe / kept per client", pro uses
- * "Target / margin". Simple copy contains zero costing jargon.
  */
 /** Full-width rationale panel. Parents render this BELOW the price row so long
  *  sentences never squeeze into (or overlap) the narrow side column. */
@@ -54,8 +51,8 @@ export function PriceSuggestionWhy({ suggestion, curr = '₹' }) {
         </li>
       ))}
       {num(suggestion.floorPrice, 0) > 0 && (
-        <li className="text-[10px] text-slate-500 leading-snug pt-1 border-t border-white/[0.05] break-words">
-          Floor {inr(suggestion.floorPrice, curr)} · Ceiling {inr(suggestion.premiumPrice, curr)} · 10 bookings ≈ +{inr(suggestion.gainPer10Bookings, curr)}
+        <li className="text-[10px] text-slate-400/90 leading-snug pt-1 border-t border-white/[0.05] break-words">
+          Minimum Floor {inr(suggestion.floorPrice, curr)} · Premium Benchmark {inr(suggestion.premiumPrice, curr)} · 10 Client Visits ≈ +{inr(suggestion.gainPer10Bookings, curr)} Retained Profit
         </li>
       )}
     </ul>
@@ -100,22 +97,22 @@ export default function SmartPriceApply({
 
   // Terse risk summary for the micro row (detail lives in Why panel).
   const riskBits = [];
-  if (suggestion.isLargeHike) riskBits.push(`+${diffPct.toFixed(0)}% jump`);
+  if (suggestion.isLargeHike) riskBits.push(`+${diffPct.toFixed(0)}% adjustment`);
   if (suggestion.barrierCrossed !== null && suggestion.barrierCrossed !== undefined) {
-    riskBits.push(`crosses ${inr(suggestion.barrierCrossed, curr)}`);
+    riskBits.push(`crosses ${inr(suggestion.barrierCrossed, curr)} benchmark`);
   }
-  if (suggestion.isFrequentSensitive) riskBits.push('regulars notice');
+  if (suggestion.isFrequentSensitive) riskBits.push('regular client favorite');
   const riskShort = riskBits.length > 0 ? riskBits.join(' · ') : null;
 
-  const applyTitle = `Set to target ${inr(target, curr)} (+${inr(diff, curr)}, +${diffPct.toFixed(1)}%).${riskShort ? ` ${riskShort}.` : ''}${hasPhased ? ` Phased Step-1: ${inr(phased, curr)}.` : ''}`;
+  const applyTitle = `Set menu price to target ${inr(target, curr)} (+${inr(diff, curr)}, +${diffPct.toFixed(1)}%).${riskShort ? ` ${riskShort}.` : ''}${hasPhased ? ` Phased Step-1: ${inr(phased, curr)}.` : ''}`;
 
-  // ---- Inline layout: dense table action cells (unchanged, already compact) ----
+  // ---- Inline layout: dense table action cells ----
   if (layout === 'inline') {
     if (!showApply) {
       if (isKeep) {
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300/90" title="At or above target — keeping current price protects revenue.">
-            <span>✓ Keep</span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300/90" title="At or above target margin — current menu price is protected.">
+            <span>✓ Protected</span>
           </span>
         );
       }
@@ -127,7 +124,7 @@ export default function SmartPriceApply({
           type="button"
           onClick={() => onApply && onApply(target)}
           title={applyTitle}
-          aria-label={`Apply suggested price ${inr(target, curr)}`}
+          aria-label={`Apply suggested target price ${inr(target, curr)}`}
           className="smart-apply-btn px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] transition text-xs font-semibold flex items-center gap-1 min-h-[36px]"
         >
           <Check className="w-3.5 h-3.5" />
@@ -137,7 +134,7 @@ export default function SmartPriceApply({
           <button
             type="button"
             onClick={() => onApply && onApply(phased)}
-            title="Step-1 caps the single-step hike at 25%"
+            title="Step-1 caps the single-step increase at 25% to protect client retention"
             aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
             className="smart-apply-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold border border-slate-700 transition"
           >
@@ -148,18 +145,16 @@ export default function SmartPriceApply({
     );
   }
 
-  // ---- Side layout: bare right-column companion beside Current Menu Price ----
-  // No container box — lives inside the parent's 2-col price row exactly like
-  // the original Menu/Target split, so cards gain zero full-width rows.
+  // ---- Side layout: right-column companion beside Current Menu Price ----
   if (layout === 'side') {
     return (
       <div className="smart-side space-y-1 min-w-0 max-w-full overflow-hidden">
         {showPrice && (
           <>
             <div className="side-r flex items-center justify-end gap-1.5">
-              <span className="text-[11px] text-slate-500">{priceLabel}</span>
+              <span className="text-[11px] text-slate-400 font-medium">{priceLabel}</span>
               <ConfidenceDot level={suggestion.confidence} />
-              {isUrgent && <span className="text-[10px] font-bold text-rose-300/90 uppercase tracking-wide">Fix now</span>}
+              {isUrgent && <span className="text-[10px] font-bold text-rose-300 uppercase tracking-wide">Fix Now</span>}
             </div>
             <div className="side-r text-right text-lg font-bold text-white font-mono tabular-nums tracking-tight leading-none">
               {inr(target, curr)}
@@ -169,18 +164,18 @@ export default function SmartPriceApply({
         {showApply ? (
           <div className="side-r text-right text-[11px] font-mono min-w-0 break-words">
             {showPrice && <span className="text-slate-400">+{inr(diff, curr)} (+{diffPct.toFixed(0)}%) · </span>}
-            <span className="font-semibold text-emerald-400/90">+{inr(profitGain, curr)}/client</span>
+            <span className="font-semibold text-emerald-400/90">+{inr(profitGain, curr)} / client</span>
             {riskShort && <span className="block font-sans text-amber-300/80 text-[10px] break-words">{riskShort}</span>}
           </div>
         ) : (
           <div className={`side-r text-right text-[11px] font-medium min-w-0 break-words ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
             {isKeep
-              ? '✓ Keep'
+              ? '✓ Protected'
               : action === 'review-lower'
-                ? '· Above target — keep'
+                ? '· Above Target (Protected)'
                 : action === 'review'
-                  ? '· Check costs'
-                  : '· On target'}
+                  ? '· Review Costs'
+                  : '· On Target'}
           </div>
         )}
         {showApply ? (
@@ -189,7 +184,7 @@ export default function SmartPriceApply({
               type="button"
               onClick={() => onApply && onApply(target)}
               title={applyTitle}
-              aria-label={`Apply suggested price ${inr(target, curr)}`}
+              aria-label={`Apply suggested target price ${inr(target, curr)}`}
               className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
             >
               <Check className="w-3.5 h-3.5" />
@@ -200,7 +195,7 @@ export default function SmartPriceApply({
                 <button
                   type="button"
                   onClick={() => onApply && onApply(phased)}
-                  title="Step-1 caps the single-step hike at 25%"
+                  title="Step-1 caps the single-step increase at 25% for client retention"
                   aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
                   className="smart-apply-btn text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer"
                 >
@@ -211,7 +206,7 @@ export default function SmartPriceApply({
                 type="button"
                 onClick={toggleWhy}
                 aria-expanded={showWhy}
-                className="smart-why-toggle text-[10px] font-semibold text-slate-500 hover:text-slate-300 transition flex items-center gap-0.5 cursor-pointer"
+                className="smart-why-toggle text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-0.5 cursor-pointer"
               >
                 <span>Why?</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
@@ -224,9 +219,9 @@ export default function SmartPriceApply({
               type="button"
               onClick={toggleWhy}
               aria-expanded={showWhy}
-              title="Why this target?"
-              aria-label="Why this target?"
-              className="smart-why-toggle p-1 -m-1 rounded-md text-slate-500 hover:text-slate-300 hover:bg-white/[0.04] transition cursor-pointer"
+              title="Inspect pricing rationale and economics"
+              aria-label="Inspect pricing rationale and economics"
+              className="smart-why-toggle p-1 -m-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] transition cursor-pointer"
             >
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
             </button>
@@ -250,9 +245,9 @@ export default function SmartPriceApply({
       type="button"
       onClick={toggleWhy}
       aria-expanded={showWhy}
-      title="Why this target?"
-      aria-label="Why this target?"
-      className="smart-why-toggle p-1.5 -m-1 rounded-md text-slate-500 hover:text-slate-300 hover:bg-white/[0.04] transition cursor-pointer"
+      title="Inspect pricing rationale and economics"
+      aria-label="Inspect pricing rationale and economics"
+      className="smart-why-toggle p-1.5 -m-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] transition cursor-pointer"
     >
       <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
     </button>
@@ -265,7 +260,7 @@ export default function SmartPriceApply({
         <div className="min-w-0 flex items-baseline gap-x-1.5 flex-wrap">
           {showPrice ? (
             <>
-              <span className="text-[11px] text-slate-500">{priceLabel}</span>
+              <span className="text-[11px] text-slate-400 font-medium">{priceLabel}</span>
               <span className="text-base font-bold text-white font-mono tabular-nums tracking-tight">
                 {inr(target, curr)}
               </span>
@@ -276,33 +271,33 @@ export default function SmartPriceApply({
               ) : (
                 <span className={`text-[11px] font-medium ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
                   {isKeep
-                    ? '· Keep'
+                    ? '· Protected'
                     : action === 'review-lower'
-                      ? '· Above target — keep'
+                      ? '· Above Target (Protected)'
                       : action === 'review'
-                        ? '· Check costs'
-                        : '· On target'}
+                        ? '· Review Costs'
+                        : '· On Target'}
                 </span>
               )}
             </>
           ) : showApply ? (
             <span className="text-[11px] font-mono font-semibold text-emerald-400/90">
-              +{inr(profitGain, curr)} <span className="font-sans font-medium text-emerald-400/70">more/client</span>
+              +{inr(profitGain, curr)} <span className="font-sans font-medium text-emerald-400/70">retained profit / client</span>
             </span>
           ) : (
             <span className={`text-[11px] font-medium ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
               {isKeep
-                ? '✓ Keep'
+                ? '✓ Protected'
                 : action === 'review-lower'
-                  ? '· Above target — keep'
+                  ? '· Above Target (Protected)'
                   : action === 'review'
-                    ? '· Check costs before changing'
-                    : '· On target'}
+                    ? '· Review costs before changing'
+                    : '· On Target'}
             </span>
           )}
           <ConfidenceDot level={suggestion.confidence} />
           {isUrgent && (
-            <span className="text-[10px] font-bold text-rose-300/90 uppercase tracking-wide">Fix now</span>
+            <span className="text-[10px] font-bold text-rose-300 uppercase tracking-wide">Fix Now</span>
           )}
         </div>
         <div className="shrink-0 flex items-center gap-1.5">
@@ -312,7 +307,7 @@ export default function SmartPriceApply({
                 type="button"
                 onClick={() => onApply && onApply(target)}
                 title={applyTitle}
-                aria-label={`Apply suggested price ${inr(target, curr)}`}
+                aria-label={`Apply suggested target price ${inr(target, curr)}`}
                 className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -322,7 +317,7 @@ export default function SmartPriceApply({
                 <button
                   type="button"
                   onClick={() => onApply && onApply(phased)}
-                  title="Step-1 caps the single-step hike at 25%"
+                  title="Step-1 caps the single-step increase at 25% to protect client retention"
                   aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
                   className="smart-apply-btn px-2.5 py-2 min-h-[36px] rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/10 text-[11px] font-semibold transition cursor-pointer active:scale-[0.97] font-mono"
                 >
@@ -341,20 +336,20 @@ export default function SmartPriceApply({
         <div className="mt-0.5 flex items-center justify-between gap-2">
           <span className="text-[10px] text-slate-400 truncate" title={riskShort || undefined}>
             {showPrice ? (
-              <>Keeps {inr(profitAfter, curr)}/client{hasPhased && Number.isFinite(phasedProfit) && <> · Step-1 keeps {inr(phasedProfit, curr)}</>}{riskShort ? <span className="text-amber-300/80"> · {riskShort}</span> : null}</>
+              <>Retains {inr(profitAfter, curr)} profit / client{hasPhased && Number.isFinite(phasedProfit) && <> · Step-1 retains {inr(phasedProfit, curr)}</>}{riskShort ? <span className="text-amber-300/80"> · {riskShort}</span> : null}</>
             ) : hasPhased ? (
-              <>Step-1 {inr(phased, curr)} now → {inr(target, curr)} next month{riskShort ? <span className="text-amber-300/80"> · {riskShort}</span> : null}</>
+              <>Step-1 {inr(phased, curr)} now → {inr(target, curr)} target{riskShort ? <span className="text-amber-300/80"> · {riskShort}</span> : null}</>
             ) : riskShort ? (
               <span className="text-amber-300/80 inline-flex items-center gap-1"><AlertTriangle className="w-3 h-3" />{riskShort}</span>
             ) : (
-              <>One step to target</>
+              <>Single-step adjustment to target</>
             )}
           </span>
           <button
             type="button"
             onClick={toggleWhy}
             aria-expanded={showWhy}
-            className="smart-why-toggle shrink-0 text-[10px] font-semibold text-slate-500 hover:text-slate-300 transition flex items-center gap-0.5 cursor-pointer"
+            className="smart-why-toggle shrink-0 text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-0.5 cursor-pointer"
           >
             <span>Why?</span>
             <ChevronDown className={`w-3 h-3 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
@@ -376,7 +371,7 @@ export function FixAllImpactLine({ plan, curr = '₹' }) {
   if (!plan || plan.fixableCount === 0) return null;
   return (
     <span>
-      Recoverable +{inr(plan.totalGainPerBooking, curr)}/booking cycle (+{inr(plan.totalGainPer10Bookings, curr)} per 10 cycles){plan.phasedCount > 0 ? ` • ${plan.phasedCount} phased` : ''}.
+      Recoverable profit: +{inr(plan.totalGainPerBooking, curr)} per client booking cycle (+{inr(plan.totalGainPer10Bookings, curr)} per 10 cycles){plan.phasedCount > 0 ? ` • ${plan.phasedCount} phased safely` : ''}.
     </span>
   );
 }

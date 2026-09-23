@@ -87,7 +87,7 @@ export default function AddEditExpenseModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={expenseToEdit ? 'Edit overhead expense' : 'Add overhead expense'}
+      aria-label={expenseToEdit ? 'Edit overhead expense' : 'Add salon overhead expense'}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -102,7 +102,7 @@ export default function AddEditExpenseModal({
             <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-300">
               <Building2 className="w-5 h-5" />
             </div>
-            <span>{expenseToEdit ? 'Edit Overhead Expense' : 'Add Overhead Expense'}</span>
+            <span>{expenseToEdit ? 'Edit Overhead Expense' : 'Add Salon Overhead Expense'}</span>
           </h3>
           <button
             onClick={onClose}
@@ -120,7 +120,7 @@ export default function AddEditExpenseModal({
             </div>
           )}
           <div>
-            <label htmlFor="expense-name" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Expense Name *</label>
+            <label htmlFor="expense-name" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Overhead Expense Name *</label>
             <input
               id="expense-name"
               type="text"
@@ -128,7 +128,7 @@ export default function AddEditExpenseModal({
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Shop Rent, Power Bill, Wi-Fi"
+              placeholder="e.g. Salon Premises Rent, Electricity & AC, High-Speed Wi-Fi"
               aria-invalid={formError ? 'true' : undefined}
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
@@ -136,7 +136,7 @@ export default function AddEditExpenseModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="expense-category" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Category</label>
+              <label htmlFor="expense-category" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Expense Category</label>
               <select
                 id="expense-category"
                 value={category}
@@ -152,7 +152,7 @@ export default function AddEditExpenseModal({
             </div>
 
             <div>
-              <label htmlFor="expense-frequency" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Frequency</label>
+              <label htmlFor="expense-frequency" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Billing Cycle / Frequency</label>
               <select
                 id="expense-frequency"
                 value={frequency}
@@ -160,16 +160,16 @@ export default function AddEditExpenseModal({
                 className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 <option value="monthly">Monthly</option>
-                <option value="annual">Annual (divided by 12)</option>
-                <option value="quarterly">Quarterly (divided by 3)</option>
-                <option value="weekly">Weekly</option>
-                <option value="daily">Daily (working days)</option>
+                <option value="annual">Annual (divided by 12 months)</option>
+                <option value="quarterly">Quarterly (divided by 3 months)</option>
+                <option value="weekly">Weekly (52 weeks ÷ 12)</option>
+                <option value="daily">Daily (multiplied by working days)</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label htmlFor="expense-amount" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Amount ({currency}) *</label>
+            <label htmlFor="expense-amount" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Expense Amount ({currency}) *</label>
             <input
               id="expense-amount"
               type="number"
@@ -180,7 +180,7 @@ export default function AddEditExpenseModal({
               onChange={(e) => setAmount(e.target.value)}
               className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
-            <p className="text-[11px] text-slate-500 mt-1">Must be more than zero. Daily amounts are multiplied by working days.</p>
+            <p className="text-[11px] text-slate-500 mt-1">Monthly equivalent is allocated across all operational chair-minutes to compute your salon overhead rate.</p>
           </div>
 
           <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-end gap-3 shrink-0">
@@ -195,7 +195,7 @@ export default function AddEditExpenseModal({
               type="submit"
               className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
-              Save Expense
+              Save Overhead Expense
             </button>
           </div>
         </form>

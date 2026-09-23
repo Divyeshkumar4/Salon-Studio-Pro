@@ -33,30 +33,30 @@ export default function StaffTab({
       {/* Banner */}
       <div className="surface-card rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-          <p className="h-kicker"><span className="h-kicker__index">01</span> Team pay</p>
+          <p className="h-kicker"><span className="h-kicker__index">01</span> Stylist payroll & labor economics</p>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
               <Users className="w-5 h-5" />
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-              Stylist Compensation & Labor Costs
+              Stylist Payroll & Billable Labor Rates
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Calculates true hands-on labor cost per minute based on base salary, working schedule, and client chair utilization.
+            Calculates exact hands-on styling cost per minute based on contracted base salary, scheduled shift hours, and client chair efficiency.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
           <div className="bg-[#100e0c] px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Average Stylist Rate</span>
             <span className="text-sm font-black text-white font-mono tabular-nums">
-              {curr}{blendedRate.minuteRate.toFixed(2)}/min <span className="text-xs text-slate-400 font-normal">({curr}{blendedRate.hourlyRate.toFixed(0)}/h)</span>
+              {curr}{blendedRate.minuteRate.toFixed(2)}/min <span className="text-xs text-slate-400 font-normal">({curr}{blendedRate.hourlyRate.toFixed(0)}/hr)</span>
             </span>
           </div>
           <div className="bg-[#100e0c] px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Monthly Base Payroll</span>
             <span className="text-sm font-black text-white font-mono">
-              {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}<span className="text-xs text-slate-400 font-normal">/mo</span>
+              {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}<span className="text-xs text-slate-400 font-normal">/month</span>
             </span>
           </div>
           <button
@@ -75,16 +75,16 @@ export default function StaffTab({
           <div className="w-12 h-12 rounded-2xl bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center mx-auto">
             <Users className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-white">No Stylists Listed</h3>
+          <h3 className="text-base font-bold text-white">No Stylists Added</h3>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Add your stylists and team members to accurately calculate hands-on direct labor costs per service minute.
+            Add your stylists and apprentices to accurately calculate hands-on direct labor costs per service minute.
           </p>
           <button
             onClick={onAddStaff}
             className="inline-flex items-center gap-2 px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-bold text-xs rounded-xl transition shadow-lg shadow-black/40 min-h-[38px] mt-2"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Add First Stylist</span>
+            <span>+ Add First Stylist</span>
           </button>
         </div>
       ) : (
@@ -108,7 +108,7 @@ export default function StaffTab({
                       <span>{member.name || 'Unnamed stylist'}</span>
                       {String(member.name || '').includes('Paresh') && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/10 text-gold-200 border border-gold-500/25">
-                          Lead
+                          Lead Stylist
                         </span>
                       )}
                     </h3>
@@ -120,7 +120,7 @@ export default function StaffTab({
                   <button
                     onClick={() => onEditStaff(member)}
                     className="p-2 rounded-xl bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition-colors duration-150 border border-transparent hover:border-white/[0.08] min-h-[36px] min-w-[36px] flex items-center justify-center md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
-                    title="Edit stylist"
+                    title="Edit stylist salary, commission, and billable hours"
                     aria-label={`Edit ${member.name}`}
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export default function StaffTab({
                     <button
                       onClick={() => onDeleteStaff(member.id, `${member.name}${serviceUseCount(member.id) > 0 ? ` (used in ${serviceUseCount(member.id)} service${serviceUseCount(member.id) === 1 ? '' : 's'} — they will fall back to team average)` : ''}`)}
                       className="p-2 rounded-xl bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors duration-150 border border-transparent hover:border-rose-500/20 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
-                      title={serviceUseCount(member.id) > 0 ? `Delete stylist — ${serviceUseCount(member.id)} service(s) will use team average` : 'Delete stylist'}
+                      title={serviceUseCount(member.id) > 0 ? `Delete stylist — ${serviceUseCount(member.id)} service(s) will fall back to team average` : 'Remove stylist from payroll'}
                       aria-label={`Delete ${member.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -139,8 +139,8 @@ export default function StaffTab({
                       type="button"
                       disabled
                       aria-disabled="true"
-                      aria-label="Cannot delete last stylist — add another stylist first"
-                      title="Add another stylist first — the last stylist cannot be deleted"
+                      aria-label="Cannot delete last remaining stylist — salon requires at least one stylist for TDABC costing"
+                      title="Cannot delete last remaining stylist — salon requires at least one stylist for TDABC costing"
                       className="p-2 rounded-xl bg-slate-800/40 text-slate-600 border border-slate-800 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-not-allowed"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -185,8 +185,8 @@ export default function StaffTab({
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-slate-500" />
                   <span>
-                    {member.workingDaysPerMonth || capacity.workingDaysPerMonth} days ×{' '}
-                    {member.workingHoursPerDay || capacity.operatingHoursPerDay} hrs
+                    {member.workingDaysPerMonth || capacity.workingDaysPerMonth} days/mo ×{' '}
+                    {member.workingHoursPerDay || capacity.operatingHoursPerDay} hrs/day
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-slate-300 font-medium">
@@ -210,7 +210,7 @@ export default function StaffTab({
             <HelpCircle className="w-5 h-5" />
           </div>
           <h3 className="text-base font-black text-white tracking-tight">
-            Facility Utilization vs. Stylist Hands-On Time
+            Chair Occupancy vs. Stylist Hands-On Efficiency
           </h3>
         </div>
 
@@ -218,36 +218,36 @@ export default function StaffTab({
           <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
-                Chair Occupancy (Facility)
+                Chair Occupancy Rate (Salon Facility)
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                 Facility Metric
               </span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              The percentage of the day cutting chairs have clients seated in them. At 65% occupancy across a 10-hour day, each chair generates revenue for <strong>6.5 hours</strong>.
+              The percentage of operating hours cutting stations have clients seated in them. At 65% occupancy across a 10-hour day, each chair generates revenue for <strong>6.5 hours</strong>.
             </p>
             <div className="p-2.5 bg-[#100e0c] rounded-lg border border-slate-800 text-slate-300">
-              <strong className="block text-white mb-0.5">Covers:</strong>
-              Shop rent, electricity, air conditioning, and general operating expenses per chair-minute.
+              <strong className="block text-white mb-0.5">Allocates:</strong>
+              Premises rent, commercial electricity, air conditioning, and general salon overhead per chair-minute.
             </div>
           </div>
 
           <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
-                Stylist Hands-On Time (Personnel)
+                Stylist Hands-On Efficiency (Personnel)
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                Staff Metric
+                Stylist Metric
               </span>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              The portion of a stylist's shift actively delivering services vs. setup, cleaning, or waiting between bookings. At 65% efficiency, a 10-hour shift yields <strong>6.5 billable client hours</strong>.
+              The portion of a stylist's shift actively delivering services vs. setup, cleaning, or waiting between client appointments. At 65% efficiency, a 10-hour shift yields <strong>6.5 billable client hours</strong>.
             </p>
             <div className="p-2.5 bg-[#100e0c] rounded-lg border border-slate-800 text-slate-300">
-              <strong className="block text-white mb-0.5">Covers:</strong>
-              Direct stylist salary and wages, converted into an exact cost per active service-minute.
+              <strong className="block text-white mb-0.5">Allocates:</strong>
+              Contracted stylist wages and base payroll converted into an exact cost per active hands-on minute.
             </div>
           </div>
         </div>
@@ -257,10 +257,10 @@ export default function StaffTab({
       <div className="surface-card rounded-xl p-5 text-xs text-neutral-300 space-y-2">
         <h4 className="font-bold text-white text-sm flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-gold-300" />
-          <span>Why True Billable Minutes Matter</span>
+          <span>Why True Billable Minutes Protect Salon Profitability</span>
         </h4>
         <p className="leading-relaxed">
-          Stylists naturally spend time on consultations, prep, and turnover. If a stylist earns {curr}35,000/month for 260 shift hours but spends 65% of that time hands-on with clients (~169 active hours), their true labor cost is <strong>{curr}207/hour ({curr}3.45/minute)</strong>. Pricing based on unadjusted shift hours undercounts labor expense by over 35%.
+          Stylists naturally spend time on consultations, sectioning, cleaning bowls, and client turnover. If a stylist earns {curr}35,000/month across 260 shift hours but spends 65% of that time hands-on with clients (~169 active hours), their true labor cost is <strong>{curr}207/hour ({curr}3.45/minute)</strong>. Pricing based on unadjusted shift hours undercounts labor expense by over 35%.
         </p>
       </div>
     </div>

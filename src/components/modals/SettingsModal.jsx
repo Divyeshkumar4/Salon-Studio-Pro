@@ -183,16 +183,16 @@ export default function SettingsModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Salon Settings & Configuration
+                Salon Settings &amp; Operating Parameters
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Brand profile, target margins, GST settings, and station capacity.
+                Brand profile, target margins, GST configuration, and facility station capacity.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -208,7 +208,7 @@ export default function SettingsModal({
           {/* Salon Identity */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <span>Salon Identity</span>
+              <span>Salon Brand Identity</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -223,7 +223,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Head Stylist / Director</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Lead Stylist / Creative Director</label>
                 <input
                   type="text"
                   value={stylistName}
@@ -235,7 +235,7 @@ export default function SettingsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Phone (prints on bills)</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Primary Salon Phone (Prints on client receipts)</label>
                 <input
                   type="tel"
                   value={phone}
@@ -246,7 +246,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Shop Address (prints on bills)</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Premises Address (Prints on client receipts)</label>
                 <input
                   type="text"
                   value={address}
@@ -259,7 +259,7 @@ export default function SettingsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Tagline / Motto</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Brand Tagline &amp; Client Promise</label>
                 <input
                   type="text"
                   value={tagline}
@@ -269,17 +269,17 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Currency Symbol</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Active Currency Symbol</label>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
+                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none cursor-pointer"
                 >
-                  <option value="₹">₹ (INR)</option>
-                  <option value="$">$ (USD)</option>
-                  <option value="€">€ (EUR)</option>
-                  <option value="£">£ (GBP)</option>
-                  <option value="AED">AED (Dirham)</option>
+                  <option value="₹">₹ (Indian Rupee - INR)</option>
+                  <option value="$">$ (US Dollar - USD)</option>
+                  <option value="€">€ (Euro - EUR)</option>
+                  <option value="£">£ (British Pound - GBP)</option>
+                  <option value="AED">AED (UAE Dirham)</option>
                 </select>
               </div>
             </div>
@@ -289,24 +289,24 @@ export default function SettingsModal({
           <div className="pt-4 border-t border-white/[0.06] space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <Percent className="w-4 h-4 text-gold-300" />
-              <span>Pricing Model & Rounding</span>
+              <span>Pricing Methodology &amp; Rounding Architecture</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Pricing Model</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Costing Methodology</label>
                 <select
                   value={pricingModel}
                   onChange={(e) => setPricingModel(e.target.value)}
-                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
+                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="margin">Margin % (Target TDABC)</option>
-                  <option value="markup">Markup % (Cost-Plus)</option>
+                  <option value="margin">Target Net Margin % (TDABC Inversion — Recommended)</option>
+                  <option value="markup">Cost-Plus Markup % (Retail Markup Model)</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="settings-margin" className="text-xs font-medium text-slate-400 block mb-1.5">Target Net Margin % (5–80)</label>
+                <label htmlFor="settings-margin" className="text-xs font-medium text-slate-400 block mb-1.5">Default Target Net Margin % (5% to 80%)</label>
                 <input
                   id="settings-margin"
                   type="number"
@@ -319,7 +319,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Max Staff Discount at Billing %</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Maximum Front-Desk Discount Cap %</label>
                 <input
                   type="number"
                   min="0"
@@ -329,33 +329,33 @@ export default function SettingsModal({
                   className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
                 <span className="text-[10px] text-slate-400 block mt-1">
-                  Caps the bill discount slider. Membership & coupon plans are owner-created, so they ignore this cap.
+                  Sets the hard ceiling for discretionary discounts at billing. Membership packages and owner coupons are exempt from this limit.
                 </span>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Rounding Rule</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Menu Price Rounding Rule</label>
                 <select
                   value={roundingMethod}
                   onChange={(e) => setRoundingMethod(e.target.value)}
-                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none"
+                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="nearest-10">Nearest {currency}10 (e.g. 400)</option>
+                  <option value="nearest-10">Nearest {currency}10 (Standard retail - e.g. 400)</option>
                   <option value="nearest-50">Nearest {currency}50 (e.g. 450)</option>
                   <option value="nearest-100">Nearest {currency}100 (e.g. 500)</option>
-                  <option value="psychological-99">Ending in 99 (e.g. 499)</option>
-                  <option value="none">No Rounding (Exact)</option>
+                  <option value="psychological-99">Charm Pricing (.99 ending - e.g. 499)</option>
+                  <option value="none">No Rounding (Exact mathematical paise)</option>
                 </select>
               </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Default Stylist for Menu Costing</label>
+              <div className="sm:col-span-2">
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Baseline Stylist for Service Costing</label>
                 <select
                   value={defaultCostingStaffId}
                   onChange={(e) => setDefaultCostingStaffId(e.target.value)}
-                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none"
+                  className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none cursor-pointer"
                 >
-                  <option value="blended">🌟 Salon Team Average (Blended Labor - Default)</option>
+                  <option value="blended">🌟 Salon Team Blended Average (Recommended default)</option>
                   {(salonData?.staff || []).map((s) => (
                     <option key={s.id} value={s.id}>
                       ✂️ {s.name} ({s.role})
@@ -363,17 +363,17 @@ export default function SettingsModal({
                   ))}
                 </select>
                 <span className="text-[10px] text-slate-400 block mt-1">
-                  Used by default for all services created or calculated without a specific stylist.
+                  Used by default for all services created or calculated without a specific stylist assignment.
                 </span>
                 <label className="flex items-center gap-2 mt-2 pt-1.5 border-t border-white/[0.06] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={applyStaffToAllServices}
                     onChange={(e) => setApplyStaffToAllServices(e.target.checked)}
-                    className="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 w-4 h-4"
+                    className="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 w-4 h-4 cursor-pointer"
                   />
                   <span className="text-[11px] text-amber-300 font-medium">
-                    Apply this default to all existing menu services on save
+                    Re-calibrate all existing salon menu services with this default stylist on save
                   </span>
                 </label>
               </div>
@@ -385,7 +385,7 @@ export default function SettingsModal({
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Percent className="w-4 h-4 text-gold-300" />
-                <span>GST / Sales Tax (Optional)</span>
+                <span>Goods &amp; Services Tax (GST / Sales Tax)</span>
               </h4>
               <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
                 gstEnabled
@@ -401,22 +401,22 @@ export default function SettingsModal({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-white block">
-                    Is this salon registered for GST?
+                    Is Shiv Unisex Salon registered for GST?
                   </span>
                   <span className="text-[11px] text-slate-400 block mt-0.5 leading-relaxed">
-                    Salons with annual turnover under ₹20 Lakhs are exempt from GST registration. Keep disabled if operating on net pricing.
+                    Salons with annual turnover under the legal threshold (₹20 Lakhs in India) are exempt from registration. Keep disabled if operating on net retail pricing.
                   </span>
                 </div>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={gstEnabled}
-                  aria-label="GST registration"
+                  aria-label="GST registration toggle"
                   onClick={() => setGstEnabled(!gstEnabled)}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     gstEnabled ? 'bg-emerald-500' : 'bg-slate-700'
                   }`}
-                  title={gstEnabled ? 'Click to disable GST feature' : 'Click to enable GST feature'}
+                  title={gstEnabled ? 'Click to disable GST calculations' : 'Click to enable GST calculations'}
                 >
                   <span
                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -427,10 +427,10 @@ export default function SettingsModal({
               </div>
 
               {!gstEnabled ? (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-slate-300 flex items-start gap-2.5">
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-slate-300 flex items-start gap-2.5">
                   <span className="text-emerald-400 text-base leading-none">🌿</span>
                   <div className="leading-relaxed">
-                    <strong className="text-emerald-300">Tax-Exempt Mode:</strong> 100% of customer price is retained as salon revenue. No tax notices appear on client rate cards.
+                    <strong className="text-emerald-300">Tax-Exempt Retail Mode:</strong> 100% of customer price is retained as gross salon revenue. Tax breakdowns will not print on client receipts.
                   </div>
                 </div>
               ) : (
@@ -438,19 +438,19 @@ export default function SettingsModal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                        Applicable GST Rate (%)
+                        Statutory GST Rate (%)
                       </label>
                       <div className="flex gap-1.5 mb-2">
                         {[
                           { label: '18% Standard', val: 18 },
                           { label: '5% Composition', val: 5 },
-                          { label: '12%', val: 12 },
+                          { label: '12% Reduced', val: 12 },
                         ].map((preset) => (
                           <button
                             key={preset.val}
                             type="button"
                             onClick={() => setTaxRatePercent(preset.val)}
-                            className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                               Number(taxRatePercent) === preset.val
                                 ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-950 font-black'
                                 : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]'
@@ -470,7 +470,7 @@ export default function SettingsModal({
                         className="w-full bg-[#141110] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-gold-500 font-mono"
                       />
                       <span className="text-[10px] text-slate-400 block mt-1">
-                        18% is standard GST for beauty salons in India; 5% for composition scheme.
+                        18% is statutory GST for beauty salons under SAC 9997; 5% for composition scheme.
                       </span>
                     </div>
 
@@ -485,10 +485,10 @@ export default function SettingsModal({
                             name="taxMode"
                             checked={taxInclusive}
                             onChange={() => setTaxInclusive(true)}
-                            className="accent-gold-500"
+                            className="accent-gold-500 cursor-pointer"
                           />
                           <span className="text-xs text-slate-200">
-                            <strong>Tax Inclusive (MRP)</strong> (Menu price includes GST)
+                            <strong>Tax-Inclusive (MRP)</strong> (Menu price includes GST)
                           </span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
@@ -497,21 +497,21 @@ export default function SettingsModal({
                             name="taxMode"
                             checked={!taxInclusive}
                             onChange={() => setTaxInclusive(false)}
-                            className="accent-gold-500"
+                            className="accent-gold-500 cursor-pointer"
                           />
                           <span className="text-xs text-slate-200">
-                            <strong>Tax Exclusive</strong> (Tax added at bill checkout)
+                            <strong>Tax-Exclusive</strong> (Tax added on top at bill checkout)
                           </span>
                         </label>
                       </div>
                       <span className="text-[10px] text-slate-400 block mt-2">
-                        In India, retail salon rate cards are standardly <strong>Tax Inclusive</strong> so customers pay what is printed.
+                        Retail beauty salons standardly use <strong>Tax-Inclusive</strong> so clients pay what is printed on the menu card.
                       </span>
                     </div>
                   </div>
                   <div>
                     <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                      GSTIN (prints on bills — required for valid GST invoices)
+                      GSTIN (15-character identifier — prints on client tax invoices)
                     </label>
                     <input
                       type="text"
@@ -532,7 +532,7 @@ export default function SettingsModal({
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Armchair className="w-4 h-4 text-gold-300" />
-                <span>Salon Physical Capacity & Stations</span>
+                <span>Facility Stations &amp; Chair Capacity</span>
               </h4>
             </div>
 
@@ -550,7 +550,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Wash Basins</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Shampoo / Backwash Stations</label>
                 <input
                   type="number"
                   min="1"
@@ -562,7 +562,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Treatment Rooms</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Spa &amp; Treatment Rooms</label>
                 <input
                   type="number"
                   min="0"
@@ -576,7 +576,7 @@ export default function SettingsModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Working Days / Month</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Operating Days (Days open/month)</label>
                 <input
                   type="number"
                   min="15"
@@ -588,7 +588,7 @@ export default function SettingsModal({
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Hours Open / Day</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Daily Operating Shift (Hours open/day)</label>
                 <input
                   type="number"
                   min="6"
@@ -605,11 +605,11 @@ export default function SettingsModal({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>Chair Occupancy Rate:</span>
+                    <span>Estimated Practical Chair Utilization:</span>
                     <span className="text-amber-400 font-mono text-sm">{chairUtilizationPercent}%</span>
                   </span>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Average daily chair utilization. Facility overhead runs continuously regardless of occupancy.
+                    Percentage of open hours styling chairs are occupied with paying clients. Fixed rent and electricity run continuously regardless of occupancy.
                   </p>
                 </div>
 
@@ -618,7 +618,7 @@ export default function SettingsModal({
                   onClick={() => setShowOccWizard(!showOccWizard)}
                   className="text-[11px] font-bold text-gold-300 hover:text-gold-200 underline underline-offset-2 flex items-center gap-1 cursor-pointer"
                 >
-                  <span>{showOccWizard ? 'Hide Calculator' : 'Occupancy Calculator'}</span>
+                  <span>{showOccWizard ? 'Hide Occupancy Calculator' : 'Occupancy Calibration Wizard'}</span>
                 </button>
               </div>
 
@@ -634,7 +634,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <span className="block text-xs font-bold text-slate-200">Off-Peak (25%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Seasonal or monsoon lull</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">Low season or launch phase</span>
                 </button>
 
                 <button
@@ -673,7 +673,7 @@ export default function SettingsModal({
                   }`}
                 >
                   <span className="block text-xs font-bold text-amber-300">Peak / Festive (85%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">High wedding & holiday volume</span>
+                  <span className="block text-[10px] text-slate-500 mt-0.5">High wedding &amp; holiday volume</span>
                 </button>
               </div>
 
@@ -681,11 +681,11 @@ export default function SettingsModal({
               {showOccWizard && (
                 <div className="bg-[#100e0c] p-3.5 rounded-xl border border-gold-500/30 space-y-3 animate-in fade-in duration-200">
                   <span className="text-xs font-bold text-gold-200 block">
-                    Quick Occupancy Calculator:
+                    Chair Occupancy Calibration Wizard:
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <label className="text-slate-400 block mb-1">Average daily client visits:</label>
+                      <label className="text-slate-400 block mb-1">Estimated daily client appointments across all stations:</label>
                       <input
                         type="number"
                         min="1"
@@ -697,7 +697,7 @@ export default function SettingsModal({
                     </div>
 
                     <div>
-                      <label className="text-slate-400 block mb-1">Average minutes per client:</label>
+                      <label className="text-slate-400 block mb-1">Average service duration per client (minutes):</label>
                       <input
                         type="number"
                         min="10"
@@ -726,7 +726,7 @@ export default function SettingsModal({
                             setChairUtilizationPercent(computedOcc);
                             setShowOccWizard(false);
                           }}
-                          className="px-3 py-1 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg text-xs"
+                          className="px-3 py-1 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg text-xs cursor-pointer"
                         >
                           Apply {computedOcc}%
                         </button>
@@ -742,15 +742,15 @@ export default function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[44px] flex items-center justify-center transition"
+              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[44px] flex items-center justify-center transition cursor-pointer"
             >
-              Save Configuration
+              Save Salon Settings
             </button>
           </div>
         </form>

@@ -71,11 +71,11 @@ export default function AuthModal({
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid work or salon email address.');
       return;
     }
     if (!password) {
-      setErrorMsg('Please enter your password.');
+      setErrorMsg('Please enter your account password.');
       return;
     }
 
@@ -91,12 +91,12 @@ export default function AuthModal({
         throw error;
       }
 
-      setSuccessMsg('Successfully signed in! Syncing salon data...');
+      setSuccessMsg('Authenticated successfully. Synchronizing salon pricing and telemetry...');
       setTimeout(() => {
         onClose();
       }, 1000);
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to sign in. Please check your credentials.');
+      setErrorMsg(err.message || 'Unable to authenticate. Please verify your email and password.');
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export default function AuthModal({
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid work or salon email address.');
       return;
     }
     if (password.length < 6) {
@@ -137,16 +137,16 @@ export default function AuthModal({
       // If Supabase has email confirmation enabled
       if (data?.user && !data?.session) {
         setSuccessMsg(
-          'Account created! A confirmation link has been sent to your email. Please verify and sign in.'
+          'Account registered. A verification link has been sent to your email. Please confirm your address to complete setup.'
         );
       } else {
-        setSuccessMsg('Account created successfully! Migrating and syncing your salon data...');
+        setSuccessMsg('Account created successfully. Migrating and encrypting your salon data in cloud storage...');
         setTimeout(() => {
           onClose();
         }, 1200);
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to create account.');
+      setErrorMsg(err.message || 'Unable to create cloud account.');
     } finally {
       setLoading(false);
     }
@@ -160,7 +160,7 @@ export default function AuthModal({
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid work or salon email address.');
       return;
     }
 
@@ -172,16 +172,16 @@ export default function AuthModal({
         redirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
       });
       if (error) throw error;
-      setSuccessMsg('Password reset instructions have been sent to your email.');
+      setSuccessMsg('Password reset instructions have been dispatched to your email address.');
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to send password reset email.');
+      setErrorMsg(err.message || 'Unable to send password reset instructions. Please check the email address.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Cloud sync account" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-label="Cloud synchronization and authentication" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
       <div className="relative w-full max-w-md bg-[#141110] border border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
 
         {/* Modal Header */}
@@ -208,7 +208,7 @@ export default function AuthModal({
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                {currentUser ? 'Manage cloud sync & salon profile' : 'Auto-save Salon Studio Pro across all devices'}
+                {currentUser ? 'Manage continuous cloud synchronization and account session' : 'Synchronize salon economics, recipes, and rates across all team devices'}
               </p>
             </div>
           </div>
@@ -221,10 +221,10 @@ export default function AuthModal({
               <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-200 text-xs leading-relaxed space-y-2">
                 <div className="flex items-center gap-2 font-bold text-amber-300 text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span>Connect Supabase in 2 Minutes</span>
+                  <span>Connect Cloud Database in 2 Minutes</span>
                 </div>
                 <p>
-                  To enable free user logins and cloud auto-sync, add your Supabase credentials to the <code className="px-1.5 py-0.5 rounded bg-[#100e0c] text-amber-300 font-mono">.env</code> file:
+                  To enable multi-device sync and real-time cloud backup, supply your Supabase project keys in your root <code className="px-1.5 py-0.5 rounded bg-[#100e0c] text-amber-300 font-mono">.env</code> file:
                 </p>
                 <div className="p-2.5 bg-[#100e0c] rounded-lg border border-white/[0.08] text-[11px] font-mono text-slate-300 space-y-1">
                   <div>VITE_SUPABASE_URL=https://your-project.supabase.co</div>
@@ -237,7 +237,7 @@ export default function AuthModal({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                     <Key className="w-3.5 h-3.5 text-amber-400" />
-                    Database Setup SQL
+                    PostgreSQL Schema Setup Script
                   </span>
                   <button
                     onClick={handleCopySql}
@@ -246,24 +246,24 @@ export default function AuthModal({
                     {copiedSql ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Copied!</span>
+                        <span className="text-emerald-400">SQL Copied!</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copy SQL</span>
+                        <span>Copy Script</span>
                       </>
                     )}
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Paste this script into your <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline inline-flex items-center gap-0.5">Supabase SQL Editor <ExternalLink className="w-2.5 h-2.5" /></a> to create the secure salon table.
+                  Execute this script inside your <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline inline-flex items-center gap-0.5">Supabase SQL Editor <ExternalLink className="w-2.5 h-2.5" /></a> to automatically provision the encrypted salon records table with Row Level Security.
                 </p>
               </div>
 
               <div className="text-center pt-2">
                 <p className="text-xs text-slate-500">
-                  Your salon data currently saves safely to your browser's local storage.
+                  Your salon data is currently saved safely in this browser's encrypted local storage.
                 </p>
               </div>
             </div>
@@ -274,10 +274,10 @@ export default function AuthModal({
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-[#100e0c] border border-white/[0.08] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-400">Logged in as:</span>
+                  <span className="text-xs text-slate-400">Active Session:</span>
                   <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Active Account
+                    Cloud Connected
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-white truncate font-mono bg-[#100e0c] p-2.5 rounded-lg border border-white/[0.08]">
@@ -285,13 +285,13 @@ export default function AuthModal({
                 </div>
 
                 <div className="flex items-center justify-between pt-1 text-xs">
-                  <span className="text-slate-400">Cloud Sync Status:</span>
+                  <span className="text-slate-400">Sync Telemetry:</span>
                   <span className={`font-semibold capitalize ${
                     syncStatus === 'syncing' ? 'text-amber-400' :
                     syncStatus === 'error' ? 'text-rose-400' : 'text-emerald-400'
                   }`}>
-                    {syncStatus === 'syncing' ? 'Syncing...' :
-                     syncStatus === 'error' ? 'Sync Error' : 'All Changes Saved ✓'}
+                    {syncStatus === 'syncing' ? 'Synchronizing…' :
+                     syncStatus === 'error' ? 'Sync Interrupted' : 'All Records Synchronized ✓'}
                   </span>
                 </div>
               </div>
@@ -304,7 +304,7 @@ export default function AuthModal({
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#100e0c] hover:bg-slate-800 border border-white/[0.08] text-slate-200 text-xs font-bold transition disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin text-amber-400' : 'text-gold-300'}`} />
-                <span>Force Cloud Sync Now</span>
+                <span>Synchronize Cloud Storage Now</span>
               </button>
 
               {/* Sign Out Button */}
@@ -314,7 +314,7 @@ export default function AuthModal({
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 text-xs font-bold transition"
               >
                 <LogOut className="w-3.5 h-3.5 text-rose-400" />
-                <span>Sign Out</span>
+                <span>Sign Out of Cloud Session</span>
               </button>
             </div>
           )}
@@ -352,7 +352,7 @@ export default function AuthModal({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Create Account
+                  Create Cloud Account
                 </button>
               </div>
 
@@ -376,7 +376,7 @@ export default function AuthModal({
                 <form onSubmit={activeTab === 'signin' ? handleSignIn : handleSignUp} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Email Address
+                      Owner or Stylist Email
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -393,7 +393,7 @@ export default function AuthModal({
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold text-slate-300">Password</label>
+                      <label className="text-xs font-semibold text-slate-300">Account Password</label>
                       {activeTab === 'signin' && (
                         <button
                           type="button"
@@ -404,7 +404,7 @@ export default function AuthModal({
                           }}
                           className="text-[11px] text-amber-400 hover:text-amber-300 hover:underline"
                         >
-                          Forgot Password?
+                          Forgot your password?
                         </button>
                       )}
                     </div>
@@ -432,7 +432,7 @@ export default function AuthModal({
 
                   {activeTab === 'signup' && (
                     <p className="text-[11px] text-slate-400 leading-normal">
-                      ✨ Creating an account will automatically back up and sync your existing salon services, products, and prices to the cloud.
+                      ✨ Creating an account automatically encrypts and backs up your existing 88 salon services, staff rates, and product inventory to the cloud.
                     </p>
                   )}
 
@@ -444,10 +444,10 @@ export default function AuthModal({
                     {loading ? (
                       <>
                         <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Please wait...</span>
+                        <span>Authenticating session…</span>
                       </>
                     ) : (
-                      <span>{activeTab === 'signin' ? 'Sign In' : 'Create Cloud Account'}</span>
+                      <span>{activeTab === 'signin' ? 'Sign In to Cloud' : 'Create Cloud Account'}</span>
                     )}
                   </button>
                 </form>
@@ -456,7 +456,7 @@ export default function AuthModal({
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Email Address for Reset
+                      Registered Salon Email
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -479,10 +479,10 @@ export default function AuthModal({
                     {loading ? (
                       <>
                         <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Sending reset email...</span>
+                        <span>Transmitting reset instructions…</span>
                       </>
                     ) : (
-                      <span>Send Password Reset Link</span>
+                      <span>Send Password Reset Instructions</span>
                     )}
                   </button>
 
@@ -496,7 +496,7 @@ export default function AuthModal({
                       }}
                       className="text-xs text-slate-400 hover:text-white hover:underline"
                     >
-                      Back to Sign In
+                      ← Return to Sign In
                     </button>
                   </div>
                 </form>

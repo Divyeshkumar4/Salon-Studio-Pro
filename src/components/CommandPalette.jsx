@@ -169,7 +169,7 @@ export default function CommandPalette({ open, onClose, tabs = [], actions = [] 
               setQuery(e.target.value);
               setCursor(0);
             }}
-            placeholder="Search or jump to… (tabs, quote, rate card, fix)"
+            placeholder="Search salon views, services, or run quick actions… (⌘K)"
             aria-label="Search workspaces and actions"
             role="combobox"
             aria-expanded="true"
@@ -186,13 +186,13 @@ export default function CommandPalette({ open, onClose, tabs = [], actions = [] 
         <div ref={listRef} id="cmdk-list" role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto touch-scroll p-2">
           {flat.length === 0 && (
             <p className="text-xs text-slate-500 text-center py-6">
-              No match — try “daily”, “quote”, “rate”, or “fix”.
+              No matching salon views or actions found. Try searching for “services”, “quote”, “rate card”, or “pricing”.
             </p>
           )}
           {filteredTabs.length > 0 && (
             <div className="mb-1">
               <p className="px-2 pt-1 pb-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
-                Navigation
+                Salon Workspaces
               </p>
               {filteredTabs.map((t) => {
                 rowIdx += 1;
@@ -203,7 +203,7 @@ export default function CommandPalette({ open, onClose, tabs = [], actions = [] 
           {filteredActions.length > 0 && (
             <div>
               <p className="px-2 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
-                Actions
+                Quick Actions
               </p>
               {filteredActions.map((a) => {
                 rowIdx += 1;
@@ -217,9 +217,9 @@ export default function CommandPalette({ open, onClose, tabs = [], actions = [] 
           className="px-4 py-2 flex items-center gap-3 text-[10px] text-slate-500"
           style={{ borderTop: '1px solid var(--border-subtle)' }}
         >
-          <span>↑↓ navigate</span>
-          <span>↵ select</span>
-          <span>esc close</span>
+          <span>↑↓ Navigate</span>
+          <span>↵ Open</span>
+          <span>esc Dismiss</span>
         </div>
       </div>
     </div>

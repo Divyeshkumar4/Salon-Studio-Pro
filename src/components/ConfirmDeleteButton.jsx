@@ -37,7 +37,7 @@ export default function ConfirmDeleteButton({
     <button
       type="button"
       onClick={handleClick}
-      title={armed ? 'Tap again to confirm delete' : title}
+      title={armed ? 'Tap again to confirm deletion' : title}
       aria-label={armed ? `Confirm ${ariaLabel}` : ariaLabel}
       className={`${size} rounded-lg transition flex items-center justify-center gap-1 text-xs font-bold shrink-0 ${
         armed
@@ -46,7 +46,7 @@ export default function ConfirmDeleteButton({
       }`}
     >
       {armed ? (
-        <span className="whitespace-nowrap">Sure?</span>
+        <span className="whitespace-nowrap">Confirm?</span>
       ) : (
         <Trash2 className="w-3.5 h-3.5" />
       )}

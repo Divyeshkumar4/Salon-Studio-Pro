@@ -172,29 +172,29 @@ export function uniqueBillId() {
 export function buildBillText({ salonName, sale, salonInfo }) {
   const info = salonInfo || {};
   const lines = [];
-  lines.push(`${salonName || 'Salon'} — Bill Receipt`);
+  lines.push(`${salonName || 'Shiv Unisex Salon'} — Service Receipt & Tax Invoice`);
   if (info.phone || info.address) lines.push(`${info.phone || ''}${info.phone && info.address ? ' • ' : ''}${info.address || ''}`);
   if (info.gstin) lines.push(`GSTIN: ${info.gstin}`);
-  lines.push(`Bill: ${sale?.billNo || sale?.id || ''} | ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
+  lines.push(`Invoice No: ${sale?.billNo || sale?.id || ''} | Date: ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
   if (sale?.clientName) lines.push(`Client: ${sale.clientName}${sale?.clientPhone ? ` (${sale.clientPhone})` : ''}`);
-  if (sale?.staffName) lines.push(`Stylist: ${sale.staffName}`);
+  if (sale?.staffName) lines.push(`Attending Stylist: ${sale.staffName}`);
   lines.push('------------------------------');
   for (const it of Array.isArray(sale?.items) ? sale.items : []) {
     const qty = toFinite(it?.qty, 1) || 1;
-    lines.push(`${it?.name || 'Service'} x${qty} — Rs.${Math.round(toFinite(it?.price, 0) * qty)}`);
+    lines.push(`${it?.name || 'Service'} (Qty: ${qty}) — ₹${Math.round(toFinite(it?.price, 0) * qty)}`);
   }
   lines.push('------------------------------');
-  lines.push(`Subtotal: Rs.${Math.round(toFinite(sale?.subtotal, sale?.total))}`);
+  lines.push(`Service Subtotal: ₹${Math.round(toFinite(sale?.subtotal, sale?.total))}`);
   if (toFinite(sale?.discountPercent, 0) > 0) {
-    lines.push(`Discount: ${toFinite(sale?.discountPercent, 0)}%${sale?.couponCode ? ` (${sale.couponCode})` : ''}${sale?.memberDiscountApplied > 0 ? ' [member]' : ''}`);
+    lines.push(`Privilege Discount: ${toFinite(sale?.discountPercent, 0)}%${sale?.couponCode ? ` (Promo: ${sale.couponCode})` : ''}${sale?.memberDiscountApplied > 0 ? ' [Membership Benefit]' : ''}`);
   }
-  if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Loyalty points used: Rs.${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
-  if (toFinite(sale?.giftAmount, 0) > 0) lines.push(`Gift card ${sale.giftCardCode || ''}: Rs.${Math.round(toFinite(sale.giftAmount, 0))}`);
-  if (toFinite(sale?.packageRedeemed, 0) > 0) lines.push(`Package balance used: Rs.${Math.round(toFinite(sale.packageRedeemed, 0))}`);
-  if (toFinite(sale?.taxAmount, 0) > 0) lines.push(`Incl. GST: Rs.${Math.round(toFinite(sale.taxAmount, 0))}`);
-  lines.push(`Total: Rs.${Math.round(toFinite(sale?.total, 0))} (${sale?.paymentMode || 'Cash'})`);
-  if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Loyalty earned: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} pts`);
-  lines.push('Thank you! Visit again.');
+  if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Rewards Redeemed: -₹${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
+  if (toFinite(sale?.giftAmount, 0) > 0) lines.push(`Gift Card Applied (${sale.giftCardCode || ''}): -₹${Math.round(toFinite(sale.giftAmount, 0))}`);
+  if (toFinite(sale?.packageRedeemed, 0) > 0) lines.push(`Prepaid Package Applied: -₹${Math.round(toFinite(sale.packageRedeemed, 0))}`);
+  if (toFinite(sale?.taxAmount, 0) > 0) lines.push(`Statutory GST Included: ₹${Math.round(toFinite(sale.taxAmount, 0))}`);
+  lines.push(`Total Amount Paid: ₹${Math.round(toFinite(sale?.total, 0))} via ${sale?.paymentMode || 'Cash'}`);
+  if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Rewards Earned Today: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} Points`);
+  lines.push('Thank you for choosing Shiv Unisex Salon! We look forward to welcoming you again.');
   return lines.join('\n');
 }
 

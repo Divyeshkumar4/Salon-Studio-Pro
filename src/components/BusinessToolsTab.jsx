@@ -285,17 +285,17 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
       {/* Sub-tools Navigation Header */}
       <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div>
-          <p className="h-kicker"><span className="h-kicker__index">01</span> Yield &amp; strategy</p>
+          <p className="h-kicker"><span className="h-kicker__index">01</span> Strategic Growth &amp; Revenue Yield</p>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
               <Sparkles className="w-5 h-5" />
             </div>
             <h2 className="text-xl font-black text-white tracking-tight">
-              Business Strategy & Yield Tools
+              Business Strategy &amp; Yield Engineering
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-            Model promotional discount erosion, hair length tiers, package bundles, and monthly profit targets.
+            Simulate discount profit erosion, calibrate hair length and thickness pricing tiers, bundle high-margin packages, and engineer monthly revenue and footfall targets.
           </p>
         </div>
 
@@ -319,7 +319,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Percent className={`w-4 h-4 shrink-0 ${activeSubTool === 'discount' ? 'text-white' : 'text-rose-400'}`} />
-            <span className="truncate"><span className="sm:hidden">Discount</span><span className="hidden sm:inline">Discount Protector</span></span>
+            <span className="truncate"><span className="sm:hidden">Discount</span><span className="hidden sm:inline">Discount Erosion Simulator</span></span>
           </button>
 
           <button
@@ -340,7 +340,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             }`}
           >
             <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-gold-300'}`} />
-            <span className="truncate"><span className="sm:hidden">Lengths</span><span className="hidden sm:inline">Hair Length Matrix</span></span>
+            <span className="truncate"><span className="sm:hidden">Lengths</span><span className="hidden sm:inline">Hair Length &amp; Density</span></span>
           </button>
 
           <button
@@ -389,14 +389,14 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
       {(!Array.isArray(services) || services.length === 0) && (
         <div className="surface-card rounded-2xl p-6 text-center text-sm text-slate-400">
-          <p className="font-bold text-white">No services yet — add a service to unlock the strategy tools.</p>
-          <p className="text-xs mt-1">Discount, length, combo and target modelling all need at least one priced service.</p>
+          <p className="font-bold text-white">No services recorded — add at least one service to activate strategic tools.</p>
+          <p className="text-xs mt-1">Discount erosion, hair length scaling, package bundles, and revenue targets require live service economics.</p>
         </div>
       )}
 
       {services.length > 0 && (
         <h3 ref={panelHeadingRef} tabIndex={-1} aria-live="polite" className="sr-only outline-none">
-          {activeSubTool === 'discount' ? 'Discount protector tool' : activeSubTool === 'length' ? 'Hair length matrix tool' : activeSubTool === 'combo' ? 'Combo package builder tool' : 'Monthly target planner tool'}
+          {activeSubTool === 'discount' ? 'Discount erosion simulator tool' : activeSubTool === 'length' ? 'Hair length and density matrix tool' : activeSubTool === 'combo' ? 'Combo package builder tool' : 'Monthly revenue target planner tool'}
         </h3>
       )}
       <div id="tool-panel" role="tabpanel" aria-live="polite" aria-label="Selected business strategy tool">
@@ -407,10 +407,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <TrendingDown className="w-5 h-5 text-rose-500" />
-              <span>Discount & Promotion Profit Analyzer</span>
+              <span>Promotional Discount &amp; Profit Erosion Simulator</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Analyze how promotional discounting erodes net take-home profit before launching a campaign.
+              Quantify how percentage discounting cuts your net take-home profit before approving marketing offers or front-desk promotions.
             </p>
           </div>
 
@@ -427,7 +427,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 >
                   {services.map((s) => (
                     <option key={s?.id} value={s?.id}>
-                      {s?.name || 'Unnamed'} (Current: {curr}{Math.round(Number(s?.currentMenuPrice) || 0).toLocaleString('en-IN')})
+                      {s?.name || 'Unnamed'} (Current Menu Price: {curr}{Math.round(Number(s?.currentMenuPrice) || 0).toLocaleString('en-IN')})
                     </option>
                   ))}
                 </select>
@@ -435,7 +435,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                  <span className="font-bold">Proposed Discount Percentage</span>
+                  <span className="font-bold">Proposed Promotional Discount</span>
                   <span className="font-black text-rose-400 text-sm font-mono">{discountPercent}% OFF</span>
                 </div>
                 <input
@@ -449,31 +449,35 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   style={effectiveCap > 0 ? { background: `linear-gradient(to right, #d4a853 0%, #d4a853 ${(Math.min(Math.max(0, Number(discountPercent) || 0), effectiveCap) / effectiveCap) * 100}%, #322a22 ${(Math.min(Math.max(0, Number(discountPercent) || 0), effectiveCap) / effectiveCap) * 100}%, #322a22 100%)` } : undefined}
                   className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500 disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label="Proposed discount percentage"
-                  aria-valuetext={`${Math.min(Number(discountPercent) || 0, effectiveCap)}% off, policy max ${effectiveCap}%`}
+                  aria-valuetext={`${Math.min(Number(discountPercent) || 0, effectiveCap)}% off, salon policy max ${effectiveCap}%`}
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1.5">
-                  <span>0% (Full price)</span>
-                  <span>{Math.round(effectiveCap / 2)}% (Mid promo)</span>
-                  <span>{effectiveCap}% (Policy max)</span>
+                <div className="flex justify-between text-[11px] text-slate-400 mt-1.5 font-medium">
+                  <span>0% (Full Menu Price)</span>
+                  <span>{Math.round(effectiveCap / 2)}% (Standard Promotion)</span>
+                  <span>{effectiveCap}% (Maximum Salon Policy Cap)</span>
                 </div>
                 {effectiveCap <= 0 ? (
-                  <p role="note" className="text-[11px] text-amber-300 mt-1 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">Discounts are disabled by policy (max 0% in Settings). This simulator is locked until the owner allows a discount.</p>
+                  <p role="note" className="text-[11px] text-amber-300 mt-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+                    Discounts are currently disabled by policy (maximum set to 0% in Salon Settings). This simulator is locked until discounting is authorized.
+                  </p>
                 ) : (
-                  <p className="text-[11px] text-slate-400 mt-1">Staff discount policy caps billing at {effectiveCap}% (Settings).</p>
+                  <p className="text-[11px] text-slate-400 mt-1.5">
+                    Salon policy caps manual discounts at <strong className="text-slate-300">{effectiveCap}%</strong> (configured in Salon Settings).
+                  </p>
                 )}
               </div>
 
-              <div className="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1.5 shadow-inner">
+              <div className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-2 shadow-inner">
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Base Cost to Deliver:</span>
+                  <span className="text-slate-400 font-medium">Total Cost to Deliver (Base Cost):</span>
                   <span className="font-mono font-bold text-white">{curr}{discountEco.baseEco.baseCost.toFixed(0)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Current Menu Price:</span>
+                  <span className="text-slate-400 font-medium">Current Undiscounted Menu Price:</span>
                   <span className="font-mono font-bold text-white">{curr}{discountEco.impact.originalPrice}</span>
                 </div>
-                <div className="flex justify-between text-rose-400 font-bold pt-1 border-t border-slate-800">
-                  <span>Discounted Client Price:</span>
+                <div className="flex justify-between text-rose-400 font-bold pt-2 border-t border-slate-800">
+                  <span>Discounted Client Billed Price:</span>
                   <span className="font-mono text-sm">{curr}{Math.round(discountEco.impact.discountedPrice)}</span>
                 </div>
               </div>
@@ -483,19 +487,19 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-[#100e0c] p-4 rounded-xl border border-slate-800 shadow-inner">
-                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Original Profit</span>
+                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Undiscounted Net Profit</span>
                   <div className="text-xl font-black text-emerald-400 mt-1 font-mono">
                     {curr}{discountEco.impact.originalProfit.toFixed(0)}
                   </div>
-                  <span className="text-[11px] text-slate-400 font-medium">{discountEco.impact.originalMargin.toFixed(1)}% margin</span>
+                  <span className="text-[11px] text-slate-400 font-medium">{discountEco.impact.originalMargin.toFixed(1)}% net margin</span>
                 </div>
 
                 <div className={`p-4 rounded-xl border shadow-inner ${discountEco.impact.isLoss ? 'bg-rose-950/40 border-rose-600/60' : 'bg-[#100e0c] border-slate-800'}`}>
-                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Profit After {discountPercent}% Off</span>
+                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Retained Net Profit ({discountPercent}% Off)</span>
                   <div className={`text-xl font-black mt-1 font-mono ${discountEco.impact.isLoss ? 'text-rose-400' : 'text-amber-400'}`}>
                     {curr}{discountEco.impact.discountedProfit.toFixed(0)}
                   </div>
-                  <span className="text-[11px] text-slate-400 font-medium">{discountEco.impact.discountedMargin.toFixed(1)}% margin</span>
+                  <span className="text-[11px] text-slate-400 font-medium">{discountEco.impact.discountedMargin.toFixed(1)}% net margin</span>
                 </div>
               </div>
 
@@ -503,33 +507,37 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                 <div role="alert" className="bg-rose-950/40 border border-rose-600/60 rounded-xl p-4 text-xs text-rose-200 shadow-inner">
                   <div className="flex items-center gap-2 font-bold text-sm text-rose-400">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
-                    <span>Already below cost — do not discount</span>
+                    <span>Service Currently Below Cost — Do Not Discount</span>
                   </div>
-                  <p className="text-slate-300 mt-1">This service loses {curr}{Math.abs(discountEco.impact.originalProfit).toFixed(0)} at full price. Fix its menu price first; any discount only deepens the loss.</p>
+                  <p className="text-slate-300 mt-1.5 leading-relaxed">
+                    This service already loses {curr}{Math.abs(discountEco.impact.originalProfit).toFixed(0)} per booking at full menu price. Update its menu price to recommended levels before offering any promotional reductions.
+                  </p>
                 </div>
               ) : (
-              <div className="bg-rose-950/25 border border-rose-600/40 rounded-xl p-4 text-xs text-rose-200 space-y-2 shadow-inner">
-                <div className="flex items-center gap-2 font-bold text-sm text-rose-400">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>Impact of a {discountPercent}% Discount:</span>
+                <div className="bg-rose-950/25 border border-rose-600/40 rounded-xl p-4 text-xs text-rose-200 space-y-2.5 shadow-inner">
+                  <div className="flex items-center gap-2 font-bold text-sm text-rose-400">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>Real Business Impact of a {discountPercent}% Discount:</span>
+                  </div>
+                  <ul className="list-disc list-inside space-y-1.5 text-slate-300 leading-relaxed">
+                    <li>
+                      Salon net profit per client falls by <strong className="text-rose-400 font-mono font-black">{discountEco.impact.profitLossPercent.toFixed(0)}%</strong>.
+                    </li>
+                    <li>
+                      To generate the <em>exact same total cash profit</em>, your team must perform{' '}
+                      <strong className="text-amber-400 font-mono font-bold">
+                        {discountEco.impact.requiredVolumeIncreasePercent > 500 ? 'an unattainable volume' : `+${discountEco.impact.requiredVolumeIncreasePercent.toFixed(0)}% more client appointments`}
+                      </strong>.
+                    </li>
+                  </ul>
                 </div>
-                <ul className="list-disc list-inside space-y-1 text-slate-300">
-                  <li>
-                    Net profit per booking drops by <strong className="text-rose-400 font-mono font-black">{discountEco.impact.profitLossPercent.toFixed(0)}%</strong>.
-                  </li>
-                  <li>
-                    To earn the <em>same total cash profit</em>, your team must service{' '}
-                    <strong className="text-amber-400 font-mono font-bold">{discountEco.impact.requiredVolumeIncreasePercent > 500 ? 'unrealistic volume' : `+${discountEco.impact.requiredVolumeIncreasePercent.toFixed(0)}% more clients`}</strong>.
-                  </li>
-                </ul>
-              </div>
               )}
 
               {/* Salon Specialist Advice */}
-              <div className="bg-[#100e0c] p-3.5 rounded-xl border border-slate-800 text-xs text-slate-400 flex items-start gap-2.5 shadow-inner">
-                <Sparkles className="w-4 h-4 text-gold-300 shrink-0 mt-0.5" />
+              <div className="bg-[#100e0c] p-4 rounded-xl border border-slate-800 text-xs text-slate-400 flex items-start gap-3 shadow-inner">
+                <Sparkles className="w-5 h-5 text-gold-300 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  <strong className="text-slate-300">Strategic Alternative:</strong> Instead of discounting cash by {curr}{Math.round(discountEco.impact.originalPrice - discountEco.impact.discountedPrice)}, bundle a high-perceived-value perk (e.g. complimentary mask or scalp treatment upgrade). Product cost is minimal, but client perceived value remains high, protecting your bottom line.
+                  <strong className="text-slate-200">High-Yield Alternative:</strong> Instead of slashing cash prices by {curr}{Math.round(discountEco.impact.originalPrice - discountEco.impact.discountedPrice)}, bundle a complimentary scalp detox, deep moisture treatment, or brow shaping. The chemical product cost is negligible ({curr}30–{curr}70), while the perceived client value is high, keeping your cash margin 100% protected.
                 </p>
               </div>
 
@@ -539,7 +547,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   onClick={() => selectSubTool('length')}
                   className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-gold-200 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer shadow-md"
                 >
-                  <span>Next: Hair Length Matrix</span>
+                  <span>Explore Hair Length Matrix</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -554,10 +562,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Scissors className="w-5 h-5 text-gold-300" />
-              <span>Hair Length & Density Matrix</span>
+              <span>Hair Length &amp; Density Pricing Matrix</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Chemical treatments require extra product volume and chair time for longer lengths. Select hair length and density below to view exact quotes.
+              Chemical treatments (smoothing, straightening, color, keratin) require significantly higher chemical dosage and extended chair time. Select hair length and density below to view exact profitable quotes.
             </p>
           </div>
 
@@ -565,7 +573,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             {/* Control Panel */}
             <div className="space-y-4 bg-[#100e0c] p-5 rounded-2xl border border-slate-800 shadow-inner">
               <div>
-                <label htmlFor="length-service" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Select Chemical Service</label>
+                <label htmlFor="length-service" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Select Chemical or Treatment Service</label>
                 <select
                   id="length-service"
                   value={lengthServiceId}
@@ -575,19 +583,19 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   {(services.filter(isHairVariableService).length > 0 ? services.filter(isHairVariableService) : services)
                     .map((s) => (
                       <option key={s?.id} value={s?.id}>
-                        {s?.name || 'Unnamed'} (Base: {curr}{Math.round(Number(s?.currentMenuPrice) || 0).toLocaleString('en-IN')})
+                        {s?.name || 'Unnamed'} (Medium Base Price: {curr}{Math.round(Number(s?.currentMenuPrice) || 0).toLocaleString('en-IN')})
                       </option>
                     ))}
                 </select>
                 {selectedLengthService && !isHairVariableService(selectedLengthService) && (
                   <p role="note" className="text-[11px] text-amber-300 mt-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
-                    “{selectedLengthService.name}” isn’t a hair-length-variable service (facial / waxing / nails). Length multipliers don’t apply — pick a chemical hair service for an accurate quote.
+                    “{selectedLengthService.name}” is a fixed-duration service (skin, nails, or grooming). Hair length multipliers do not apply — select a hair treatment service for an accurate length-scaled quote.
                   </p>
                 )}
               </div>
 
               <div>
-                <span id="hair-length-label" className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">How long is the client&apos;s hair?</span>
+                <span id="hair-length-label" className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">Client Hair Length Classification</span>
                 <div role="group" aria-labelledby="hair-length-label" className="grid grid-cols-2 mobile-keep-2col gap-1.5 sm:gap-2.5">
                   {Object.entries(HAIR_LENGTH_TIERS).map(([key, tier]) => (
                     <button
@@ -595,7 +603,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                       type="button"
                       onClick={() => setSelectedLengthKey(key)}
                       aria-pressed={selectedLengthKey === key}
-                      className={`p-2 sm:p-3 rounded-xl text-left text-xs transition border min-h-[56px] ${
+                      className={`p-2 sm:p-3 rounded-xl text-left text-xs transition border min-h-[56px] cursor-pointer ${
                         selectedLengthKey === key
                           ? 'bg-gold-500/12 text-gold-200 border-gold-500/40 font-bold shadow-sm'
                           : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
@@ -609,7 +617,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                         {selectedLengthKey === key && <Check className="w-3.5 h-3.5 text-gold-300 shrink-0" aria-hidden="true" />}
                       </div>
                       <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium font-mono whitespace-nowrap">
-                        {tier.productMultiplier}x • {tier.timeMultiplier}x
+                        {tier.productMultiplier}x product • {tier.timeMultiplier}x chair time
                       </div>
                     </button>
                   ))}
@@ -617,7 +625,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               </div>
 
               <div>
-                <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">How thick is the hair?</label>
+                <label className="text-xs text-slate-300 font-bold uppercase tracking-wider block mb-2">Hair Density &amp; Texture</label>
                 <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5" role="group" aria-label="Hair density">
                   {Object.entries(HAIR_DENSITY_TIERS).map(([key, tier]) => (
                     <button
@@ -626,7 +634,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                       onClick={() => setSelectedDensityKey(key)}
                       aria-pressed={selectedDensityKey === key}
                       title={tier.description}
-                      className={`p-2 sm:p-3 rounded-xl text-left text-xs transition border min-h-[56px] ${
+                      className={`p-2 sm:p-3 rounded-xl text-left text-xs transition border min-h-[56px] cursor-pointer ${
                         selectedDensityKey === key
                           ? 'bg-gold-500/12 text-gold-200 border-gold-500/40 font-bold shadow-sm'
                           : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
@@ -637,12 +645,14 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                         {selectedDensityKey === key && <Check className="w-3.5 h-3.5 text-gold-300 shrink-0" aria-hidden="true" />}
                       </div>
                       <div className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium font-mono whitespace-nowrap">
-                        {tier.productMultiplier}x • {tier.timeMultiplier}x
+                        {tier.productMultiplier}x product • {tier.timeMultiplier}x chair time
                       </div>
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1.5">Thick / dense hair uses ~30% more product. Quoting Normal for thick hair undercharges every booking.</p>
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  Thick or coarse hair requires approximately +30% more chemical bowls. Quoting standard rates for dense hair results in direct product margin loss.
+                </p>
               </div>
             </div>
 
@@ -657,7 +667,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Recommended Quote</span>
+                    <span className="text-xs text-slate-400 font-bold uppercase tracking-wider block">Recommended Safe Quote</span>
                     <span className="text-2xl font-black text-white font-mono tabular-nums">
                       {curr}{lengthAdjustedResult.recommendedPrice}{priceSuffix}
                     </span>
@@ -666,23 +676,23 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-3 text-xs">
                   <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Product</span>
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Product Recipe</span>
                     <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.productCost.toFixed(0)}</span>
                   </div>
                   <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Labor</span>
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Stylist Labor</span>
                     <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.laborCost.toFixed(0)}</span>
                   </div>
                   <div className="bg-slate-900/90 p-2 sm:p-3 rounded-xl border border-slate-800 shadow-inner min-w-0">
-                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Overhead</span>
+                    <span className="text-slate-400 font-bold uppercase tracking-wider text-[9px] sm:text-[10px] block truncate">Chair Overhead</span>
                     <span className="font-black text-white font-mono text-xs sm:text-sm mt-0.5 block tabular-nums">{curr}{lengthAdjustedResult.overheadCost.toFixed(0)}</span>
                   </div>
                 </div>
 
                 <div className="p-3.5 bg-emerald-950/30 rounded-xl border border-emerald-500/30 flex justify-between items-center text-xs text-emerald-300">
-                  <span className="font-bold">Owner Net Take-Home Margin:</span>
+                  <span className="font-bold">Retained Net Profit &amp; Margin:</span>
                   <span className="font-black text-sm font-mono text-emerald-400">
-                    +{curr}{lengthAdjustedResult.recommendedNetProfit.toFixed(0)} ({lengthAdjustedResult.recommendedNetMarginPercent.toFixed(0)}%)
+                    +{curr}{lengthAdjustedResult.recommendedNetProfit.toFixed(0)} ({lengthAdjustedResult.recommendedNetMarginPercent.toFixed(0)}% Margin)
                   </span>
                 </div>
 
@@ -692,14 +702,14 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                     onClick={() => selectSubTool('discount')}
                     className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-rose-400 font-bold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>← Discount Protector</span>
+                    <span>← Discount Simulator</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => selectSubTool('combo')}
                     className="px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs rounded-xl transition border border-gold-500 flex items-center gap-1.5 cursor-pointer shadow-md shadow-black/40"
                   >
-                    <span>Next: Combo Builder</span>
+                    <span>Next: Combo Package Builder</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -715,10 +725,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Package className="w-5 h-5 text-gold-300" />
-              <span>Package & Combo Builder</span>
+              <span>High-Margin Package &amp; Combo Builder</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Package complementary services to raise average client spend. Shared overhead and transition time allow attractive bundle discounts while safeguarding margins.
+              Bundle complementary styling, chemical, and spa services to increase average ticket size. Shared station setup and concurrent processing allow attractive bundle discounts while fully protecting net margins.
             </p>
           </div>
 
@@ -727,7 +737,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             <div className="space-y-4 bg-[#100e0c] p-5 rounded-2xl border border-slate-800 shadow-inner">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="combo-name" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Package / Combo Name</label>
+                  <label htmlFor="combo-name" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Package Title &amp; Client Name</label>
                   <input
                     id="combo-name"
                     type="text"
@@ -740,7 +750,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   {comboNameError && <p className="text-[11px] text-rose-400 mt-1">{comboNameError}</p>}
                 </div>
                 <div>
-                  <label htmlFor="combo-category" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Menu Category</label>
+                  <label htmlFor="combo-category" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">Menu Department Category</label>
                   <input
                     id="combo-category"
                     type="text"
@@ -756,9 +766,9 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label className="text-xs text-slate-400 font-bold uppercase tracking-wider">
-                    Included Services ({selectedComboServiceIds.length}/{COMBO_MAX_SERVICES})
+                    Bundled Services ({selectedComboServiceIds.length}/{COMBO_MAX_SERVICES})
                   </label>
-                  {comboLimitReached && <span className="text-[11px] text-amber-300 font-semibold">Max {COMBO_MAX_SERVICES} reached — remove one to add another</span>}
+                  {comboLimitReached && <span className="text-[11px] text-amber-300 font-semibold">Maximum {COMBO_MAX_SERVICES} services reached — uncheck a service to swap</span>}
                 </div>
                 <div className="relative mb-2">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -766,21 +776,21 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                     type="text"
                     value={comboSearch}
                     onChange={(e) => setComboSearch(e.target.value)}
-                    placeholder={`Search ${serviceCountLabel} to add…`}
+                    placeholder={`Search ${serviceCountLabel} to add to bundle…`}
                     aria-label="Search services to add to combo"
                     className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500"
                   />
                 </div>
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {comboCandidates.length === 0 ? (
-                    <p className="text-xs text-slate-400 text-center py-4">No services match “{comboSearch}”. Clear the search to see all.</p>
+                    <p className="text-xs text-slate-400 text-center py-4">No services match “{comboSearch}”. Clear search filter to view your full salon catalog.</p>
                   ) : comboCandidates.map((srv) => {
                     const isSelected = selectedComboServiceIds.includes(srv?.id);
                     const disabledAdd = !isSelected && comboLimitReached;
                     return (
                       <label
                         key={srv?.id}
-                        title={disabledAdd ? `Combo holds max ${COMBO_MAX_SERVICES} services` : srv?.name}
+                        title={disabledAdd ? `Bundle holds maximum ${COMBO_MAX_SERVICES} services` : srv?.name}
                         className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition select-none ${disabledAdd ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${
                           isSelected
                             ? 'bg-noir-950/60 border-gold-500 text-gold-100 shadow-sm'
@@ -794,8 +804,6 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                             disabled={disabledAdd}
                             onChange={() => {
                               if (isSelected) {
-                                // Allow clearing down to zero so staff can restart a bundle;
-                                // the summary panel explains that 2+ services are needed.
                                 setSelectedComboServiceIds(selectedComboServiceIds.filter((id) => id !== srv?.id));
                               } else {
                                 if (selectedComboServiceIds.length < COMBO_MAX_SERVICES) {
@@ -816,7 +824,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                  <span className="font-bold">Package Discount to Client</span>
+                  <span className="font-bold">Client Bundle Promotional Discount</span>
                   <span className="font-black text-gold-300 font-mono">{comboDiscountPercent}% OFF</span>
                 </div>
                 <input
@@ -831,9 +839,9 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   aria-label="Package discount to client"
                   aria-valuetext={`${comboDiscountPercent}% off`}
                 />
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                  <span>0% (no discount)</span>
-                  <span>35% max bundle</span>
+                <div className="flex justify-between text-[11px] text-slate-400 mt-1 font-medium">
+                  <span>0% (Sum of Menu Rates)</span>
+                  <span>35% (Maximum Recommended Bundle Cap)</span>
                 </div>
               </div>
             </div>
@@ -841,15 +849,15 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             {/* Combo Summary Card */}
             <div className="space-y-4 bg-[#100e0c] p-5 rounded-2xl border border-slate-800 shadow-inner">
               <h4 className="text-sm font-bold text-white flex items-center justify-between">
-                <span>{comboNameTrimmed || 'Unnamed Package'}</span>
+                <span>{comboNameTrimmed || 'Unnamed Custom Package'}</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold-500/12 text-gold-200 border border-gold-500/25 font-bold">
-                  {comboEconomics.chosen.length} Services
+                  {comboEconomics.chosen.length} Services Selected
                 </span>
               </h4>
 
               <div className="space-y-2 text-xs divide-y divide-slate-800/80">
                 {comboEconomics.chosen.length === 0 ? (
-                  <p role="status" className="text-xs text-slate-400 text-center py-3">No services selected yet — tick 2 or more services on the left to build a bundle.</p>
+                  <p role="status" className="text-xs text-slate-400 text-center py-4">No services selected yet — check 2 or more services on the left to build a package.</p>
                 ) : comboEconomics.chosen.map((c) => (
                   <div key={c.serviceId} className="flex justify-between pt-2 text-slate-300">
                     <span className="font-medium">{c.serviceName}</span>
@@ -860,26 +868,26 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div className="pt-3 border-t border-slate-800/80 space-y-2 text-xs">
                 <div className="flex justify-between text-slate-400 font-medium">
-                  <span>Sum of Individual Menu Rates:</span>
+                  <span>Combined Individual Menu Value:</span>
                   <span className="line-through font-mono">{curr}{Number(comboEconomics.totalCurrentPrice || 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-slate-400 font-medium">
-                  <span>Optimized Combo Duration:</span>
+                  <span>Consolidated Appointment Duration:</span>
                   <span className="font-bold text-slate-200">{comboEconomics.totalDuration} minutes
                     {(() => {
                       const rawSum = (comboEconomics.chosen || []).reduce((s, c) => s + (Number(c.durationMinutes) || 0), 0);
                       const saved = rawSum - comboEconomics.totalDuration;
-                      return saved > 0 ? <span className="ml-1.5 text-[10px] font-semibold text-emerald-300">saves {saved}m shared setup</span> : null;
+                      return saved > 0 ? <span className="ml-1.5 text-[10px] font-semibold text-emerald-300">saves {saved}m shared prep time</span> : null;
                     })()}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-400 font-medium">
-                  <span>Combined Base Cost:</span>
+                  <span>Combined Delivery Cost (Products + Labor + Overhead):</span>
                   <span className="font-mono text-slate-200">{curr}{comboEconomics.combinedBaseCost.toFixed(0)}</span>
                 </div>
                 {Number(comboEconomics.taxAmount) > 0.5 && (
                   <div className="flex justify-between text-slate-400 font-medium">
-                    <span>GST remitted to govt (included):</span>
+                    <span>Government GST (Included in Menu Price):</span>
                     <span className="font-mono text-slate-200">{curr}{Math.round(comboEconomics.taxAmount).toLocaleString('en-IN')} • Net {curr}{Math.round(comboEconomics.netRevenue).toLocaleString('en-IN')}</span>
                   </div>
                 )}
@@ -887,21 +895,21 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
 
               <div className="p-4 bg-gradient-to-r from-black/50 to-slate-900 border border-gold-500/30 rounded-xl space-y-2 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-gold-200 uppercase tracking-wider">Client Package Price:</span>
+                  <span className="text-xs font-bold text-gold-200 uppercase tracking-wider">Special Package Offer Price:</span>
                   <span className="text-2xl font-black text-white font-mono tabular-nums">
                     {curr}{Math.round(Number(comboEconomics.discountedOfferPrice) || 0).toLocaleString('en-IN')}{priceSuffix}
                   </span>
                 </div>
                 {comboEconomics.comboNetProfit >= -0.01 ? (
                   <div className="flex justify-between items-center text-xs text-emerald-400 font-medium pt-1.5 border-t border-white/[0.08]">
-                    <span>Net Salon Profit:</span>
+                    <span>Retained Salon Net Profit:</span>
                     <span className="font-mono font-bold">
                       +{curr}{Math.max(0, comboEconomics.comboNetProfit).toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
                     </span>
                   </div>
                 ) : (
                   <div className="flex justify-between items-center text-xs text-rose-400 font-medium pt-1.5 border-t border-rose-900/50">
-                    <span className="flex items-center gap-1 font-semibold">⚠️ Net Salon Loss:</span>
+                    <span className="flex items-center gap-1 font-semibold">⚠️ Net Salon Financial Loss:</span>
                     <span className="font-mono font-bold">
                       -{curr}{Math.abs(comboEconomics.comboNetProfit).toFixed(0)} ({comboEconomics.comboMarginPercent.toFixed(0)}% Margin)
                     </span>
@@ -912,12 +920,12 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
               <div className="space-y-2 pt-1">
                 {comboEconomics.comboNetProfit < -0.01 && (
                   <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
-                    This package loses {curr}{Math.abs(comboEconomics.comboNetProfit).toFixed(0)} at {comboDiscountPercent}% off. Lower the discount before saving it to the menu.
+                    This bundle produces a net loss of {curr}{Math.abs(comboEconomics.comboNetProfit).toFixed(0)} at {comboDiscountPercent}% off. Reduce the discount percentage to preserve profitability before publishing to the menu.
                   </div>
                 )}
                 {comboEconomics.chosen.length === 1 && (
                   <div role="note" className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-200">
-                    A 1-service “combo” is just a discounted service — add at least one more service to make a real bundle worth putting on the menu.
+                    A single service is not a combo package — select 2 or more complementary services to construct a high-value client bundle.
                   </div>
                 )}
                 {onApplyComboAsService && (
@@ -946,7 +954,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                     }}
                     className="w-full py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {comboEconomics.comboNetProfit < -0.01 ? 'Loss-making Package Blocked' : 'Save Package to Salon Menu'}
+                    {comboEconomics.comboNetProfit < -0.01 ? 'Loss-Making Bundle Blocked' : 'Publish Package to Salon Menu'}
                   </button>
                 )}
 
@@ -957,7 +965,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   title="Move to Monthly Target Planner"
                 >
                   <Target className="w-4 h-4" />
-                  <span>Go to Monthly Target Planner</span>
+                  <span>Continue to Monthly Target Planner</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -972,10 +980,10 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
           <div>
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <Target className="w-5 h-5 text-gold-300" />
-              <span>Monthly Profit & Revenue Target Planner</span>
+              <span>Monthly Revenue &amp; Client Footfall Target Planner</span>
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Set your target take-home profit to determine required monthly revenue, daily billing run-rates, and station footfall targets.
+              Work backwards from your desired personal take-home income to calculate required salon turnover, daily revenue run-rates, and chair traffic requirements.
             </p>
           </div>
 
@@ -984,7 +992,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             <div className="space-y-4 bg-[#100e0c] p-5 rounded-2xl border border-slate-800 shadow-inner">
               <div>
                 <label htmlFor="target-profit" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                  Desired Monthly Owner Take-Home Profit ({curr})
+                  Desired Monthly Owner Net Profit ({curr})
                 </label>
                 <input
                   id="target-profit"
@@ -995,8 +1003,6 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   value={targetOwnerProfit}
                   onChange={(e) => {
                     const raw = e.target.value;
-                    // Don't clamp while typing — clamping mid-keystroke makes values like
-                    // "50000" untypeable and jumps the caret. Validate on blur instead.
                     if (raw === '') { setTargetOwnerProfit(''); return; }
                     const n = Number(raw);
                     if (!Number.isFinite(n)) return;
@@ -1010,12 +1016,12 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   }}
                   className="w-full surface-canvas-input border rounded-xl px-3 py-2 text-lg font-black font-mono text-emerald-400 focus:outline-none focus:border-gold-500 shadow-inner"
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">Pure net profit after all bills and staff salaries (0 – {curr}1,00,00,000)</span>
+                <span className="text-[11px] text-slate-400 mt-1 block">Personal net take-home earnings remaining after all premises bills, utilities, and team payroll (0 – {curr}1,00,00,000)</span>
               </div>
 
               <div>
                 <label htmlFor="target-ticket" className="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-1.5">
-                  Estimated Average Client Spend (Ticket Size) ({curr})
+                  Expected Average Client Spend (Ticket Size) ({curr})
                 </label>
                 <input
                   id="target-ticket"
@@ -1026,8 +1032,6 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   value={avgTicketSize}
                   onChange={(e) => {
                     const raw = e.target.value;
-                    // Don't clamp while typing: Math.max(50, …) turns a first keystroke
-                    // of "1" into 50, making tickets like ₹1200 impossible to type.
                     if (raw === '') { setAvgTicketSize(''); return; }
                     const n = Number(raw);
                     if (!Number.isFinite(n)) return;
@@ -1041,20 +1045,20 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   }}
                   className="w-full surface-canvas-input border rounded-xl px-3 py-2 text-base font-black font-mono text-white focus:outline-none focus:border-gold-500 shadow-inner"
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">Typical spend per client across hair, spa, & skin ({curr}50 – {curr}50,000)</span>
+                <span className="text-[11px] text-slate-400 mt-1 block">Blended average spend per client visit across haircuts, chemical services, and spa rituals ({curr}50 – {curr}50,000)</span>
               </div>
 
-              <div className="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-1.5 shadow-inner">
+              <div className="p-4 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-2 shadow-inner">
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Fixed Overheads (Rent, AC, bills):</span>
+                  <span className="text-slate-400 font-medium">Fixed Facility Overheads (Rent, AC, power, water):</span>
                   <span className="font-mono font-bold text-white">{curr}{Math.round(fixedCommitment.totalOverheads).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400 font-medium">Fixed Stylist Payroll:</span>
+                  <span className="text-slate-400 font-medium">Contracted Stylist Payroll &amp; Guarantees:</span>
                   <span className="font-mono font-bold text-white">{curr}{Math.round(fixedCommitment.totalPayroll).toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex justify-between pt-1.5 border-t border-slate-800 font-bold text-amber-400">
-                  <span>Total Monthly Commitment:</span>
+                <div className="flex justify-between pt-2 border-t border-slate-800 font-bold text-amber-400">
+                  <span>Total Mandatory Monthly Break-Even Floor:</span>
                   <span className="font-mono">{curr}{Math.round(targetPlan.monthlyFixedCommitment).toLocaleString('en-IN')}</span>
                 </div>
               </div>
@@ -1064,26 +1068,26 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-[#100e0c] p-4 rounded-xl border border-emerald-500/40 shadow-inner">
-                  <span className="text-xs text-emerald-400 font-bold uppercase tracking-wider block">Required Revenue</span>
+                  <span className="text-xs text-emerald-400 font-bold uppercase tracking-wider block">Required Monthly Revenue</span>
                   <div className="text-2xl font-black text-white mt-1 font-mono">
                     {curr}{Math.round(targetPlan.requiredRevenue).toLocaleString('en-IN')}
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">Bills + {curr}{Number(effectiveProfit).toLocaleString('en-IN')} profit</span>
+                  <span className="text-[11px] text-slate-400 block mt-0.5">Clears all obligations + {curr}{Number(effectiveProfit).toLocaleString('en-IN')} profit</span>
                 </div>
 
                 <div className="bg-[#100e0c] p-4 rounded-xl border border-gold-500/30 shadow-inner">
-                  <span className="text-xs text-gold-300 font-bold uppercase tracking-wider block">Daily Target</span>
+                  <span className="text-xs text-gold-300 font-bold uppercase tracking-wider block">Daily Revenue Run-Rate</span>
                   <div className="text-2xl font-black text-white mt-1 font-mono">
                     {curr}{Math.round(targetPlan.dailyRevenue).toLocaleString('en-IN')}
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">Across {capacity?.workingDaysPerMonth || 26} working days</span>
+                  <span className="text-[11px] text-slate-400 block mt-0.5">Across {capacity?.workingDaysPerMonth || 26} operating days/month</span>
                 </div>
               </div>
 
               <div className="bg-[#100e0c] p-4 rounded-xl border border-slate-800 space-y-3 shadow-inner">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                    Client Footfall Targets
+                    Chair Footfall &amp; Booking Targets
                   </h4>
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/40">
                     Assumed Ticket: {curr}{effectiveTicket}
@@ -1098,22 +1102,22 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients / Day</span>
                     <span className="text-lg font-black text-amber-400 font-mono mt-0.5 block">{targetPlan.dailyClients}</span>
-                    <span className="text-[9px] text-slate-400 block mt-0.5">Total salon traffic</span>
+                    <span className="text-[9px] text-slate-400 block mt-0.5">Total salon visits</span>
                   </div>
                   <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800 shadow-inner">
-                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients/Chair/Day</span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Clients / Chair / Day</span>
                     <span className="text-lg font-black text-emerald-400 font-mono mt-0.5 block">{targetPlan.clientsPerChairDay}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5">Across {totalStations} chairs</span>
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-                  💡 <em>Feasibility Check:</em> With {totalStations} {totalStations === 1 ? 'chair/station' : 'chairs/stations'}, servicing ~{targetPlan.clientsPerChairDay} clients per chair daily at your assumed <strong>{curr}{effectiveTicket}</strong> ticket size ({targetPlan.dailyClients} visits/day total) clears all bills, staff payroll, and hits your <strong>{curr}{Number(effectiveProfit).toLocaleString('en-IN')} monthly take-home profit</strong>!
+                  💡 <strong className="text-slate-300">Operational Feasibility:</strong> With {totalStations} {totalStations === 1 ? 'active station' : 'active stations'}, accommodating approximately ~{targetPlan.clientsPerChairDay} clients per chair daily at your {curr}{effectiveTicket} average ticket size ({targetPlan.dailyClients} client visits/day total) completely covers premises rent, utility bills, and staff salaries, delivering your <strong>{curr}{Number(effectiveProfit).toLocaleString('en-IN')} net owner profit</strong>.
                 </p>
 
                 {/* Ticket Size Sensitivity Comparison */}
-                <div className="pt-3 border-t border-slate-800/80 space-y-1.5">
+                <div className="pt-3 border-t border-slate-800/80 space-y-2">
                   <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
-                    Ticket Size Sensitivity — How Higher Spend Cuts Required Footfall:
+                    Ticket Size Sensitivity Analysis: How Upselling Reduces Chair Pressure
                   </span>
                   <div className="grid grid-cols-3 gap-2 text-xs">
                     <div className="bg-[#100e0c] p-2.5 rounded-xl border border-slate-800 text-center">
@@ -1135,7 +1139,7 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                       </div>
                     </div>
                     <div className="bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-500/40 text-center shadow-inner">
-                      <div className="text-[10px] text-emerald-300 font-bold">Upsell / Combo ({curr}{sensitivityTickets.high})</div>
+                      <div className="text-[10px] text-emerald-300 font-bold">Upsell / Package ({curr}{sensitivityTickets.high})</div>
                       <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
                         ~{Math.ceil(Math.ceil(targetPlan.requiredRevenue / sensitivityTickets.high) / (capacity?.workingDaysPerMonth || 26))} <span className="text-[10px] font-normal text-emerald-300">/day</span>
                       </div>
