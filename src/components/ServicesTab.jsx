@@ -199,7 +199,6 @@ const ServiceCard = React.memo(function ServiceCard({
               <SmartPriceApply
                 suggestion={sug}
                 curr={curr}
-                userMode="pro"
                 onApply={(price) => {
                   setShowSugWhy(false);
                   onUpdateServicePrice(service.id, price);
@@ -223,7 +222,7 @@ const ServiceCard = React.memo(function ServiceCard({
         </div>
         {/* Why rationale: full card width below the price row — never inside the narrow column */}
         {showSugWhy && sug && (
-          <PriceSuggestionWhy suggestion={sug} curr={curr} userMode="pro" />
+          <PriceSuggestionWhy suggestion={sug} curr={curr} />
         )}
 
         {/* Net Profit Human Explainer — unknown never masquerades as profit */}
@@ -463,7 +462,6 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             <SmartPriceApply
               suggestion={sugRow}
               curr={curr}
-              userMode="pro"
               onApply={(price) => onUpdateServicePrice(service.id, price)}
               layout="inline"
             />
@@ -797,7 +795,7 @@ export default function ServicesTab({
                 Underpriced services detected. Update them to target-margin rates in one click while keeping healthy prices unchanged.
                 {portfolioPlan && portfolioPlan.fixableCount > 0 && (
                   <span className="block mt-1 text-emerald-300 font-semibold">
-                    <FixAllImpactLine plan={portfolioPlan} curr={curr} isSimple={false} />
+                    <FixAllImpactLine plan={portfolioPlan} curr={curr} />
                   </span>
                 )}
               </p>

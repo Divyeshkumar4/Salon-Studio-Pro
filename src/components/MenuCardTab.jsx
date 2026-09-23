@@ -1012,7 +1012,6 @@ export default function MenuCardTab({
                             <SmartPriceApply
                               suggestion={service.sug}
                               curr={curr}
-                              userMode="simple"
                               onApply={(price) => onUpdateServicePrice(service.id, price)}
                               layout="full"
                               showPrice={false}
@@ -1121,7 +1120,6 @@ export default function MenuCardTab({
                             <SmartPriceApply
                               suggestion={service.sug}
                               curr={curr}
-                              userMode="simple"
                               onApply={(price) => onUpdateServicePrice(service.id, price)}
                               layout="inline"
                             />

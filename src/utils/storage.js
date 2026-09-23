@@ -132,11 +132,6 @@ export function saveSalonData(data) {
 }
 
 export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_salon_backup.json') {
-  let userMode = 'simple';
-  try {
-    userMode = localStorage.getItem('salon_pricing_user_mode') || 'simple';
-  } catch (e) {}
-
   // Comprehensive, all-inclusive snapshot
   const exportPayload = {
     app: 'Salon Studio Pro',
@@ -144,7 +139,6 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
     exportVersion: '2.0',
     schemaVersion: SALON_DATA_SCHEMA_VERSION,
     exportTimestamp: new Date().toISOString(),
-    userMode,
     ...data,
     salonInfo: data.salonInfo || defaultSalonData.salonInfo,
     capacity: data.capacity || defaultSalonData.capacity,
@@ -225,19 +219,7 @@ export function parseBackupFile(file) {
           }
         }
 
-        // Restore user mode preference if saved
-        const savedMode = parsed.userMode || candidate.userMode;
-        if (savedMode && (savedMode === 'simple' || savedMode === 'pro')) {
-          try {
-            localStorage.setItem('salon_pricing_user_mode', savedMode);
-          } catch (err) {}
-        }
-
         const merged = mergeWithDefaultSalonData(candidate);
-        if (savedMode) {
-          merged._restoredUserMode = savedMode;
-        }
-
         resolve(merged);
       } catch (err) {
         reject(err);

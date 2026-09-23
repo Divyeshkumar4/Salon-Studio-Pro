@@ -1,76 +1,46 @@
-# Dual-Mode UX Architecture & Non-Technical Usability Rules
+# Unified Professional Workspace Architecture & Usability Standards
 
-## 1. Core Philosophy: The Dual-Mode Hierarchy
-Salon owners, senior hair stylists, and receptionists are creative artists and busy salon operators, not corporate accountants. If an interface bombards them with financial accounting jargon like *"Activity Cost Drivers"*, *"TDABC Over-Absorption"*, or *"Contribution Margin Variance"*, they will abandon the tool.
+## 1. Architectural Evolution: Unified Professional Workspace
+Salon operators need both mathematical rigor and intuitive clarity in a single cohesive workspace. Previously, the application maintained a split "Everyday Simple Mode" and "Pro Consultant Mode". This split created UX fragmentation, hidden metrics, duplicated UI branches, and cognitive friction when switching.
 
-To solve this, the application enforces a strict **Dual-Mode UX Architecture**:
-
-1. **`🌿 Everyday Simple Mode` (DEFAULT)**: Designed for daily salon operations, fast pricing lookups, and instant loss correction without a business degree.
-2. **`📊 Pro Consultant Mode`**: Designed for in-depth financial auditing, capacity simulation, staff payroll planning, and consulting reviews.
-
----
-
-## 2. Jargon Translation Dictionary (Mandatory for Simple Mode)
-When rendering UI elements, tooltips, cards, or summary metrics in **Simple Everyday Mode**, AI and developers MUST use the plain-language terms:
-
-| Accounting / Pro Mode Term | ❌ Prohibited in Simple Mode | ✅ Required Plain-Language Replacement |
-| :--- | :--- | :--- |
-| **COGS / Direct Consumables** | Direct Material Absorption | **Creams, Colors & Products Used** |
-| **Direct Labor Rate** | Allocated Stylist Labor Cost | **Stylist Pay for Time Spent** |
-| **TDABC Overhead Allocation** | Facility Overhead Amortization | **Shop Rent, Power & AC Share** |
-| **Base Cost** | Absorption Break-even Floor | **Total Minimum Cost to Salon** |
-| **Net Margin %** | Operating Margin Percentage | **Profit You Keep in Your Pocket** |
-| **Loss-Making Service** | Negative Contribution Service | **Losing Money on Every Client!** |
-| **Capacity Utilization** | Productive Station Occupancy | **How Busy Your Chairs Are** |
-| **Target Profit Margin** | Hurdle Net Margin Rate | **Desired Profit Margin** |
+The system now operates exclusively in a **Unified Professional Workspace**:
+- **Single Source of Truth**: All users access the full suite of operational, pricing, and financial engineering tools.
+- **Operations Dashboard Default**: The application opens directly into `OverviewTab`, presenting executive salon KPIs, capacity utilization, and dynamic TDABC breakeven curves.
+- **Clarity Without Dumbing Down**: Rather than hiding financial mechanics behind a watered-down mode, professional metrics (Base Cost, Target Margin %, Breakeven Capacity) are clearly explained with contextual tooltips, phased guidance, and visual formula cards.
 
 ---
 
-## 3. Specifications for `🌿 Everyday Simple Mode`
+## 2. Core Operational Primitives
 
-### Rule 1: The Default Mode Contract
-- The initial state for any new browser session or empty `localStorage` MUST default to `'simple'`.
-- Storage key: `localStorage.getItem('salon_pricing_user_mode')`.
-- If an agent or refactor defaults `userMode` to `'pro'`, this constitutes a breaking regression.
+### 1. Operations Dashboard (`OverviewTab`)
+- Salon-wide revenue, profit, overhead, and breakeven telemetry.
+- Dynamic sensitivity analysis across low, realistic mix, and high ticket scenarios.
+- What-If capacity utilization sliders to simulate chair occupancy impact on net profit.
 
-### Rule 2: Instant 10-Second Price Quoting
-Simple Mode embeds the `QuickPriceEstimator` prominently:
-- Enter service duration (slider/buttons: 15m, 30m, 45m, 60m, 90m, 120m).
-- Pick chemical/cream cost level (Low ₹50, Medium ₹250, High ₹800, or custom).
-- Instant recommended quote displayed with 1-click **"Save to My Menu"** action.
+### 2. Services Management & Pricing Matrix (`ServicesTab`)
+- Granular 88-service salon catalog with instant search, category filters, and health badges.
+- TDABC unit economics per service: Chemical Recipe Cost + Stylist Hands-on Labor + Chair Minute Overhead.
+- Clear status indicators: Healthy (Margin Met), Below Target, and Loss-Making.
 
-### Rule 3: 1-Click "Fix All Below-Cost Services"
-- A prominent red/amber callout card displays the exact count of loss-making services (e.g., *"11 services are selling at a loss"*).
-- Features a single, high-visibility button: **"Fix All Below-Cost Services Now"**.
-- Clicking this button executes `handleApplyAllRecommendedPrices`, instantly raising below-cost services to their calculated safe price and triggering confetti.
+### 3. 1-Click Loss Fixer (`SmartPriceApply`)
+- Prominent callout whenever loss-making or below-cost services are detected.
+- Features a dominant action: **"Fix All Below-Cost Services"**.
+- Automatically applies calculated safe prices that recover full base costs and protect target margins, celebrating successful updates with celebratory feedback.
 
-### Rule 4: Visual Cost Breakdown Anatomy
-Each service card in Simple Mode displays an intuitive 3-part pill breakdown:
-- ✂️ **Stylist Time Pay**: `₹X`
-- 🧪 **Creams / Chemicals**: `₹Y`
-- 🏢 **Shop Rent & Bills**: `₹Z`
-- 💰 **Your Profit**: `₹P (M%)`
+### 4. Fast Price Quoting (`QuickPriceEstimator`)
+- Accessible anywhere in the application via the top Navbar action hub or ⌘K command palette.
+- Generates 10-second instant quotes based on chair duration and chemical intensity with 1-click **"Save to Menu"**.
 
 ---
 
-## 4. Specifications for `📊 Pro Consultant Mode`
+## 3. Usability & Layout Standards
 
-### Rule 1: Deep Analytical Capabilities
-Pro Mode exposes full management accounting controls:
-- **Overview Tab**: Salon-wide KPI dashboard, breakeven volume curves, What-If capacity utilization sliders.
-- **Services Tab**: Full matrix table with sorting, search, category filters, and health badges.
-- **Expenses Tab**: Granular overhead ledger categorized into Premises, Utilities, Hygiene, Marketing, Software, Support Staff.
-- **Staff Tab**: Stylist payroll, monthly base salaries, commission %, and billable efficiency calibration.
-- **Products Tab**: Gram/ml inventory library with pack costs, wastage buffers, and unit costs.
-- **Business Tools Tab**: Combo Pack Builder, Hair Length Multiplier Simulator, and Discount Profit Erosion Calculator.
-- **Formulas Tab**: Algebraic breakdown proving TDABC and margin inversion mathematics.
-- **Menu Card Tab**: Dark-luxury customer rate card and CSV audit export.
+### 1. Desktop & Mobile Balance
+- **Desktop**: Balanced 3-zone header: Brand identity, centered search shortcut (`⌘K`), and Action Hub (Quick Estimator, Cloud Sync, Backup, Settings).
+- **Mobile**: Responsive header with 44px+ touch targets, collapsible navigation, and modal scroll safety.
+- **Visual Hierarchy**: Every tab features ONE hero metric (`.kpi-hero`), clear section kickers (`.h-kicker`), and a dominant primary CTA (`.btn-dominant`).
 
----
-
-## 5. Persistence & State Synchronization
-- Both modes **MUST share the exact same underlying state** (`salonData` in `App.jsx`).
-- Switching modes MUST NEVER reload the page, clear form input, or wipe unsaved modifications.
-- The mode toggle button is always accessible in the top `Navbar.jsx` with clear visual feedback:
-  - 🌿 *Everyday Simple Mode* (Active badge in emerald/rose)
-  - 📊 *Pro Consultant* (Active badge in slate/amber)
+### 2. Contextual Transparency
+- Whenever a formula is calculated (e.g., in `ServiceDetailModal`), display the exact arithmetic breakdown:
+  $$\text{Price} = \frac{\text{BaseCost}}{1 - (\text{Margin\%} + \text{Commission\%})}$$
+- Provide interactive simulation sliders allowing operators to adjust duration, assigned stylist, or target margin with instant recalculation.

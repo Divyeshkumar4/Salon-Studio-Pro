@@ -28,7 +28,6 @@ import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
-import SimpleModeView from './components/SimpleModeView';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileSalonDock from './components/mobile/MobileSalonDock';
 import Sidebar from './components/Sidebar';
@@ -38,22 +37,12 @@ import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage'
 import { appendLog, nextBillNo } from './utils/opsExtended';
 
 export default function App() {
-  // 0. User Persona Mode ('simple' by default for everyday users, 'pro' for deep accountants)
-  const [userMode, setUserMode] = useState(() => {
-    try {
-      return localStorage.getItem('salon_pricing_user_mode') || 'simple';
-    } catch {
-      return 'simple';
-    }
-  });
-
+  // One-time cleanup of obsolete userMode preference
   useEffect(() => {
     try {
-      localStorage.setItem('salon_pricing_user_mode', userMode);
-    } catch (e) {
-      // ignore
-    }
-  }, [userMode]);
+      localStorage.removeItem('salon_pricing_user_mode');
+    } catch (e) {}
+  }, []);
 
   // 1. Core Persistent State
   const [salonData, setSalonData] = useState(() => loadSalonData());
@@ -133,8 +122,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Sidebar selection reuses existing navigation primitives — no state-model change.
-  // (Simple Mode lives only in the Navbar toggle; the sidebar is pure routing.)
+  // Sidebar selection reuses existing navigation primitives — unified routing.
   const handleSidebarSelect = useCallback((tabId) => {
     setActiveTab(tabId);
     setIsEstimatorOpen(false);
@@ -142,11 +130,11 @@ export default function App() {
 
   const shellBreadcrumb = useMemo(() => {
     const map = {
-      overview: { group: 'Operations', label: userMode === 'simple' ? 'Live Menu' : 'Dashboard' },
+      overview: { group: 'Operations', label: 'Dashboard' },
       daily: { group: 'Operations', label: 'Daily Business' },
       services: { group: 'Management', label: 'Services' },
-      expenses: { group: 'Management', label: userMode === 'simple' ? 'Shop Bills' : 'Expenses' },
-      staff: { group: 'Management', label: userMode === 'simple' ? 'Stylists' : 'Staff' },
+      expenses: { group: 'Management', label: 'Expenses' },
+      staff: { group: 'Management', label: 'Staff' },
       products: { group: 'Management', label: 'Products' },
       grow: { group: 'Management', label: 'Grow Team' },
       menucard: { group: 'Tools & Config', label: 'Menu Card' },
@@ -154,7 +142,7 @@ export default function App() {
       tools: { group: 'Tools & Config', label: 'Business Tools' },
     };
     return map[activeTab] || { group: 'Operations', label: activeTab };
-  }, [activeTab, userMode]);
+  }, [activeTab]);
 
   // When the Quote overlay opens (any device), bring it into view below the
   // sticky header + tab strip so phone users never miss it behind old content.
@@ -232,18 +220,14 @@ export default function App() {
           // Cloud data exists: hydrate local state
           isSyncingFromCloudRef.current = true;
           setSalonData(cloudRecord.salonData);
-          if (cloudRecord.userMode) {
-            setUserMode(cloudRecord.userMode);
-          }
           lastSyncedCloudStrRef.current = JSON.stringify({
             salonData: cloudRecord.salonData,
-            userMode: cloudRecord.userMode || 'simple',
           });
           setSyncStatus('synced');
         } else {
           // First login or new account: automatically migrate current local salonData to cloud
-          await saveCloudSalonData(currentUser.id, salonData, userMode);
-          lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
+          await saveCloudSalonData(currentUser.id, salonData);
+          lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
           if (isMounted) setSyncStatus('synced');
         }
       } catch (err) {
@@ -297,13 +281,13 @@ export default function App() {
 
     const timer = setTimeout(async () => {
       try {
-        const currentPayload = JSON.stringify({ salonData, userMode });
+        const currentPayload = JSON.stringify({ salonData });
         if (currentPayload === lastSyncedCloudStrRef.current) {
           return;
         }
 
         setSyncStatus('syncing');
-        const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+        const ok = await saveCloudSalonData(currentUser.id, salonData);
         if (ok) {
           lastSyncedCloudStrRef.current = currentPayload;
           setSyncStatus('synced');
@@ -317,7 +301,7 @@ export default function App() {
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [salonData, userMode, currentUser?.id]);
+  }, [salonData, currentUser?.id]);
 
   // 5. Global Mathematical Analytics & Invariant Verification
   const analytics = useMemo(() => {
@@ -1160,13 +1144,6 @@ export default function App() {
     const merged = mergeWithDefaultSalonData(importedData);
     setSalonData(merged);
     saveSalonData(merged);
-    const restoredMode = importedData?._restoredUserMode || importedData?.userMode;
-    if (restoredMode && (restoredMode === 'simple' || restoredMode === 'pro')) {
-      setUserMode(restoredMode);
-      try {
-        localStorage.setItem('salon_pricing_user_mode', restoredMode);
-      } catch (e) {}
-    }
   }, []);
 
   const handleResetDefaults = useCallback(() => {
@@ -1174,25 +1151,10 @@ export default function App() {
     setSalonData(mergeWithDefaultSalonData(defaultSalonData));
   }, []);
 
-  const handleSetUserMode = useCallback((newMode) => {
-    setUserMode(newMode);
-    setIsEstimatorOpen(false);
-    try {
-      localStorage.setItem('salon_pricing_user_mode', newMode);
-    } catch (e) {}
-    if (newMode === 'simple' && (activeTab === 'services' || activeTab === 'products')) {
-      setActiveTab('overview');
-    }
-  }, [activeTab]);
-
   const handleNavigateToServices = useCallback((filter = 'all') => {
     setServicesHealthFilter(filter);
-    if (userMode === 'simple') {
-      setActiveTab('overview');
-    } else {
-      setActiveTab('services');
-    }
-  }, [userMode]);
+    setActiveTab('services');
+  }, []);
 
   const handleApplyComboAsService = useCallback((newComboService) => {
     let comboId = `combo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -1209,7 +1171,7 @@ export default function App() {
       ...prev,
       services: [comboWithId, ...prev.services],
     }));
-    setActiveTab(userMode === 'simple' ? 'overview' : 'services');
+    setActiveTab('services');
     try {
       confetti({
         particleCount: 70,
@@ -1218,22 +1180,22 @@ export default function App() {
         colors: ['#d4a853', '#e9c87e', '#f5efe3'],
       });
     } catch (e) {}
-  }, [userMode]);
+  }, []);
 
   const handleForceSync = useCallback(async () => {
     if (!currentUser || !isSupabaseConfigured) return;
     setSyncStatus('syncing');
     try {
-      const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+      const ok = await saveCloudSalonData(currentUser.id, salonData);
       if (ok) {
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
       }
       setSyncStatus(ok ? 'synced' : 'error');
     } catch (err) {
       console.error('Manual force sync error:', err);
       setSyncStatus('error');
     }
-  }, [currentUser, salonData, userMode]);
+  }, [currentUser, salonData]);
 
   // Offline-network realist: salon WiFi dies mid-day and the debounced cloud
   // save fails with no retry — those bills would sit unsynced until the NEXT
@@ -1250,9 +1212,9 @@ export default function App() {
     if (!currentUser?.id || !isSupabaseConfigured) return false;
     setSyncStatus('syncing');
     try {
-      const ok = await saveCloudSalonData(currentUser.id, salonData, userMode);
+      const ok = await saveCloudSalonData(currentUser.id, salonData);
       if (ok) {
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData, userMode });
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
         setSyncStatus('synced');
         return true;
       }
@@ -1263,7 +1225,7 @@ export default function App() {
       setSyncStatus('error');
       return false;
     }
-  }, [currentUser?.id, salonData, userMode]);
+  }, [currentUser?.id, salonData]);
 
   const handleCloudRestoreNow = useCallback(async () => {
     if (!currentUser?.id || !isSupabaseConfigured) return false;
@@ -1273,12 +1235,8 @@ export default function App() {
       if (cloudRecord && cloudRecord.salonData) {
         isSyncingFromCloudRef.current = true;
         setSalonData(cloudRecord.salonData);
-        if (cloudRecord.userMode) {
-          setUserMode(cloudRecord.userMode);
-        }
         lastSyncedCloudStrRef.current = JSON.stringify({
           salonData: cloudRecord.salonData,
-          userMode: cloudRecord.userMode || 'simple',
         });
         setSyncStatus('synced');
         return true;
@@ -1307,11 +1265,11 @@ export default function App() {
   // Palette data — computed late so all existing handlers are in scope.
   const paletteTabs = useMemo(() => {
     const all = [
-      { id: 'overview', label: userMode === 'simple' ? 'Live Menu' : 'Dashboard', hint: 'Operations / Overview' },
+      { id: 'overview', label: 'Dashboard', hint: 'Operations / Overview' },
       { id: 'daily', label: 'Daily Business', hint: 'Operations / POS, bills & bookings' },
       { id: 'services', label: 'Services Matrix', hint: 'Management / pricing' },
-      { id: 'expenses', label: userMode === 'simple' ? 'Shop Bills' : 'Overheads', hint: 'Management / rent & power' },
-      { id: 'staff', label: userMode === 'simple' ? 'Stylists' : 'Staff & Payroll', hint: 'Management / team' },
+      { id: 'expenses', label: 'Expenses & Overheads', hint: 'Management / rent & power' },
+      { id: 'staff', label: 'Staff & Payroll', hint: 'Management / team' },
       { id: 'products', label: 'Products', hint: 'Management / chemicals' },
       { id: 'grow', label: 'Grow & Team', hint: 'Management / members & payouts' },
       { id: 'menucard', label: 'Rate Card', hint: 'Tools & Config / print' },
@@ -1319,16 +1277,15 @@ export default function App() {
       { id: 'tools', label: 'Business Tools', hint: 'Tools & Config / combos' },
     ];
     return all.map((t) => ({ ...t, onSelect: handleSidebarSelect }));
-  }, [userMode, handleSidebarSelect]);
+  }, [handleSidebarSelect]);
 
   const paletteActions = useMemo(() => [
     { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
     { id: 'ratecard', label: 'Open Rate Card', hint: 'Tools & Config / print for desk', run: () => handleSidebarSelect('menucard') },
     { id: 'fix', label: 'Fix All Below-Cost Services', hint: 'Raise loss-makers to safe price', run: () => handleApplyAllRecommendedPrices() },
-    { id: 'mode', label: userMode === 'simple' ? 'Switch to Pro Mode' : 'Switch to Simple Mode', hint: 'Toggle everyday / accountant view', run: () => handleSetUserMode(userMode === 'simple' ? 'pro' : 'simple') },
     { id: 'settings', label: 'Open Salon Settings', hint: 'Rent, stations, tax', run: () => setIsSettingsOpen(true) },
     { id: 'backup', label: 'Backup & Restore', hint: 'Export JSON', run: () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, userMode, handleSidebarSelect, handleApplyAllRecommendedPrices, handleSetUserMode]);
+  ], [isEstimatorOpen, handleSidebarSelect, handleApplyAllRecommendedPrices]);
 
   return (
     <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--surface-canvas)] text-slate-100 font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
@@ -1337,7 +1294,6 @@ export default function App() {
         activeTab={activeTab}
         onSelect={handleSidebarSelect}
         collapsed={sidebarCollapsed}
-        userMode={userMode}
         lossCount={analytics.lossCount}
       />
       <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
@@ -1352,8 +1308,6 @@ export default function App() {
         onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
         isEstimatorOpen={isEstimatorOpen}
         lastSavedTime={lastSaved}
-        userMode={userMode}
-        setUserMode={handleSetUserMode}
         integrity={integrity}
         currentUser={currentUser}
         syncStatus={syncStatus}
@@ -1399,42 +1353,14 @@ export default function App() {
           </div>
         )}
 
-        <div key={`${activeTab}_${userMode}`} className="animate-fade-up" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
+        <div key={activeTab} className="animate-fade-up" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
           {activeTab === 'overview' && (
-            userMode === 'simple' ? (
-              <SimpleModeView
-                salonData={salonData}
-                analytics={analytics}
-                onUpdateServicePrice={handleUpdateServicePrice}
-                onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
-                onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
-                onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
-                onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
-                onOpenHairLengthModal={handleOpenHairLengthModal}
-                onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
-                onAddNewService={() => {
-                  setServiceToEdit(null);
-                  setIsServiceModalOpen(true);
-                }}
-                onEditService={(srv) => {
-                  setServiceToEdit(srv);
-                  setIsServiceModalOpen(true);
-                }}
-                onDeleteService={handleDeleteService}
-                onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
-                hideEstimator={isEstimatorOpen}
-                onNavigateToTab={(tabId) => handleTabChange(tabId)}
-                onRequestQuote={() => setIsEstimatorOpen(true)}
-                initialHealthFilter={servicesHealthFilter}
-              />
-            ) : (
-              <OverviewTab
-                salonData={salonData}
-                analytics={analytics}
-                onNavigateToServices={handleNavigateToServices}
-                onOpenSettings={() => setIsSettingsOpen(true)}
-              />
-            )
+            <OverviewTab
+              salonData={salonData}
+              analytics={analytics}
+              onNavigateToServices={handleNavigateToServices}
+              onOpenSettings={() => setIsSettingsOpen(true)}
+            />
           )}
 
           {activeTab === 'services' && (
@@ -1585,7 +1511,6 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        userMode={userMode}
         currentUser={currentUser}
         syncStatus={syncStatus}
         onOpenAuth={() => setIsAuthOpen(true)}
@@ -1613,7 +1538,6 @@ export default function App() {
           isOpen={Boolean(selectedServiceDetail)}
           onClose={() => setSelectedServiceDetail(null)}
           onSaveService={handleSaveService}
-          userMode={userMode}
           onEditService={(srv) => {
             setSelectedServiceDetail(null);
             setServiceToEdit(srv);

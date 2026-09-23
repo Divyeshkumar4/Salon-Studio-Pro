@@ -39,12 +39,11 @@ function ConfidenceDot({ level }) {
  */
 /** Full-width rationale panel. Parents render this BELOW the price row so long
  *  sentences never squeeze into (or overlap) the narrow side column. */
-export function PriceSuggestionWhy({ suggestion, curr = '₹', userMode = 'pro' }) {
+export function PriceSuggestionWhy({ suggestion, curr = '₹' }) {
   if (!suggestion || typeof suggestion !== 'object') return null;
-  const isSimple = userMode === 'simple';
-  const reasons = isSimple
-    ? (Array.isArray(suggestion.simpleReasons) ? suggestion.simpleReasons : [])
-    : (Array.isArray(suggestion.proReasons) ? suggestion.proReasons : []);
+  const reasons = Array.isArray(suggestion.proReasons) && suggestion.proReasons.length > 0
+    ? suggestion.proReasons
+    : (Array.isArray(suggestion.simpleReasons) ? suggestion.simpleReasons : []);
   if (reasons.length === 0) return null;
   return (
     <ul className="space-y-1 rounded-lg bg-black/25 border border-white/[0.05] p-2.5 min-w-0 max-w-full overflow-hidden">
@@ -54,7 +53,7 @@ export function PriceSuggestionWhy({ suggestion, curr = '₹', userMode = 'pro' 
           <span className="min-w-0 break-words [overflow-wrap:anywhere]">{r}</span>
         </li>
       ))}
-      {!isSimple && num(suggestion.floorPrice, 0) > 0 && (
+      {num(suggestion.floorPrice, 0) > 0 && (
         <li className="text-[10px] text-slate-500 leading-snug pt-1 border-t border-white/[0.05] break-words">
           Floor {inr(suggestion.floorPrice, curr)} · Ceiling {inr(suggestion.premiumPrice, curr)} · 10 bookings ≈ +{inr(suggestion.gainPer10Bookings, curr)}
         </li>
@@ -66,7 +65,6 @@ export function PriceSuggestionWhy({ suggestion, curr = '₹', userMode = 'pro' 
 export default function SmartPriceApply({
   suggestion,
   curr = '₹',
-  userMode = 'pro',
   onApply,
   layout = 'full', // 'full' (cards/modals) | 'side' (right column beside menu price) | 'inline' (table cell)
   showPrice = true, // false when the parent already displays the target price
@@ -81,7 +79,6 @@ export default function SmartPriceApply({
     else setInternalWhy((v) => !v);
   };
   if (!suggestion || typeof suggestion !== 'object') return null;
-  const isSimple = userMode === 'simple';
 
   const target = num(suggestion.targetPrice, 0);
   const current = num(suggestion.currentPrice, 0);
@@ -96,7 +93,7 @@ export default function SmartPriceApply({
   const profitAfter = num(suggestion.profitAfter, 0);
   const profitGain = num(suggestion.profitGain, 0);
   const phasedProfit = num(suggestion.profitAfterPhased, NaN);
-  const priceLabel = isSimple ? 'Safe' : 'Target';
+  const priceLabel = 'Target';
 
   const isKeep = action === 'keep';
   const isUrgent = action === 'fix-urgent' || action === 'fix-urgent-phased';
@@ -110,9 +107,7 @@ export default function SmartPriceApply({
   if (suggestion.isFrequentSensitive) riskBits.push('regulars notice');
   const riskShort = riskBits.length > 0 ? riskBits.join(' · ') : null;
 
-  const applyTitle = isSimple
-    ? `Charge ${inr(target, curr)} (now ${inr(current, curr)}). You would keep ${inr(profitAfter, curr)} per client.${hasPhased ? ` Big jump — Step-1 ${inr(phased, curr)} is gentler.` : ''}`
-    : `Set to target ${inr(target, curr)} (+${inr(diff, curr)}, +${diffPct.toFixed(1)}%).${riskShort ? ` ${riskShort}.` : ''}${hasPhased ? ` Phased Step-1: ${inr(phased, curr)}.` : ''}`;
+  const applyTitle = `Set to target ${inr(target, curr)} (+${inr(diff, curr)}, +${diffPct.toFixed(1)}%).${riskShort ? ` ${riskShort}.` : ''}${hasPhased ? ` Phased Step-1: ${inr(phased, curr)}.` : ''}`;
 
   // ---- Inline layout: dense table action cells (unchanged, already compact) ----
   if (layout === 'inline') {
@@ -142,7 +137,7 @@ export default function SmartPriceApply({
           <button
             type="button"
             onClick={() => onApply && onApply(phased)}
-            title={isSimple ? `Gentler first step now, full safe price next month` : `Step-1 caps the single-step hike at 25%`}
+            title="Step-1 caps the single-step hike at 25%"
             aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
             className="smart-apply-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold border border-slate-700 transition"
           >
@@ -180,9 +175,9 @@ export default function SmartPriceApply({
         ) : (
           <div className={`side-r text-right text-[11px] font-medium min-w-0 break-words ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
             {isKeep
-              ? (isSimple ? '✓ Keep it' : '✓ Keep')
+              ? '✓ Keep'
               : action === 'review-lower'
-                ? (isSimple ? '· Above safe — keep' : '· Above target — keep')
+                ? '· Above target — keep'
                 : action === 'review'
                   ? '· Check costs'
                   : '· On target'}
@@ -205,7 +200,7 @@ export default function SmartPriceApply({
                 <button
                   type="button"
                   onClick={() => onApply && onApply(phased)}
-                  title={isSimple ? 'Gentler first step now, full safe price next month' : 'Step-1 caps the single-step hike at 25%'}
+                  title="Step-1 caps the single-step hike at 25%"
                   aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
                   className="smart-apply-btn text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer"
                 >
@@ -229,8 +224,8 @@ export default function SmartPriceApply({
               type="button"
               onClick={toggleWhy}
               aria-expanded={showWhy}
-              title={isSimple ? 'Why this price?' : 'Why this target?'}
-              aria-label={isSimple ? 'Why this price?' : 'Why this target?'}
+              title="Why this target?"
+              aria-label="Why this target?"
               className="smart-why-toggle p-1 -m-1 rounded-md text-slate-500 hover:text-slate-300 hover:bg-white/[0.04] transition cursor-pointer"
             >
               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
@@ -238,7 +233,7 @@ export default function SmartPriceApply({
           </div>
         )}
         {/* Panel lives full-width in the parent when controlled; inline fallback otherwise */}
-        {!controlled && showWhy && <PriceSuggestionWhy suggestion={suggestion} curr={curr} userMode={userMode} />}
+        {!controlled && showWhy && <PriceSuggestionWhy suggestion={suggestion} curr={curr} />}
       </div>
     );
   }
@@ -255,8 +250,8 @@ export default function SmartPriceApply({
       type="button"
       onClick={toggleWhy}
       aria-expanded={showWhy}
-      title={isSimple ? 'Why this price?' : 'Why this target?'}
-      aria-label={isSimple ? 'Why this price?' : 'Why this target?'}
+      title="Why this target?"
+      aria-label="Why this target?"
       className="smart-why-toggle p-1.5 -m-1 rounded-md text-slate-500 hover:text-slate-300 hover:bg-white/[0.04] transition cursor-pointer"
     >
       <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showWhy ? 'rotate-180' : ''}`} />
@@ -281,9 +276,9 @@ export default function SmartPriceApply({
               ) : (
                 <span className={`text-[11px] font-medium ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
                   {isKeep
-                    ? (isSimple ? '· Keep it' : '· Keep')
+                    ? '· Keep'
                     : action === 'review-lower'
-                      ? (isSimple ? '· Above safe — keep' : '· Above target — keep')
+                      ? '· Above target — keep'
                       : action === 'review'
                         ? '· Check costs'
                         : '· On target'}
@@ -297,9 +292,9 @@ export default function SmartPriceApply({
           ) : (
             <span className={`text-[11px] font-medium ${isKeep ? 'text-emerald-400/90' : 'text-slate-500'}`}>
               {isKeep
-                ? (isSimple ? '✓ Priced right' : '✓ Keep')
+                ? '✓ Keep'
                 : action === 'review-lower'
-                  ? (isSimple ? '· Above safe — keep' : '· Above target — keep')
+                  ? '· Above target — keep'
                   : action === 'review'
                     ? '· Check costs before changing'
                     : '· On target'}
@@ -327,7 +322,7 @@ export default function SmartPriceApply({
                 <button
                   type="button"
                   onClick={() => onApply && onApply(phased)}
-                  title={isSimple ? 'Gentler first step now, full safe price next month' : 'Step-1 caps the single-step hike at 25%'}
+                  title="Step-1 caps the single-step hike at 25%"
                   aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
                   className="smart-apply-btn px-2.5 py-2 min-h-[36px] rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/10 text-[11px] font-semibold transition cursor-pointer active:scale-[0.97] font-mono"
                 >
@@ -370,20 +365,18 @@ export default function SmartPriceApply({
       {/* Why panel: rationale on demand (full-width below when controlled by parent) */}
       {showWhy && (controlled
         ? null
-        : <div className="mt-1.5"><PriceSuggestionWhy suggestion={suggestion} curr={curr} userMode={userMode} /></div>
+        : <div className="mt-1.5"><PriceSuggestionWhy suggestion={suggestion} curr={curr} /></div>
       )}
     </div>
   );
 }
 
 /** Compact portfolio fixer bar content: real rupee impact, not just counts. */
-export function FixAllImpactLine({ plan, curr = '₹', isSimple = true }) {
+export function FixAllImpactLine({ plan, curr = '₹' }) {
   if (!plan || plan.fixableCount === 0) return null;
   return (
     <span>
-      {isSimple
-        ? <>Fix all {plan.fixableCount} below-safe services ≈ +{inr(plan.totalGainPerBooking, curr)} kept per round of bookings{plan.phasedCount > 0 ? ` (${plan.phasedCount} are big jumps — Step-1 advised)` : ''}.</>
-        : <>Recoverable +{inr(plan.totalGainPerBooking, curr)}/booking cycle (+{inr(plan.totalGainPer10Bookings, curr)} per 10 cycles){plan.phasedCount > 0 ? ` • ${plan.phasedCount} phased` : ''}.</>}
+      Recoverable +{inr(plan.totalGainPerBooking, curr)}/booking cycle (+{inr(plan.totalGainPer10Bookings, curr)} per 10 cycles){plan.phasedCount > 0 ? ` • ${plan.phasedCount} phased` : ''}.
     </span>
   );
 }

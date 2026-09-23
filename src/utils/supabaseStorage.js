@@ -61,7 +61,7 @@ export async function loadCloudSalonData(userId) {
 
     return {
       salonData: mergeWithDefaultSalonData(data.salon_data),
-      userMode: data.user_mode || 'simple',
+      userMode: data.user_mode || 'pro',
       updatedAt: data.updated_at,
     };
   } catch (err) {
@@ -74,7 +74,7 @@ export async function loadCloudSalonData(userId) {
  * Upserts complete salon data to Supabase for the current authenticated user.
  * Explicitly serializes 100% of settings, capacity, expenses, staff, products, and services.
  */
-export async function saveCloudSalonData(userId, salonData, userMode = 'simple') {
+export async function saveCloudSalonData(userId, salonData, userMode = 'pro') {
   if (!isSupabaseConfigured || !supabase || !userId) {
     return false;
   }

@@ -46,8 +46,6 @@ export default function Navbar({
   onToggleEstimator,
   isEstimatorOpen = false,
   lastSavedTime,
-  userMode = 'simple',
-  setUserMode,
   integrity,
   currentUser,
   syncStatus = 'synced',
@@ -202,64 +200,7 @@ export default function Navbar({
             </div>
           )}
 
-          {/* ============================================================ */}
-          {/* ZONE 2: MODE SWITCHER — compact, fixed width so it never squeezes tools */}
-          {/* ============================================================ */}
-          <div className="shrink-0 flex items-center">
-            <div
-              role="radiogroup"
-              aria-label="Pricing Experience Mode"
-              className="relative grid grid-cols-2 p-0.5 sm:p-1 bg-white/[0.04] md:bg-slate-900/90 border border-white/[0.08] md:border-slate-800 rounded-lg sm:rounded-2xl shadow-inner select-none"
-            >
-              {/* Mathematically Exact Sliding Indicator Pill */}
-              <div
-                style={{
-                  transform: userMode === 'simple' ? 'translateX(0%)' : 'translateX(100%)',
-                }}
-                className={`absolute top-0.5 sm:top-1 bottom-0.5 sm:bottom-1 left-0.5 sm:left-1 w-[calc(50%-2px)] sm:w-[calc(50%-4px)] rounded-lg sm:rounded-xl transition-transform duration-200 ease-out pointer-events-none ${
-                  userMode === 'simple'
-                    ? 'bg-gold-500'
-                    : 'bg-gold-500'
-                }`}
-              />
 
-              {/* Simple Mode Button — mobile: text-xs h-7 px-1.5 py-0.5 rounded-lg */}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={userMode === 'simple'}
-                onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-0.5 sm:py-1.5 rounded-lg sm:rounded-xl text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 h-7 md:h-auto md:min-h-[40px] cursor-pointer active:scale-95 touch-manipulation ${
-                  userMode === 'simple'
-                    ? 'text-[#1a1408] font-black'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-                title="Simple Mode: Clean numbers, zero accounting jargon"
-                aria-label="Switch to Simple Everyday Mode"
-              >
-                <span className="text-xs leading-none">🌿</span>
-                <span className="hidden xs:inline tracking-tight">Simple</span>
-              </button>
-
-              {/* Pro Mode Button — mobile: text-xs h-7 px-1.5 py-0.5 rounded-lg */}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={userMode === 'pro'}
-                onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-0.5 sm:py-1.5 rounded-lg sm:rounded-xl text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 h-7 md:h-auto md:min-h-[40px] cursor-pointer active:scale-95 touch-manipulation ${
-                  userMode === 'pro'
-                    ? 'text-[#1a1408] font-black'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-                title="Pro Mode: Capacity modeling, break-even curves, and full margin matrix"
-                aria-label="Switch to Advanced Pro Mode"
-              >
-                <span className="text-xs leading-none">📊</span>
-                <span className="hidden xs:inline tracking-tight">Pro</span>
-              </button>
-            </div>
-          </div>
 
           {/* ============================================================ */}
           {/* ZONE 3: ADAPTIVE ACTION HUB */}

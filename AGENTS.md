@@ -38,11 +38,11 @@ npm run preview
 
 ## 3. Strict Architectural Invariants
 
-### 1. Dual-Mode UX Hierarchy
-- **Simple Mode is DEFAULT**: New users must see `🌿 Everyday Simple Mode`. The default mode in state is `'simple'`, persisted in `localStorage` under `'salon_pricing_user_mode'`.
-- **Zero Jargon in Simple Mode**: Never display words like *"COGS"*, *"Activity Cost Drivers"*, or *"Overhead Amortization"* in Simple Mode. Use plain English terms: *"Creams & Products"*, *"Stylist Pay for Time"*, *"Shop Rent & Bills Share"*, and *"Profit You Keep"*.
-- **1-Click Loss Fixer**: Preserve the "Fix All Below-Cost Services" button that immediately updates all loss-making services to recommended prices.
-- Reference: [.agents/rules/ux-dual-mode.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/ux-dual-mode.md)
+### 1. Unified Professional Workspace Architecture
+- **Single Unified Workspace**: The app operates exclusively in a single, high-clarity professional workspace. Simple Mode and mode toggles have been permanently decommissioned to eliminate interface divergence and cognitive fragmentation.
+- **Executive Operations Default**: The default entry view is the Operations Dashboard (`OverviewTab`), providing salon-wide economics, capacity utilization, and breakeven telemetry.
+- **Intuitive Clarity & Accessible Tooltips**: While metrics use standard professional accounting terms (Base Cost, Target Margin, Breakeven, TDABC), all cards, tables, and modal dialogs provide plain-language explanations, phased guidance, and visual formula breakdowns.
+- **1-Click Loss Fixer**: Preserve the "Fix All Below-Cost Services" action (`SmartPriceApply`) that immediately highlights and updates all loss-making services to recommended prices.
 
 ### 2. Time-Driven Activity-Based Costing (TDABC)
 - All pricing and costing math belongs exclusively in `src/utils/pricingCalculations.js`.
@@ -73,6 +73,6 @@ npm run preview
 
 ## 4. Verification Workflow for All Agents
 Whenever any code, calculation, or data structure is modified:
-1. Run `npm test` and ensure all 30 test suites (212 assertions) pass with 0 failures.
+1. Run `npm test` and ensure all 32 test suites (256 assertions) pass with 0 failures.
 2. Run `npm run build` and ensure Vite outputs a clean build.
 3. Review changes against the modular rules in `.agents/rules/`.

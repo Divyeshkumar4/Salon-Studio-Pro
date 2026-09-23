@@ -23,8 +23,8 @@ const GROUPS = [
     id: 'operations',
     label: 'Operations',
     items: [
-      { id: 'overview', label: 'Overview', simpleLabel: 'Live Menu', icon: LayoutDashboard },
-      { id: 'daily', label: 'Daily Business', simpleLabel: 'Daily Business', icon: Wallet },
+      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'daily', label: 'Daily Business', icon: Wallet },
     ],
   },
   {
@@ -32,37 +32,29 @@ const GROUPS = [
     label: 'Management',
     items: [
       { id: 'services', label: 'Services', icon: Tag },
-      { id: 'expenses', label: 'Expenses', simpleLabel: 'Shop Bills', icon: Building2 },
-      { id: 'staff', label: 'Staff', simpleLabel: 'Stylists', icon: Users },
-      { id: 'products', label: 'Products', simpleLabel: 'Products', icon: FlaskConical },
-      { id: 'grow', label: 'Grow Team', simpleLabel: 'Grow & Team', icon: Crown },
+      { id: 'expenses', label: 'Expenses', icon: Building2 },
+      { id: 'staff', label: 'Staff', icon: Users },
+      { id: 'products', label: 'Products', icon: FlaskConical },
+      { id: 'grow', label: 'Grow Team', icon: Crown },
     ],
   },
   {
     id: 'tools',
     label: 'Tools & Config',
     items: [
-      { id: 'menucard', label: 'Menu Card', simpleLabel: 'Rate Card', icon: Printer },
-      { id: 'formulas', label: 'Formulas', simpleLabel: 'Pricing Logic', icon: Calculator },
-      { id: 'tools', label: 'Business Tools', simpleLabel: 'Combos & Deals', icon: Sparkles },
+      { id: 'menucard', label: 'Menu Card', icon: Printer },
+      { id: 'formulas', label: 'Formulas', icon: Calculator },
+      { id: 'tools', label: 'Business Tools', icon: Sparkles },
     ],
   },
 ];
-
-function itemLabel(item, userMode) {
-  if (userMode === 'simple' && item.simpleLabel) return item.simpleLabel;
-  return item.label;
-}
 
 export default function Sidebar({
   activeTab,
   onSelect,
   collapsed = false,
-  userMode = 'simple',
   lossCount = 0,
 }) {
-  const isSimple = userMode === 'simple';
-
   return (
     <aside
       aria-label="Salon workspace navigation"
@@ -92,7 +84,7 @@ export default function Sidebar({
               Salon Studio Pro
             </span>
             <span className="block text-[10px] text-slate-400 truncate">
-              {isSimple ? 'Everyday Simple' : 'Pro Workspace'}
+              Pricing &amp; Profitability
             </span>
           </span>
         )}
@@ -111,7 +103,7 @@ export default function Sidebar({
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
-                const label = itemLabel(item, userMode);
+                const label = item.label;
                 const showLossBadge = item.id === 'overview' || item.id === 'services';
                 return (
                   <li key={item.id}>

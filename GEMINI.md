@@ -19,27 +19,27 @@
 
 ## 2. Universal Golden Rules (Non-Negotiable Invariants)
 
-1. **🌿 Simple Everyday Mode is the Sacred Default**:
-   - Everyday salon owners and staff must NEVER be greeted with intimidating corporate accounting jargon.
-   - Default mode is `'simple'`. Jargon like *"COGS"*, *"Activity Cost Drivers"*, and *"Absorption Margins"* is strictly prohibited in Simple Mode. Use plain English: *"Creams & Products"*, *"Stylist Pay for Time"*, *"Shop Rent & Bills Share"*, and *"Profit You Keep"*.
-   - Read full rules in [ux-dual-mode.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/ux-dual-mode.md).
+1. **🏛️ Unified Professional Workspace (Single High-Clarity Architecture)**:
+   - The app operates exclusively in a single, high-clarity professional mode. "Simple Mode" and mode switchers have been permanently decommissioned.
+   - Operations Dashboard (`OverviewTab`) is the primary landing view, presenting salon-wide economics, capacity utilization, and breakeven telemetry.
+   - Professional metrics (Base Cost, Target Margin, Breakeven, TDABC) are maintained everywhere, supported by intuitive visual breakdowns, clear tooltips, and educational inspect modals.
 
 2. **🧮 Mathematical Truth & TDABC Precision**:
    - All pricing and costing math lives solely in `src/utils/pricingCalculations.js`.
    - The Target Margin formula $\text{Price} = \frac{\text{BaseCost}}{1 - (\text{Margin\%} + \text{Commission\%})}$ must hold exact mathematical equality.
-   - Read full formulas in [salon-domain-math.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/salon-domain-math.md).
+   - Read full formulas in [salon-domain-math.md](file:///c:/Users/divye/Desktop/Salon%20Studio%20Pro/.agents/rules/salon-domain-math.md).
 
 3. **💾 Zero Data Loss & Auto-Save**:
    - All state changes must be persisted to `localStorage` under key `'salonprice_pro_data_v1'` immediately via `saveSalonData()`.
    - Never wipe or corrupt stored user data. Defensively merge stored data with `defaultSalonData` so new schema keys never crash older browser sessions.
-   - Read full rules in [data-persistence.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/data-persistence.md).
+   - Read full rules in [data-persistence.md](file:///c:/Users/divye/Desktop/Salon%20Studio%20Pro/.agents/rules/data-persistence.md).
 
 4. **🧪 Mandatory Automated Verification**:
    - Whenever you modify calculations, state, or components, you MUST execute:
-      1. `npm test` (verifies all 30 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, margin/markup inversion, and dynamic break-even mathematical test suites - 212 assertions)
+      1. `npm test` (verifies all 32 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, margin/markup inversion, cybersecurity/injection defense, and dynamic break-even mathematical test suites - 256 assertions)
      2. `npm run build` (verifies automated prebuild mathematical verification and zero JSX/bundling syntax regressions)
    - Never weaken, skip, or modify test assertions to mask a code defect.
-   - Read full rules in [testing-verification.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/testing-verification.md).
+   - Read full rules in [testing-verification.md](file:///c:/Users/divye/Desktop/Salon%20Studio%20Pro/.agents/rules/testing-verification.md).
 
 5. **🎨 Tailwind CSS v4 & Dark Luxury Aesthetic**:
    - Maintain the dark luxury beauty salon palette (`bg-slate-950`, `bg-slate-900`, `rose-500`, `amber-400`, `emerald-400`).
@@ -81,16 +81,15 @@ Pricing For Salon/
 │   │   ├── storage.js           # Defensive localStorage & JSON export/import
 │   │   └── test-math.js         # Automated mathematical verification test runner
 │   └── components/
-│       ├── Navbar.jsx           # Top branding, auto-save status, mode switch
-│       ├── SimpleModeView.jsx   # Everyday Simple Mode (Jargon-free)
+│       ├── Navbar.jsx           # Top branding, auto-save status, quick actions
 │       ├── QuickPriceEstimator.jsx # 10-second instant price quoter
-│       ├── OverviewTab.jsx      # Pro Mode: Breakeven & capacity simulator
-│       ├── ServicesTab.jsx      # Pro Mode: Granular service price matrix
-│       ├── ExpensesTab.jsx      # Pro Mode: Overhead expense allocation
-│       ├── StaffTab.jsx         # Pro Mode: Stylist payroll & billable rates
-│       ├── ProductsTab.jsx      # Pro Mode: Chemical & consumable library
-│       ├── BusinessToolsTab.jsx # Combos, discounts, hair length simulator
-│       ├── FormulasTab.jsx      # Mathematical proof & algebraic models
+│       ├── OverviewTab.jsx      # Operations: Breakeven & capacity simulator
+│       ├── ServicesTab.jsx      # Management: Granular service price matrix
+│       ├── ExpensesTab.jsx      # Management: Overhead expense allocation
+│       ├── StaffTab.jsx         # Management: Stylist payroll & billable rates
+│       ├── ProductsTab.jsx      # Management: Chemical & consumable library
+│       ├── BusinessToolsTab.jsx # Growth: Combos, discounts, hair length simulator
+│       ├── FormulasTab.jsx      # Financial Engineering & algebraic proofs
 │       ├── MenuCardTab.jsx      # Client-facing luxury printable rate card
 │       └── modals/              # Service, Product, Expense, Staff, Settings, Backup
 ```
@@ -99,9 +98,8 @@ Pricing For Salon/
 
 ## 5. Verification Checklist for Every AI Action
 Before presenting completed work to the user:
-- [ ] Ran `npm test` and all 30 mathematical and defensive test suites (212 assertions) passed with 100% precision.
+- [ ] Ran `npm test` and all 32 mathematical and defensive test suites (256 assertions) passed with 100% precision.
 - [ ] Ran `npm run build` and Vite compiled clean production bundles with 0 errors.
-- [ ] Verified that `🌿 Simple Everyday Mode` remains the default experience.
-- [ ] Verified that no financial jargon was introduced into Simple Mode views.
+- [ ] Verified that the single unified workspace renders the Executive Dashboard (`OverviewTab`) cleanly.
 - [ ] Verified that `localStorage` auto-save remains unbroken.
 - [ ] Verified that none of the 88 Shiv Unisex Salon services were unintentionally removed or altered.

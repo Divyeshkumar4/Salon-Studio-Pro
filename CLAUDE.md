@@ -15,16 +15,12 @@
 
 ## Architectural Principles & Non-Negotiables
 
-### 1. Dual-Mode UX Hierarchy
-- **Simple Everyday Mode** (`userMode === 'simple'`) is the **default**.
-- **No Financial Jargon in Simple Mode**: Prohibit terms like *"COGS"*, *"Activity Cost Drivers"*, and *"Absorption Margins"*. Instead, use:
-  - *"Creams & Products"*
-  - *"Stylist Pay for Time"*
-  - *"Shop Rent & Bills Share"*
-  - *"Profit You Keep"*
-- Provide instant 10-second quotes via `QuickPriceEstimator`.
-- Keep the 1-click **"Fix All Below-Cost Services"** action operational.
-- **Pro Mode**: Full accounting matrix, breakeven curves, and capacity sliders for salon consultants.
+### 1. Unified Professional Workspace Architecture
+- **Single High-Clarity Workspace**: Simple Mode and mode switchers have been permanently eliminated. The application operates in a single unified interface.
+- **Operations Dashboard Default**: The application opens directly into `OverviewTab`, presenting salon KPIs, TDABC breakeven curves, and capacity analysis.
+- **Accessible Financial Telemetry**: Professional terminology (Base Cost, Target Margin, Breakeven) is used consistently with clear tooltips and visual breakdowns.
+- **Instant Price Quoting**: Fast 10-second quotes via `QuickPriceEstimator`.
+- **1-Click Loss Fixer**: Keep the 1-click **"Fix All Below-Cost Services"** action (`SmartPriceApply`) fully operational.
 
 ### 2. TDABC Costing & Margin Engine
 - All math functions reside in `src/utils/pricingCalculations.js`.
@@ -49,7 +45,7 @@
 
 ## Verification Protocol
 Before completing any task or chat turn:
-1. Execute `npm test` and verify that all 30 mathematical and defensive test suites (212 assertions) pass with 0 errors.
+1. Execute `npm test` and verify that all 32 mathematical and defensive test suites (256 assertions) pass with 0 errors.
 2. Execute `npm run build` and verify that Vite builds without syntax or packaging errors.
 
 ---

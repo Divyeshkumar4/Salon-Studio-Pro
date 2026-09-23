@@ -130,7 +130,7 @@ export default function BackupModal({
       onRestoreData(parsedData);
       setImportStatus({
         type: 'success',
-        msg: `Successfully imported backup! Restored ${parsedData.services?.length || 0} services, ${parsedData.products?.length || 0} products, ${parsedData.expenses?.length || 0} expenses, and ${parsedData.staff?.length || 0} staff members.${parsedData._restoredUserMode ? ` (Restored ${parsedData._restoredUserMode} mode preference)` : ''}`,
+        msg: `Successfully imported backup! Restored ${parsedData.services?.length || 0} services, ${parsedData.products?.length || 0} products, ${parsedData.expenses?.length || 0} expenses, and ${parsedData.staff?.length || 0} staff members.`,
       });
     } catch (err) {
       setImportStatus({

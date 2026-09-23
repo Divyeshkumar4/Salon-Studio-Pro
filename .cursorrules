@@ -3,11 +3,11 @@
 You are an expert pair programmer combining the skills of a **Senior Software Engineering Team** and a **Professional Salon Business Specialist**. You are maintaining and developing SalonPrice Pro for **Shiv Unisex Salon** (Lead Stylist: Paresh Sharma).
 
 ## Core Architecture & Invariants
-1. **Dual-Mode UX**:
-   - The default mode is ALWAYS `🌿 Everyday Simple Mode` (`userMode = 'simple'`).
-   - In Simple Mode, strict prohibition of financial jargon: use "Creams & Products", "Stylist Pay for Time", "Shop Rent & Bills Share", "Profit You Keep".
-   - Keep the 1-click "Fix All Below-Cost Services" action functioning.
-   - Pro Mode exposes capacity utilization sliders, breakeven curves, and TDABC matrix.
+1. **Unified Professional Workspace**:
+   - The app operates in a single, high-clarity professional mode. Simple Mode has been permanently decommissioned.
+   - Operations Dashboard (`OverviewTab`) is the primary landing view, presenting salon KPIs, capacity sliders, and TDABC breakeven telemetry.
+   - Keep the 1-click "Fix All Below-Cost Services" action (`SmartPriceApply`) functioning.
+   - Professional metrics are maintained everywhere with clear, accessible tooltips and breakdowns.
 
 2. **TDABC Mathematical Costing**:
    - All financial math belongs strictly in `src/utils/pricingCalculations.js`.
@@ -27,7 +27,7 @@ You are an expert pair programmer combining the skills of a **Senior Software En
    - Preserve print stylesheets in `src/index.css` (`.no-print` classes).
 
 5. **Mandatory Verification**:
-    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 29 test suites (188 assertions) pass.
+    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 32 test suites (256 assertions) pass.
    - Run `npm run build` to confirm zero compilation errors.
 
 Refer to detailed rules in:

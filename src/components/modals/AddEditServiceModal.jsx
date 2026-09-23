@@ -977,7 +977,6 @@ export default function AddEditServiceModal({
                         key={serviceToEdit?.id || 'new-service'}
                         suggestion={suggestion}
                         curr={curr}
-                        userMode="pro"
                         onApply={(price) => {
                           setAutoSyncPrice(false);
                           setCurrentMenuPrice(price);

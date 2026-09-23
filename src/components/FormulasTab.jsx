@@ -58,10 +58,10 @@ export default function FormulasTab({ salonData }) {
   const { salonInfo, capacity, expenses, staff, services } = salonData;
   const curr = salonInfo.currency || '₹';
 
-  // Primary Perspective Switcher: 'simple' (Everyday Salon Owner) | 'advanced' (TDABC Financial Engineering)
+  // Perspective Switcher: 'simple' (Visual Principles & Walkthrough) | 'advanced' (TDABC Financial Engineering)
   const [explainMode, setExplainMode] = useState('simple');
 
-  // Simple Mode: Active Focused Topic ('pillars' | 'margin' | 'inspector' | 'traps' | 'tour' | 'faq')
+  // Visual Guide View: Active Focused Topic ('pillars' | 'margin' | 'inspector' | 'traps' | 'tour' | 'faq')
   const [activeTopic, setActiveTopic] = useState('pillars');
   const [viewAllSimple, setViewAllSimple] = useState(false);
 
@@ -199,12 +199,12 @@ export default function FormulasTab({ salonData }) {
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               {explainMode === 'simple'
-                ? 'How Salon Studio Pro Works'
+                ? 'How Salon Studio Pro Pricing Works'
                 : 'TDABC Costing Engine & Algebraic Proofs'}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               {explainMode === 'simple'
-                ? 'A simple, visual walkthrough for salon owners and stylists. Learn how your prices protect your profits without any corporate jargon.'
+                ? 'A visual walkthrough for salon owners and stylists. Learn how your prices protect your profits step-by-step.'
                 : 'Time-Driven Activity-Based Costing (TDABC) mathematical derivations, formula proofs, and parameter substitutions for accountants and consultants.'}
             </p>
           </div>
@@ -219,7 +219,7 @@ export default function FormulasTab({ salonData }) {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <span>🌿 Everyday Plain English</span>
+              <span>🌿 Visual Principles &amp; Walkthrough</span>
             </button>
             <button
               onClick={() => setExplainMode('advanced')}
@@ -229,7 +229,7 @@ export default function FormulasTab({ salonData }) {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              <span>🔬 Advanced Math (TDABC)</span>
+              <span>🔬 TDABC Engineering &amp; Formulas</span>
             </button>
           </div>
         </div>
@@ -973,9 +973,9 @@ export default function FormulasTab({ salonData }) {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {[
                   {
-                    icon: '🌿',
-                    name: 'Simple vs Pro Mode',
-                    desc: 'Toggle in top navbar anytime. Simple Mode gives zero-jargon everyday cards and 1-click loss fixing. Pro Mode exposes full capacity sliders and TDABC matrices.',
+                    icon: '📊',
+                    name: 'Unified Executive Dashboard',
+                    desc: 'Real-time break-even curves, chair capacity simulator, cash flow anatomy, and instant 1-click price fixing for below-cost services.',
                   },
                   {
                     icon: '⚡',

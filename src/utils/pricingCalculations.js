@@ -3,7 +3,7 @@
 //
 // HARDENING CONTRACT (read before editing):
 // - This file is the SINGLE SOURCE OF TRUTH for all money math. UI components
-//   (QuickPriceEstimator, SimpleModeView, modals) MUST call these pure functions
+//   (QuickPriceEstimator, modals, tabs) MUST call these pure functions
 //   and MUST NOT re-implement baseCost / divisor / GST gross-up formulas.
 // - The price-suggestion layer (PRICE_SUGGESTION_GUARDS, calculateFloorPrice,
 //   calculatePremiumPrice, calculatePriceSuggestion, calculatePortfolioPricePlan)

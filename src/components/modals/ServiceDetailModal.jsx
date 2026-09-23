@@ -32,10 +32,7 @@ export default function ServiceDetailModal({
   onSaveService,
   onEditService,
   onDeleteService,
-  userMode = 'pro',
 }) {
-  const isSimple = userMode === 'simple';
-
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -200,29 +197,29 @@ export default function ServiceDetailModal({
           {/* Top Quick Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">{isSimple ? 'Total cost to salon' : 'Total Salon Cost'}</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Total Salon Cost</span>
               <span className="text-lg font-bold text-white font-mono">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
               <span className="text-[10px] text-slate-400 block mt-0.5" title={`Base Floor: ${curr}${eco.baseCost.toFixed(1)} + Comm: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}>
-                {isSimple ? 'Minimum' : 'Base'}: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
+                Base: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
               </span>
             </div>
 
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">{isSimple ? 'Your menu price' : 'Current Menu Price'}</span>
+              <span className="text-[11px] text-slate-400 block font-medium">Current Menu Price</span>
               <span className="text-lg font-bold text-slate-200 font-mono">{curr}{tempCurrentPrice}</span>
               <span className={`text-[10px] block mt-0.5 font-semibold ${eco.healthStatus === 'loss' ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {eco.healthStatus === 'loss' ? (isSimple ? 'Losing money!' : 'Selling at Loss') : `${eco.currentNetMarginPercent.toFixed(0)}% ${isSimple ? 'kept' : 'Margin'}`}
+                {eco.healthStatus === 'loss' ? 'Selling at Loss' : `${eco.currentNetMarginPercent.toFixed(0)}% Margin`}
               </span>
             </div>
 
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-gold-500/30">
-              <span className="text-[11px] text-gold-300 block font-medium">{isSimple ? 'Safe price' : 'Recommended Price'}</span>
+              <span className="text-[11px] text-gold-300 block font-medium">Recommended Price</span>
               <span className="text-xl font-extrabold text-white font-mono tabular-nums">{curr}{eco.recommendedPrice}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">{isSimple ? `Keeps ${tempMargin}% profit` : `At ${tempMargin}% Target`}</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">At {tempMargin}% Target</span>
             </div>
 
             <div className="bg-[#100e0c] p-3.5 rounded-2xl border border-emerald-500/30">
-              <span className="text-[11px] text-emerald-400 block font-medium">{isSimple ? 'You keep per client' : 'Projected Net Profit'}</span>
+              <span className="text-[11px] text-emerald-400 block font-medium">Projected Net Profit</span>
               <span className="text-xl font-extrabold text-emerald-400 font-mono">+{curr}{eco.recommendedNetProfit.toFixed(0)}</span>
               <span className="text-[10px] text-emerald-400/80 block mt-0.5">Per client visit</span>
             </div>
@@ -231,8 +228,8 @@ export default function ServiceDetailModal({
           {/* Cost Composition Visual Bar */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">{isSimple ? `Where your money goes (${curr}${eco.totalCurrentCost.toFixed(1)})` : `Cost Anatomy per Client (${curr}${eco.totalCurrentCost.toFixed(1)})`}</span>
-              <span className="text-slate-400 font-mono text-[11px]">{isSimple ? 'Minimum' : 'Base Floor'}: {curr}{eco.baseCost.toFixed(1)}</span>
+              <span className="font-semibold text-slate-200">Cost Anatomy per Client ({curr}{eco.totalCurrentCost.toFixed(1)})</span>
+              <span className="text-slate-400 font-mono text-[11px]">Base Floor: {curr}{eco.baseCost.toFixed(1)}</span>
             </div>
             <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
               <div
@@ -261,15 +258,15 @@ export default function ServiceDetailModal({
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-gold-600 shrink-0" />
-                {isSimple ? 'Creams' : 'Products'}: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
+                Products: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
               </span>
-              <span className="flex items-center gap-1.5" title={isSimple ? undefined : `Stylist Labor Rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
+              <span className="flex items-center gap-1.5" title={`Stylist Labor Rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0" />
-                {isSimple ? 'Stylist pay' : 'Labor'}: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}%{isSimple ? '' : ` • ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`})
+                Labor: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}% • {curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min)
               </span>
-              <span className="flex items-center gap-1.5" title={isSimple ? undefined : `Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
+              <span className="flex items-center gap-1.5" title={`Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
                 <span className="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0" />
-                {isSimple ? 'Shop rent & bills' : 'Overhead'}: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}%{isSimple ? '' : ` • ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`})
+                Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
               </span>
               {eco.commissionPercent > 0 && (
                 <span className="flex items-center gap-1.5">
@@ -284,7 +281,7 @@ export default function ServiceDetailModal({
           <div className="bg-[#100e0c] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
             <div className="space-y-1.5 text-xs font-mono">
               <div className="flex justify-between items-center text-slate-400 text-[11px]">
-                <span>{isSimple ? 'Minimum to not lose (creams + time + rent):' : 'Base Break-Even (Products + Time + Rent):'}</span>
+                <span>Base Break-Even (Products + Time + Rent):</span>
                 <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
               </div>
               <div className="flex justify-between items-center text-amber-400 text-[11px]">
@@ -292,7 +289,7 @@ export default function ServiceDetailModal({
                 <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
               </div>
               <div className="flex justify-between items-center text-slate-300 text-[11px] pt-1.5 border-t border-white/[0.06] font-bold">
-                <span>= {isSimple ? 'Total cost to salon for this client:' : 'Total Cost to Salon on this client:'}</span>
+                <span>= Total Cost to Salon on this client:</span>
                 <span className="text-white text-sm">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
               </div>
             </div>
@@ -304,7 +301,7 @@ export default function ServiceDetailModal({
             }`}>
               <div>
                 <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
-                  {isSimple ? 'Profit you keep now' : 'Current Net Profit Kept'}
+                  Current Net Profit Kept
                 </span>
                 <span className="text-base sm:text-lg font-black font-mono mt-0.5 block">
                   {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
@@ -317,7 +314,7 @@ export default function ServiceDetailModal({
                   {eco.currentNetMarginPercent.toFixed(1)}%
                 </span>
                 <span className="text-[9px] text-slate-400 block">
-                  {eco.currentNetProfit < 0 ? (isSimple ? 'You lose on this client' : 'Loss on client') : (isSimple ? 'Profit kept' : 'Net margin rate')}
+                  {eco.currentNetProfit < 0 ? 'Loss on client' : 'Net margin rate'}
                 </span>
               </div>
             </div>
@@ -327,7 +324,7 @@ export default function ServiceDetailModal({
           <div className="space-y-2">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
               <FlaskConical className="w-3.5 h-3.5 text-gold-300" />
-              <span>{isSimple ? `Creams & items used (${eco.materialsBreakdown.length})` : `Chemicals & Consumables Recipe (${eco.materialsBreakdown.length} items)`}</span>
+              <span>Chemicals & Consumables Recipe ({eco.materialsBreakdown.length} items)</span>
             </h4>
             <div className="bg-[#100e0c] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
               <table className="w-full text-left text-[11px] sm:text-xs min-w-[280px]">
@@ -379,9 +376,9 @@ export default function ServiceDetailModal({
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Scissors className="w-3.5 h-3.5" />
-                  <span>{isSimple ? 'Long & thick hair rates' : 'Hair Length & Density Price Scaling'}</span>
+                  <span>Hair Length & Density Price Scaling</span>
                 </h4>
-                {!isSimple && <span className="text-[10px] text-slate-400 font-mono">2D Multiplier</span>}
+                <span className="text-[10px] text-slate-400 font-mono">2D Multiplier</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -454,13 +451,13 @@ export default function ServiceDetailModal({
           <div className="bg-[#100e0c] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-4">
             <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isSimple ? 'Try different timing & profit' : 'Simulate Pricing Adjustments'}</span>
+              <span>Simulate Pricing Adjustments</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Duration */}
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">{isSimple ? 'Chair time (minutes)' : 'Duration (minutes)'}</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Duration (minutes)</label>
                 <input
                   type="number"
                   min="1"
@@ -481,7 +478,7 @@ export default function ServiceDetailModal({
 
               {/* Assigned Stylist */}
               <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">{isSimple ? 'Who does it?' : 'Stylist Assigned'}</label>
+                <label className="text-xs font-medium text-slate-400 block mb-1.5">Stylist Assigned</label>
                 <select
                   value={tempStaffId}
                   onChange={(e) => setTempStaffId(e.target.value)}
@@ -499,7 +496,7 @@ export default function ServiceDetailModal({
               {/* Target Margin Slider */}
               <div>
                 <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                  <span className="font-medium">{isSimple ? 'Profit you want to keep' : 'Target Margin'}</span>
+                  <span className="font-medium">Target Margin</span>
                   <span className="text-gold-200 font-bold font-mono">{tempMargin}%</span>
                 </div>
                 <input
@@ -523,7 +520,6 @@ export default function ServiceDetailModal({
               key={service?.id || 'service'}
               suggestion={suggestion}
               curr={curr}
-              userMode={userMode}
               showPrice={false}
               onApply={(price) => {
                 const clampedHandsOn = service.handsOnMinutes !== undefined
@@ -544,9 +540,7 @@ export default function ServiceDetailModal({
           )}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-slate-400 text-center sm:text-left">
-            {isSimple
-              ? <>Safe price covers {curr}{eco.baseCost.toFixed(0)} costs + {tempMargin}% profit you keep = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span></>
-              : <>Formula: Base Cost ({curr}{eco.baseCost.toFixed(0)}) ÷ (1 - {tempMargin}% margin - {eco.commissionPercent}% comm) = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span></>}
+            Formula: Base Cost ({curr}{eco.baseCost.toFixed(0)}) ÷ (1 - {tempMargin}% margin - {eco.commissionPercent}% comm) = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
