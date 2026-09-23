@@ -385,6 +385,17 @@ input[inputmode="numeric"] {
   display: none;
 }
 
+/* Native-app scrollers: no raw browser bars, touch panning retained */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
 /* Premium workspace entrance — soft rise + settle (replaces flat fade) */
 @keyframes fadeIn {
   from {
@@ -736,7 +747,7 @@ h2.premium-serif,
 /* ── Phase 3 — opaque overlay hardening (no bleed-through) ──
    All bottom-sheet/centered modal panels render on solid overlay, never
    translucent noir, so dashboard text can't ghost through dialogs. */
-div.fixed.inset-0.z-50 > div[class*="bg-[#141110]"] {
+div.fixed.inset-0.z-50[role="dialog"] > div[class*="bg-[#141110]"] {
   background-color: var(--surface-overlay-hex) !important;
   border-color: var(--border-subtle) !important;
 }
@@ -1294,10 +1305,10 @@ html {
 
 /* Desktop modal entrance — spring pop for all bottom-sheet modals (phones keep sheet-up) */
 @media (min-width: 768px) {
-  div.fixed.inset-0.z-50 > div:not(.h-\[100dvh\]) {
+  div.fixed.inset-0.z-50[role="dialog"] > div:not(.h-\[100dvh\]) {
     animation: modalPop 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  div.fixed.inset-0.z-50 {
+  div.fixed.inset-0.z-50[role="dialog"] {
     animation: fadeIn 220ms ease both;
   }
 }
@@ -1320,12 +1331,12 @@ html {
   }
 
   /* --- Bottom-sheet modals: native app feel on phones --- */
-  div.fixed.inset-0.z-50 {
+  div.fixed.inset-0.z-50[role="dialog"] {
     align-items: flex-end !important;
     justify-content: center !important;
     padding: 0 !important;
   }
-  div.fixed.inset-0.z-50 > div {
+  div.fixed.inset-0.z-50[role="dialog"] > div {
     width: 100% !important;
     max-width: 100% !important;
     margin-left: 0 !important;
@@ -1342,7 +1353,7 @@ html {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
   }
   /* Full-screen mobile drawer (Navbar tools menu) becomes a sheet too */
-  div.fixed.inset-0.z-50 > div.h-\[100dvh\] {
+  div.fixed.inset-0.z-50[role="dialog"] > div.h-\[100dvh\] {
     height: 92dvh !important;
     height: 92svh !important;
     max-height: 92dvh !important;
@@ -1350,7 +1361,7 @@ html {
     border-radius: 20px 20px 0 0 !important;
   }
   /* Drag-handle bar hint at top of every phone sheet */
-  div.fixed.inset-0.z-50 > div::before {
+  div.fixed.inset-0.z-50[role="dialog"] > div::before {
     content: "";
     display: block;
     width: 40px;
@@ -1363,25 +1374,25 @@ html {
   /* Modal interiors: single column, thumb-sized controls.
      Exemption: .mobile-keep-2col stays 2-up (compact length tiers) so
      4 length options fit without a marathon scroll on phones. */
-  div.fixed.inset-0.z-50 .grid.grid-cols-2:not(.mobile-keep-2col) {
+  div.fixed.inset-0.z-50[role="dialog"] .grid.grid-cols-2:not(.mobile-keep-2col) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  div.fixed.inset-0.z-50 .grid.mobile-keep-2col {
+  div.fixed.inset-0.z-50[role="dialog"] .grid.mobile-keep-2col {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  div.fixed.inset-0.z-50 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-  div.fixed.inset-0.z-50 select,
-  div.fixed.inset-0.z-50 textarea {
+  div.fixed.inset-0.z-50[role="dialog"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  div.fixed.inset-0.z-50[role="dialog"] select,
+  div.fixed.inset-0.z-50[role="dialog"] textarea {
     min-height: 48px !important;
   }
-  div.fixed.inset-0.z-50 button {
+  div.fixed.inset-0.z-50[role="dialog"] button {
     min-height: 44px;
   }
   /* Primary modal CTAs go full-width stacked for one-thumb confirm */
-  div.fixed.inset-0.z-50 .mobile-modal-cta,
-  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-indigo"],
-  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-rose"],
-  div.fixed.inset-0.z-50 .flex.gap-2 > button[class*="bg-emerald"] {
+  div.fixed.inset-0.z-50[role="dialog"] .mobile-modal-cta,
+  div.fixed.inset-0.z-50[role="dialog"] .flex.gap-2 > button[class*="bg-indigo"],
+  div.fixed.inset-0.z-50[role="dialog"] .flex.gap-2 > button[class*="bg-rose"],
+  div.fixed.inset-0.z-50[role="dialog"] .flex.gap-2 > button[class*="bg-emerald"] {
     min-height: 52px !important;
   }
 
@@ -1663,7 +1674,7 @@ html {
   main .overflow-x-auto > table {
     min-width: 560px !important;
   }
-  div.fixed.inset-0.z-50 .grid.mobile-keep-2col {
+  div.fixed.inset-0.z-50[role="dialog"] .grid.mobile-keep-2col {
     gap: 6px !important;
   }
 }
@@ -1790,12 +1801,12 @@ html {
   }
 
   /* --- 6. True mobile bottom sheets (spec-exact surfaces) --- */
-  div.fixed.inset-0.z-50 {
+  div.fixed.inset-0.z-50[role="dialog"] {
     align-items: flex-end !important;
     justify-content: center !important;
     padding: 0 !important;
   }
-  div.fixed.inset-0.z-50 > div {
+  div.fixed.inset-0.z-50[role="dialog"] > div {
     width: 100% !important;
     max-width: 100% !important;
     margin-left: 0 !important;
@@ -1817,7 +1828,7 @@ html {
     padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   }
   /* Grab bar: w-10 h-1 bg-white/25 */
-  div.fixed.inset-0.z-50 > div::before {
+  div.fixed.inset-0.z-50[role="dialog"] > div::before {
     content: "";
     display: block;
     width: 40px !important;
@@ -1828,7 +1839,7 @@ html {
     flex-shrink: 0;
   }
   /* Sticky thumb-reach footer: Cancel + Save always reachable */
-  div.fixed.inset-0.z-50 form > div:has(> button[type="submit"]) {
+  div.fixed.inset-0.z-50[role="dialog"] form > div:has(> button[type="submit"]) {
     position: sticky !important;
     bottom: -16px !important;
     z-index: 10 !important;
@@ -1841,7 +1852,7 @@ html {
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
-  div.fixed.inset-0.z-50 form > div:has(> button[type="submit"]) button {
+  div.fixed.inset-0.z-50[role="dialog"] form > div:has(> button[type="submit"]) button {
     min-height: 48px !important;
     touch-action: manipulation;
   }
@@ -1881,5 +1892,40 @@ html {
   }
   header [role="radiogroup"] {
     max-width: 42vw;
+  }
+}
+
+/* ============================================================
+   SHEET ELEVATION + SCROLLBAR STRIP (iPhone review fixes).
+   - Dialog sheets sit at z-50 over a bg-black/70 blur-sm backdrop;
+     the dock is z-30 so sheets always cover it. Desktop untouched.
+   - Raw browser scrollbars are stripped on phone scroll surfaces
+     while touch panning stays silky (no-scrollbar semantics).
+   ============================================================ */
+@media (max-width: 767px) {
+  /* Dialog backdrop normalization: full-screen dim, blur-sm */
+  div.fixed.inset-0.z-50[role="dialog"] {
+    background-color: rgba(0, 0, 0, 0.7) !important;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* Global scrollbar strip on phone scroll surfaces */
+  .mobile-table-scroll,
+  main .overflow-x-auto,
+  main .touch-scroll,
+  #mobile-nav-drawer,
+  #mobile-nav-drawer .touch-scroll,
+  div.fixed.inset-0.z-50[role="dialog"] > div {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .mobile-table-scroll::-webkit-scrollbar,
+  main .overflow-x-auto::-webkit-scrollbar,
+  main .touch-scroll::-webkit-scrollbar,
+  #mobile-nav-drawer::-webkit-scrollbar,
+  #mobile-nav-drawer .touch-scroll::-webkit-scrollbar,
+  div.fixed.inset-0.z-50[role="dialog"] > div::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -55,7 +55,7 @@ export default function MobileBottomNav({
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#09090b]/95 backdrop-blur-2xl border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#09090b]/95 backdrop-blur-2xl border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Mobile Salon Navigation"
     >
       <div className="max-w-md mx-auto px-2 pt-1 pb-1 flex items-stretch justify-around gap-1">

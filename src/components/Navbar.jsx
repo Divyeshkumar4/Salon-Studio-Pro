@@ -608,10 +608,11 @@ export default function Navbar({
       {/* ============================================================ */}
       {mobileMenuOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-end no-print">
-          {/* Backdrop Overlay */}
+          {/* Backdrop Overlay — absolute inside the z-50 sheet root so it
+              always sits under the panel (z-10) and over the dock (z-30) */}
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+            className="mobile-drawer-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
             aria-hidden="true"
           />
 
@@ -623,10 +624,10 @@ export default function Navbar({
             aria-modal="true"
             aria-label="Salon tools menu"
             style={{ backgroundColor: '#121215' }}
-            className="relative z-10 inset-x-0 bottom-0 w-full max-h-[88vh] max-h-[88dvh] bg-[#121215] border-t border-white/[0.12] rounded-t-3xl overflow-y-auto overscroll-contain p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col animate-in slide-in-from-bottom duration-200 [-webkit-overflow-scrolling:touch]"
+            className="relative z-10 inset-x-0 bottom-0 w-full max-h-[88vh] max-h-[88dvh] bg-[#121215] border-t border-white/[0.12] rounded-t-3xl overflow-y-auto overscroll-contain p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col animate-in slide-in-from-bottom duration-200 [-webkit-overflow-scrolling:touch] no-scrollbar"
           >
-            {/* Drag handle */}
-            <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 shrink-0" aria-hidden="true" />
+            {/* Single Apple grab pill */}
+            <div className="w-9 h-1 rounded-full bg-white/20 mx-auto my-2.5 shrink-0" aria-hidden="true" />
             {/* Drawer Header — salon identity + Close */}
             <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -651,7 +652,7 @@ export default function Navbar({
             </div>
 
             {/* Scrollable Content inside Drawer */}
-            <div className="space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
+            <div className="space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0 no-scrollbar">
               
               {/* 1. Account & Cloud Sync Card — compact horizontal row */}
               <div className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl">

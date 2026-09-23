@@ -14,6 +14,9 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="How pricing works"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
