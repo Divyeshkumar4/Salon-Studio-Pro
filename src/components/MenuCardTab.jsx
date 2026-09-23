@@ -27,11 +27,13 @@ import {
 } from 'lucide-react';
 import {
   calculateServiceEconomics,
+  calculatePriceSuggestion,
   calculateLengthAdjustedPricing,
   HAIR_LENGTH_TIERS,
   isHairVariableService,
 } from '../utils/pricingCalculations';
 import SalonLogo from './SalonLogo';
+import SmartPriceApply from './SmartPriceApply';
 
 export default function MenuCardTab({
   salonData,
@@ -56,13 +58,21 @@ export default function MenuCardTab({
   const [auditSort, setAuditSort] = useState('loss-first'); // worst-first is the salon-floor priority
   const [showAuditHelp, setShowAuditHelp] = useState(false);
 
-  // Pre-calculate economics for audit view — one corrupt service must never blank the card.
+  // Pre-calculate economics + smart suggestion for audit view — one corrupt service must never blank the card.
   const evaluatedServices = useMemo(() => {
     return (services || []).map((s) => {
       try {
+        const eco = calculateServiceEconomics(s, salonData);
+        let sug = null;
+        try {
+          sug = calculatePriceSuggestion(s, salonData, eco);
+        } catch {
+          sug = null;
+        }
         return {
           ...s,
-          eco: calculateServiceEconomics(s, salonData),
+          eco,
+          sug,
         };
       } catch {
         return {
@@ -78,6 +88,7 @@ export default function MenuCardTab({
             laborCost: 0,
             overheadCost: 0,
           },
+          sug: null,
         };
       }
     });
@@ -995,7 +1006,19 @@ export default function MenuCardTab({
                         <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden" title={`Profit ${marginPct.toFixed(1)}%`}>
                           <div className={`h-full rounded-full ${barColor}`} style={{ width: `${barWidth}%` }} />
                         </div>
-                        {needsFix && onUpdateServicePrice && (
+                        {needsFix && onUpdateServicePrice && service.sug && service.sug.shouldShowApply && (
+                          <div className="no-print mt-1">
+                            <SmartPriceApply
+                              suggestion={service.sug}
+                              curr={curr}
+                              userMode="simple"
+                              onApply={(price) => onUpdateServicePrice(service.id, price)}
+                              layout="full"
+                              showPrice={false}
+                            />
+                          </div>
+                        )}
+                        {needsFix && onUpdateServicePrice && (!service.sug || !service.sug.shouldShowApply) && service.sug?.action !== 'keep' && !service.sug && (
                           <button
                             type="button"
                             onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
@@ -1093,7 +1116,15 @@ export default function MenuCardTab({
                           )}
                         </td>
                         <td className="py-3 px-3 text-right whitespace-nowrap no-print">
-                          {needsFix && onUpdateServicePrice ? (
+                          {needsFix && onUpdateServicePrice && service.sug ? (
+                            <SmartPriceApply
+                              suggestion={service.sug}
+                              curr={curr}
+                              userMode="simple"
+                              onApply={(price) => onUpdateServicePrice(service.id, price)}
+                              layout="inline"
+                            />
+                          ) : needsFix && onUpdateServicePrice ? (
                             <button
                               type="button"
                               onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}

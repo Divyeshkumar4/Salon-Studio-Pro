@@ -844,6 +844,14 @@ html {
     display: none !important;
   }
 
+  /* Suggestion strips print their verdict, not their taps: Apply / Step-1 /
+     Why buttons are dead ink on paper, so hide them while keeping the
+     target price, delta and rationale readable. */
+  .smart-apply-btn,
+  .smart-why-toggle {
+    display: none !important;
+  }
+
   /* Rate-card printing: never print app chrome that slipped through —
      modal/bottom-sheet overlays, drawers, sticky docks and toolbars. */
   div.fixed,
@@ -1299,6 +1307,14 @@ html {
   }
   .mobile-price-stack > div.text-right {
     text-align: left !important;
+  }
+  /* Side suggestion strips sit right-aligned beside Menu Price on wide
+     cards; once the price row stacks full-width, left-align them so the
+     target, delta and actions read naturally with the menu input. */
+  .smart-side .side-r {
+    text-align: left !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
   }
   header [role="radiogroup"] {
     max-width: 38vw;

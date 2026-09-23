@@ -5,6 +5,9 @@
 // - This file is the SINGLE SOURCE OF TRUTH for all money math. UI components
 //   (QuickPriceEstimator, SimpleModeView, modals) MUST call these pure functions
 //   and MUST NOT re-implement baseCost / divisor / GST gross-up formulas.
+// - The price-suggestion layer (PRICE_SUGGESTION_GUARDS, calculateFloorPrice,
+//   calculatePremiumPrice, calculatePriceSuggestion, calculatePortfolioPricePlan)
+//   is advisory ONLY: it must never change recommendedPrice, only interpret it.
 // - All exports must stay pure: no input mutation, no global mutation, finite
 //   numeric outputs for any JSON-serializable input (scale + new-dev/AI safety).
 // - Guard rails: finite-number coercion, 0-100% clamps on rates, divisor floor
@@ -1287,6 +1290,460 @@ export function verifyMathematicalIntegrity(salonData) {
     warnings,
     verifiedServicesCount: services.length,
   };
+}
+
+/**
+ * Powerful Price Suggestion Engine — expert layer ON TOP of TDABC.
+ * ------------------------------------------------------------------
+ * Why this exists: `recommendedPrice` (Target/Safe price) is a single
+ * cost-plus point estimate. Owners need to know: should I apply it NOW,
+ * in STEPS, or NOT AT ALL? This engine answers that without changing
+ * any core math (recommendedPrice stays the single source of truth).
+ *
+ * Salon-pricing experts encoded here:
+ * - Financial guard: never suggest below break-even floor; never
+ *   auto-lower a healthy over-target price (protects revenue).
+ * - Behavioural guard: hikes >25% in one go scare regulars — offer a
+ *   gentler Step-1 phased price + flag mind-barriers (499/999/1999…).
+ * - Demand guard: frequent low-ticket services (cuts, beard, threading)
+ *   are price-sensitive — flag them even on moderate hikes.
+ * - Confidence guard: incomplete recipes or team-average costing lower
+ *   confidence so owners verify before applying.
+ *
+ * Pure, guarded, never throws. All numbers finite.
+ */
+export const PRICE_SUGGESTION_GUARDS = Object.freeze({
+  MIN_MEANINGFUL_RUPEES: 5,
+  MIN_MEANINGFUL_PCT: 1,
+  NUDGE_MAX_PCT: 15,
+  LARGE_HIKE_PCT: 25,
+  HUGE_HIKE_PCT: 50,
+  MAX_SINGLE_STEP_PCT: 25,
+  OVERPRICED_PCT: 15,
+  PREMIUM_EXTRA_MARGIN_PTS: 12,
+  PREMIUM_MAX_MARGIN: 70,
+  PSYCHOLOGICAL_BARRIERS: Object.freeze([99, 149, 199, 249, 299, 399, 499, 699, 999, 1499, 1999, 2999, 4999, 9999]),
+});
+
+/**
+ * Break-even floor price (0% profit): covers products + stylist time +
+ * shop share + stylist commission, nothing kept. Never charge below this.
+ * Implemented as a virtual 0%-margin economics call so tax, rounding and
+ * margin/markup models stay perfectly consistent with the core engine.
+ */
+export function calculateFloorPrice(service = {}, salonData = {}) {
+  try {
+    const virtual = { ...(service || {}), targetMarginPercent: 0 };
+    const eco = calculateServiceEconomics(virtual, salonData || {});
+    const p = toFiniteNumber(eco?.recommendedPrice, 0);
+    return Number.isFinite(p) && p >= 0 ? p : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Premium stretch ceiling: target margin + 12pts (capped at 70%).
+ * Useful as an upsell anchor for bridal / low-frequency luxury work.
+ * Not the primary suggestion — shown as context only.
+ */
+export function calculatePremiumPrice(service = {}, salonData = {}) {
+  try {
+    const s = service || {};
+    const rawTarget = s.targetMarginPercent ?? salonData?.salonInfo?.defaultTargetMargin ?? 35;
+    const base = toFiniteNumber(rawTarget, 35);
+    const stretched = Math.min(
+      PRICE_SUGGESTION_GUARDS.PREMIUM_MAX_MARGIN,
+      Math.max(0, base + PRICE_SUGGESTION_GUARDS.PREMIUM_EXTRA_MARGIN_PTS)
+    );
+    const virtual = { ...s, targetMarginPercent: stretched };
+    const eco = calculateServiceEconomics(virtual, salonData || {});
+    const p = toFiniteNumber(eco?.recommendedPrice, 0);
+    return Number.isFinite(p) && p >= 0 ? p : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function findBarrierCrossed(fromPrice, toPrice) {
+  const lo = Math.min(toFiniteNumber(fromPrice, 0), toFiniteNumber(toPrice, 0));
+  const hi = Math.max(toFiniteNumber(fromPrice, 0), toFiniteNumber(toPrice, 0));
+  if (!(hi > lo)) return null;
+  const barriers = PRICE_SUGGESTION_GUARDS.PSYCHOLOGICAL_BARRIERS;
+  let crossed = null;
+  for (const b of barriers) {
+    if (b > lo && b <= hi) crossed = b;
+  }
+  return crossed;
+}
+
+function isFrequentPriceSensitiveService(service = {}, currentPrice = 0) {
+  const price = toFiniteNumber(currentPrice, 0);
+  if (price <= 0 || price >= 800) return false;
+  const hay = `${service?.category || ''} ${service?.name || ''}`.toLowerCase();
+  return /cut|beard|shav|thread|wash|blow|trim|groom|barber|fade|lineup/i.test(hay);
+}
+
+/**
+ * Full smart suggestion for ONE service.
+ * @param {object} service raw service object
+ * @param {object} salonData full salon data
+ * @param {object} ecoOverride optional pre-computed calculateServiceEconomics output (saves recompute in lists)
+ * @returns {object} suggestion with action, prices, profit impact, confidence, plain-English reasons
+ */
+export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverride = null) {
+  try {
+    const s = service || {};
+    const data = salonData || {};
+    const eco = ecoOverride && typeof ecoOverride === 'object'
+      ? ecoOverride
+      : calculateServiceEconomics(s, data);
+
+    const rounding = data?.salonInfo?.roundingMethod || 'nearest-10';
+    const target = Math.max(0, toFiniteNumber(eco?.recommendedPrice, 0));
+    const current = Math.max(0, toFiniteNumber(eco?.currentMenuPrice ?? s?.currentMenuPrice, 0));
+    const baseCost = Math.max(0, toFiniteNumber(eco?.baseCost, 0));
+    const commissionPercent = Math.min(100, Math.max(0, toFiniteNumber(eco?.commissionPercent, 0)));
+    const targetMargin = toFiniteNumber(eco?.targetMarginPercent ?? s?.targetMarginPercent ?? data?.salonInfo?.defaultTargetMargin ?? 35, 35);
+    const health = eco?.healthStatus || 'unknown';
+    const duration = Math.max(1, toFiniteNumber(eco?.durationMinutes ?? s?.durationMinutes, 30));
+
+    const floor = calculateFloorPrice(s, data);
+    const premium = calculatePremiumPrice(s, data);
+
+    const diff = target - current;
+    const diffPct = current > 0 ? (diff / current) * 100 : (target > 0 ? 100 : 0);
+    const absDiffPct = Math.abs(diffPct);
+
+    const profitNow = toFiniteNumber(eco?.currentNetProfit, 0);
+    const profitAfter = toFiniteNumber(eco?.recommendedNetProfit, 0);
+    const profitGain = profitAfter - profitNow;
+    const marginNow = toFiniteNumber(eco?.currentNetMarginPercent, 0);
+    const marginAfter = toFiniteNumber(eco?.recommendedNetMarginPercent, 0);
+
+    const G = PRICE_SUGGESTION_GUARDS;
+    const trivial = current > 0 && target > 0
+      && Math.abs(diff) < G.MIN_MEANINGFUL_RUPEES
+      && absDiffPct < G.MIN_MEANINGFUL_PCT;
+
+    // ---- Action decision (revenue-safe: never auto-lower healthy prices) ----
+    let action = 'review';
+    if (!Number.isFinite(current) || current <= 0) {
+      action = target > 0 ? 'set-new' : 'review';
+    } else if (trivial) {
+      action = 'keep';
+    } else if (target <= current) {
+      const overByPct = ((current - target) / Math.max(1, target)) * 100;
+      if (health === 'healthy' || overByPct < G.OVERPRICED_PCT) {
+        action = 'keep';
+      } else {
+        action = 'review-lower';
+      }
+    } else {
+      // target > current : a raise is mathematically justified
+      const large = diffPct > G.LARGE_HIKE_PCT;
+      if (health === 'loss') {
+        action = large ? 'fix-urgent-phased' : 'fix-urgent';
+      } else if (health === 'low-margin') {
+        action = large ? 'raise-phased' : 'raise';
+      } else if (health === 'healthy') {
+        action = diffPct <= G.NUDGE_MAX_PCT ? 'nudge' : (large ? 'raise-phased' : 'raise');
+      } else {
+        action = large ? 'raise-phased' : 'raise';
+      }
+    }
+
+    // Data-quality guard (auditor): with no measurable cost base or no valid
+    // target, any raise/keep verdict is untrustworthy — force human review.
+    // Placed before phasing so no Step-1 is derived from fiction.
+    if (current > 0 && (!(target > 0) || !(baseCost > 0))) {
+      action = 'review';
+    }
+
+    // ---- Phased Step-1 price for large jumps ----
+    let phasedPrice = null;
+    if ((action === 'fix-urgent-phased' || action === 'raise-phased') && current > 0 && target > current) {
+      const stepCap = current * (1 + G.MAX_SINGLE_STEP_PCT / 100);
+      const halfway = current + (target - current) * 0.5;
+      let candidate = Math.min(stepCap, halfway);
+      // If currently bleeding below floor, Step-1 must at least stop the bleed.
+      if (current < floor && floor < target) candidate = Math.max(candidate, Math.min(floor, target));
+      candidate = toFiniteNumber(candidate, 0);
+      if (candidate > current + 1 && candidate < target - 1) {
+        let rounded = applyRounding(candidate, rounding);
+        if (!Number.isFinite(rounded) || rounded <= current) {
+          rounded = applyRounding(current + Math.max(10, current * 0.1), rounding);
+        }
+        if (Number.isFinite(rounded) && rounded > current && rounded < target) {
+          phasedPrice = rounded;
+        } else if (Number.isFinite(rounded) && rounded >= target) {
+          phasedPrice = null;
+        }
+      }
+      if (phasedPrice !== null && target - phasedPrice < G.MIN_MEANINGFUL_RUPEES) phasedPrice = null;
+      // Rounding (e.g. nearest-100) can drag Step-1 back under the floor —
+      // a phased step that still loses cash is worse than no step.
+      if (phasedPrice !== null && phasedPrice < floor) {
+        phasedPrice = (floor > current && floor < target) ? floor : null;
+      }
+      if (phasedPrice !== null && (phasedPrice <= current || target - phasedPrice < G.MIN_MEANINGFUL_RUPEES)) {
+        phasedPrice = null;
+      }
+      // If no step survives validation, say so honestly — never promise a
+      // phased path the buttons can't offer.
+      if (phasedPrice === null) {
+        if (action === 'fix-urgent-phased') action = 'fix-urgent';
+        else if (action === 'raise-phased') action = 'raise';
+      }
+    }
+
+    // ---- Profit if Step-1 is applied (same tax/commission handling as core) ----
+    let profitAfterPhased = null;
+    let marginAfterPhased = null;
+    if (phasedPrice !== null) {
+      try {
+        const taxRate = getEffectiveTaxRate(data?.salonInfo);
+        const isTaxInclusive = data?.salonInfo?.taxInclusive !== false;
+        let netPhased = phasedPrice;
+        if (taxRate > 0 && isTaxInclusive) netPhased = phasedPrice / (1 + taxRate / 100);
+        const commPhased = netPhased * (commissionPercent / 100);
+        profitAfterPhased = netPhased - (baseCost + commPhased);
+        marginAfterPhased = netPhased > 0 ? (profitAfterPhased / netPhased) * 100 : 0;
+        if (!Number.isFinite(profitAfterPhased)) profitAfterPhased = null;
+        if (!Number.isFinite(marginAfterPhased)) marginAfterPhased = null;
+      } catch {
+        profitAfterPhased = null;
+        marginAfterPhased = null;
+      }
+    }
+
+    // ---- Risk flags (anchored raises only: a service with no menu price yet
+    // has no regulars to scare and no barrier to cross) ----
+    const riskFlags = [];
+    const hasAnchor = current > 0 && target > current;
+    if (hasAnchor && diffPct > G.LARGE_HIKE_PCT) riskFlags.push('large-hike');
+    if (hasAnchor && diffPct > G.HUGE_HIKE_PCT) riskFlags.push('huge-hike');
+    const barrierCrossed = hasAnchor ? findBarrierCrossed(current, target) : null;
+    if (barrierCrossed !== null) riskFlags.push('crosses-barrier');
+    if (hasAnchor && isFrequentPriceSensitiveService(s, current)) riskFlags.push('frequent-service');
+    if (current > 0 && current < floor) riskFlags.push('below-floor');
+    if (action === 'review-lower') riskFlags.push('overpriced');
+    if (hasAnchor && target >= 2000) riskFlags.push('high-ticket');
+
+    // ---- Confidence ----
+    let confidence = 'high';
+    const confidenceNotes = [];
+    const recipeTotal = Array.isArray(s?.materials) ? s.materials.length : 0;
+    const recipeLinked = Array.isArray(eco?.materialsBreakdown) ? eco.materialsBreakdown.length : 0;
+    const recipeIncomplete = recipeTotal > recipeLinked;
+    if (recipeIncomplete) {
+      confidence = 'medium';
+      confidenceNotes.push('recipe-gap');
+    }
+    if (eco?.isBlendedLabor) {
+      if (confidence === 'high') confidence = 'medium';
+      confidenceNotes.push('team-average-costing');
+    }
+    if (!(baseCost > 0) || health === 'unknown' || !(target > 0)) {
+      confidence = 'low';
+      confidenceNotes.push('incomplete-costs');
+    }
+
+    // ---- Plain-English reasons (simple: zero jargon / pro: exact terms) ----
+    const simpleReasons = [];
+    const proReasons = [];
+    const inr = (v) => `₹${Math.round(Math.abs(toFiniteNumber(v, 0))).toLocaleString('en-IN')}`;
+
+    if (action === 'keep' && trivial) {
+      simpleReasons.push(`Already at safe price — no change needed.`);
+      proReasons.push(`Current price is within tolerance of target (|Δ| < ₹${G.MIN_MEANINGFUL_RUPEES} and < ${G.MIN_MEANINGFUL_PCT}%). No action.`);
+    } else if (action === 'keep') {
+      simpleReasons.push(`Your price already covers all costs and profit — keep it. Lowering would cut money you already earn.`);
+      proReasons.push(`Current ₹${Math.round(current).toLocaleString('en-IN')} ≥ target ₹${Math.round(target).toLocaleString('en-IN')} with ${marginNow.toFixed(0)}% net margin. Auto-lowering suppressed to protect revenue.`);
+    } else if (action === 'set-new') {
+      simpleReasons.push(`No menu price set yet — safe price covers all costs plus profit.`);
+      proReasons.push(`Current price is 0/unset. Floor ${inr(floor)}, target ${inr(target)} at ${targetMargin}% margin + ${commissionPercent}% commission.`);
+    } else if (action === 'fix-urgent' || action === 'fix-urgent-phased') {
+      simpleReasons.push(`You lose ${inr(profitNow)} on every booking (costs more than you charge).`);
+      simpleReasons.push(`Safe price ${inr(target)} fixes the leak — you would keep ${inr(profitAfter)} per client instead.`);
+      proReasons.push(`Loss: net ${inr(profitNow)} (${marginNow.toFixed(1)}% margin) vs target net ${inr(profitAfter)} (${marginAfter.toFixed(1)}%). Gap +${inr(diff)} (+${diffPct.toFixed(0)}%).`);
+      if (phasedPrice !== null) {
+        simpleReasons.push(`The full jump (+${diffPct.toFixed(0)}%) is big for regulars — Step-1 at ${inr(phasedPrice)} stops most of the loss first.`);
+        proReasons.push(`Phased path: Step-1 ${inr(phasedPrice)} → final ${inr(target)} caps single-step at ${G.MAX_SINGLE_STEP_PCT}%.`);
+      }
+    } else if (action === 'raise' || action === 'raise-phased' || action === 'nudge') {
+      if (health === 'low-margin') {
+        simpleReasons.push(`Profit is thin — you keep only ${inr(profitNow)} per client.`);
+      } else {
+        simpleReasons.push(`You are below the safe price by ${inr(diff)} (+${diffPct.toFixed(0)}%).`);
+      }
+      simpleReasons.push(`At safe price ${inr(target)} you would keep ${inr(profitAfter)} per client (+${inr(Math.max(0, profitGain))} more).`);
+      proReasons.push(`Current margin ${marginNow.toFixed(1)}% vs ${targetMargin}% target. Raise +${inr(diff)} (+${diffPct.toFixed(1)}%) lifts net from ${inr(profitNow)} to ${inr(profitAfter)}.`);
+      if (phasedPrice !== null) {
+        simpleReasons.push(`Big jump — start with Step-1 at ${inr(phasedPrice)}, then move to ${inr(target)} next month.`);
+        proReasons.push(`Phased path: Step-1 ${inr(phasedPrice)} → final ${inr(target)}.`);
+      }
+    } else if (action === 'review-lower') {
+      simpleReasons.push(`You charge well above the safe price — that is fine if clients pay happily. Review only if bookings drop.`);
+      proReasons.push(`Current exceeds target by >${G.OVERPRICED_PCT}% yet healthy (${marginNow.toFixed(0)}% margin). Manual review advised; no auto-lower.`);
+    } else {
+      simpleReasons.push(`Costs look incomplete — check the recipe and timing before changing the price.`);
+      proReasons.push(`Unknown health / incomplete costs (base ${inr(baseCost)}, target ${inr(target)}). Verify inputs first.`);
+    }
+    if (riskFlags.includes('crosses-barrier') && barrierCrossed !== null) {
+      simpleReasons.push(`Note: new price crosses ${inr(barrierCrossed)} — clients notice round numbers, so tell them what improved.`);
+      proReasons.push(`Crosses psychological barrier ₹${barrierCrossed.toLocaleString('en-IN')}; expect higher elasticity at the threshold.`);
+    }
+    if (riskFlags.includes('frequent-service')) {
+      simpleReasons.push(`This is a frequent, price-sensitive visit — even a small rise is noticed, so explain the value.`);
+      proReasons.push(`High-frequency low-ticket service: demand is elastic; prefer Step-1 + value communication.`);
+    }
+    if (riskFlags.includes('below-floor')) {
+      simpleReasons.push(`You charge below the minimum cost (${inr(floor)}) — every booking loses cash before profit.`);
+      proReasons.push(`Current ${inr(current)} < floor ${inr(floor)} (0% margin break-even incl. commission).`);
+    }
+    if (confidence === 'medium' && recipeIncomplete) {
+      simpleReasons.push(`Recipe looks incomplete (${recipeTotal - recipeLinked} item(s) missing) — real cost may be higher.`);
+      proReasons.push(`materials.length (${recipeTotal}) > priced breakdown (${recipeLinked}); product cost understated.`);
+    }
+    if (confidence !== 'high' && confidenceNotes.includes('team-average-costing')) {
+      simpleReasons.push(`Cost uses the team average — the actual stylist may cost more or less.`);
+      proReasons.push(`Team-average costing applied; per-stylist cost may vary.`);
+    }
+
+    const shouldShowApply = action === 'nudge' || action === 'raise' || action === 'raise-phased'
+      || action === 'fix-urgent' || action === 'fix-urgent-phased' || action === 'set-new';
+
+    const perMinNow = profitNow / duration;
+    const perMinAfter = profitAfter / duration;
+
+    return {
+      serviceId: s?.id,
+      serviceName: s?.name,
+      floorPrice: floor,
+      targetPrice: target,
+      premiumPrice: premium,
+      currentPrice: current,
+      diff,
+      diffPct,
+      phasedPrice,
+      action,
+      shouldShowApply,
+      hasPhasedOption: phasedPrice !== null,
+      confidence,
+      confidenceNotes,
+      riskFlags,
+      barrierCrossed,
+      isLargeHike: current > 0 && target > current && diffPct > G.LARGE_HIKE_PCT,
+      isFrequentSensitive: riskFlags.includes('frequent-service'),
+      profitNow,
+      profitAfter,
+      profitGain,
+      profitAfterPhased,
+      marginNow,
+      marginAfter,
+      marginAfterPhased,
+      perMinNow: Number.isFinite(perMinNow) ? perMinNow : 0,
+      perMinAfter: Number.isFinite(perMinAfter) ? perMinAfter : 0,
+      gainPer10Bookings: profitGain * 10,
+      recipeIncomplete,
+      isBlendedLabor: !!eco?.isBlendedLabor,
+      targetMarginPercent: targetMargin,
+      commissionPercent,
+      simpleReasons,
+      proReasons,
+    };
+  } catch {
+    return {
+      serviceId: service?.id,
+      serviceName: service?.name,
+      floorPrice: 0,
+      targetPrice: toFiniteNumber(ecoOverride?.recommendedPrice, 0),
+      premiumPrice: 0,
+      currentPrice: toFiniteNumber(service?.currentMenuPrice, 0),
+      diff: 0,
+      diffPct: 0,
+      phasedPrice: null,
+      action: 'review',
+      shouldShowApply: false,
+      hasPhasedOption: false,
+      confidence: 'low',
+      confidenceNotes: ['error'],
+      riskFlags: [],
+      barrierCrossed: null,
+      isLargeHike: false,
+      isFrequentSensitive: false,
+      profitNow: 0,
+      profitAfter: 0,
+      profitGain: 0,
+      profitAfterPhased: null,
+      marginNow: 0,
+      marginAfter: 0,
+      marginAfterPhased: null,
+      perMinNow: 0,
+      perMinAfter: 0,
+      gainPer10Bookings: 0,
+      recipeIncomplete: false,
+      isBlendedLabor: false,
+      targetMarginPercent: 35,
+      commissionPercent: 0,
+      simpleReasons: ['Costs look incomplete — check before changing the price.'],
+      proReasons: ['Suggestion engine fallback: review inputs.'],
+    };
+  }
+}
+
+/**
+ * Portfolio-level smart fix plan: what is recoverable if every
+ * fixable service moves to its target. Powers the "Fix All" bar with
+ * real rupee impact instead of a bare count.
+ */
+export function calculatePortfolioPricePlan(salonData = {}) {
+  try {
+    const data = salonData || {};
+    const services = Array.isArray(data.services) ? data.services : [];
+    const items = [];
+    let totalGainPerBooking = 0;
+    let phasedCount = 0;
+    let lossCount = 0;
+    let thinCount = 0;
+    for (const s of services) {
+      if (!s || typeof s !== 'object') continue;
+      let eco = null;
+      try {
+        eco = calculateServiceEconomics(s, data);
+      } catch {
+        continue;
+      }
+      const sug = calculatePriceSuggestion(s, data, eco);
+      if (sug.shouldShowApply) {
+        items.push({
+          serviceId: sug.serviceId,
+          action: sug.action,
+          currentPrice: sug.currentPrice,
+          targetPrice: sug.targetPrice,
+          phasedPrice: sug.phasedPrice,
+          profitGain: sug.profitGain,
+        });
+        totalGainPerBooking += Math.max(0, toFiniteNumber(sug.profitGain, 0));
+        if (sug.hasPhasedOption) phasedCount += 1;
+      }
+      if (eco.healthStatus === 'loss') lossCount += 1;
+      else if (eco.healthStatus === 'low-margin') thinCount += 1;
+    }
+    items.sort((a, b) => toFiniteNumber(b.profitGain, 0) - toFiniteNumber(a.profitGain, 0));
+    return {
+      fixableCount: items.length,
+      lossCount,
+      thinCount,
+      phasedCount,
+      totalGainPerBooking: Math.round(totalGainPerBooking),
+      totalGainPer10Bookings: Math.round(totalGainPerBooking * 10),
+      items,
+    };
+  } catch {
+    return { fixableCount: 0, lossCount: 0, thinCount: 0, phasedCount: 0, totalGainPerBooking: 0, totalGainPer10Bookings: 0, items: [] };
+  }
 }
 
 

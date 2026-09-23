@@ -26,7 +26,8 @@ import {
 } from 'lucide-react';
 import QuickPriceEstimator from './QuickPriceEstimator';
 import InlinePriceInput from './InlinePriceInput';
-import { calculateServiceEconomics, isHairVariableService } from '../utils/pricingCalculations';
+import { calculateServiceEconomics, calculatePriceSuggestion, isHairVariableService } from '../utils/pricingCalculations';
+import SmartPriceApply, { PriceSuggestionWhy } from './SmartPriceApply';
 
 const SimpleServiceCard = React.memo(function SimpleServiceCard({
   service,
@@ -47,6 +48,8 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
   // in one tap. Healthy services stay collapsed to keep the menu scannable.
   const [showCosts, setShowCosts] = useState(isLoss);
   const [copied, setCopied] = useState(false);
+  // Why rationale renders full width below the price row (never in the narrow column).
+  const [showSugWhy, setShowSugWhy] = useState(false);
   // Rupee-per-minute you keep — the fastest way to compare two services.
   const perMinKeep = service.durationMinutes > 0 ? (Number(safeEco.currentNetProfit) || 0) / service.durationMinutes : 0;
 
@@ -151,7 +154,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="min-w-0 text-right">
             <span className="text-[11px] text-slate-400 font-semibold block">
               Safe Price:
             </span>
@@ -159,8 +162,28 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               {curr}{(Number.isFinite(Number(safeEco.recommendedPrice)) ? Number(safeEco.recommendedPrice) : Number(service.currentMenuPrice) || 0).toLocaleString('en-IN')}
             </div>
             <span className="text-[10px] text-slate-500 block">covers all costs + profit</span>
+            {service.sug && (
+              <div className="mt-1.5">
+                <SmartPriceApply
+                  suggestion={service.sug}
+                  curr={curr}
+                  userMode="simple"
+                  onApply={(price) => {
+                    setShowSugWhy(false);
+                    onUpdateServicePrice(service.id, price);
+                  }}
+                  layout="side"
+                  showPrice={false}
+                  whyExpanded={showSugWhy}
+                  onWhyToggle={() => setShowSugWhy((v) => !v)}
+                />
+              </div>
+            )}
           </div>
         </div>
+        {showSugWhy && service.sug && (
+          <PriceSuggestionWhy suggestion={service.sug} curr={curr} userMode="simple" />
+        )}
 
         {/* Outcome banner — plain verdict in one line */}
         <div
@@ -197,8 +220,8 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </p>
         )}
 
-        {/* Single-Click Fix Button */}
-        {Number.isFinite(Number(safeEco.recommendedPrice)) && service.currentMenuPrice !== safeEco.recommendedPrice && (
+        {/* Fallback single-click fix (only when the smart suggestion is unavailable) */}
+        {!service.sug && Number.isFinite(Number(safeEco.recommendedPrice)) && service.currentMenuPrice !== safeEco.recommendedPrice && (
           <button
             type="button"
             onClick={() => onUpdateServicePrice(service.id, safeEco.recommendedPrice)}
@@ -430,13 +453,21 @@ export default function SimpleModeView({
     };
   }, []);
 
-  // Evaluate services economics — never let one corrupt service crash the whole menu.
+  // Evaluate services economics + smart suggestion — never let one corrupt service crash the whole menu.
   const evaluatedServices = useMemo(() => {
     return (services || []).map((s) => {
       try {
+        const eco = calculateServiceEconomics(s, salonData);
+        let sug = null;
+        try {
+          sug = calculatePriceSuggestion(s, salonData, eco);
+        } catch {
+          sug = null;
+        }
         return {
           ...s,
-          eco: calculateServiceEconomics(s, salonData),
+          eco,
+          sug,
         };
       } catch {
         return {
@@ -452,6 +483,7 @@ export default function SimpleModeView({
             overheadCost: 0,
             assignedStaffName: 'Salon Team',
           },
+          sug: null,
         };
       }
     });

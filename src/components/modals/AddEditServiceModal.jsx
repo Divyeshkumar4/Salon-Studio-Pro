@@ -19,7 +19,8 @@ import {
   Info,
   Percent,
 } from 'lucide-react';
-import { calculateServiceEconomics } from '../../utils/pricingCalculations';
+import { calculateServiceEconomics, calculatePriceSuggestion } from '../../utils/pricingCalculations';
+import SmartPriceApply from '../SmartPriceApply';
 
 export default function AddEditServiceModal({
   isOpen,
@@ -169,6 +170,14 @@ export default function AddEditServiceModal({
   const eco = useMemo(() => {
     return calculateServiceEconomics(simulatedService, salonData);
   }, [simulatedService, salonData]);
+
+  const suggestion = useMemo(() => {
+    try {
+      return calculatePriceSuggestion(simulatedService, salonData, eco);
+    } catch {
+      return null;
+    }
+  }, [simulatedService, salonData, eco]);
 
   // Auto-sync price to recommended price when autoSyncPrice is active
   useEffect(() => {
@@ -961,21 +970,47 @@ export default function AddEditServiceModal({
                     />
                   </div>
 
-                  {/* Recommended Comparison & 1-Click Apply */}
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#050811] p-2 rounded-xl border border-white/[0.04]">
-                    <span className="text-slate-400">
-                      Recommended Price: <strong className="text-amber-400 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
-                    </span>
-                    {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
-                      <button
-                        type="button"
-                        onClick={handleApplyRecommended}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer"
-                      >
-                        Apply {curr}{eco.recommendedPrice}
-                      </button>
-                    )}
-                  </div>
+                  {/* Smart suggestion: guarded apply + why + phased path (replaces bare recommended + apply) */}
+                  {suggestion ? (
+                    <div className="mt-2 bg-[#050811] p-2.5 rounded-xl border border-white/[0.04]">
+                      <SmartPriceApply
+                        key={serviceToEdit?.id || 'new-service'}
+                        suggestion={suggestion}
+                        curr={curr}
+                        userMode="pro"
+                        onApply={(price) => {
+                          setAutoSyncPrice(false);
+                          setCurrentMenuPrice(price);
+                        }}
+                        layout="full"
+                      />
+                      {!autoSyncPrice && !suggestion.shouldShowApply && Number(currentMenuPrice) !== eco.recommendedPrice && (
+                        <button
+                          type="button"
+                          onClick={handleApplyRecommended}
+                          className="mt-1.5 text-[10px] px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold transition cursor-pointer"
+                          title="Force-set to the raw target price (overrides the smart guard)"
+                        >
+                          Force {curr}{eco.recommendedPrice}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#050811] p-2 rounded-xl border border-white/[0.04]">
+                      <span className="text-slate-400">
+                        Recommended Price: <strong className="text-amber-400 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
+                      </span>
+                      {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
+                        <button
+                          type="button"
+                          onClick={handleApplyRecommended}
+                          className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer"
+                        >
+                          Apply {curr}{eco.recommendedPrice}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Target Profit Margin Controller */}

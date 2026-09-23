@@ -289,8 +289,9 @@ export default function App() {
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
-        // Safeguard existing profits: only raise prices for services that are loss-making
-        if (eco.healthStatus === 'loss') {
+        // Safeguard existing profits: only raise prices for services that are loss-making.
+        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
+        if (eco.healthStatus === 'loss' && eco.recommendedPrice > 0) {
           return {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
@@ -320,8 +321,9 @@ export default function App() {
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
-        // Only raise prices for services that are thin margin (low-margin)
-        if (eco.healthStatus === 'low-margin') {
+        // Only raise prices for services that are thin margin (low-margin).
+        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
+        if (eco.healthStatus === 'low-margin' && eco.recommendedPrice > 0) {
           return {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
@@ -351,7 +353,8 @@ export default function App() {
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
-        if (eco.healthStatus === 'loss' || eco.healthStatus === 'low-margin') {
+        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
+        if ((eco.healthStatus === 'loss' || eco.healthStatus === 'low-margin') && eco.recommendedPrice > 0) {
           return {
             ...s,
             currentMenuPrice: eco.recommendedPrice,

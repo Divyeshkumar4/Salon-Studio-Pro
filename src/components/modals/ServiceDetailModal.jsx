@@ -7,7 +7,6 @@ import {
   Building2,
   Percent,
   Sparkles,
-  Check,
   AlertTriangle,
   Info,
   Scissors,
@@ -17,11 +16,13 @@ import {
 import {
   calculateServiceEconomics,
   applyRounding,
+  calculatePriceSuggestion,
   calculateLengthAdjustedPricing,
   HAIR_LENGTH_TIERS,
   HAIR_DENSITY_TIERS,
   isHairVariableService,
 } from '../../utils/pricingCalculations';
+import SmartPriceApply from '../SmartPriceApply';
 
 export default function ServiceDetailModal({
   service,
@@ -96,6 +97,16 @@ export default function ServiceDetailModal({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, isVariable, lengthKey, densityKey, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
 
+  const suggestion = React.useMemo(() => {
+    if (!isOpen || !service || !eco) return null;
+    try {
+      return calculatePriceSuggestion(simulatedService, salonData, eco);
+    } catch {
+      return null;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, service?.id, eco, salonData]);
+
   if (!isOpen || !service || !eco) return null;
 
   // Percentages of total salon cost per client (including commission)
@@ -104,21 +115,6 @@ export default function ServiceDetailModal({
   const laborPct = (eco.laborCost / totalCost) * 100;
   const overheadPct = (eco.overheadCost / totalCost) * 100;
   const commPct = (eco.currentCommissionAmt / totalCost) * 100;
-
-  const handleApplyRecommended = () => {
-    const clampedHandsOn = service.handsOnMinutes !== undefined
-      ? Math.min(tempDuration, service.handsOnMinutes)
-      : tempDuration;
-    onSaveService({
-      ...service,
-      durationMinutes: tempDuration,
-      handsOnMinutes: clampedHandsOn,
-      targetMarginPercent: tempMargin,
-      preferredStaffId: tempStaffId,
-      currentMenuPrice: eco.recommendedPrice,
-    });
-    onClose();
-  };
 
   const handleSaveAllChanges = () => {
     const clampedHandsOn = service.handsOnMinutes !== undefined
@@ -520,8 +516,33 @@ export default function ServiceDetailModal({
           </div>
         </div>
 
-        {/* Modal Footer Actions */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        {/* Modal Footer Actions — smart suggestion with phased path + rationale */}
+        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex flex-col gap-3 shrink-0">
+          {suggestion && (
+            <SmartPriceApply
+              key={service?.id || 'service'}
+              suggestion={suggestion}
+              curr={curr}
+              userMode={userMode}
+              showPrice={false}
+              onApply={(price) => {
+                const clampedHandsOn = service.handsOnMinutes !== undefined
+                  ? Math.min(tempDuration, service.handsOnMinutes)
+                  : tempDuration;
+                onSaveService({
+                  ...service,
+                  durationMinutes: tempDuration,
+                  handsOnMinutes: clampedHandsOn,
+                  targetMarginPercent: tempMargin,
+                  preferredStaffId: tempStaffId,
+                  currentMenuPrice: price,
+                });
+                onClose();
+              }}
+              layout="full"
+            />
+          )}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-slate-400 text-center sm:text-left">
             {isSimple
               ? <>Safe price covers {curr}{eco.baseCost.toFixed(0)} costs + {tempMargin}% profit you keep = <span className="font-bold text-amber-400">{curr}{eco.recommendedPrice}</span></>
@@ -530,19 +551,12 @@ export default function ServiceDetailModal({
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
-              onClick={handleApplyRecommended}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-indigo-950/50 min-h-[44px]"
-            >
-              <Check className="w-4 h-4" />
-              <span>Apply {curr}{eco.recommendedPrice}</span>
-            </button>
-
-            <button
               onClick={handleSaveAllChanges}
               className="flex-1 sm:flex-initial px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm rounded-xl transition shadow-md shadow-indigo-950/50 min-h-[44px] flex items-center justify-center"
             >
               Save Changes
             </button>
+          </div>
           </div>
         </div>
       </div>

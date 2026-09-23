@@ -20,6 +20,11 @@ import {
   HAIR_DENSITY_TIERS,
   isHairVariableService,
   calculateFullHairMatrix,
+  PRICE_SUGGESTION_GUARDS,
+  calculateFloorPrice,
+  calculatePremiumPrice,
+  calculatePriceSuggestion,
+  calculatePortfolioPricePlan,
 } from './pricingCalculations.js';
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData } from './storage.js';
@@ -834,6 +839,56 @@ const zeroStationSens = calculateBreakEvenSensitivity(zeroStationData, analytics
 assert(Number.isFinite(zeroStationSens.perChairLow) && zeroStationSens.perChairLow > 0, 'Zero stations safely defaults to 1 station without dividing by zero');
 
 // -------------------------------------------------------------
+// Test 31: Smart Price Suggestion Engine (advisory layer invariants)
+// -------------------------------------------------------------
+console.log('\n--- TEST 31: SMART PRICE SUGGESTION ENGINE ---');
+const sugLossSvc = defaultSalonData.services.find((s) => s.name === 'Curtain Bangs');
+const sugLossEco = calculateServiceEconomics(sugLossSvc, defaultSalonData);
+const sugLoss = calculatePriceSuggestion(sugLossSvc, defaultSalonData, sugLossEco);
+assert(sugLoss.action === 'fix-urgent' || sugLoss.action === 'fix-urgent-phased', 'Below-cost service gets an urgent fix action');
+assert(sugLoss.shouldShowApply === true, 'Below-cost service shows an Apply action');
+assert(sugLoss.targetPrice === sugLossEco.recommendedPrice, 'Suggestion never rewrites the core recommended price');
+
+const sugKeepSvc = defaultSalonData.services.find((s) => s.name === 'Hair Cut');
+const sugKeepEco = calculateServiceEconomics(sugKeepSvc, defaultSalonData);
+const sugKeep = calculatePriceSuggestion(sugKeepSvc, defaultSalonData, sugKeepEco);
+assert(sugKeep.action === 'keep' && sugKeep.shouldShowApply === false, 'Healthy over-target price is kept, never auto-lowered');
+
+const sugNewSvc = { ...sugKeepSvc, currentMenuPrice: 0 };
+const sugNew = calculatePriceSuggestion(sugNewSvc, defaultSalonData);
+assert(sugNew.action === 'set-new' && sugNew.shouldShowApply === true, 'Unset price service gets a set-new action');
+assert(sugNew.riskFlags.length === 0 && sugNew.isLargeHike === false && sugNew.barrierCrossed === null, 'Unset price service carries zero scare flags');
+
+const zeroCostSvc = { id: 'sug-zero', name: 'Zero Cost', durationMinutes: 30, handsOnMinutes: 0, currentMenuPrice: 500, materials: [] };
+const zeroCostData = { expenses: [], staff: [], products: [], capacity: {}, salonInfo: {} };
+const sugZero = calculatePriceSuggestion(zeroCostSvc, zeroCostData);
+assert(sugZero.action === 'review' && sugZero.shouldShowApply === false, 'Unmeasurable costs force human review with no Apply');
+assert(sugZero.confidence === 'low', 'Unmeasurable costs report low confidence');
+
+// Portfolio-wide advisory invariants across all 88 services
+let sugBad = 0;
+for (const s of defaultSalonData.services) {
+  const eco = calculateServiceEconomics(s, defaultSalonData);
+  const sg = calculatePriceSuggestion(s, defaultSalonData, eco);
+  if (sg.targetPrice !== eco.recommendedPrice) sugBad++;
+  if (!(sg.floorPrice <= sg.targetPrice && sg.targetPrice <= sg.premiumPrice)) sugBad++;
+  if (sg.phasedPrice !== null && !(sg.phasedPrice > sg.currentPrice && sg.phasedPrice < sg.targetPrice && sg.phasedPrice >= sg.floorPrice)) sugBad++;
+  if ((sg.action === 'fix-urgent-phased' || sg.action === 'raise-phased') && !sg.hasPhasedOption) sugBad++;
+  const nums = [sg.floorPrice, sg.targetPrice, sg.premiumPrice, sg.diff, sg.diffPct, sg.profitNow, sg.profitAfter, sg.profitGain];
+  if (!nums.every(Number.isFinite)) sugBad++;
+  const banned = ['cogs', 'tdabc', 'amortiz', 'activity cost', 'contribution'];
+  const simpleText = (sg.simpleReasons || []).join(' ').toLowerCase();
+  if (banned.some((w) => simpleText.includes(w))) sugBad++;
+}
+assert(sugBad === 0, 'All 88 suggestions satisfy floor/target/premium, phased bounds, finiteness and zero-jargon invariants');
+
+const sugPlan = calculatePortfolioPricePlan(defaultSalonData);
+assert(sugPlan.fixableCount > 0 && sugPlan.items.length === sugPlan.fixableCount, 'Portfolio plan lists every fixable service');
+assert(Math.round(sugPlan.items.reduce((a, b) => a + Math.max(0, b.profitGain), 0)) === sugPlan.totalGainPerBooking, 'Portfolio recoverable total equals the sum of per-service gains');
+assert(sugPlan.items.every((it, i, arr) => i === 0 || arr[i - 1].profitGain >= it.profitGain), 'Portfolio fix list is sorted biggest-leak-first');
+assert(PRICE_SUGGESTION_GUARDS.MIN_MEANINGFUL_RUPEES === 5 && PRICE_SUGGESTION_GUARDS.MAX_SINGLE_STEP_PCT === 25, 'Suggestion guard rails hold their tuned values');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -841,6 +896,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 30 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 31 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }
