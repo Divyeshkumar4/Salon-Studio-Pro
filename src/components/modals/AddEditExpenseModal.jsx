@@ -74,8 +74,8 @@ export default function AddEditExpenseModal({
 
     onSave({
       id: expenseToEdit?.id || `exp-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-      name: name.trim(),
-      category: (category || 'Other').trim() || 'Other',
+      name: name.trim().slice(0, 100),
+      category: (category || 'Other').trim().slice(0, 60) || 'Other',
       amount: parsed,
       frequency: safeFreq,
       isEssential: true,

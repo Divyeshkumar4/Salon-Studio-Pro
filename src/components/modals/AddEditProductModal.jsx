@@ -149,9 +149,9 @@ export default function AddEditProductModal({
 
     onSave({
       id: productToEdit?.id || `prod-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-      name: name.trim(),
-      brand: (brand || '').trim() || 'Generic',
-      category: (category || '').trim() || 'General',
+      name: name.trim().slice(0, 120),
+      brand: (brand || '').trim().slice(0, 80) || 'Generic',
+      category: (category || '').trim().slice(0, 80) || 'General',
       packSize: parsedPackSize,
       unit,
       packCost: parsedPackCost,

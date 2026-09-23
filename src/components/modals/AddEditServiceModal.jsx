@@ -130,7 +130,7 @@ export default function AddEditServiceModal({
 
   // Fast product lookup map
   const productMap = useMemo(() => {
-    return new Map(allProducts.map((p) => [p.id, p]));
+    return new Map((allProducts || []).filter((p) => p && typeof p === 'object').map((p) => [p.id, p]));
   }, [allProducts]);
 
   // Compute live TDABC Service Economics for current inputs
@@ -495,9 +495,9 @@ export default function AddEditServiceModal({
 
     onSave({
       id: serviceToEdit?.id || `srv-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-      name: name.trim(),
-      category: (category || '').trim() || 'General',
-      description: (description || '').trim(),
+      name: name.trim().slice(0, 120),
+      category: (category || '').trim().slice(0, 80) || 'General',
+      description: (description || '').trim().slice(0, 500),
       durationMinutes: totalMins,
       handsOnMinutes: handsOn,
       currentMenuPrice: Math.round(menuPrice),
@@ -863,9 +863,9 @@ export default function AddEditServiceModal({
                             {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
                               <option value={mat.productId}>Unknown Product ({mat.productId})</option>
                             )}
-                            {allProducts.map((p) => (
+                            {(allProducts || []).filter((p) => p && typeof p === 'object').map((p) => (
                               <option key={p.id} value={p.id}>
-                                {p.name} ({p.unit} @ {curr}{p.costPerUnit.toFixed(2)})
+                                {p.name} ({p.unit || 'unit'} @ {curr}{(Number(p.costPerUnit) || 0).toFixed(2)})
                               </option>
                             ))}
                           </select>
@@ -1287,9 +1287,9 @@ export default function AddEditServiceModal({
                       className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
                     >
                       <option value="">-- Choose an ingredient / consumable --</option>
-                      {allProducts.map((p) => (
+                      {(allProducts || []).filter((p) => p && typeof p === 'object').map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} ({p.unit} @ {curr}{p.costPerUnit.toFixed(2)})
+                          {p.name} ({p.unit || 'unit'} @ {curr}{(Number(p.costPerUnit) || 0).toFixed(2)})
                         </option>
                       ))}
                     </select>
@@ -1305,7 +1305,7 @@ export default function AddEditServiceModal({
                       </div>
                       <div className="text-right">
                         <span className="text-amber-300 font-mono font-bold block">
-                          {curr}{productMap.get(invProductId)?.costPerUnit.toFixed(2)} / {productMap.get(invProductId)?.unit}
+                          {curr}{(Number(productMap.get(invProductId)?.costPerUnit) || 0).toFixed(2)} / {productMap.get(invProductId)?.unit || 'unit'}
                         </span>
                         <span className="text-[10px] text-slate-500">+{productMap.get(invProductId)?.wastagePercent || 0}% wastage</span>
                       </div>

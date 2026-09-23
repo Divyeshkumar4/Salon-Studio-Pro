@@ -157,10 +157,15 @@ export function getAppointmentsForDate(salonData, dateKey) {
 }
 
 export function uniqueBillId() {
-  // Date.now() alone collides when two phones bill in the same millisecond —
-  // and cloud last-write-wins would then silently eat one bill. Random suffix
-  // makes collisions practically impossible.
-  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  let rand = '';
+  try {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+      rand = crypto.randomUUID().slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
+    }
+  } catch {}
+  if (!rand) {
+    rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  }
   return `sale-${Date.now().toString(36).toUpperCase()}${rand}`;
 }
 

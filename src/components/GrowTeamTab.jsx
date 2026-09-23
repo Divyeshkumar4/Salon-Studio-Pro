@@ -561,7 +561,7 @@ export default function GrowTeamTab({
                   <p className="text-[11px] text-slate-400 mt-0.5">{g.issuedTo}{g.phone ? ` • ${g.phone}` : ''} • issued {(g.issuedISO || '').slice(0, 10)} (of {curr}{Math.round(toNum(g.amount, 0))}){(() => { const st = giftExpiryStatus(g); if (st.expired) return ' • expired — cannot be used'; if (st.label) return ` • ${st.label}`; return ''; })()}</p>
                   <div className="flex gap-2 mt-2">
                     <button type="button" onClick={() => copyText(g.id, `Gift Card ${g.code} worth Rs.${Math.round(toNum(g.amount, 0))} at ${salonInfo.name || 'our salon'}. Balance Rs.${Math.round(giftBalance(g))}. Show this code at billing.`)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold min-h-[36px] flex items-center gap-1">{copied === g.id ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />} {copied === g.id ? 'Copied' : 'Copy code'}</button>
-                    {g.phone && <a href={buildWhatsAppLink(g.phone, `Hi ${g.issuedTo}! Your gift card ${g.code} worth Rs.${Math.round(toNum(g.amount, 0))} at ${salonInfo.name || 'our salon'} is ready. Show this code at billing. Balance Rs.${Math.round(giftBalance(g))}.`)} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] inline-flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Send code</a>}
+                    {g.phone && <a href={buildWhatsAppLink(g.phone, `Hi ${g.issuedTo}! Your gift card ${g.code} worth Rs.${Math.round(toNum(g.amount, 0))} at ${salonInfo.name || 'our salon'} is ready. Show this code at billing. Balance Rs.${Math.round(giftBalance(g))}.`)} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] inline-flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Send code</a>}
                   </div>
                 </div>
               ))}
@@ -877,7 +877,7 @@ export default function GrowTeamTab({
                   </p>
                   <p className="text-[11px] text-slate-400">{saleDateKey(b)} • {(Array.isArray(b.items) ? b.items : []).map((i) => i?.name).join(', ').slice(0, 60)}</p>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {b.clientPhone && <a href={buildWhatsAppLink(b.clientPhone, `Hi ${b.clientName}! Gentle reminder: Rs.${Math.round(toNum(b.total, 0))} is pending for your visit on ${String(b.dateISO || '').slice(0, 10)} at ${salonInfo.name || 'our salon'}. You can pay on UPI anytime. Thank you!`)} target="_blank" rel="noreferrer" className="inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Remind</a>}
+                    {b.clientPhone && <a href={buildWhatsAppLink(b.clientPhone, `Hi ${b.clientName}! Gentle reminder: Rs.${Math.round(toNum(b.total, 0))} is pending for your visit on ${String(b.dateISO || '').slice(0, 10)} at ${salonInfo.name || 'our salon'}. You can pay on UPI anytime. Thank you!`)} target="_blank" rel="noopener noreferrer" className="inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Remind</a>}
                     {onUpdateSalePayment && (
                       <>
                         <button type="button" onClick={() => onUpdateSalePayment(b.id, 'Cash')} className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-black min-h-[36px]" title="Client paid in cash">Cash ✓</button>
@@ -897,7 +897,7 @@ export default function GrowTeamTab({
               {tomorrowAppts.map((a) => (
                 <div key={a.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <p className="font-bold text-white">{a.time} • {a.clientName} • {a.serviceName}</p>
-                  {a.phone && <a href={buildWhatsAppLink(a.phone, `Hi ${a.clientName}! Confirming your ${a.serviceName} tomorrow (${a.dateISO} at ${a.time}) at ${salonInfo.name || 'our salon'}. Reply YES to confirm.`)} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Confirm</a>}
+                  {a.phone && <a href={buildWhatsAppLink(a.phone, `Hi ${a.clientName}! Confirming your ${a.serviceName} tomorrow (${a.dateISO} at ${a.time}) at ${salonInfo.name || 'our salon'}. Reply YES to confirm.`)} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Confirm</a>}
                 </div>
               ))}
               {tomorrowAppts.length === 0 && <p className="text-xs text-slate-500 text-center py-4">Nothing booked tomorrow — message 3 lapsed clients instead.</p>}
@@ -915,7 +915,7 @@ export default function GrowTeamTab({
                 <div key={c.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <p className="font-bold text-white truncate">{c.name} <span className="text-amber-300 font-medium">• {c.daysSince}d away</span></p>
                   <p className="text-[11px] text-slate-400">{c.visits || 0} visits • Rs.{Math.round(toNum(c.totalSpend, 0)).toLocaleString('en-IN')} lifetime</p>
-                  <a href={buildWhatsAppLink(c.phone, `Hi ${c.name}! We miss you at ${salonInfo.name || 'our salon'}. Come back this week — free head massage with any service. Reply to book!`)} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Win-back</a>
+                  <a href={buildWhatsAppLink(c.phone, `Hi ${c.name}! We miss you at ${salonInfo.name || 'our salon'}. Come back this week — free head massage with any service. Reply to book!`)} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Win-back</a>
                 </div>
               ))}
               {lapsedList.length === 0 && <p className="text-xs text-slate-500 text-center py-4">Nobody lapsed. Your chairs are full!</p>}
@@ -979,7 +979,7 @@ export default function GrowTeamTab({
                 <p className="text-slate-300 break-all leading-snug">{bookingLink}</p>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => copyText('booking', bookingLink)} className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold min-h-[36px] flex items-center gap-1">{copied === 'booking' ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />} {copied === 'booking' ? 'Copied' : 'Copy link'}</button>
-                  <a href={bookingLink} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold min-h-[36px] inline-flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Test booking</a>
+                  <a href={bookingLink} target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold min-h-[36px] inline-flex items-center gap-1"><MessageCircle className="w-3 h-3" /> Test booking</a>
                 </div>
               </div>
             </div>

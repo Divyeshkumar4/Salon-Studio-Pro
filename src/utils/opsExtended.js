@@ -361,11 +361,15 @@ export function toCSV(rows, headers) {
 
 export function downloadCSV(filename, csv) {
   try {
+    const safeFilename = String(filename || 'export.csv')
+      .replace(/[\r\n\0]/g, '')
+      .replace(/[/\\?%*:|"<>]/g, '_')
+      .trim() || 'export.csv';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = safeFilename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

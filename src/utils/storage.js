@@ -185,6 +185,12 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
 
 export function parseBackupFile(file) {
   return new Promise((resolve, reject) => {
+    if (!file || typeof file.slice !== 'function') {
+      return reject(new Error('Invalid backup file provided: not a valid File or Blob.'));
+    }
+    if (typeof file.size === 'number' && file.size > MAX_BACKUP_BYTES) {
+      return reject(new Error('Backup file is too large (>20MB). Please use a valid Salon Studio Pro export.'));
+    }
     const reader = new FileReader();
     reader.onload = (e) => {
       try {

@@ -129,12 +129,12 @@ export default function SettingsModal({
     onSaveSettings({
       salonInfo: {
         ...salonInfo,
-        name: name.trim() || 'SHIV UNISEX SALON',
-        tagline: tagline.trim(),
-        stylistName: stylistName.trim(),
-        phone: cleanPhone,
-        address: address.trim(),
-        gstin: cleanGstin,
+        name: name.trim().slice(0, 100) || 'SHIV UNISEX SALON',
+        tagline: tagline.trim().slice(0, 150),
+        stylistName: stylistName.trim().slice(0, 100),
+        phone: cleanPhone.slice(0, 30),
+        address: address.trim().slice(0, 250),
+        gstin: cleanGstin.slice(0, 15),
         currency,
         defaultTargetMargin: Math.round(marginNum),
         maxManualDiscount: Math.max(0, Math.min(90, Number(maxManualDiscount) ?? 40)),

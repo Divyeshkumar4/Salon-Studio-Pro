@@ -97,8 +97,8 @@ export default function AddEditStaffModal({
 
     onSave({
       id: staffToEdit?.id || `staff-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
-      name: name.trim(),
-      role: (role || 'Stylist').trim() || 'Stylist',
+      name: name.trim().slice(0, 100),
+      role: (role || 'Stylist').trim().slice(0, 60) || 'Stylist',
       monthlyBaseSalary: salary,
       commissionPercent: comm,
       workingDaysPerMonth: Math.round(days),

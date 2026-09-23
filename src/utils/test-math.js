@@ -27,8 +27,10 @@ import {
   calculatePortfolioPricePlan,
 } from './pricingCalculations.js';
 import { defaultSalonData } from '../data/defaultSalonData.js';
-import { mergeWithDefaultSalonData } from './storage.js';
+import { mergeWithDefaultSalonData, parseBackupFile } from './storage.js';
 import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
+import { uniqueBillId } from './salesAnalytics.js';
+import { SUPABASE_TABLE_SETUP_SQL } from './supabaseStorage.js';
 
 console.log('=== RUNNING SALON PRICING ENGINE MATHEMATICAL VERIFICATION ===');
 let totalAssertions = 0;
@@ -906,17 +908,50 @@ assert(escapeHtml(450) === '450', 'Numeric values convert safely to string witho
 assert(sanitizeCsvCell('=cmd|\' /C calc\'!A0') === '"\'=cmd|\' /C calc\'!A0"', 'Leading formula equals (=) is neutralized with leading apostrophe');
 assert(sanitizeCsvCell('@SUM(A1:B10)') === '"\'@SUM(A1:B10)"', 'Leading at (@) formula trigger is neutralized');
 assert(sanitizeCsvCell('+123') === '"\'+123"' && sanitizeCsvCell('-50') === '"\'-50"', 'Leading plus (+) and minus (-) triggers are neutralized');
+assert(sanitizeCsvCell('|calc.exe') === '"\'|calc.exe"', 'Leading pipe (|) formula trigger is neutralized');
 assert(sanitizeCsvCell('Normal Hair Cut') === '"Normal Hair Cut"', 'Benign text cells remain intact and quoted');
 assert(sanitizeCsvCell('Hair "Special" Cut') === '"Hair ""Special"" Cut"', 'Quotes inside cell are escaped with double quotes per RFC 4180');
 assert(sanitizeCsvCell('Clean\x00Name\x1F') === '"CleanName"', 'Dangerous ASCII control characters are stripped from CSV output');
 
-// 3. Prototype Pollution Defense
+assert(sanitizeCsvCell('   =cmd|\' /C calc\'!A0') === '"\'   =cmd|\' /C calc\'!A0"', 'Whitespace-prefixed formula triggers are neutralized');
+assert(sanitizeCsvCell('\t=2+2') === '"\'\t=2+2"', 'Tab-prefixed formula triggers are neutralized');
+
+// 3. Prototype Pollution Defense, Cycle Detection & Recursion Guards
 const prototypePayload = '{"__proto__":{"polluted":true},"name":"Clean Svc","constructor":{"polluted":true}}';
 const parsedSec = jsonParseSecure(prototypePayload);
 assert({}.polluted === undefined, 'Prototype pollution vector fails to pollute global Object.prototype');
 assert(parsedSec?.polluted === undefined, 'Parsed object does not inherit polluted prototype property');
 
-// 4. Defensive Storage Merging Resilience
+const invalidJson = '{ bad json ';
+const parsedInvalid = jsonParseSecure(invalidJson);
+assert(parsedInvalid === null, 'Invalid JSON string safely returns null without throwing unhandled SyntaxError');
+
+const cyclicObj = { a: 1 };
+cyclicObj.self = cyclicObj;
+const sanitizedCyclic = sanitizeObjectTree(cyclicObj);
+assert(sanitizedCyclic && sanitizedCyclic.a === 1 && sanitizedCyclic.self === null, 'Circular reference object is safely pruned without infinite recursion');
+
+let deepObj = { leaf: true };
+for (let i = 0; i < 30; i++) deepObj = { nested: deepObj };
+const deepSanitized = sanitizeObjectTree(deepObj, 20);
+let depth = 0;
+let curr = deepSanitized;
+while (curr && curr.nested) {
+  curr = curr.nested;
+  depth++;
+}
+assert(depth === 20 && curr.nested === null, 'Deeply nested object safely terminates at maxDepth 20 without stack overflow DoS');
+
+// 4. Cryptographic Bill Identifier Generation
+const id1 = uniqueBillId();
+const id2 = uniqueBillId();
+assert(id1.startsWith('sale-') && id2.startsWith('sale-') && id1 !== id2, 'uniqueBillId generates unique cryptographic bill identifiers');
+
+// 5. Supabase RLS Security Policy Hardening
+assert(SUPABASE_TABLE_SETUP_SQL.includes('with check (auth.uid() = user_id)'), 'Supabase RLS enforces WITH CHECK on UPDATE to prevent user_id reassignment');
+assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can delete own salon"'), 'Supabase RLS includes strictly scoped private DELETE policy');
+
+// 6. Defensive Storage Merging Resilience
 const mergedString = mergeWithDefaultSalonData('corrupt_string_input');
 assert(mergedString && Array.isArray(mergedString.services) && mergedString.services.length === 88, 'Corrupt string import safely recovers full default salon dataset');
 
@@ -935,6 +970,24 @@ const corruptExpenses = mergeWithDefaultSalonData({
   expenses: [null, { id: 'exp-valid', name: 'Rent', amount: 30000 }],
 });
 assert(corruptExpenses.expenses.length === 1 && corruptExpenses.expenses[0].name === 'Rent', 'Expenses array filters null holes defensively');
+
+// 7. Defensive Engine Resilience on Corrupted Entity Arrays
+const nullProdCost = calculateProductCost([null, { productId: 'prod-1', quantity: 20 }], [null, defaultSalonData.products[0]]);
+assert(Number.isFinite(nullProdCost.totalProductCost) && nullProdCost.totalProductCost >= 0, 'calculateProductCost handles null product and material holes gracefully');
+
+const nullBlendedLabor = calculateBlendedSalonLaborRate([null, undefined]);
+assert(nullBlendedLabor.staffCount === 0 && nullBlendedLabor.hourlyRate === 150, 'calculateBlendedSalonLaborRate handles array of null staff gracefully with default rates');
+
+const nullCombo = calculateComboEconomics(['srv-1'], { ...defaultSalonData, services: [null, defaultSalonData.services[0]] });
+assert(nullCombo && nullCombo.chosen.length === 1, 'calculateComboEconomics handles null service holes without throwing');
+
+let rejectedBadFile = false;
+try {
+  await parseBackupFile(null);
+} catch (e) {
+  rejectedBadFile = e.message.includes('Invalid backup file provided');
+}
+assert(rejectedBadFile, 'parseBackupFile rejects non-file inputs before processing');
 
 // -------------------------------------------------------------
 // Final Verdict

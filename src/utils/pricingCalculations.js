@@ -129,7 +129,7 @@ export function calculateHourlyOverheadRate(expenses = [], capacity = {}) {
  * Calculates effective hourly & per-minute labor rate for a staff member
  */
 export function calculateStaffLaborRate(staffMember, capacity = {}) {
-  if (!staffMember) {
+  if (!staffMember || typeof staffMember !== 'object') {
     return { hourlyRate: 150, minuteRate: 2.5, commissionPercent: 0, billableHours: 160 };
   }
 
@@ -162,7 +162,8 @@ export function calculateStaffLaborRate(staffMember, capacity = {}) {
  * Used when services are performed by whichever stylist is available
  */
 export function calculateBlendedSalonLaborRate(staff = [], capacity = {}) {
-  const staffList = Array.isArray(staff) && staff.length > 0 ? staff : [];
+  const rawList = Array.isArray(staff) ? staff : [];
+  const staffList = rawList.filter((m) => m && typeof m === 'object');
   if (staffList.length === 0) {
     return {
       billableHours: 160,
@@ -180,7 +181,6 @@ export function calculateBlendedSalonLaborRate(staff = [], capacity = {}) {
   let totalCommission = 0;
 
   for (const member of staffList) {
-    if (!member || typeof member !== 'object') continue; // skip null holes from corrupt imports
     const rates = calculateStaffLaborRate(member, capacity);
     totalSalary += toFiniteNumber(member.monthlyBaseSalary, 0);
     totalBillableHours += toFiniteNumber(rates.billableHours, 0);
@@ -209,13 +209,16 @@ export function calculateBlendedSalonLaborRate(staff = [], capacity = {}) {
  * Calculates raw material & product cost for a service
  */
 export function calculateProductCost(serviceMaterials = [], products = []) {
-  const productList = Array.isArray(products) ? products : [];
-  const materialList = Array.isArray(serviceMaterials) ? serviceMaterials : [];
+  const rawProducts = Array.isArray(products) ? products : [];
+  const rawMaterials = Array.isArray(serviceMaterials) ? serviceMaterials : [];
+  const productList = rawProducts.filter((p) => p && typeof p === 'object');
+  const materialList = rawMaterials.filter((m) => m && typeof m === 'object');
   const productMap = new Map(productList.map((p) => [p.id, p]));
   let totalCost = 0;
   const detailedBreakdown = [];
 
   for (const item of materialList) {
+    if (!item || typeof item !== 'object') continue;
     const product = productMap.get(item?.productId);
     if (product) {
       const qty = Math.max(0, toFiniteNumber(item?.quantity, 0));
@@ -283,8 +286,8 @@ export function applyRounding(rawPrice, method = 'nearest-10') {
  * - Optional GST / Tax Separation
  */
 export function calculateServiceEconomics(service = {}, salonData = {}) {
-  const data = salonData || {};
-  const s = service || {};
+  const data = (salonData && typeof salonData === 'object') ? salonData : {};
+  const s = (service && typeof service === 'object') ? service : {};
   const salonInfo = data.salonInfo || {};
   const capacity = data.capacity || {};
   const expenses = Array.isArray(data.expenses) ? data.expenses : [];
@@ -317,7 +320,7 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
     assignedStaffName = 'Salon Team Average (Blended)';
     assignedStaffRole = 'Blended Staff Rate';
   } else {
-    assignedStaff = staff.find((st) => st.id === preferredId) || staff[0] || null;
+    assignedStaff = staff.find((st) => st && st.id === preferredId) || staff.find((st) => st && typeof st === 'object') || null;
     staffRates = calculateStaffLaborRate(assignedStaff, capacity);
     assignedStaffName = assignedStaff ? assignedStaff.name : 'Salon Team';
     assignedStaffRole = assignedStaff ? assignedStaff.role : '';
@@ -989,7 +992,7 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
   const salonInfo = data.salonInfo || {};
 
   const chosenServices = ids
-    .map((id) => allServices.find((s) => s.id === id))
+    .map((id) => allServices.find((s) => s && s.id === id))
     .filter(Boolean);
 
   if (chosenServices.length === 0) {
