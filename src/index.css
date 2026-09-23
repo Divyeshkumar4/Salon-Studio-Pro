@@ -1667,3 +1667,219 @@ html {
     gap: 6px !important;
   }
 }
+
+/* ============================================================
+   MOBILE-FIRST REDESIGN — native iOS/Android shell (< 768px).
+   Spec: dvh shell, safe-area architecture, 2-col KPI grids,
+   compact card padding, edge-to-edge table decks with fade mask,
+   true bottom-sheet modals + sticky thumb-reach footers,
+   360–375px compact safeguards. Desktop (md+) untouched.
+   ============================================================ */
+
+/* Entrance primitive: slide-in-from-bottom (pairs with .animate-in). */
+.slide-in-from-bottom {
+  --tw-enter-translate-y: 3rem;
+}
+@keyframes sheet-from-bottom {
+  from {
+    opacity: 0.4;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  /* --- 1. Viewport shell: dvh lock, sole scroll surface --- */
+  html, body, #root {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    max-width: 100vw;
+  }
+  main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    max-width: 100vw;
+  }
+
+  /* --- 5a. Padding discipline: px-3 py-3.5 canvas, p-3.5/p-4 cards --- */
+  main > div.max-w-7xl {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-top: 14px !important;
+  }
+  main .pro-card,
+  main .surface-card,
+  main .surface-overlay {
+    padding: 14px !important;
+    min-width: 0;
+  }
+  main .p-6,
+  main .p-5 {
+    padding: 14px !important;
+  }
+  main .p-4 {
+    padding: 14px !important;
+  }
+
+  /* --- 5b. KPI grids: balanced 2-column on phones --- */
+  main .grid.grid-cols-3,
+  main .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  main .grid.gap-6,
+  main .grid.gap-5 {
+    gap: 10px !important;
+  }
+
+  /* --- 5c. Hero KPI scaling: text-xl/text-2xl + micro labels --- */
+  .kpi-hero {
+    font-size: 1.5rem !important;
+    line-height: 1.1 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .kpi-hero-sm {
+    font-size: 1.25rem !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .kpi-sub {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+  }
+  .h-kicker,
+  .pro-section-label {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+  }
+  .stat-lead {
+    font-size: 1.2em !important;
+  }
+
+  /* --- 5d. Tables: edge-to-edge swipe decks, viewport locked --- */
+  .mobile-table-scroll,
+  main .overflow-x-auto {
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y !important;
+    max-width: 100vw !important;
+    mask-image: linear-gradient(to right, black calc(100% - 24px), transparent) !important;
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent) !important;
+  }
+  .mobile-table-scroll > table,
+  main .overflow-x-auto > table {
+    min-width: 560px !important;
+    max-width: none !important;
+  }
+
+  /* --- 6. True mobile bottom sheets (spec-exact surfaces) --- */
+  div.fixed.inset-0.z-50 {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  div.fixed.inset-0.z-50 > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+    border-radius: 24px 24px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background-color: #141417 !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    animation: sheet-from-bottom 200ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    padding: 16px !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* Grab bar: w-10 h-1 bg-white/25 */
+  div.fixed.inset-0.z-50 > div::before {
+    content: "";
+    display: block;
+    width: 40px !important;
+    height: 4px !important;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.25) !important;
+    margin: 0 auto 8px auto !important;
+    flex-shrink: 0;
+  }
+  /* Sticky thumb-reach footer: Cancel + Save always reachable */
+  div.fixed.inset-0.z-50 form > div:has(> button[type="submit"]) {
+    position: sticky !important;
+    bottom: -16px !important;
+    z-index: 10 !important;
+    background: rgba(20, 20, 23, 0.96) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    margin-bottom: -16px !important;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  div.fixed.inset-0.z-50 form > div:has(> button[type="submit"]) button {
+    min-height: 48px !important;
+    touch-action: manipulation;
+  }
+
+  /* --- 7. Compact safeguards (360–375px and below) --- */
+  main div,
+  main section {
+    overflow-wrap: anywhere;
+  }
+  main [style*="width"] {
+    max-width: 100%;
+  }
+  main img {
+    max-width: 100%;
+    height: auto;
+  }
+  main button,
+  main a,
+  main [role="button"],
+  main [role="tab"] {
+    touch-action: manipulation !important;
+  }
+  header button,
+  nav[aria-label="Mobile Salon Navigation"] button {
+    touch-action: manipulation !important;
+  }
+}
+
+/* Compact phones: no squeeze, no wrap collisions */
+@media (max-width: 380px) {
+  main .pro-card,
+  main .surface-card {
+    border-radius: 12px !important;
+  }
+  main .grid.grid-cols-2 {
+    gap: 8px !important;
+  }
+  header [role="radiogroup"] {
+    max-width: 42vw;
+  }
+}

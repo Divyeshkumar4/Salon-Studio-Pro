@@ -1,18 +1,22 @@
 import React from 'react';
 import {
-  LayoutDashboard,
-  Wallet,
-  Tag,
-  Zap,
+  LayoutGrid,
+  Receipt,
+  Scissors,
+  Sparkles,
   Menu,
 } from 'lucide-react';
 
 /**
- * MobileBottomNav — native-style thumb-zone bar for phones (< 768px).
+ * MobileBottomNav — Apple HIG / Linear-style glass dock for phones (< 768px).
  * md:hidden by design: desktop workspace is intentionally untouched.
  *
- * 5 high-priority destinations:
- * Overview (Home) · Daily POS · Services · Quick Quote (overlay) · More drawer.
+ * Container: fixed bottom-0 inset-x-0 z-40 bg-[#09090b]/95 backdrop-blur-2xl
+ * border-t border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)].
+ *
+ * 5 high-priority thumb destinations:
+ * Overview (LayoutGrid) · Daily POS (Receipt) · Services (Scissors) ·
+ * Quick Quote (Sparkles overlay) · More (Menu drawer).
  * Account lives in the header avatar + More drawer — never in this bar.
  */
 export default function MobileBottomNav({
@@ -31,27 +35,31 @@ export default function MobileBottomNav({
   const isDailyActive = !isQuoteOpen && activeTab === 'daily';
   const isServicesActive = !isQuoteOpen && activeTab === 'services';
 
+  // Minimum h-12 (48px) touch targets per tab.
   const baseBtn =
-    'flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-colors duration-150 min-h-[56px] cursor-pointer active:scale-95 select-none focus-visible:outline-2 focus-visible:outline-gold-400';
+    'flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-colors duration-150 min-h-[48px] h-12 cursor-pointer active:scale-95 select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-400';
 
-  const labelCls = 'text-[10px] tracking-tight font-semibold leading-none whitespace-nowrap';
-  const activeDot = <span className="w-5 h-1 rounded-full mt-1 bg-gold-400" aria-hidden="true" />;
-  const idleDot = <span className="w-5 h-1 mt-1" aria-hidden="true" />;
+  // Micro-states — Active: gold-wash icon + crisp white 10px label + dot.
+  // Inactive: neutral-400, 10px medium.
+  const activeLabel = 'text-[10px] font-semibold text-white tracking-tight leading-none whitespace-nowrap';
+  const inactiveLabel = 'text-[10px] font-medium text-neutral-400 tracking-tight leading-none whitespace-nowrap';
+  const activeDot = <span className="w-1 h-1 rounded-full mt-0.5 bg-amber-400" aria-hidden="true" />;
+  const idleDot = <span className="w-1 h-1 mt-0.5 bg-transparent" aria-hidden="true" />;
 
   const destBtn = (isActive) =>
     isActive
-      ? 'text-white font-bold bg-gold-500/15 ring-1 ring-gold-400/40'
-      : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]';
+      ? 'text-white bg-amber-400/[0.10] ring-1 ring-amber-400/30'
+      : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.05]';
 
-  const destIcon = (isActive) => (isActive ? 'text-gold-200' : 'text-neutral-400');
+  const destIcon = (isActive) => (isActive ? 'text-amber-400' : 'text-neutral-400');
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-neutral-950/95 backdrop-blur-xl border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#09090b]/95 backdrop-blur-2xl border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
       aria-label="Mobile Salon Navigation"
     >
       <div className="max-w-md mx-auto px-2 pt-1 pb-1 flex items-stretch justify-around gap-1">
-        {/* 1. Overview / Home */}
+        {/* 1. Overview / Home -> Dashboard */}
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
@@ -59,12 +67,12 @@ export default function MobileBottomNav({
           aria-label="Overview home"
           aria-current={isOverviewActive ? 'page' : undefined}
         >
-          <LayoutDashboard className={`w-[22px] h-[22px] ${destIcon(isOverviewActive)}`} aria-hidden="true" />
-          <span className={labelCls}>Home</span>
+          <LayoutGrid className={`w-[22px] h-[22px] ${destIcon(isOverviewActive)}`} aria-hidden="true" />
+          <span className={isOverviewActive ? activeLabel : inactiveLabel}>Overview</span>
           {isOverviewActive ? activeDot : idleDot}
         </button>
 
-        {/* 2. Daily POS */}
+        {/* 2. Daily POS -> Daily Business */}
         <button
           type="button"
           onClick={() => setActiveTab('daily')}
@@ -72,12 +80,12 @@ export default function MobileBottomNav({
           aria-label="Daily business register"
           aria-current={isDailyActive ? 'page' : undefined}
         >
-          <Wallet className={`w-[22px] h-[22px] ${destIcon(isDailyActive)}`} aria-hidden="true" />
-          <span className={labelCls}>Daily POS</span>
+          <Receipt className={`w-[22px] h-[22px] ${destIcon(isDailyActive)}`} aria-hidden="true" />
+          <span className={isDailyActive ? activeLabel : inactiveLabel}>Daily POS</span>
           {isDailyActive ? activeDot : idleDot}
         </button>
 
-        {/* 3. Services */}
+        {/* 3. Services -> Services Matrix */}
         <button
           type="button"
           onClick={() => setActiveTab('services')}
@@ -86,14 +94,14 @@ export default function MobileBottomNav({
           aria-current={isServicesActive ? 'page' : undefined}
         >
           <span className="relative" aria-hidden="true">
-            <Tag className={`w-[22px] h-[22px] ${destIcon(isServicesActive)}`} />
+            <Scissors className={`w-[22px] h-[22px] ${destIcon(isServicesActive)}`} />
             {lossCount > 0 && (
-              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#0c0a09] animate-pulse">
+              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#09090b] animate-pulse">
                 {lossCount > 99 ? '99+' : lossCount}
               </span>
             )}
           </span>
-          <span className={labelCls}>Services</span>
+          <span className={isServicesActive ? activeLabel : inactiveLabel}>Services</span>
           {isServicesActive ? activeDot : idleDot}
         </button>
 
@@ -103,17 +111,17 @@ export default function MobileBottomNav({
           onClick={onToggleEstimator}
           className={`${baseBtn} ${
             isQuoteOpen
-              ? 'text-slate-950 font-black bg-gold-400 ring-1 ring-gold-300'
-              : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'
+              ? 'text-slate-950 font-semibold bg-amber-400 ring-1 ring-amber-300'
+              : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.05]'
           }`}
           aria-label="Quick Price Quote (overlay)"
           aria-expanded={isQuoteOpen}
           aria-pressed={isQuoteOpen}
         >
-          <Zap className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-neutral-400'}`} aria-hidden="true" />
-          <span className={labelCls}>Quote</span>
+          <Sparkles className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-neutral-400'}`} aria-hidden="true" />
+          <span className={isQuoteOpen ? 'text-[10px] font-semibold text-slate-950 tracking-tight leading-none whitespace-nowrap' : inactiveLabel}>Quick Quote</span>
           {isQuoteOpen
-            ? <span className="w-5 h-1 rounded-full mt-1 bg-slate-950" aria-hidden="true" />
+            ? <span className="w-1 h-1 rounded-full mt-0.5 bg-slate-950" aria-hidden="true" />
             : idleDot}
         </button>
 
@@ -123,15 +131,15 @@ export default function MobileBottomNav({
           onClick={onToggleMobileDrawer}
           className={`${baseBtn} ${
             isMobileDrawerOpen
-              ? 'text-white font-bold bg-white/[0.08] ring-1 ring-white/20'
-              : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'
+              ? 'text-white font-semibold bg-white/[0.08] ring-1 ring-white/20'
+              : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.05]'
           }`}
           aria-label="More salon tools and workspaces"
           aria-expanded={isMobileDrawerOpen}
         >
           <Menu className={`w-[22px] h-[22px] ${isMobileDrawerOpen ? 'text-white' : 'text-neutral-400'}`} aria-hidden="true" />
-          <span className={labelCls}>More</span>
-          <span className="w-5 h-1 mt-1" aria-hidden="true" />
+          <span className={isMobileDrawerOpen ? activeLabel : inactiveLabel}>More</span>
+          <span className="w-1 h-1 mt-0.5 bg-transparent" aria-hidden="true" />
         </button>
       </div>
     </nav>

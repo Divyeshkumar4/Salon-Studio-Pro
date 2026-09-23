@@ -1331,7 +1331,7 @@ export default function App() {
   ], [isEstimatorOpen, userMode, handleSidebarSelect, handleApplyAllRecommendedPrices, handleSetUserMode]);
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-[var(--surface-canvas)] text-slate-100 font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
+    <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--surface-canvas)] text-slate-100 font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
       {/* Phase 1: Linear-style desktop sidebar (hidden on mobile) */}
       <Sidebar
         activeTab={activeTab}
@@ -1369,9 +1369,11 @@ export default function App() {
       />
 
       {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored).
-          Mobile navigation lives exclusively in the bottom dock + More drawer. */}
-      <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="max-w-7xl w-full mx-auto px-3.5 py-4 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
+          Mobile navigation lives exclusively in the bottom dock + More drawer.
+          Mobile: sole scroll surface, dvh-safe, dock clearance so the lowest
+          card is never obscured. Desktop untouched. */}
+      <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+        <div className="max-w-7xl w-full mx-auto px-3 py-3.5 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-sm text-rose-200">
             <strong>Phone storage is full — changes are NOT being saved.</strong> Export a JSON backup (top-right Backup) and archive old bills before closing this tab, or data will be lost.

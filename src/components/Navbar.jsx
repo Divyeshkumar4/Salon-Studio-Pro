@@ -131,14 +131,14 @@ export default function Navbar({
 
   return (
     <header
-      style={{ backgroundColor: '#0c0a09' }}
-      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[#0c0a09] md:bg-[#0c0a09]/95 md:backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
+      style={{ backgroundColor: 'rgba(9,9,11,0.9)' }}
+      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[#09090b]/90 backdrop-blur-xl md:bg-[#0c0a09]/95 border-b border-white/[0.08] text-slate-100 no-print transition-all w-full overflow-visible"
     >
       {/* Subtle professional top hairline */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-2 min-[380px]:px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-12 md:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'auto' }}>
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[52px] md:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'auto' }}>
           {/* Phase 1: sidebar collapse toggle (desktop only) */}
           {onToggleSidebar && (
             <button
@@ -171,11 +171,11 @@ export default function Navbar({
               aria-label="Salon Studio Pro Home Overview"
             >
               {/* Compact workspace branding — short name only, details live in drawer */}
-              <div className="relative shrink-0 flex items-center justify-center">
-                <SalonLogo size={26} />
+              <div className="relative shrink-0 flex items-center justify-center rounded-lg overflow-hidden">
+                <SalonLogo size={32} />
               </div>
-              <div className="min-w-0 flex-1 truncate">
-                <span className="block font-semibold text-sm tracking-tight text-white whitespace-nowrap truncate min-w-0">
+              <div className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold tracking-tight truncate max-w-[140px] text-white whitespace-nowrap min-w-0">
                   SHIV SALON
                 </span>
               </div>
@@ -209,7 +209,7 @@ export default function Navbar({
             <div
               role="radiogroup"
               aria-label="Pricing Experience Mode"
-              className="relative grid grid-cols-2 p-0.5 sm:p-1 bg-slate-900/90 border border-slate-800 rounded-xl sm:rounded-2xl shadow-inner select-none"
+              className="relative grid grid-cols-2 p-0.5 sm:p-1 bg-white/[0.04] md:bg-slate-900/90 border border-white/[0.08] md:border-slate-800 rounded-lg sm:rounded-2xl shadow-inner select-none"
             >
               {/* Mathematically Exact Sliding Indicator Pill */}
               <div
@@ -223,13 +223,13 @@ export default function Navbar({
                 }`}
               />
 
-              {/* Simple Mode Button */}
+              {/* Simple Mode Button — mobile: text-xs h-7 px-1.5 py-0.5 rounded-lg */}
               <button
                 type="button"
                 role="radio"
                 aria-checked={userMode === 'simple'}
                 onClick={() => setUserMode('simple')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] sm:min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-0.5 sm:py-1.5 rounded-lg sm:rounded-xl text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 h-7 md:h-auto md:min-h-[40px] cursor-pointer active:scale-95 touch-manipulation ${
                   userMode === 'simple'
                     ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -241,13 +241,13 @@ export default function Navbar({
                 <span className="hidden xs:inline tracking-tight">Simple</span>
               </button>
 
-              {/* Pro Mode Button */}
+              {/* Pro Mode Button — mobile: text-xs h-7 px-1.5 py-0.5 rounded-lg */}
               <button
                 type="button"
                 role="radio"
                 aria-checked={userMode === 'pro'}
                 onClick={() => setUserMode('pro')}
-                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[36px] sm:min-h-[40px] cursor-pointer active:scale-95 ${
+                className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-0.5 sm:py-1.5 rounded-lg sm:rounded-xl text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 h-7 md:h-auto md:min-h-[40px] cursor-pointer active:scale-95 touch-manipulation ${
                   userMode === 'pro'
                     ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
@@ -580,7 +580,7 @@ export default function Navbar({
               title="Account, tools & workspaces"
             >
               <span
-                className="relative flex items-center justify-center w-8 h-8 rounded-full text-xs font-black"
+                className="relative flex items-center justify-center w-7 h-7 rounded-full text-xs font-black touch-manipulation"
                 style={{ backgroundColor: currentUser ? 'rgba(61,163,113,0.12)' : 'rgba(255,255,255,0.05)', border: '1px solid var(--border-subtle)', color: currentUser ? '#6ee7b7' : '#a8a29e' }}
                 aria-hidden="true"
               >
@@ -607,33 +607,35 @@ export default function Navbar({
       {/* Detached fixed overlay to guarantee zero sticky-header layout jank */}
       {/* ============================================================ */}
       {mobileMenuOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-start no-print">
+        <div className="fixed inset-0 z-50 md:hidden overflow-hidden flex flex-col justify-end no-print">
           {/* Backdrop Overlay */}
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-black/90 backdrop-blur-md transition-opacity"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
             aria-hidden="true"
           />
 
-          {/* Drawer Slide-down Panel */}
+          {/* More Workspaces Drawer — native iOS grouped-inset bottom sheet */}
           <div
             ref={drawerRef}
             id="mobile-nav-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Salon tools menu"
-            style={{ backgroundColor: '#0c0a09' }}
-            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#0c0a09] border-b border-white/[0.06] shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
+            style={{ backgroundColor: '#121215' }}
+            className="relative z-10 inset-x-0 bottom-0 w-full max-h-[88vh] max-h-[88dvh] bg-[#121215] border-t border-white/[0.12] rounded-t-3xl overflow-y-auto overscroll-contain p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col animate-in slide-in-from-bottom duration-200 [-webkit-overflow-scrolling:touch]"
           >
-            {/* Drawer Header Bar */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06] shrink-0 bg-[#0c0a09]">
-              <div className="flex items-center gap-2.5">
+            {/* Drag handle */}
+            <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 shrink-0" aria-hidden="true" />
+            {/* Drawer Header — salon identity + Close */}
+            <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <SalonLogo size={28} />
-                <div>
-                  <span className="font-semibold text-sm tracking-wide text-white">
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold text-sm tracking-tight text-white truncate block">
                     {salonInfo.name || 'SHIV UNISEX SALON'}
                   </span>
-                  <span className="text-[10px] text-slate-400 block -mt-0.5">
+                  <span className="text-[10px] text-neutral-400 block truncate">
                     Salon Studio Pro • Controls & Workspaces
                   </span>
                 </div>
@@ -641,43 +643,47 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition active:scale-95 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-neutral-300 hover:text-white transition active:scale-95 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 touch-manipulation"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5 text-slate-300" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Scrollable Content inside Drawer */}
-            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#0c0a09]">
+            <div className="space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
               
-              {/* 1. Cloud Account & Sync Status Card */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800 shadow-md space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                      currentUser ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gold-500/15 text-gold-300'
-                    }`}>
-                      {currentUser ? <User className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
+              {/* 1. Account & Cloud Sync Card — compact horizontal row */}
+              <div className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${
+                    currentUser ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-white/[0.05] text-neutral-300 border border-white/[0.08]'
+                  }`} aria-hidden="true">
+                    {currentUser ? (currentUser.email?.[0] || 'U').toUpperCase() : <User className="w-4 h-4" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-white truncate">
+                      {currentUser ? currentUser.email : 'Cloud Sync & Multi-Device'}
                     </div>
-                    <div>
-                      <div className="text-xs font-extrabold text-white">
-                        {currentUser ? 'Cloud Account Active' : 'Cloud Sync & Multi-Device'}
-                      </div>
-                      <div className="text-[10px] text-slate-400 truncate max-w-[170px] xs:max-w-[200px]">
-                        {currentUser ? currentUser.email : 'Auto-save your salon across phones & PCs'}
-                      </div>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${currentUser ? (syncStatus === 'error' ? 'bg-rose-400' : syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400') : 'bg-neutral-500'}`} aria-hidden="true" />
+                      <span className={`text-[10px] font-medium ${currentUser ? 'text-emerald-300' : 'text-neutral-400'}`}>
+                        {currentUser ? (syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'error' ? 'Sync error' : 'Synced') : 'Local save • sign in to sync'}
+                      </span>
                     </div>
                   </div>
-
                   {currentUser ? (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                      syncStatus === 'syncing' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse' :
-                      syncStatus === 'error' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
-                      'bg-gold-500/20 text-gold-200 border-gold-500/40'
-                    }`}>
-                      {syncStatus === 'syncing' ? 'Syncing...' : syncStatus === 'error' ? 'Error' : 'Synced ✓'}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onForceSync) onForceSync();
+                      }}
+                      disabled={syncStatus === 'syncing'}
+                      className="shrink-0 px-2.5 h-8 rounded-lg bg-transparent border border-white/[0.10] text-neutral-200 text-[11px] font-semibold hover:bg-white/[0.05] active:scale-95 transition disabled:opacity-50 touch-manipulation flex items-center gap-1"
+                    >
+                      <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} aria-hidden="true" />
+                      <span>Sync Now</span>
+                    </button>
                   ) : (
                     <button
                       type="button"
@@ -685,7 +691,7 @@ export default function Navbar({
                         onOpenAuth();
                         setMobileMenuOpen(false);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-black text-xs transition shadow-md shadow-black/50 cursor-pointer active:scale-95"
+                      className="shrink-0 px-3 h-8 rounded-lg bg-amber-400 text-slate-950 font-semibold text-[11px] active:scale-95 transition touch-manipulation"
                     >
                       Sign In
                     </button>
@@ -693,29 +699,16 @@ export default function Navbar({
                 </div>
 
                 {currentUser && (
-                  <div className="flex items-center gap-2 pt-1 border-t border-slate-800/80">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (onForceSync) onForceSync();
-                        setMobileMenuOpen(false);
-                      }}
-                      disabled={syncStatus === 'syncing'}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-gold-300' : 'text-gold-300'}`} />
-                      <span>Sync Now</span>
-                    </button>
-
+                  <div className="flex items-center gap-2 pt-2 mt-2 border-t border-white/[0.06]">
                     <button
                       type="button"
                       onClick={() => {
                         onOpenAuth();
                         setMobileMenuOpen(false);
                       }}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition"
+                      className="flex-1 flex items-center justify-center gap-1.5 h-9 px-2 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] text-neutral-200 text-[11px] font-semibold transition touch-manipulation"
                     >
-                      <Settings className="w-3 h-3 text-gold-300" />
+                      <Settings className="w-3 h-3 text-amber-400/70" aria-hidden="true" />
                       <span>Account</span>
                     </button>
 
@@ -726,93 +719,78 @@ export default function Navbar({
                           onSignOut();
                           setMobileMenuOpen(false);
                         }}
-                        className="p-1.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-400 transition cursor-pointer"
+                        className="h-9 px-3 rounded-lg bg-transparent border border-white/[0.06] text-neutral-400 hover:text-rose-300 text-[11px] font-semibold transition cursor-pointer touch-manipulation flex items-center gap-1"
                         title="Sign Out"
                         aria-label="Sign out"
                       >
-                        <LogOut className="w-3.5 h-3.5" />
+                        <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Sign Out</span>
                       </button>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* 2. Fast Actions & Salon Tools Grid */}
+              {/* 2. Quick Utilities (2x2 Grid) */}
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2 px-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2 px-1">
                   Quick Tools
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {/* Quick Estimator Button */}
+                  {/* Quick Quote tile */}
                   <button
                     type="button"
                     onClick={() => {
                       onToggleEstimator();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
+                    className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl flex flex-col gap-1 text-left hover:bg-white/[0.05] active:scale-[0.98] transition cursor-pointer touch-manipulation min-h-[48px]"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
-                      <Calculator className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">Quick Quote</div>
-                      <div className="text-[9px] text-slate-400 truncate">10-Sec Estimator</div>
-                    </div>
+                    <Calculator className="w-4 h-4 text-amber-400/70 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Quick Quote</span>
+                    <span className="text-[10px] text-neutral-400 truncate">10-sec estimator</span>
                   </button>
 
-                  {/* Customer Rate Card Button */}
+                  {/* Rate Card tile */}
                   <button
                     type="button"
                     onClick={() => {
                       setActiveTab('menucard');
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
+                    className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl flex flex-col gap-1 text-left hover:bg-white/[0.05] active:scale-[0.98] transition cursor-pointer touch-manipulation min-h-[48px]"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
-                      <FileText className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">Rate Card</div>
-                      <div className="text-[9px] text-slate-400 truncate">Print / Client Menu</div>
-                    </div>
+                    <FileText className="w-4 h-4 text-amber-400/70 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Rate Card</span>
+                    <span className="text-[10px] text-neutral-400 truncate">Print / client menu</span>
                   </button>
 
-                  {/* Salon Settings Button */}
+                  {/* Salon Settings tile */}
                   <button
                     type="button"
                     onClick={() => {
                       onOpenSettings();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
+                    className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl flex flex-col gap-1 text-left hover:bg-white/[0.05] active:scale-[0.98] transition cursor-pointer touch-manipulation min-h-[48px]"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
-                      <Settings className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">Salon Settings</div>
-                      <div className="text-[9px] text-slate-400 truncate">Rent, Tax & Chairs</div>
-                    </div>
+                    <Settings className="w-4 h-4 text-amber-400/70 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Salon Settings</span>
+                    <span className="text-[10px] text-neutral-400 truncate">Rent, tax & chairs</span>
                   </button>
 
-                  {/* Backup & Restore Button */}
+                  {/* Backup Data tile */}
                   <button
                     type="button"
                     onClick={() => {
                       onOpenBackup();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/40 transition active:scale-95 cursor-pointer"
+                    className="p-3 bg-white/[0.03] border border-white/[0.06] rounded-xl flex flex-col gap-1 text-left hover:bg-white/[0.05] active:scale-[0.98] transition cursor-pointer touch-manipulation min-h-[48px]"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
-                      <DownloadCloud className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">Backup Data</div>
-                      <div className="text-[9px] text-slate-400 truncate">Export / Restore</div>
-                    </div>
+                    <DownloadCloud className="w-4 h-4 text-amber-400/70 shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-white truncate">Backup Data</span>
+                    <span className="text-[10px] text-neutral-400 truncate">Export / restore</span>
                   </button>
 
                   {/* How Pricing Works — subtle ghost row under the 2x2 grid */}
@@ -830,9 +808,9 @@ export default function Navbar({
                 </div>
               </div>
 
-              {/* 3. All Workspaces — iOS inset grouped list (matches desktop sidebar) */}
-              <div className="pt-2 border-t border-slate-800/80">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2 px-1">
+              {/* 3. All Workspaces — iOS inset group (unified, desktop naming) */}
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2 px-1">
                   All Workspaces
                 </div>
                 <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl divide-y divide-white/[0.06] overflow-hidden" role="list" aria-label="All salon workspaces">
@@ -858,21 +836,21 @@ export default function Navbar({
                           setMobileMenuOpen(false);
                         }}
                         aria-current={selected ? 'page' : undefined}
-                        className={`w-full h-12 px-4 flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer min-h-[48px] ${selected ? 'bg-gold-500/10' : 'hover:bg-white/[0.04] active:bg-white/[0.06]'}`}
+                        className={`w-full h-11 px-3.5 flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer touch-manipulation ${selected ? 'bg-amber-400/[0.08]' : 'hover:bg-white/[0.04] active:bg-white/[0.06]'}`}
                       >
-                        <span className="flex items-center gap-3 min-w-0">
-                          <Icon className={`w-4 h-4 shrink-0 ${selected ? 'text-gold-200' : 'text-neutral-500'}`} aria-hidden="true" />
-                          <span className={`text-sm truncate ${selected ? 'font-semibold text-white' : 'font-medium text-neutral-200'}`}>{label}</span>
+                        <span className="flex items-center gap-3 min-w-0 flex-1">
+                          <Icon className="w-4 h-4 shrink-0 text-amber-400/70" aria-hidden="true" />
+                          <span className="text-sm font-medium text-neutral-200 truncate">{label}</span>
                         </span>
-                        <ChevronRight className="w-4 h-4 text-neutral-500 shrink-0" aria-hidden="true" />
+                        <ChevronRight className="w-4 h-4 text-neutral-600 shrink-0" aria-hidden="true" />
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* 4. System Status Row */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-slate-800 text-[11px] text-slate-400">
+              {/* 4. System Status Row — icon + word, never color alone */}
+              <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.06] text-[11px] text-neutral-400">
                 {currentUser ? (
                   <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
