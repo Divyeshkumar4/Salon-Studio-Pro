@@ -356,7 +356,7 @@ export default function SettingsModal({
                   className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none"
                 >
                   <option value="blended">🌟 Salon Team Average (Blended Labor - Default)</option>
-                  {salonData.staff.map((s) => (
+                  {(salonData?.staff || []).map((s) => (
                     <option key={s.id} value={s.id}>
                       ✂️ {s.name} ({s.role})
                     </option>

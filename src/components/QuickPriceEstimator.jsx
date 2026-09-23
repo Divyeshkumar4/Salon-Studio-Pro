@@ -293,7 +293,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           </select>
           <span className="text-[10px] text-slate-400 block font-mono truncate">
             {estStaffId === 'blended' ? 'Team average: ' : 'Stylist pay for time: '}
-            {curr}{Number.isFinite(staffRates.minuteRate) ? staffRates.minuteRate.toFixed(2) : '0.00'}/min{staffRates.commissionPercent > 0 ? ` + ${staffRates.commissionPercent}% pay` : ''}
+            {curr}{Number.isFinite(staffRates.minuteRate) ? staffRates.minuteRate.toFixed(2) : '0.00'}/min{staffRates.commissionPercent > 0 ? ` + ${staffRates.commissionPercent}% commission` : ''}
           </span>
         </div>
 
@@ -434,7 +434,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           <div className="text-xs text-emerald-300 font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
             <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              You keep <strong>{curr}{netProfit.toFixed(0)}</strong> profit ({displayMargin.toFixed(0)}% profit you keep) after all costs
+              You keep <strong>{curr}{netProfit.toFixed(0)}</strong> profit ({displayMargin.toFixed(0)}% net margin) after all costs
               {taxRate > 0 && isTaxInclusive ? ` (includes ${curr}${Math.round(taxAmount)} GST)` : ''}
               {taxRate > 0 && !isTaxInclusive ? ` (+ ${curr}${Math.round(taxAmount)} tax at checkout)` : ''}.
             </span>

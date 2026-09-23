@@ -75,7 +75,7 @@ export default function BackupModal({
       if (ok) {
         setImportStatus({
           type: 'success',
-          msg: `Cloud backup successful! All ${salonData.services?.length || 88} services, products, expenses, staff & settings are securely stored in the cloud.`,
+          msg: `Cloud backup successful! All ${salonData?.services?.length || 88} services, products, expenses, staff & settings are securely stored in the cloud.`,
         });
       } else {
         setImportStatus({

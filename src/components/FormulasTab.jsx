@@ -980,7 +980,7 @@ export default function FormulasTab({ salonData }) {
                   {
                     icon: '⚡',
                     name: 'Quick Price Estimator',
-                    desc: 'Instantly quote walk-in clients in 10 seconds. Slide the duration, choose the chemical level, and get a safe recommended price with a 1-click "Save to Menu" button.',
+                    desc: 'Instantly quote walk-in clients in 10 seconds. Slide the duration, choose the chemical level, and get a safe recommended price with a 1-click "Copy Quote" button for desk and WhatsApp sharing.',
                   },
                   {
                     icon: '📋',
@@ -1205,7 +1205,7 @@ export default function FormulasTab({ salonData }) {
               { id: 'margin', label: '3. Margin Inversion' },
               { id: 'markup', label: '4. Markup Deficit' },
               { id: 'length', label: '5. Length Multipliers' },
-              { id: 'cvp', label: '6. CVP & Breakeven' },
+              { id: 'cvp', label: '6. CVP & Break-Even' },
             ].map((t) => (
               <button
                 key={t.id}
@@ -1360,7 +1360,7 @@ export default function FormulasTab({ salonData }) {
             </div>
           )}
 
-          {/* Proof 6: CVP Goal & Breakeven */}
+          {/* Proof 6: CVP Goal & Break-Even */}
           {(advancedTab === 'all' || advancedTab === 'cvp') && (
             <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
               <div className="flex items-center gap-2 text-gold-300 font-bold text-sm">

@@ -277,7 +277,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               <div className="flex justify-between text-slate-400">
                 <span className="flex items-center gap-1 truncate mr-2">
                   <Coins className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="truncate">Stylist Pay ({safeEco.commissionPercent}%):</span>
+                  <span className="truncate">Stylist Commission ({safeEco.commissionPercent}%):</span>
                 </span>
                 <span className="font-mono tabular-nums text-slate-200 shrink-0">{curr}{Math.round(Number(safeEco.currentCommissionAmt) || 0).toLocaleString('en-IN')}</span>
               </div>
@@ -286,7 +286,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               <span>Total Minimum Cost to Salon:</span>
               <span
                 className="font-mono text-white cursor-help"
-                title={`Exact: ${curr}${(Number(safeEco.productCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.laborCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.overheadCost) || 0).toFixed(2)}${safeEco.commissionPercent > 0 ? ` + ${curr}${(Number(safeEco.currentCommissionAmt) || 0).toFixed(2)} pay` : ''} = ${curr}${(Number(safeEco.totalCurrentCost) || 0).toFixed(2)} (rounded to nearest ${curr})`}
+                title={`Exact: ${curr}${(Number(safeEco.productCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.laborCost) || 0).toFixed(2)} + ${curr}${(Number(safeEco.overheadCost) || 0).toFixed(2)}${safeEco.commissionPercent > 0 ? ` + ${curr}${(Number(safeEco.currentCommissionAmt) || 0).toFixed(2)} commission` : ''} = ${curr}${(Number(safeEco.totalCurrentCost) || 0).toFixed(2)} (rounded to nearest ${curr})`}
               >
                 {curr}{Math.round(Number(safeEco.totalCurrentCost) || 0).toLocaleString('en-IN')}
               </span>

@@ -259,7 +259,7 @@ export default function OverviewTab({
         key: 'pay',
         icon: <Users className="w-4 h-4" />,
         label: 'Stylist pay',
-        proLabel: 'Labour + commission',
+        proLabel: 'Labor + commission',
         value: Number(analytics.laborRatio) || 0,
         rupees: moneyTotals.pay,
         target: 'Healthy 30–40%',
