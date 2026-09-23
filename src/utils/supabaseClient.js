@@ -7,21 +7,38 @@ const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhA
 const rawUrl = (import.meta.env.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL);
 const rawKey = (import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_ANON_KEY);
 
+function isValidHttpUrl(string) {
+  try {
+    const url = new URL(string);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export const isSupabaseConfigured = Boolean(
   rawUrl &&
   rawKey &&
-  rawUrl.startsWith('http') &&
+  isValidHttpUrl(rawUrl) &&
   !rawUrl.includes('your-project-id') &&
   rawKey !== 'your-supabase-anon-key-here'
 );
 
-export const supabase = isSupabaseConfigured
-  ? createClient(rawUrl, rawKey, {
+function initializeSupabaseClient() {
+  if (!isSupabaseConfigured) return null;
+  try {
+    return createClient(rawUrl, rawKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
         flowType: 'pkce',
       },
-    })
-  : null;
+    });
+  } catch (err) {
+    console.warn('Supabase client initialization bypassed:', err?.message || err);
+    return null;
+  }
+}
+
+export const supabase = initializeSupabaseClient();

@@ -1,4 +1,5 @@
 import { defaultSalonData } from '../data/defaultSalonData.js';
+import { jsonParseSecure, sanitizeObjectTree } from './security.js';
 
 const STORAGE_KEY = 'salonprice_pro_data_v1';
 export const SALON_DATA_SCHEMA_VERSION = 3;
@@ -23,7 +24,14 @@ export function deepCloneSalonValue(value, fallback) {
 
 function cloneArrayOrDefault(sourceArr, defaultArr) {
   if (!Array.isArray(sourceArr)) return deepCloneSalonValue(defaultArr, []);
-  return deepCloneSalonValue(sourceArr, defaultArr);
+  const clean = sourceArr.filter((item) => item && typeof item === 'object');
+  return deepCloneSalonValue(clean.length > 0 ? clean : defaultArr, defaultArr);
+}
+
+function cleanObjectArray(arr) {
+  return Array.isArray(arr)
+    ? deepCloneSalonValue(arr.filter((item) => item && typeof item === 'object'), [])
+    : [];
 }
 
 /**
@@ -37,10 +45,28 @@ export function mergeWithDefaultSalonData(data) {
     return deepCloneSalonValue(defaultSalonData, defaultSalonData);
   }
 
+  // Sanitize object tree against prototype pollution
+  const safeData = sanitizeObjectTree(data);
+
   // Support direct salonData object or wrapped backup envelope { salonData: ... } or { data: ... }
-  const rawSource = data.salonData || data.data || data;
+  const rawSource = (safeData.salonData && typeof safeData.salonData === 'object' && !Array.isArray(safeData.salonData))
+    ? safeData.salonData
+    : ((safeData.data && typeof safeData.data === 'object' && !Array.isArray(safeData.data)) ? safeData.data : safeData);
+
+  if (!rawSource || typeof rawSource !== 'object' || Array.isArray(rawSource)) {
+    return deepCloneSalonValue(defaultSalonData, defaultSalonData);
+  }
+
   // Strip backup envelope keys so app/export metadata never persists into live state/cloud.
   const { app, appEdition, exportVersion, exportTimestamp, userMode, _restoredUserMode, ...source } = rawSource || {};
+
+  const safeSalonInfo = (source.salonInfo && typeof source.salonInfo === 'object' && !Array.isArray(source.salonInfo))
+    ? source.salonInfo
+    : {};
+
+  const safeCapacity = (source.capacity && typeof source.capacity === 'object' && !Array.isArray(source.capacity))
+    ? source.capacity
+    : {};
 
   return {
     ...deepCloneSalonValue(defaultSalonData, {}),
@@ -48,32 +74,32 @@ export function mergeWithDefaultSalonData(data) {
     schemaVersion: SALON_DATA_SCHEMA_VERSION,
     salonInfo: {
       ...defaultSalonData.salonInfo,
-      ...(source.salonInfo || {}),
-      gstEnabled: source.salonInfo && source.salonInfo.gstEnabled !== undefined
-        ? Boolean(source.salonInfo.gstEnabled)
+      ...safeSalonInfo,
+      gstEnabled: safeSalonInfo.gstEnabled !== undefined
+        ? Boolean(safeSalonInfo.gstEnabled)
         : defaultSalonData.salonInfo.gstEnabled,
-      defaultCostingStaffId: (source.salonInfo && source.salonInfo.defaultCostingStaffId) || defaultSalonData.salonInfo.defaultCostingStaffId || 'blended',
+      defaultCostingStaffId: safeSalonInfo.defaultCostingStaffId || defaultSalonData.salonInfo.defaultCostingStaffId || 'blended',
     },
     capacity: {
       ...defaultSalonData.capacity,
-      ...(source.capacity || {}),
+      ...safeCapacity,
     },
     expenses: cloneArrayOrDefault(source.expenses, defaultSalonData.expenses),
     staff: cloneArrayOrDefault(source.staff, defaultSalonData.staff),
     products: cloneArrayOrDefault(source.products, defaultSalonData.products),
     services: cloneArrayOrDefault(source.services, defaultSalonData.services),
-    sales: Array.isArray(source.sales) ? deepCloneSalonValue(source.sales, []) : [],
-    clients: Array.isArray(source.clients) ? deepCloneSalonValue(source.clients, []) : [],
-    appointments: Array.isArray(source.appointments) ? deepCloneSalonValue(source.appointments, []) : [],
-    membershipPlans: Array.isArray(source.membershipPlans) ? deepCloneSalonValue(source.membershipPlans, []) : deepCloneSalonValue(defaultSalonData.membershipPlans, []),
-    clientMemberships: Array.isArray(source.clientMemberships) ? deepCloneSalonValue(source.clientMemberships, []) : [],
-    giftCards: Array.isArray(source.giftCards) ? deepCloneSalonValue(source.giftCards, []) : [],
-    coupons: Array.isArray(source.coupons) ? deepCloneSalonValue(source.coupons, []) : deepCloneSalonValue(defaultSalonData.coupons, []),
-    attendance: Array.isArray(source.attendance) ? deepCloneSalonValue(source.attendance, []) : [],
-    purchases: Array.isArray(source.purchases) ? deepCloneSalonValue(source.purchases, []) : [],
-    packagePlans: Array.isArray(source.packagePlans) ? deepCloneSalonValue(source.packagePlans, []) : deepCloneSalonValue(defaultSalonData.packagePlans, []),
-    clientPackages: Array.isArray(source.clientPackages) ? deepCloneSalonValue(source.clientPackages, []) : [],
-    activityLog: Array.isArray(source.activityLog) ? deepCloneSalonValue(source.activityLog, []) : [],
+    sales: cleanObjectArray(source.sales),
+    clients: cleanObjectArray(source.clients),
+    appointments: cleanObjectArray(source.appointments),
+    membershipPlans: Array.isArray(source.membershipPlans) ? cleanObjectArray(source.membershipPlans) : deepCloneSalonValue(defaultSalonData.membershipPlans, []),
+    clientMemberships: cleanObjectArray(source.clientMemberships),
+    giftCards: cleanObjectArray(source.giftCards),
+    coupons: Array.isArray(source.coupons) ? cleanObjectArray(source.coupons) : deepCloneSalonValue(defaultSalonData.coupons, []),
+    attendance: cleanObjectArray(source.attendance),
+    purchases: cleanObjectArray(source.purchases),
+    packagePlans: Array.isArray(source.packagePlans) ? cleanObjectArray(source.packagePlans) : deepCloneSalonValue(defaultSalonData.packagePlans, []),
+    clientPackages: cleanObjectArray(source.clientPackages),
+    activityLog: cleanObjectArray(source.activityLog),
     invoiceSeq: Number.isFinite(Number(source.invoiceSeq)) ? Math.max(0, Math.floor(Number(source.invoiceSeq))) : (Number.isFinite(Number(defaultSalonData.invoiceSeq)) ? Number(defaultSalonData.invoiceSeq) : 0),
   };
 }
@@ -84,7 +110,7 @@ export function loadSalonData() {
     if (!raw) {
       return deepCloneSalonValue(defaultSalonData, defaultSalonData);
     }
-    const parsed = JSON.parse(raw);
+    const parsed = jsonParseSecure(raw);
     return mergeWithDefaultSalonData(parsed);
   } catch (err) {
     console.error('Failed to load salon data from localStorage:', err);
@@ -141,12 +167,16 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
     invoiceSeq: Number.isFinite(Number(data.invoiceSeq)) ? Number(data.invoiceSeq) : 0,
   };
 
+  const safeFilename = String(filename || 'salon_studio_pro_backup.json')
+    .replace(/[^a-zA-Z0-9_\-\.]/g, '_')
+    .replace(/\.{2,}/g, '.');
+
   const jsonStr = JSON.stringify(exportPayload, null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = safeFilename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -162,12 +192,18 @@ export function parseBackupFile(file) {
         if (typeof text === 'string' && text.length > MAX_BACKUP_BYTES) {
           throw new Error('Backup file is too large (>20MB). Please use a valid Salon Studio Pro export.');
         }
-        const parsed = JSON.parse(text);
-        if (!parsed || typeof parsed !== 'object') {
+        const parsed = jsonParseSecure(text);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
           throw new Error('Invalid backup file format: file is not a valid JSON object.');
         }
 
-        const candidate = parsed.salonData || parsed.data || parsed;
+        const candidate = (parsed.salonData && typeof parsed.salonData === 'object' && !Array.isArray(parsed.salonData))
+          ? parsed.salonData
+          : ((parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) ? parsed.data : parsed);
+
+        if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+          throw new Error('Invalid backup file format: payload is not a valid salon object.');
+        }
         if (!candidate.expenses && !candidate.services && !candidate.products && !candidate.salonInfo) {
           throw new Error('Invalid backup file format: missing salon database entities.');
         }

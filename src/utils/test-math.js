@@ -28,6 +28,7 @@ import {
 } from './pricingCalculations.js';
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData } from './storage.js';
+import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
 
 console.log('=== RUNNING SALON PRICING ENGINE MATHEMATICAL VERIFICATION ===');
 let totalAssertions = 0;
@@ -889,6 +890,53 @@ assert(sugPlan.items.every((it, i, arr) => i === 0 || arr[i - 1].profitGain >= i
 assert(PRICE_SUGGESTION_GUARDS.MIN_MEANINGFUL_RUPEES === 5 && PRICE_SUGGESTION_GUARDS.MAX_SINGLE_STEP_PCT === 25, 'Suggestion guard rails hold their tuned values');
 
 // -------------------------------------------------------------
+// Test 32: Cybersecurity, Injection Defense & Data Resilience
+// -------------------------------------------------------------
+console.log('\n--- TEST 32: CYBERSECURITY, INJECTION DEFENSE & RESILIENCE ---');
+
+// 1. XSS HTML Escaping
+const xssPayload = '<script>alert("XSS")</script>';
+assert(escapeHtml(xssPayload) === '&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;', 'XSS script tags & quotes are safely escaped to HTML entities');
+assert(escapeHtml('Hello & World') === 'Hello &amp; World', 'Ampersands are correctly escaped to &amp;');
+assert(escapeHtml("It's Paresh's Salon") === 'It&#39;s Paresh&#39;s Salon', 'Single quotes are safely escaped to &#39;');
+assert(escapeHtml(null) === '' && escapeHtml(undefined) === '', 'Null and undefined inputs safely produce empty string');
+assert(escapeHtml(450) === '450', 'Numeric values convert safely to string without corruption');
+
+// 2. CSV Formula / DDE Injection Sanitization
+assert(sanitizeCsvCell('=cmd|\' /C calc\'!A0') === '"\'=cmd|\' /C calc\'!A0"', 'Leading formula equals (=) is neutralized with leading apostrophe');
+assert(sanitizeCsvCell('@SUM(A1:B10)') === '"\'@SUM(A1:B10)"', 'Leading at (@) formula trigger is neutralized');
+assert(sanitizeCsvCell('+123') === '"\'+123"' && sanitizeCsvCell('-50') === '"\'-50"', 'Leading plus (+) and minus (-) triggers are neutralized');
+assert(sanitizeCsvCell('Normal Hair Cut') === '"Normal Hair Cut"', 'Benign text cells remain intact and quoted');
+assert(sanitizeCsvCell('Hair "Special" Cut') === '"Hair ""Special"" Cut"', 'Quotes inside cell are escaped with double quotes per RFC 4180');
+assert(sanitizeCsvCell('Clean\x00Name\x1F') === '"CleanName"', 'Dangerous ASCII control characters are stripped from CSV output');
+
+// 3. Prototype Pollution Defense
+const prototypePayload = '{"__proto__":{"polluted":true},"name":"Clean Svc","constructor":{"polluted":true}}';
+const parsedSec = jsonParseSecure(prototypePayload);
+assert({}.polluted === undefined, 'Prototype pollution vector fails to pollute global Object.prototype');
+assert(parsedSec?.polluted === undefined, 'Parsed object does not inherit polluted prototype property');
+
+// 4. Defensive Storage Merging Resilience
+const mergedString = mergeWithDefaultSalonData('corrupt_string_input');
+assert(mergedString && Array.isArray(mergedString.services) && mergedString.services.length === 88, 'Corrupt string import safely recovers full default salon dataset');
+
+const mergedNull = mergeWithDefaultSalonData(null);
+assert(mergedNull && mergedNull.salonInfo && mergedNull.salonInfo.name !== undefined, 'Null import safely falls back to default salon info');
+
+const corruptInfo = mergeWithDefaultSalonData({ salonInfo: 'invalid_string' });
+assert(typeof corruptInfo.salonInfo === 'object' && corruptInfo.salonInfo[0] === undefined, 'Non-object salonInfo does not pollute settings with string indices');
+
+const corruptArray = mergeWithDefaultSalonData({
+  services: [null, undefined, 42, 'bogus', { id: 'srv-clean', name: 'Clean Service' }],
+});
+assert(corruptArray.services.length === 1 && corruptArray.services[0].id === 'srv-clean', 'Corrupt arrays filter out nulls and primitives preserving only genuine objects');
+
+const corruptExpenses = mergeWithDefaultSalonData({
+  expenses: [null, { id: 'exp-valid', name: 'Rent', amount: 30000 }],
+});
+assert(corruptExpenses.expenses.length === 1 && corruptExpenses.expenses[0].name === 'Rent', 'Expenses array filters null holes defensively');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -896,6 +944,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 31 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 32 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

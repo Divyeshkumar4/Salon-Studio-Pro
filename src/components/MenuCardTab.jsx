@@ -32,6 +32,7 @@ import {
   HAIR_LENGTH_TIERS,
   isHairVariableService,
 } from '../utils/pricingCalculations';
+import { sanitizeCsvCell } from '../utils/security';
 import SalonLogo from './SalonLogo';
 import SmartPriceApply from './SmartPriceApply';
 
@@ -214,24 +215,23 @@ export default function MenuCardTab({
 
     // Export exactly what the owner sees — even when filters match zero rows (header-only CSV).
     const exportList = filteredAuditServices;
-    const cleanCell = (v) => String(v ?? '').replace(/"/g, '""').replace(/[\r\n]+/g, ' ');
     const statusLabel = (h) => (h === 'loss' ? 'Losing' : h === 'low-margin' ? 'Thin' : h === 'healthy' ? 'Safe' : 'Check');
     const rows = exportList.map((s) => [
-      `"${cleanCell(s.category || '')}"`,
-      `"${cleanCell(s.name || '')}"`,
-      s.durationMinutes,
-      (Number(s.eco?.productCost) || 0).toFixed(2),
-      (Number(s.eco?.laborCost) || 0).toFixed(2),
-      (Number(s.eco?.overheadCost) || 0).toFixed(2),
-      (Number(s.eco?.totalCurrentCost) || 0).toFixed(2),
-      s.currentMenuPrice,
-      s.eco?.recommendedPrice,
-      (Number(s.eco?.currentNetProfit) || 0).toFixed(2),
-      (Number(s.eco?.currentNetMarginPercent) || 0).toFixed(1) + '%',
-      statusLabel(s.eco?.healthStatus),
+      sanitizeCsvCell(s.category || ''),
+      sanitizeCsvCell(s.name || ''),
+      sanitizeCsvCell(s.durationMinutes),
+      sanitizeCsvCell((Number(s.eco?.productCost) || 0).toFixed(2)),
+      sanitizeCsvCell((Number(s.eco?.laborCost) || 0).toFixed(2)),
+      sanitizeCsvCell((Number(s.eco?.overheadCost) || 0).toFixed(2)),
+      sanitizeCsvCell((Number(s.eco?.totalCurrentCost) || 0).toFixed(2)),
+      sanitizeCsvCell(s.currentMenuPrice),
+      sanitizeCsvCell(s.eco?.recommendedPrice),
+      sanitizeCsvCell((Number(s.eco?.currentNetProfit) || 0).toFixed(2)),
+      sanitizeCsvCell((Number(s.eco?.currentNetMarginPercent) || 0).toFixed(1) + '%'),
+      sanitizeCsvCell(statusLabel(s.eco?.healthStatus)),
     ]);
 
-    const csvContent = '﻿' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const csvContent = '\uFEFF' + [headers.map(sanitizeCsvCell).join(','), ...rows.map((e) => e.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

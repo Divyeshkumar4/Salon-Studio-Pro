@@ -57,6 +57,7 @@ import {
   computeBillTax,
   toCSV,
   downloadCSV,
+  escapeHtml,
 } from '../utils/opsExtended';
 
 /**
@@ -487,18 +488,19 @@ export default function DailyBusinessTab({
     try {
       const w = window.open('', '_blank', 'width=420,height=640');
       if (!w) { window.print(); return; }
+      try { w.opener = null; } catch {}
       const rows = (Array.isArray(s.items) ? s.items : []).map((it) => {
         const qty = toFinite(it?.qty, 1) || 1;
-        return `<tr><td>${String(it?.name || 'Service')}</td><td style="text-align:center">${qty}</td><td style="text-align:right">Rs.${Math.round(toFinite(it?.price, 0) * qty)}</td></tr>`;
+        return `<tr><td>${escapeHtml(it?.name || 'Service')}</td><td style="text-align:center">${qty}</td><td style="text-align:right">Rs.${Math.round(toFinite(it?.price, 0) * qty)}</td></tr>`;
       }).join('');
       const contact = [salonInfo.phone || '', salonInfo.address || ''].filter(Boolean).join(' • ');
       const tenderRows =
-        (toFinite(s.discountPercent, 0) > 0 ? `<div class="r">Discount: ${toFinite(s.discountPercent, 0)}%${s.couponCode ? ` (${s.couponCode})` : ''}</div>` : '') +
+        (toFinite(s.discountPercent, 0) > 0 ? `<div class="r">Discount: ${toFinite(s.discountPercent, 0)}%${s.couponCode ? ` (${escapeHtml(s.couponCode)})` : ''}</div>` : '') +
         (toFinite(s.loyaltyRedeemed, 0) > 0 ? `<div class="r">Loyalty points: −Rs.${Math.round(toFinite(s.loyaltyRedeemed, 0))}</div>` : '') +
-        (toFinite(s.giftAmount, 0) > 0 ? `<div class="r">Gift ${s.giftCardCode || ''}: Rs.${Math.round(toFinite(s.giftAmount, 0))}</div>` : '') +
+        (toFinite(s.giftAmount, 0) > 0 ? `<div class="r">Gift ${escapeHtml(s.giftCardCode || '')}: Rs.${Math.round(toFinite(s.giftAmount, 0))}</div>` : '') +
         (toFinite(s.packageRedeemed, 0) > 0 ? `<div class="r">Package balance: Rs.${Math.round(toFinite(s.packageRedeemed, 0))}</div>` : '') +
         (toFinite(s.taxAmount, 0) > 0 ? `<div class="r">Incl. GST: Rs.${Math.round(toFinite(s.taxAmount, 0))}</div>` : '');
-      w.document.write(`<html><head><title>Bill ${s.billNo || s.id}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:6px 4px;border-bottom:1px dashed #ccc;font-size:13px}.t{text-align:center}.r{text-align:right}.h{font-size:18px;font-weight:800}.s{font-size:12px;color:#555}</style></head><body><div class="t h">${salonInfo.name || 'Salon'}</div>${contact ? `<div class="t s">${contact}</div>` : ''}${salonInfo.gstin ? `<div class="t s">GSTIN: ${salonInfo.gstin}</div>` : ''}<div class="t s">${salonInfo.stylistName || ''} • ${saleDateKey(s)} ${s.timeLabel || ''}</div><div class="s">Bill: ${s.billNo || s.id}<br>Client: ${s.clientName || 'Walk-in'}${s.clientPhone ? ` (${s.clientPhone})` : ''}<br>Stylist: ${s.staffName || 'Team'} • ${s.paymentMode || 'Cash'}</div><table><tr><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Amount</th></tr>${rows}</table><div class="r">Subtotal: Rs.${Math.round(toFinite(s.subtotal, s.total))}</div>${tenderRows}<div class="r" style="font-size:18px;font-weight:800">Total: Rs.${Math.round(toFinite(s.total, 0))}</div><div class="t s" style="margin-top:10px">Thank you! Visit again.</div><script>window.onload=function(){window.print();}</script></body></html>`);
+      w.document.write(`<html><head><title>Bill ${escapeHtml(s.billNo || s.id)}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:6px 4px;border-bottom:1px dashed #ccc;font-size:13px}.t{text-align:center}.r{text-align:right}.h{font-size:18px;font-weight:800}.s{font-size:12px;color:#555}</style></head><body><div class="t h">${escapeHtml(salonInfo.name || 'Salon')}</div>${contact ? `<div class="t s">${escapeHtml(contact)}</div>` : ''}${salonInfo.gstin ? `<div class="t s">GSTIN: ${escapeHtml(salonInfo.gstin)}</div>` : ''}<div class="t s">${escapeHtml(salonInfo.stylistName || '')} • ${escapeHtml(saleDateKey(s))} ${escapeHtml(s.timeLabel || '')}</div><div class="s">Bill: ${escapeHtml(s.billNo || s.id)}<br>Client: ${escapeHtml(s.clientName || 'Walk-in')}${s.clientPhone ? ` (${escapeHtml(s.clientPhone)})` : ''}<br>Stylist: ${escapeHtml(s.staffName || 'Team')} • ${escapeHtml(s.paymentMode || 'Cash')}</div><table><tr><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Amount</th></tr>${rows}</table><div class="r">Subtotal: Rs.${Math.round(toFinite(s.subtotal, s.total))}</div>${tenderRows}<div class="r" style="font-size:18px;font-weight:800">Total: Rs.${Math.round(toFinite(s.total, 0))}</div><div class="t s" style="margin-top:10px">Thank you! Visit again.</div><script>window.onload=function(){window.print();}</script></body></html>`);
       w.document.close();
     } catch { window.print(); }
   };

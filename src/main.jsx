@@ -3,6 +3,15 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
 
+// Defensive Clickjacking / Frame-busting Protection
+if (typeof window !== 'undefined' && window.top !== window.self) {
+  try {
+    window.top.location = window.self.location;
+  } catch {
+    document.documentElement.style.display = 'none';
+  }
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />

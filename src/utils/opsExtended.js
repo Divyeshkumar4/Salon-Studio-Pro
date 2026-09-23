@@ -349,10 +349,13 @@ export function purchasesTotal(purchases) {
   return listOf({ purchases }, 'purchases').reduce((s, p) => s + toNum(p?.totalCost, 0), 0);
 }
 
+import { sanitizeCsvCell, escapeHtml } from './security.js';
+
+export { sanitizeCsvCell, escapeHtml };
+
 export function toCSV(rows, headers) {
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [headers.map(esc).join(',')];
-  for (const r of rows) lines.push(r.map(esc).join(','));
+  const lines = [headers.map(sanitizeCsvCell).join(',')];
+  for (const r of rows) lines.push(r.map(sanitizeCsvCell).join(','));
   return lines.join('\n');
 }
 

@@ -61,16 +61,29 @@ export default function AuthModal({
     }
   };
 
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   const handleSignIn = async (e) => {
     e.preventDefault();
     if (!supabase) return;
     setErrorMsg('');
     setSuccessMsg('');
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setErrorMsg('Please enter your password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: cleanEmail,
         password,
       });
 
@@ -95,6 +108,11 @@ export default function AuthModal({
     setErrorMsg('');
     setSuccessMsg('');
 
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
     if (password.length < 6) {
       setErrorMsg('Password must be at least 6 characters long.');
       return;
@@ -105,7 +123,7 @@ export default function AuthModal({
     try {
       const siteOrigin = typeof window !== 'undefined' ? window.location.origin : '';
       const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
+        email: cleanEmail,
         password,
         options: {
           emailRedirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
@@ -140,8 +158,9 @@ export default function AuthModal({
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!email.trim()) {
-      setErrorMsg('Please enter your email address first.');
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
 
@@ -149,7 +168,7 @@ export default function AuthModal({
 
     try {
       const siteOrigin = typeof window !== 'undefined' ? window.location.origin : '';
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
       });
       if (error) throw error;
@@ -238,7 +257,7 @@ export default function AuthModal({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Paste this script into your <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="text-amber-400 underline inline-flex items-center gap-0.5">Supabase SQL Editor <ExternalLink className="w-2.5 h-2.5" /></a> to create the secure salon table.
+                  Paste this script into your <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline inline-flex items-center gap-0.5">Supabase SQL Editor <ExternalLink className="w-2.5 h-2.5" /></a> to create the secure salon table.
                 </p>
               </div>
 
