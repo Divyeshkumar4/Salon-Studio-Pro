@@ -116,14 +116,14 @@ function DuplicateMerger({ clients, curr, onMerge }) {
   }, [clients]);
   if (!onMerge || groups.length === 0) return null;
   return (
-    <div className="p-3 rounded-xl bg-sky-500/[0.07] border border-sky-500/30 text-xs space-y-2.5">
-      <p className="font-bold text-sky-200">{groups.length} possible duplicate {groups.length === 1 ? 'client' : 'clients'} found — merging fixes lifetime spend & loyalty.</p>
+    <div className="p-3 rounded-xl bg-gold-500/[0.07] border border-gold-500/25 text-xs space-y-2.5">
+      <p className="font-bold text-gold-200">{groups.length} possible duplicate {groups.length === 1 ? 'client' : 'clients'} found — merging fixes lifetime spend & loyalty.</p>
       {groups.map((g) => {
         const key = g.map((c) => c.id).join('|');
         const keepId = keepSel[key] || g[0].id;
         const drops = g.filter((c) => c.id !== keepId);
         return (
-          <div key={key} className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
+          <div key={key} className="bg-[#100e0c] border border-slate-800 rounded-xl p-2.5 space-y-2">
             <div className="flex flex-wrap gap-1.5">
               {g.map((c) => (
                 <button
@@ -131,7 +131,7 @@ function DuplicateMerger({ clients, curr, onMerge }) {
                   type="button"
                   onClick={() => setKeepSel((p) => ({ ...p, [key]: c.id }))}
                   aria-pressed={keepId === c.id}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border min-h-[36px] ${keepId === c.id ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-800'}`}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border min-h-[36px] ${keepId === c.id ? 'bg-gold-500 text-slate-950 border-gold-400' : 'bg-slate-900 text-slate-300 border-slate-800'}`}
                   title={keepId === c.id ? 'This record will be kept' : 'Tap to keep this one instead'}
                 >
                   {keepId === c.id ? '✓ ' : ''}{c.name} ({c.visits || 0} visits{typeof curr === 'string' ? ` • ${curr}${Math.round(toFinite(c.totalSpend, 0))}` : ''})
@@ -141,7 +141,7 @@ function DuplicateMerger({ clients, curr, onMerge }) {
             <button
               type="button"
               onClick={() => onMerge(keepId, drops.map((c) => c.id))}
-              className="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-black min-h-[40px]"
+              className="px-3 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-[11px] font-black min-h-[40px]"
             >
               Merge {drops.length} into keeper
             </button>
@@ -653,7 +653,7 @@ export default function DailyBusinessTab({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="pro-card rounded-2xl p-5 sm:p-6">
+      <div className="surface-card rounded-2xl p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
             <Wallet className="w-5 h-5" />
@@ -664,7 +664,8 @@ export default function DailyBusinessTab({
             <p className="text-[11px] text-slate-500 mt-1">One rule for two phones: bill from one device at a time and wait for <span className="text-emerald-300 font-semibold">Synced ✓</span> before billing on the other — otherwise the second bill can overwrite the first.</p>
           </div>
         </div>
-        {/* Today strip */}
+        {/* Today strip — hero answer: today's profit kept */}
+        <p className="h-kicker"><span className="h-kicker__index">01</span> Today at a glance<span className="h-kicker__count">{todayTotals.bills} bills</span></p>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
           <div className="pro-panel p-3.5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's collection (cash in hand)</p>
@@ -679,14 +680,14 @@ export default function DailyBusinessTab({
               );
             })()}
           </div>
-          <div className="pro-panel p-3.5">
+          <div className="pro-panel anchor-card p-3.5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's profit kept</p>
-            <p className={`text-xl font-black font-mono mt-0.5 ${todayTotals.profit < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>{todayTotals.profit < 0 ? `-${curr}${Math.abs(Math.round(todayTotals.profit)).toLocaleString('en-IN')}` : `${curr}${Math.round(todayTotals.profit).toLocaleString('en-IN')}`}</p>
+            <p className={`kpi-hero-sm mt-0.5 ${todayTotals.profit < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>{todayTotals.profit < 0 ? `-${curr}${Math.abs(Math.round(todayTotals.profit)).toLocaleString('en-IN')}` : `${curr}${Math.round(todayTotals.profit).toLocaleString('en-IN')}`}</p>
             <p className="text-[11px] text-slate-400">after creams, pay & shop share</p>
           </div>
           <div className="pro-panel p-3.5">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vs break-even target</p>
-            <p className="text-xl font-black text-white font-mono mt-0.5">{breakEvenDay > 0 ? `${curr}${Math.round(todayTotals.revenue).toLocaleString('en-IN')} / ${curr}${breakEvenDay.toLocaleString('en-IN')}` : '—'}</p>
+            <p className="text-xl font-black text-white font-mono tabular-nums mt-0.5">{breakEvenDay > 0 ? `${curr}${Math.round(todayTotals.revenue).toLocaleString('en-IN')} / ${curr}${Math.round(breakEvenDay).toLocaleString('en-IN')}` : '—'}</p>
             <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2">
               <div className={`h-full rounded-full ${todayPct >= 100 ? 'bg-emerald-400' : 'bg-amber-400'}`} style={{ width: `${Math.min(100, todayPct)}%` }} />
             </div>
@@ -709,7 +710,7 @@ export default function DailyBusinessTab({
                 type="button"
                 onClick={() => setActiveSub(t.id)}
                 aria-pressed={active}
-                className={`px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 min-h-[52px] sm:min-h-[44px] border ${active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:text-white'}`}
+                className={`px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 min-h-[52px] sm:min-h-[44px] border ${active ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800 hover:text-white'}`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">{t.label}</span>
@@ -724,9 +725,9 @@ export default function DailyBusinessTab({
       {/* ── BILLING ── */}
       {activeSub === 'billing' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-4">
+          <div className="surface-card rounded-2xl p-5 space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Receipt className="w-4 h-4 text-emerald-300" /> 1. Add services to bill</h3>
+              <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Receipt className="w-4 h-4 text-gold-300" /> 1. Add services to bill</h3>
               {(cart.length > 0 || billClient || billPhone) && (
                 <button type="button" onClick={clearDraft} className="text-[11px] font-bold text-slate-400 hover:text-white min-h-[36px] px-2">Clear bill</button>
               )}
@@ -740,7 +741,7 @@ export default function DailyBusinessTab({
             </div>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {billServiceResults.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                <div key={s.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#100e0c] border border-slate-800">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">{s.name}</p>
                     <p className="text-[11px] text-slate-400">{s.category} • {s.durationMinutes} mins</p>
@@ -757,8 +758,8 @@ export default function DailyBusinessTab({
             </div>
           </div>
 
-          <div className="pro-card rounded-2xl p-5 space-y-4">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Users className="w-4 h-4 text-emerald-300" /> 2. Client, stylist & payment</h3>
+          <div className="surface-card rounded-2xl p-5 space-y-4">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Users className="w-4 h-4 text-gold-300" /> 2. Client, stylist & payment</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <input value={billClient} onChange={(e) => setBillClient(e.target.value)} placeholder="Client name (or Walk-in)" aria-label="Client name" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" />
               <input value={billPhone} onChange={(e) => setBillPhone(e.target.value)} placeholder="Phone (for WhatsApp bill)" inputMode="tel" aria-label="Client phone" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" />
@@ -780,7 +781,7 @@ export default function DailyBusinessTab({
                 <span className="font-bold">Bill discount</span>
                 <span className="font-black text-amber-300 font-mono">{Math.min(Number(billDiscount) || 0, discountCap)}% OFF{discountCap < 40 ? ` (capped at ${discountCap}%)` : ''}</span>
               </div>
-              <input type="range" min="0" max={discountCap} step="5" value={Math.min(Number(billDiscount) || 0, discountCap)} onChange={(e) => setBillDiscount(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500" aria-label={`Bill discount, max ${discountCap} percent`} />
+              <input type="range" min="0" max={discountCap} step="5" value={Math.min(Number(billDiscount) || 0, discountCap)} onChange={(e) => setBillDiscount(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500" aria-label={`Bill discount, max ${discountCap} percent`} />
               {memberDeal && <p className="text-[11px] text-emerald-300 font-bold mt-1.5">Member {memberDeal.discountPercent}% ({memberDeal.name}) auto-applies — best discount wins, never stacks.</p>}
             </div>
 
@@ -803,7 +804,7 @@ export default function DailyBusinessTab({
                 </div>
                 {maxLoyalty > 0 ? (
                   <>
-                    <input type="range" min="0" max={maxLoyalty} step="1" value={loyaltyUse} onChange={(e) => setLoyaltyRs(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400" aria-label="Loyalty points to redeem" />
+                    <input type="range" min="0" max={maxLoyalty} step="1" value={loyaltyUse} onChange={(e) => setLoyaltyRs(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500" aria-label="Loyalty points to redeem" />
                     <p className="text-[11px] text-slate-400 mt-1">Redeem up to {curr}{maxLoyalty} (20% of bill max). Earns +{loyaltyEarnedFor(billTotal)} pts on this bill.</p>
                   </>
                 ) : (
@@ -812,17 +813,17 @@ export default function DailyBusinessTab({
               </div>
             )}
 
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-              {cartDetailed.length === 0 && <p className="text-xs text-slate-500">Bill is empty — add services from the left.</p>}
+            <div className="rounded-xl p-2 space-y-1" style={{ backgroundColor: 'var(--surface-canvas-hex)', border: '1px solid var(--border-subtle)' }}>
+              {cartDetailed.length === 0 && <p className="text-xs text-neutral-500 px-4 py-3">Bill is empty — add services from the left.</p>}
               {cartDetailed.map((c) => (
-                <div key={c.serviceId} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-200 truncate flex-1">{c.svc.name}</span>
+                <div key={c.serviceId} className="flex items-center justify-between gap-2 text-xs px-4 py-3 rounded-lg hover:bg-white/[0.03] transition-colors duration-150">
+                  <span className="text-neutral-200 truncate flex-1">{c.svc.name}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onClick={() => setCart((p) => p.map((x) => x.serviceId === c.serviceId ? { ...x, qty: Math.max(1, (x.qty || 1) - 1) } : x))} className="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">−</button>
-                    <span className="font-mono font-bold text-white w-5 text-center">{c.qty}</span>
-                    <button type="button" onClick={() => setCart((p) => p.map((x) => x.serviceId === c.serviceId ? { ...x, qty: Math.min(9, (x.qty || 1) + 1) } : x))} className="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">+</button>
-                    <span className="font-mono text-slate-200 w-16 text-right">{curr}{c.unitPrice * (c.qty || 1)}</span>
-                    <button type="button" onClick={() => setCart((p) => p.filter((x) => x.serviceId !== c.serviceId))} className="p-1.5 text-slate-500 hover:text-rose-300" aria-label={`Remove ${c.svc.name}`}><X className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => setCart((p) => p.map((x) => x.serviceId === c.serviceId ? { ...x, qty: Math.max(1, (x.qty || 1) - 1) } : x))} className="w-7 h-7 rounded-lg text-neutral-300 hover:text-white hover:bg-white/5 transition-colors duration-150 font-bold" style={{ border: '1px solid var(--border-subtle)' }}>−</button>
+                    <span className="font-mono tabular-nums font-bold text-white w-5 text-center">{c.qty}</span>
+                    <button type="button" onClick={() => setCart((p) => p.map((x) => x.serviceId === c.serviceId ? { ...x, qty: Math.min(9, (x.qty || 1) + 1) } : x))} className="w-7 h-7 rounded-lg text-neutral-300 hover:text-white hover:bg-white/5 transition-colors duration-150 font-bold" style={{ border: '1px solid var(--border-subtle)' }}>+</button>
+                    <span className="font-mono tabular-nums text-neutral-200 w-16 text-right">{curr}{c.unitPrice * (c.qty || 1)}</span>
+                    <button type="button" onClick={() => setCart((p) => p.filter((x) => x.serviceId !== c.serviceId))} className="p-1.5 text-neutral-500 hover:text-rose-300 transition-colors duration-150" aria-label={`Remove ${c.svc.name}`}><X className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
               ))}
@@ -833,17 +834,17 @@ export default function DailyBusinessTab({
                   {loyaltyUse > 0 && <div className="flex justify-between text-amber-300"><span>Loyalty points</span><span className="font-mono">−{curr}{loyaltyUse}</span></div>}
                   {giftTender?.ok && <div className="flex justify-between text-emerald-300"><span>Gift card {giftTender.code} pays</span><span className="font-mono">{curr}{giftTender.amount}{giftTender.amount < billTotal ? ` • rest ${curr}${billTotal - giftTender.amount} via ${billPayMode}` : ' • fully covered'}</span></div>}
                   {topPack && maxPackage > 0 && (
-                    <div className="bg-indigo-500/[0.07] border border-indigo-500/30 rounded-xl p-3">
+                    <div className="bg-gold-500/[0.07] border border-gold-500/25 rounded-xl p-3">
                       <div className="flex justify-between text-xs text-slate-200 mb-1.5">
                         <span className="font-bold">{topPack.name}: {curr}{Math.round(toFinite(topPack.balance, 0)).toLocaleString('en-IN')} balance</span>
-                        <span className="font-mono font-black text-indigo-200">−{curr}{packageUse}</span>
+                        <span className="font-mono font-black text-gold-200">−{curr}{packageUse}</span>
                       </div>
-                      <input type="range" min="0" max={maxPackage} step="1" value={packageUse} onChange={(e) => setPackageRs(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-400" aria-label="Package balance to use" />
+                      <input type="range" min="0" max={maxPackage} step="1" value={packageUse} onChange={(e) => setPackageRs(Number(e.target.value))} className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500" aria-label="Package balance to use" />
                     </div>
                   )}
-                  {packageUse > 0 && <div className="flex justify-between text-indigo-200"><span>Package {topPack?.name} pays</span><span className="font-mono">{curr}{packageUse}</span></div>}
-                  <div className="flex justify-between items-center text-base font-black text-white"><span>Total</span><span className="font-mono">{curr}{billTotal.toLocaleString('en-IN')}</span></div>
-                  <div className={`flex justify-between font-bold ${billProfit < 0 ? 'text-rose-300' : 'text-emerald-300'}`}><span>{billProfit < 0 ? 'You lose on this bill' : 'You keep on this bill'}</span><span className="font-mono">{billProfit < 0 ? `-${curr}${Math.abs(billProfit).toLocaleString('en-IN')}` : `+${curr}${billProfit.toLocaleString('en-IN')}`}</span></div>
+                  {packageUse > 0 && <div className="flex justify-between text-gold-200"><span>Package {topPack?.name} pays</span><span className="font-mono">{curr}{packageUse}</span></div>}
+                  <div className="flex justify-between items-center text-base font-black text-white"><span>Total</span><span className="font-mono tabular-nums">{curr}{Math.round(billTotal).toLocaleString('en-IN')}</span></div>
+                  <div className={`flex justify-between font-bold ${billProfit < 0 ? 'text-rose-300' : 'text-emerald-300'}`}><span>{billProfit < 0 ? 'You lose on this bill' : 'You keep on this bill'}</span><span className="font-mono tabular-nums">{billProfit < 0 ? `-${curr}${Math.abs(Math.round(billProfit)).toLocaleString('en-IN')}` : `+${curr}${Math.round(billProfit).toLocaleString('en-IN')}`}</span></div>
                 </div>
               )}
             </div>
@@ -861,7 +862,7 @@ export default function DailyBusinessTab({
               </p>
             )}
             <button type="button" onClick={handleSaveBill} disabled={cartDetailed.length === 0 || saving} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm transition min-h-[48px] flex items-center justify-center gap-2">
-              <Check className="w-4 h-4" /> {saving ? 'Bill saved ✓' : ((billTotal <= 0 || billProfit < 0) && cartDetailed.length > 0 ? `Tap again to confirm — ${curr}${billTotal.toLocaleString('en-IN')}` : `Save Bill — ${curr}${billTotal.toLocaleString('en-IN')}`)}
+              <Check className="w-4 h-4" /> {saving ? 'Bill saved ✓' : ((billTotal <= 0 || billProfit < 0) && cartDetailed.length > 0 ? `Tap again to confirm — ${curr}${Math.round(billTotal).toLocaleString('en-IN')}` : `Save Bill — ${curr}${Math.round(billTotal).toLocaleString('en-IN')}`)}
             </button>
 
             {lastBill && (
@@ -881,7 +882,7 @@ export default function DailyBusinessTab({
       {/* ── SALES & REPORTS ── */}
       {activeSub === 'sales' && (
         <div className="space-y-5">
-          <div className="pro-card rounded-2xl p-5">
+          <div className="surface-card rounded-2xl p-5">
             <h3 className="text-sm font-extrabold text-white">Last 7 days collection</h3>
             <p className="text-[11px] text-slate-400">Real money in register — not catalog averages. Week total {curr}{Math.round(weekTotals.revenue).toLocaleString('en-IN')} • profit {curr}{Math.round(weekTotals.profit).toLocaleString('en-IN')}.</p>
             <div className="flex items-end gap-2 mt-4 h-32">
@@ -889,7 +890,7 @@ export default function DailyBusinessTab({
                 <div key={w.key} className="flex-1 flex flex-col items-center gap-1.5 min-w-0" title={`${w.dateLabel}: ${curr}${w.revenue} • ${w.bills} bills`}>
                   <span className="text-[10px] font-mono font-bold text-slate-300">{w.revenue > 0 ? `${Math.round(w.revenue / 1000)}k` : ''}</span>
                   <div className="w-full rounded-lg bg-slate-800 overflow-hidden flex flex-col justify-end" style={{ height: '100%' }}>
-                    <div className={`w-full rounded-lg ${w.key === todayKey() ? 'bg-emerald-400' : 'bg-indigo-500/70'}`} style={{ height: `${Math.max(4, (w.revenue / maxWeek) * 100)}%` }} />
+                    <div className={`w-full rounded-lg ${w.key === todayKey() ? 'bg-emerald-400' : 'bg-gold-500/70'}`} style={{ height: `${Math.max(4, (w.revenue / maxWeek) * 100)}%` }} />
                   </div>
                   <span className={`text-[10px] font-bold ${w.key === todayKey() ? 'text-emerald-300' : 'text-slate-400'}`}>{w.label}</span>
                 </div>
@@ -898,7 +899,7 @@ export default function DailyBusinessTab({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="pro-card rounded-2xl p-5">
+            <div className="surface-card rounded-2xl p-5">
               <h4 className="text-xs font-extrabold text-white uppercase tracking-wider">Payment split (selected period)</h4>
               <div className="space-y-2 mt-3">
                 {paySplit.length === 0 && <p className="text-xs text-slate-500">No bills yet — save your first bill above.</p>}
@@ -914,23 +915,23 @@ export default function DailyBusinessTab({
                 ))}
               </div>
             </div>
-            <div className="pro-card rounded-2xl p-5">
+            <div className="surface-card rounded-2xl p-5">
               <h4 className="text-xs font-extrabold text-white uppercase tracking-wider">Stylist leaderboard (real revenue)</h4>
               <div className="space-y-2 mt-3">
                 {leaderboard.length === 0 && <p className="text-xs text-slate-500">Attribute bills to stylists to rank performance.</p>}
                 {leaderboard.map((r, i) => (
-                  <div key={r.staffId} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                  <div key={r.staffId} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                     <span className="font-bold text-white truncate">#{i + 1} {r.name}</span>
                     <span className="font-mono text-slate-300 shrink-0">{r.bills} bills • {curr}{Math.round(r.revenue).toLocaleString('en-IN')}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="pro-card rounded-2xl p-5">
+            <div className="surface-card rounded-2xl p-5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="text-xs font-extrabold text-white uppercase tracking-wider">Recent bills</h4>
                 <div className="flex items-center gap-1.5">
-                  <button type="button" onClick={() => setHistTodayOnly((v) => !v)} aria-pressed={histTodayOnly} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border min-h-[36px] ${histTodayOnly ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-950/70 text-slate-300 border-slate-800'}`} title="Festival rush: narrow to today's bills">Today only</button>
+                  <button type="button" onClick={() => setHistTodayOnly((v) => !v)} aria-pressed={histTodayOnly} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border min-h-[36px] ${histTodayOnly ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800'}`} title="Festival rush: narrow to today's bills">Today only</button>
                   {(() => {
                     const cut = new Date();
                     cut.setMonth(cut.getMonth() - 6);
@@ -947,13 +948,13 @@ export default function DailyBusinessTab({
               </div>
               <div className="space-y-2 mt-3 max-h-80 overflow-y-auto pr-1">
                 {filteredHistory.map((s) => (
-                  <div key={s.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                  <div key={s.id} className="px-4 py-3 rounded-xl text-xs flex items-center justify-between gap-2 hover:bg-white/[0.03] transition-colors duration-150" style={{ backgroundColor: 'var(--surface-canvas-hex)', border: '1px solid var(--border-subtle)' }}>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-white truncate">
+                      <p className="font-bold text-white truncate tabular-nums">
                         {s.clientName} • {curr}{Math.round(toFinite(s.total, 0)).toLocaleString('en-IN')}
-                        {dupeBillIds.has(s.id) && <span className="ml-1.5 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40 align-middle">2× check</span>}
+                        {dupeBillIds.has(s.id) && <span className="ml-1.5 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 align-middle">2× check</span>}
                       </p>
-                      <p className="text-[11px] text-slate-400 flex items-center gap-1 flex-wrap">
+                      <p className="text-[11px] text-neutral-400 flex items-center gap-1 flex-wrap">
                         <span>{s.billNo || s.id} • {saleDateKey(s)} {s.timeLabel || ''} • {s.paymentMode} •</span>
                         {onUpdateSaleStaff ? (
                           <select
@@ -978,7 +979,7 @@ export default function DailyBusinessTab({
                           <button type="button" onClick={() => onUpdateSalePayment(s.id, 'UPI')} className="px-2 py-2 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[10px] font-black min-h-[40px]" title="Mark paid on UPI">UPI ✓</button>
                         </>
                       )}
-                      <button type="button" onClick={() => handlePrintBill(s)} className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 min-h-[40px] min-w-[40px] flex items-center justify-center" title="Print receipt" aria-label={`Print ${s.id}`}><Printer className="w-3.5 h-3.5" /></button>
+                      <button type="button" onClick={() => handlePrintBill(s)} className="p-2 rounded-lg bg-transparent text-neutral-400 hover:text-white hover:bg-white/5 transition-colors duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center" style={{ border: '1px solid var(--border-subtle)' }} title="Print receipt" aria-label={`Print ${s.id}`}><Printer className="w-3.5 h-3.5" /></button>
                       {onDeleteSale && <ConfirmDeleteButton onConfirm={() => onDeleteSale(s.id)} title="Delete bill (balances roll back)" ariaLabel={`Delete bill ${s.id}`} small />}
                     </div>
                   </div>
@@ -992,7 +993,7 @@ export default function DailyBusinessTab({
 
       {/* ── CLIENTS ── */}
       {activeSub === 'clients' && (
-        <div className="pro-card rounded-2xl p-5 space-y-4">
+        <div className="surface-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -1014,7 +1015,7 @@ export default function DailyBusinessTab({
           <DuplicateMerger clients={clients} curr={curr} onMerge={onMergeClients} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredClients.map((c) => (
-              <div key={c.id} className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div key={c.id} className="p-3.5 rounded-xl bg-[#100e0c] border border-slate-800">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-white text-sm truncate">{c.name}</p>
@@ -1026,7 +1027,7 @@ export default function DailyBusinessTab({
                   <div className="mt-2.5 space-y-2">
                     <textarea value={editNotes} onChange={(e) => setEditNotes(e.target.value)} rows={2} placeholder="Preferences, allergies, formulas… e.g. sensitive skin, likes head massage" className="pro-input w-full px-3 py-2 text-xs min-h-[56px]" />
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => { onSaveClient && onSaveClient({ ...c, notes: editNotes }); setEditingClient(null); }} className="px-3 py-2 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold min-h-[40px]">Save notes</button>
+                      <button type="button" onClick={() => { onSaveClient && onSaveClient({ ...c, notes: editNotes }); setEditingClient(null); }} className="px-3 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-bold min-h-[40px]">Save notes</button>
                       <button type="button" onClick={() => setEditingClient(null)} className="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold min-h-[40px]">Cancel</button>
                     </div>
                   </div>
@@ -1036,7 +1037,7 @@ export default function DailyBusinessTab({
                     <div className="flex flex-wrap gap-2 mt-2.5">
                       <button type="button" onClick={() => { setEditingClient(c.id); setEditNotes(c.notes || ''); }} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold min-h-[36px]">Notes</button>
                       <a href={buildWhatsAppLink(c.phone, `Hi ${c.name}! We miss you at ${salonInfo.name || 'our salon'}. Your last visit was ${c.lastVisitISO ? c.lastVisitISO.slice(0, 10) : 'a while ago'} — come back this week for a free head massage with any service. Reply to book!`)} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1 min-h-[36px]"><MessageCircle className="w-3 h-3" /> Win-back</a>
-                      <button type="button" onClick={() => { setBillClient(c.name || ''); setBillPhone(c.phone || ''); setActiveSub('billing'); }} className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold min-h-[36px]">New bill</button>
+                      <button type="button" onClick={() => { setBillClient(c.name || ''); setBillPhone(c.phone || ''); setActiveSub('billing'); }} className="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-[11px] font-bold min-h-[36px]">New bill</button>
                       {onDeleteClient && <ConfirmDeleteButton onConfirm={() => onDeleteClient(c.id)} title="Delete client" ariaLabel={`Delete ${c.name}`} small />}
                     </div>
                   </>
@@ -1057,8 +1058,8 @@ export default function DailyBusinessTab({
       {/* ── APPOINTMENTS ── */}
       {activeSub === 'appointments' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><CalendarCheck className="w-4 h-4 text-emerald-300" /> Book appointment</h3>
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><CalendarCheck className="w-4 h-4 text-gold-300" /> Book appointment</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <input type="date" value={apptDate} min={todayKey()} onChange={(e) => setApptDate(e.target.value)} className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Appointment date" />
               <input type="time" value={apptTime} onChange={(e) => setApptTime(e.target.value)} className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Appointment time" />
@@ -1091,7 +1092,7 @@ export default function DailyBusinessTab({
             <button type="button" onClick={handleAddAppointment} disabled={!apptName.trim() || (apptDate && apptDate < todayKey()) || isPastTimeToday} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm min-h-[48px]">{apptClash && apptClashOk !== `${apptDate}|${apptTime}|${apptStaffId || 'blended'}|${apptServiceId}` ? `Overbook anyway • ${apptTime}` : `Book for ${apptDate} • ${apptTime}`}</button>
             <p className="text-[11px] text-slate-500 flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> Remind on WhatsApp a day before — no-shows drop sharply with one message.</p>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3">
+          <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">Bookings for {apptDate}</h3>
               <span className="text-[11px] text-slate-400">{dayAppointments.length} total</span>
@@ -1103,7 +1104,7 @@ export default function DailyBusinessTab({
               for (const a of dayAppointments) c[a?.status] = (c[a?.status] || 0) + 1;
               return (
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-bold" aria-label="Booking outcomes for selected date">
-                  <span className="px-2 py-1 rounded-full bg-indigo-500/15 text-indigo-200 border border-indigo-500/40">{c.booked} waiting</span>
+                  <span className="px-2 py-1 rounded-full bg-gold-500/12 text-gold-200 border border-gold-500/30">{c.booked} waiting</span>
                   <span className="px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">{c.done} done</span>
                   <span className="px-2 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/40">{c['no-show']} no-show</span>
                   <span className="px-2 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">{c.cancelled} cancelled</span>
@@ -1112,16 +1113,16 @@ export default function DailyBusinessTab({
             })()}
             <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
               {dayAppointments.map((a) => (
-                <div key={a.id} className={`p-3 rounded-xl border text-xs ${a.status === 'cancelled' ? 'bg-slate-950/40 border-slate-800 opacity-60' : a.status === 'done' ? 'bg-emerald-500/[0.06] border-emerald-500/30' : 'bg-slate-950/70 border-slate-800'}`}>
+                <div key={a.id} className={`p-3 rounded-xl border text-xs ${a.status === 'cancelled' ? 'bg-slate-950/40 border-slate-800 opacity-60' : a.status === 'done' ? 'bg-emerald-500/[0.06] border-emerald-500/30' : 'bg-[#100e0c] border-slate-800'}`}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-bold text-white">{a.time} • {a.clientName}</p>
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${a.status === 'done' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : a.status === 'cancelled' ? 'bg-slate-800 text-slate-400 border-slate-700' : a.status === 'no-show' ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-indigo-500/15 text-indigo-200 border-indigo-500/40'}`}>{a.status}</span>
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${a.status === 'done' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : a.status === 'cancelled' ? 'bg-slate-800 text-slate-400 border-slate-700' : a.status === 'no-show' ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-gold-500/12 text-gold-200 border-gold-500/30'}`}>{a.status}</span>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5">{a.serviceName}{a.phone ? ` • ${a.phone}` : ''}</p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {a.status === 'booked' && (
                       <>
-                        <button type="button" onClick={() => billFromAppointment(a)} className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black min-h-[36px]">Bill it <ChevronRight className="w-3 h-3 inline" /></button>
+                        <button type="button" onClick={() => billFromAppointment(a)} className="px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-[11px] font-black min-h-[36px]">Bill it <ChevronRight className="w-3 h-3 inline" /></button>
                         <button type="button" onClick={() => onUpdateAppointmentStatus && onUpdateAppointmentStatus(a.id, 'done')} className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold min-h-[36px]">Done</button>
                         <button type="button" onClick={() => onUpdateAppointmentStatus && onUpdateAppointmentStatus(a.id, 'no-show')} className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold min-h-[36px]">No-show</button>
                         <button type="button" onClick={() => onUpdateAppointmentStatus && onUpdateAppointmentStatus(a.id, 'cancelled')} className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold min-h-[36px]">Cancel</button>
@@ -1140,7 +1141,7 @@ export default function DailyBusinessTab({
 
       {/* ── STOCK ── */}
       {activeSub === 'stock' && (
-        <div className="pro-card rounded-2xl p-5 space-y-4">
+        <div className="surface-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -1148,14 +1149,14 @@ export default function DailyBusinessTab({
             </div>
             <div className="flex gap-1.5">
               {[['all', 'All'], ['low', `Low (${lowStockCount})`], ['out', 'Out']].map(([k, label]) => (
-                <button key={k} type="button" onClick={() => setStockFilter(k)} aria-pressed={stockFilter === k} className={`px-3 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${stockFilter === k ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-950/70 text-slate-300 border-slate-800'}`}>{label}</button>
+                <button key={k} type="button" onClick={() => setStockFilter(k)} aria-pressed={stockFilter === k} className={`px-3 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${stockFilter === k ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800'}`}>{label}</button>
               ))}
             </div>
           </div>
           <p className="text-[11px] text-slate-400">Track backbar packs so chemical services never stop mid-day. Set a reorder level — when stock falls below it, the product flags <strong className="text-amber-300">Low</strong>.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {stockRows.slice(0, 60).map(({ p, tracked, num, reorder, status }) => (
-              <div key={p.id} className={`p-3 rounded-xl border ${status === 'out' ? 'bg-rose-950/20 border-rose-500/40' : status === 'low' ? 'bg-amber-950/20 border-amber-500/40' : 'bg-slate-950/70 border-slate-800'}`}>
+              <div key={p.id} className={`p-3 rounded-xl border ${status === 'out' ? 'bg-rose-950/20 border-rose-500/40' : status === 'low' ? 'bg-amber-950/20 border-amber-500/40' : 'bg-[#100e0c] border-slate-800'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-white truncate">{p.name}</p>

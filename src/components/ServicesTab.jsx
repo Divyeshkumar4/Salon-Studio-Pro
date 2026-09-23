@@ -19,6 +19,7 @@ import {
   Coins,
   X,
   Scissors,
+  Info,
 } from 'lucide-react';
 import InlinePriceInput from './InlinePriceInput';
 import { calculateServiceEconomics, calculatePriceSuggestion, calculatePortfolioPricePlan, isHairVariableService } from '../utils/pricingCalculations';
@@ -84,13 +85,7 @@ const ServiceCard = React.memo(function ServiceCard({
 
   return (
     <div
-      className={`pro-card rounded-xl p-5 transition-all flex flex-col justify-between relative group optimize-card-render ${
-        isLoss
-          ? 'border-rose-500/40 hover:border-rose-400/60'
-          : isLow
-          ? 'border-amber-500/30 hover:border-amber-400/50'
-          : 'hover:border-slate-600/60'
-      }`}
+      className="surface-card rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between relative group optimize-card-render"
     >
       {/* Top Card Header */}
       <div>
@@ -99,7 +94,7 @@ const ServiceCard = React.memo(function ServiceCard({
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wider border border-slate-700/50">
               {service.category || 'General'}
             </span>
-            <h3 className="font-semibold text-base text-white mt-2 group-hover:text-indigo-200 transition truncate" title={service.name || 'Unnamed Service'}>
+            <h3 className="font-semibold text-base text-white mt-2 group-hover:text-gold-200 transition truncate" title={service.name || 'Unnamed Service'}>
               {service.name || 'Unnamed Service'}
             </h3>
           </div>
@@ -107,22 +102,23 @@ const ServiceCard = React.memo(function ServiceCard({
           {/* Health Status Pill (unknown never masquerades as Healthy) */}
           <div className="shrink-0">
             {isLoss ? (
-              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center gap-1 shadow-sm">
-                <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center gap-1">
+                <AlertOctagon className="w-3.5 h-3.5" />
                 <span>Loss</span>
               </span>
             ) : isLow ? (
-              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 shadow-sm">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" />
                 <span>Thin</span>
               </span>
             ) : isUnknown ? (
-              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40 flex items-center gap-1 shadow-sm">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08] flex items-center gap-1">
+                <Info className="w-3.5 h-3.5" />
                 <span>Check</span>
               </span>
             ) : (
-              <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shadow-sm">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Healthy</span>
               </span>
             )}
@@ -222,7 +218,7 @@ const ServiceCard = React.memo(function ServiceCard({
                 </div>
               </div>
             )}
-            {gstNote && <span className="text-[10px] text-slate-500 block text-right mt-0.5">{gstNote}</span>}
+            {gstNote && <span className="text-[10px] text-slate-400 block text-right mt-0.5">{gstNote}</span>}
           </div>
         </div>
         {/* Why rationale: full card width below the price row — never inside the narrow column */}
@@ -267,9 +263,9 @@ const ServiceCard = React.memo(function ServiceCard({
           <button
             type="button"
             onClick={() => onOpenHairLengthModal(service)}
-            className="w-full py-2 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+            className="w-full py-2 px-3 rounded-lg bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
           >
-            <Scissors className="w-3.5 h-3.5 text-indigo-300" />
+            <Scissors className="w-3.5 h-3.5 text-gold-300" />
             <span>Hair Length & Density Rates (8 Tiers)</span>
           </button>
         )}
@@ -346,17 +342,17 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
 
   return (
     <tr
-      className={`hover:bg-slate-800/40 transition-colors group optimize-row-render ${
-        isLoss ? 'bg-rose-950/15' : ''
+      className={`hover:bg-white/[0.03] transition-colors duration-150 group optimize-row-render ${
+        isLoss ? 'bg-rose-500/[0.06]' : ''
       }`}
     >
-      <td className={`py-2.5 px-2.5 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[200px] ${isLoss ? 'bg-[#2a1120]/95 group-hover:bg-[#2a1120]' : 'bg-slate-900/95 group-hover:bg-slate-800'}`}>
+      <td className="px-4 py-3.5 sm:sticky sm:left-0 z-10 min-w-[130px] sm:min-w-[200px]" style={{ backgroundColor: 'var(--surface-card-hex)' }}>
         <div className="flex flex-col">
           <button
             type="button"
             onClick={() => onSelectServiceDetail(service)}
             aria-label={`Inspect ${service.name || 'service'}`}
-            className="font-semibold text-slate-100 hover:text-indigo-200 transition text-left truncate max-w-[125px] sm:max-w-none text-xs sm:text-sm cursor-pointer"
+            className="font-semibold text-slate-100 hover:text-gold-200 transition text-left truncate max-w-[125px] sm:max-w-none text-xs sm:text-sm cursor-pointer"
           >
             {service.name || 'Unnamed Service'}
           </button>
@@ -374,10 +370,10 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
               <button
                 type="button"
                 onClick={() => onOpenHairLengthModal(service)}
-                className="px-1.5 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 text-[9px] font-semibold transition flex items-center gap-1 cursor-pointer"
+                className="px-1.5 py-0.5 rounded bg-gold-500/12 hover:bg-gold-500/20 text-gold-200 border border-gold-500/25 text-[9px] font-semibold transition flex items-center gap-1 cursor-pointer"
                 title="View & Calculate Hair Length & Density Rates"
               >
-                <Scissors className="w-2.5 h-2.5 text-indigo-300" />
+                <Scissors className="w-2.5 h-2.5 text-gold-300" />
                 <span>Length Rates</span>
               </button>
             )}
@@ -385,83 +381,84 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
         </div>
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 text-xs sm:text-sm">
+      <td className="px-4 py-3.5 whitespace-nowrap text-right text-neutral-300 text-xs sm:text-sm tabular-nums">
         {displayDuration} mins
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
+      <td className="px-4 py-3.5 whitespace-nowrap text-right text-neutral-300 font-mono tabular-nums text-xs sm:text-sm">
         {curr}{fmt1(eco.productCost)}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
+      <td className="px-4 py-3.5 whitespace-nowrap text-right text-neutral-300 font-mono tabular-nums text-xs sm:text-sm">
         {curr}{fmt1(eco.laborCost)}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-300 font-mono text-xs sm:text-sm">
+      <td className="px-4 py-3.5 whitespace-nowrap text-right text-neutral-300 font-mono tabular-nums text-xs sm:text-sm">
         {curr}{fmt1(eco.overheadCost)}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap text-slate-200 font-mono tabular-nums text-xs sm:text-sm">
+      <td className="px-4 py-3.5 whitespace-nowrap text-right text-neutral-200 font-mono tabular-nums text-xs sm:text-sm">
         {curr}{fmt1(eco.currentCommissionAmt)}
-        <span className="text-[10px] text-slate-400 block">({fmtPct(eco.commissionPercent)}%)</span>
+        <span className="text-[10px] text-neutral-500 block">({fmtPct(eco.commissionPercent)}%)</span>
       </td>
 
       <td
-        className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-bold text-white font-mono text-xs sm:text-sm cursor-help"
+        className="px-4 py-3.5 whitespace-nowrap text-right font-bold text-white font-mono tabular-nums text-xs sm:text-sm cursor-help"
         title={`Exact breakdown: Base cost ${curr}${fmt2(eco.baseCost)} (Products: ${curr}${fmt2(eco.productCost)} + Labor: ${curr}${fmt2(eco.laborCost)} + Overhead: ${curr}${fmt2(eco.overheadCost)}) + Commission: ${curr}${fmt2(eco.currentCommissionAmt)} = Total ${curr}${fmt2(eco.totalCurrentCost)}`}
       >
         {curr}{fmt1(eco.totalCurrentCost)}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">
+      <td className="px-4 py-3.5 text-right whitespace-nowrap">
         <InlinePriceInput
           value={service.currentMenuPrice}
           onUpdate={(newPrice) => onUpdateServicePrice(service.id, newPrice)}
           currency={curr}
           className="px-1.5 py-1 sm:px-2"
-          inputClassName="w-16 sm:w-16 text-base sm:text-sm"
+          inputClassName="w-20 sm:w-24 text-base sm:text-sm text-right tabular-nums"
           ariaLabel={`Menu price for ${service.name}`}
         />
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">
+      <td className="px-4 py-3.5 text-right whitespace-nowrap">
         <div className="font-bold text-white font-mono tabular-nums text-xs sm:text-base">
           {curr}{Math.round(num(eco.recommendedPrice, num(service?.currentMenuPrice)))}
         </div>
-        {gstNoteRow && <div className="text-[10px] text-slate-500 font-medium">{gstNoteRow}</div>}
+        {gstNoteRow && <div className="text-[10px] text-slate-400 font-medium">{gstNoteRow}</div>}
         {sugRow && num(sugRow.diff, 0) > 0 && (
-          <div className={`text-[10px] font-mono font-bold ${sugRow.action === 'fix-urgent' || sugRow.action === 'fix-urgent-phased' ? 'text-rose-300' : sugRow.hasPhasedOption ? 'text-amber-300' : 'text-sky-300'}`} title={sugRow.hasPhasedOption ? `Big jump — Step-1 ${curr}${Math.round(num(sugRow.phasedPrice, 0))} is gentler` : `You would keep ${curr}${Math.round(num(sugRow.profitAfter, 0))}/client`}>
+          <div className={`text-[10px] font-mono font-bold ${sugRow.action === 'fix-urgent' || sugRow.action === 'fix-urgent-phased' ? 'text-rose-300' : sugRow.hasPhasedOption ? 'text-amber-300' : 'text-gold-200'}`} title={sugRow.hasPhasedOption ? `Big jump — Step-1 ${curr}${Math.round(num(sugRow.phasedPrice, 0))} is gentler` : `You would keep ${curr}${Math.round(num(sugRow.profitAfter, 0))}/client`}>
             +{curr}{Math.round(num(sugRow.diff, 0))} (+{num(sugRow.diffPct, 0).toFixed(0)}%){sugRow.hasPhasedOption ? ' · 2 steps' : ''}
           </div>
         )}
         {/* Keep needs no sub-line: the Action cell already says ✓ Keep (single source). */}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">
+      <td className="px-4 py-3.5 whitespace-nowrap">
         {isLoss ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
-            <AlertOctagon className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-rose-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+            <AlertOctagon className="w-3.5 h-3.5" />
             <span>Loss (-{curr}{Math.abs(num(eco.currentNetProfit)).toFixed(0)})</span>
           </span>
         ) : isLow ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm">
-            <AlertCircle className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <AlertCircle className="w-3.5 h-3.5" />
             <span>Thin (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
           </span>
         ) : isUnknownRow ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/40 shadow-sm" title="Incomplete cost data — review before trusting this row">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08]" title="Incomplete cost data — review before trusting this row">
+            <Info className="w-3.5 h-3.5" />
             <span>Check</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
-            <CheckCircle2 className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Profit (+{curr}{num(eco.currentNetProfit).toFixed(0)})</span>
           </span>
         )}
       </td>
 
-      <td className="py-2.5 px-2 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">
-        <div className="flex items-center justify-end gap-1 sm:gap-1.5">
+      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+        <div className="flex items-center justify-end gap-1">
           {sugRow ? (
             <SmartPriceApply
               suggestion={sugRow}
@@ -477,7 +474,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onSelectServiceDetail(service)}
             title="Inspect complete chemical & labor recipe"
             aria-label={`Inspect ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
             <ExternalLink className="w-4 h-4" />
           </button>
@@ -487,7 +484,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onEditService(service)}
             title="Edit Service Details"
             aria-label={`Edit ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
             <Edit2 className="w-4 h-4" />
           </button>
@@ -497,7 +494,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onDeleteService(service.id, service.name)}
             title="Delete Service"
             aria-label={`Delete ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-700/50"
+            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-rose-500/20 md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -528,6 +525,17 @@ export default function ServicesTab({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [healthFilter, setHealthFilter] = useState(initialHealthFilter);
   const [sortBy, setSortBy] = useState('default');
+  const INITIAL_BATCH = 24;
+  const MOBILE_INITIAL_BATCH = 12;
+  function getInitialLimit() {
+    try {
+      return typeof window !== 'undefined' && window.innerWidth < 768
+        ? MOBILE_INITIAL_BATCH
+        : INITIAL_BATCH;
+    } catch {
+      return INITIAL_BATCH;
+    }
+  }
   const [viewMode, setViewMode] = useState(() => {
     try {
       const saved = localStorage.getItem('salonprice_matrix_view');
@@ -654,7 +662,7 @@ export default function ServicesTab({
           }
         }
 
-        if (selectedCategory !== 'all' && (item.category || 'General') !== selectedCategory) {
+        if (selectedCategory !== 'all' && String(item.category || 'General').toLowerCase() !== String(selectedCategory).toLowerCase()) {
           return false;
         }
 
@@ -680,12 +688,6 @@ export default function ServicesTab({
   const healthyCount = evaluatedServices.filter((s) => s.eco?.healthStatus === 'healthy').length;
   const unknownCount = evaluatedServices.length - lossCount - lowMarginCount - healthyCount;
 
-  const INITIAL_BATCH = 24;
-  const MOBILE_INITIAL_BATCH = 12;
-  const getInitialLimit = () =>
-    typeof window !== 'undefined' && window.innerWidth < 768
-      ? MOBILE_INITIAL_BATCH
-      : INITIAL_BATCH;
   const [displayLimit, setDisplayLimit] = useState(getInitialLimit);
 
   useEffect(() => {
@@ -699,8 +701,9 @@ export default function ServicesTab({
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Controls */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#0d1528] border border-slate-800 p-4 sm:p-5 rounded-xl">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#141110] border border-slate-800 p-4 sm:p-5 rounded-xl">
         <div>
+          <p className="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Menu economics</p>
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
               Service Menu & Pricing Matrix
@@ -720,23 +723,23 @@ export default function ServicesTab({
             <button
               type="button"
               onClick={() => onOpenHairLengthModal(null)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition min-h-[38px] cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition min-h-[38px] cursor-pointer active:scale-95"
               title="Open Hair Length & Density Pricing Matrix"
             >
-              <Scissors className="w-3.5 h-3.5 text-indigo-300" />
+              <Scissors className="w-3.5 h-3.5 text-gold-300" />
               <span>Hair Length Matrix</span>
             </button>
           )}
 
           {/* Card vs Table View Switcher */}
-          <div className="bg-[#080d1a] p-1 rounded-lg border border-slate-800 flex items-center" role="group" aria-label="Matrix view mode">
+          <div className="bg-[#100e0c] p-1 rounded-lg border border-slate-800 flex items-center" role="group" aria-label="Matrix view mode">
             <button
               type="button"
               aria-pressed={viewMode === 'cards'}
               onClick={() => handleViewModeChange('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'cards'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-gold-500 text-[#1a1408]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -749,7 +752,7 @@ export default function ServicesTab({
               onClick={() => handleViewModeChange('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'table'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-gold-500 text-[#1a1408]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -759,8 +762,9 @@ export default function ServicesTab({
           </div>
 
           <button
+            type="button"
             onClick={onAddNewService}
-            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm rounded-lg transition shrink-0 min-h-[40px] active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs sm:text-sm rounded-lg transition shrink-0 min-h-[40px] active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
@@ -768,11 +772,11 @@ export default function ServicesTab({
         </div>
       </div>
 
-      {/* Portfolio Fixer Bar */}
+      {/* Portfolio Fixer Bar — the tab hero action: underpriced count + dominant fix */}
       {(lossCount > 0 || lowMarginCount > 0) && (
-        <div className="pro-card pro-accent-brand p-4 sm:p-5 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="pro-card anchor-card pro-accent-brand p-4 sm:p-5 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-indigo-500/15 text-indigo-200 border border-indigo-500/25 shrink-0">
+            <div className="p-2 rounded-lg bg-gold-500/12 text-gold-200 border border-gold-500/25 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -800,11 +804,12 @@ export default function ServicesTab({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto no-print">
             {lossCount > 0 && lowMarginCount > 0 && onApplyAllBelowTargetPrices && (
               <button
+                type="button"
                 onClick={onApplyAllBelowTargetPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg shadow-md shadow-indigo-950/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
                 title="Fix every below-target service in one click"
               >
                 <Check className="w-4 h-4" />
@@ -815,7 +820,7 @@ export default function ServicesTab({
               <button
                 type="button"
                 onClick={onApplyAllRecommendedPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md shadow-rose-950/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
               >
                 <Check className="w-4 h-4" />
                 <span>Fix {lossCount} Loss Services</span>
@@ -837,21 +842,21 @@ export default function ServicesTab({
       )}
 
       {/* Search & Filter Bar */}
-      <div className="bg-[#0d1528] border border-slate-800 p-4 rounded-xl space-y-3 no-print">
+      <div className="bg-[#141110] border border-slate-800 p-4 rounded-xl space-y-3 no-print">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search services by name or category..."
-              aria-label="Search services by name or category"
+              placeholder="Search services, stylist, or category…"
+              aria-label="Search services by name, stylist, category, or description"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               enterKeyHint="search"
               inputMode="search"
               autoComplete="off"
-              className="w-full bg-[#080d1a] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition min-h-[48px] sm:min-h-[44px]"
+              className="w-full bg-[#100e0c] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition min-h-[48px] sm:min-h-[44px]"
             />
             {searchTerm && (
               <button
@@ -867,7 +872,7 @@ export default function ServicesTab({
           </div>
 
           {/* Health Status Quick Filters */}
-          <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1" role="group" aria-label="Filter services by profit health">
+          <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" role="group" aria-label="Filter services by profit health">
             <button
               type="button"
               aria-pressed={healthFilter === 'all'}
@@ -886,7 +891,7 @@ export default function ServicesTab({
               onClick={() => setHealthFilter('healthy')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'healthy'
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/30'
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-black/30'
                   : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-slate-800/80'
               }`}
             >
@@ -899,7 +904,7 @@ export default function ServicesTab({
               onClick={() => setHealthFilter('low-margin')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'low-margin'
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-amber-950/30'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-black/30'
                   : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-slate-800/80'
               }`}
             >
@@ -944,7 +949,7 @@ export default function ServicesTab({
               aria-label="Sort services"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer min-h-[44px] sm:min-h-0"
+              className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px] sm:min-h-0"
             >
               <option value="default">Menu Order (Default)</option>
               <option value="diff-desc">Underpriced First</option>
@@ -956,7 +961,7 @@ export default function ServicesTab({
         </div>
 
         {/* Category Pills */}
-        <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1" role="group" aria-label="Filter services by category">
+        <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" role="group" aria-label="Filter services by category">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -965,7 +970,7 @@ export default function ServicesTab({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 selectedCategory === cat
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-gold-500 text-[#1a1408]'
                   : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
               }`}
             >
@@ -980,20 +985,43 @@ export default function ServicesTab({
         <div className="space-y-6">
           <div key="services-grid" className="mobile-service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredServices.length === 0 ? (
-              <div className="col-span-full text-center py-16 text-slate-400 bg-[#0d1528] rounded-xl border border-slate-800 p-4">
-                <p className="font-medium text-sm">No services found{searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ''} — try a different word or reset filters.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedCategory('all');
-                    setHealthFilter('all');
-                    setSortBy('default');
-                  }}
-                  className="mt-3 text-xs text-indigo-300 hover:underline font-medium cursor-pointer"
-                >
-                  Reset all filters
-                </button>
+              <div className="col-span-full text-center px-4 py-16 surface-card rounded-xl">
+                {allServices.length === 0 ? (
+                  <div className="max-w-sm mx-auto">
+                    <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
+                      <Scissors className="w-5 h-5 text-neutral-400" aria-hidden="true" />
+                    </div>
+                    <p className="mt-3 font-semibold text-sm text-white">No services on the menu yet</p>
+                    <p className="text-xs mt-1 text-neutral-400">Add your first service to unlock pricing, profit checks and the rate card.</p>
+                    <button
+                      type="button"
+                      onClick={onAddNewService}
+                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                    >
+                      + Add Your First Service
+                    </button>
+                  </div>
+                ) : (
+                  <div className="max-w-sm mx-auto">
+                    <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
+                      <Search className="w-5 h-5 text-neutral-400" aria-hidden="true" />
+                    </div>
+                    <p className="mt-3 font-medium text-sm text-white">No matching services{searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ''}</p>
+                    <p className="text-xs mt-1 text-neutral-400">Try a different word or clear the current filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchTerm('');
+                        setSelectedCategory('all');
+                        setHealthFilter('all');
+                        setSortBy('default');
+                      }}
+                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                    >
+                      Reset all filters
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               visibleServices.map((service) => (
@@ -1027,8 +1055,8 @@ export default function ServicesTab({
                 {filteredServices.map((s) => (
                   <tr key={s.id}>
                     <td>{s.name} ({s.category})</td>
-                    <td className="text-right">{curr}{num(s.currentMenuPrice)}</td>
-                    <td className="text-right">{curr}{num(s.eco?.recommendedPrice, num(s.currentMenuPrice))}</td>
+                    <td className="text-right">{curr}{Math.round(num(s.currentMenuPrice)).toLocaleString('en-IN')}</td>
+                    <td className="text-right">{curr}{Math.round(num(s.eco?.recommendedPrice, num(s.currentMenuPrice))).toLocaleString('en-IN')}</td>
                     <td className="text-right">{s.eco?.healthStatus || 'check'}</td>
                   </tr>
                 ))}
@@ -1038,7 +1066,7 @@ export default function ServicesTab({
 
           {/* Progressive Load / Pagination Controls */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#0d1528] border border-slate-800 text-xs text-slate-400 no-print">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#141110] border border-slate-800 text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services
@@ -1047,7 +1075,7 @@ export default function ServicesTab({
                 <button
                   type="button"
                   onClick={() => setDisplayLimit((prev) => prev + 24)}
-                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition min-h-[38px] active:scale-95"
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold transition min-h-[38px] active:scale-95"
                 >
                   Load Next 24 Services
                 </button>
@@ -1066,49 +1094,72 @@ export default function ServicesTab({
 
       {/* ================= VIEW 2: COMPACT TABLE VIEW ================= */}
       {viewMode === 'table' && (
-        <div className="bg-[#0d1528] border border-slate-800 rounded-xl overflow-hidden">
+        <div className="surface-card rounded-xl overflow-hidden">
           {/* Horizontal Scroll Hint Banner for Mobile */}
-          <div className="md:hidden px-3.5 py-2 bg-[#080d1a] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+          <div className="md:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
             <span>Scroll horizontally to view all cost columns and actions</span>
             <span className="text-slate-300 font-semibold font-mono">11 Cols</span>
           </div>
 
           <div className="mobile-table-scroll overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-[#080d1a] border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+              <thead className="bg-white/[0.02] border-b text-[11px] font-medium uppercase tracking-wider text-neutral-400" style={{ borderColor: 'var(--border-subtle)' }}>
                 <tr>
-                  <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#080d1a] z-20 min-w-[130px] sm:min-w-[200px]">
+                  <th className="px-4 py-3.5 sm:sticky sm:left-0 z-20 min-w-[130px] sm:min-w-[200px] font-medium" style={{ backgroundColor: 'var(--surface-card-hex)' }}>
                     Service & Category
                   </th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Time</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Products</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Stylist Labor</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Overhead</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Stylist Comm</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap font-semibold text-slate-200">Total Salon Cost</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">Current Price</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 text-center whitespace-nowrap">Target Price</th>
-                  <th className="py-2.5 px-2 sm:py-3.5 sm:px-3 whitespace-nowrap">Profit Status</th>
-                  <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Actions</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Time</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Products</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Stylist Labor</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Overhead</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums">Stylist Comm</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap text-right font-medium tabular-nums text-neutral-200">Total Cost</th>
+                  <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Current Price</th>
+                  <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Target Price</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap font-medium">Profit Status</th>
+                  <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-white/[0.06]">
                 {filteredServices.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="text-center py-12 text-slate-400 bg-slate-900/40">
-                      <p className="font-semibold text-sm">No services found matching your search.</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchTerm('');
-                          setSelectedCategory('all');
-                          setHealthFilter('all');
-                          setSortBy('default');
-                        }}
-                        className="mt-3 text-xs text-indigo-300 hover:underline font-medium cursor-pointer"
-                      >
-                        Reset all filters
-                      </button>
+                    <td colSpan={11} className="text-center px-4 py-16">
+                      {allServices.length === 0 ? (
+                        <div className="max-w-sm mx-auto">
+                          <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
+                            <Scissors className="w-5 h-5 text-neutral-400" aria-hidden="true" />
+                          </div>
+                          <p className="mt-3 font-semibold text-sm text-white">No services on the menu yet</p>
+                          <p className="mt-1 text-xs text-neutral-400">Add your first service to unlock pricing, profit checks and the rate card.</p>
+                          <button
+                            type="button"
+                            onClick={onAddNewService}
+                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                          >
+                            + Add Your First Service
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="max-w-sm mx-auto">
+                          <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.08]">
+                            <Search className="w-5 h-5 text-neutral-400" aria-hidden="true" />
+                          </div>
+                          <p className="mt-3 font-semibold text-sm text-white">No matching services</p>
+                          <p className="mt-1 text-xs text-neutral-400">Try a different word or clear the current filters.</p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchTerm('');
+                              setSelectedCategory('all');
+                              setHealthFilter('all');
+                              setSortBy('default');
+                            }}
+                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                          >
+                            Reset all filters
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ) : (
@@ -1144,8 +1195,8 @@ export default function ServicesTab({
                 {filteredServices.map((s) => (
                   <tr key={s.id}>
                     <td>{s.name} ({s.category})</td>
-                    <td className="text-right">{curr}{num(s.currentMenuPrice)}</td>
-                    <td className="text-right">{curr}{num(s.eco?.recommendedPrice, num(s.currentMenuPrice))}</td>
+                    <td className="text-right">{curr}{Math.round(num(s.currentMenuPrice)).toLocaleString('en-IN')}</td>
+                    <td className="text-right">{curr}{Math.round(num(s.eco?.recommendedPrice, num(s.currentMenuPrice))).toLocaleString('en-IN')}</td>
                     <td className="text-right">{s.eco?.healthStatus || 'check'}</td>
                   </tr>
                 ))}
@@ -1155,7 +1206,7 @@ export default function ServicesTab({
 
           {/* Progressive Load / Pagination Controls for Table View */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#080d1a] border-t border-slate-800 text-xs text-slate-400 no-print">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#100e0c] border-t border-slate-800 text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services
@@ -1164,7 +1215,7 @@ export default function ServicesTab({
                 <button
                   type="button"
                   onClick={() => setDisplayLimit((prev) => prev + 24)}
-                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition min-h-[38px] active:scale-95"
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold transition min-h-[38px] active:scale-95"
                 >
                   Load Next 24 Rows
                 </button>

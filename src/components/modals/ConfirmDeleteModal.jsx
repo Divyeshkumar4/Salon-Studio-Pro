@@ -51,10 +51,10 @@ export default function ConfirmDeleteModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0D1424] border border-rose-500/30 rounded-3xl w-full max-w-md shadow-2xl shadow-rose-950/40 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150"
+        className="bg-[#141110] border border-rose-500/30 rounded-3xl w-full max-w-md shadow-2xl shadow-black/40 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-[#100e0c] border-b border-white/[0.06] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
               <AlertTriangle className="w-5 h-5" />
@@ -106,7 +106,7 @@ export default function ConfirmDeleteModal({
         </div>
 
         {/* Footer Actions — focus starts on Cancel (safe default) */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
+        <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
           <button
             onClick={onClose}
             data-action="cancel"
@@ -119,8 +119,8 @@ export default function ConfirmDeleteModal({
             onClick={onConfirm}
             className={`px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 min-h-[40px] shadow-lg ${
               confirmVariant === 'danger'
-                ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-950/50 active:scale-95'
-                : 'bg-amber-600 hover:bg-amber-500 shadow-amber-950/50 active:scale-95'
+                ? 'bg-rose-600 hover:bg-rose-500 shadow-black/50 active:scale-95'
+                : 'bg-amber-600 hover:bg-amber-500 shadow-black/50 active:scale-95'
             }`}
           >
             <Trash2 className="w-4 h-4" />

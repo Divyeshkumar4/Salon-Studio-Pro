@@ -6,7 +6,9 @@ import { Check, X } from 'lucide-react';
  * Solves the problem where erasing input moves service to loss or wipes the field.
  * Allows users to clear input, type any new price, and commits cleanly on blur, Enter, or checkmark tap.
  */
-const MAX_PRICE = 100000;
+// Premium bridal / multi-session packages can legitimately exceed ₹1L.
+// Cap at ₹10L instead: still catches extra-zero typos without blocking real menus.
+const MAX_PRICE = 1000000;
 
 export default function InlinePriceInput({
   value,
@@ -123,12 +125,12 @@ export default function InlinePriceInput({
     <div
       className={`inline-flex items-center gap-1 bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
         isFocused
-          ? 'border-indigo-500 ring-2 ring-indigo-500/30 shadow-indigo-950/40'
+          ? 'border-gold-500 ring-2 ring-gold-500/30 shadow-black/40'
           : 'border-slate-700/80 hover:border-slate-600'
       } ${className}`}
       title={hint || undefined}
     >
-      <span className="text-slate-500 text-xs font-bold select-none">{currency}</span>
+      <span className="text-slate-400 text-xs font-bold select-none">{currency}</span>
       <input
         ref={inputRef}
         type="text"

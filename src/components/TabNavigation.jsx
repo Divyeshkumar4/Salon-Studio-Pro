@@ -54,7 +54,7 @@ export default function TabNavigation({
       icon: Wallet,
       group: 'daily',
       badge: 'Bills & Bookings',
-      badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'menucard',
@@ -63,7 +63,7 @@ export default function TabNavigation({
       icon: Printer,
       group: 'daily',
       badge: 'Client Ready',
-      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'tools',
@@ -80,7 +80,7 @@ export default function TabNavigation({
       icon: Crown,
       group: 'daily',
       badge: 'Members & Payouts',
-      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'staff',
@@ -128,7 +128,7 @@ export default function TabNavigation({
       icon: Wallet,
       group: 'operate',
       badge: 'POS & CRM',
-      badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'services',
@@ -146,7 +146,7 @@ export default function TabNavigation({
       icon: Sparkles,
       group: 'operate',
       badge: 'Combos',
-      badgeColor: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'menucard',
@@ -155,7 +155,7 @@ export default function TabNavigation({
       icon: Printer,
       group: 'operate',
       badge: 'Print / PDF',
-      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'grow',
@@ -164,7 +164,7 @@ export default function TabNavigation({
       icon: Crown,
       group: 'operate',
       badge: 'Members & Payouts',
-      badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      badgeColor: 'bg-gold-500/12 text-gold-200 border-gold-500/30',
     },
     {
       id: 'formulas',
@@ -412,8 +412,8 @@ export default function TabNavigation({
 
   return (
     <div
-      style={{ backgroundColor: '#060b16' }}
-      className="relative bg-[#060b16] md:bg-[#060b16]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-16 z-30 md:backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
+      style={{ backgroundColor: '#0c0a09' }}
+      className="relative bg-[#0c0a09] md:bg-[#0c0a09]/95 border-b border-white/[0.06] sticky top-[calc(56px+env(safe-area-inset-top,0px))] sm:top-16 z-30 md:backdrop-blur-xl no-print transition-all shadow-lg shadow-black/40 select-none overflow-visible"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center h-13 sm:h-14 py-1 gap-1">
@@ -422,7 +422,7 @@ export default function TabNavigation({
             <button
               type="button"
               onClick={() => scrollStripBy(-1)}
-              className="shrink-0 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/50 text-slate-300 hover:text-white transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-indigo-400 z-30"
+              className="shrink-0 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/60 hover:border-gold-500/50 text-slate-300 hover:text-white transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-gold-400 z-30"
               aria-label="Scroll workspaces left"
               title="See previous workspaces"
             >
@@ -433,7 +433,7 @@ export default function TabNavigation({
 
             {/* Left edge fade — hints more tabs to the left */}
             {canScrollLeft && (
-              <div className="absolute left-0 top-1 bottom-1 w-8 bg-gradient-to-r from-[#060b16] via-[#060b16]/70 to-transparent pointer-events-none z-20" aria-hidden="true" />
+              <div className="absolute left-0 top-1 bottom-1 w-8 bg-gradient-to-r from-[#0c0a09] via-[#0c0a09]/70 to-transparent pointer-events-none z-20" aria-hidden="true" />
             )}
 
             {/* Scrollable Tab Container */}
@@ -454,7 +454,7 @@ export default function TabNavigation({
                   opacity: indicator.opacity,
                   transition: 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), width 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease',
                 }}
-                className="absolute top-1.5 bottom-1.5 rounded-lg pointer-events-none z-0 bg-indigo-500/25 border border-indigo-400/50 shadow-sm shadow-indigo-950/50"
+                className="absolute top-1.5 bottom-1.5 rounded-lg pointer-events-none z-0 bg-gold-500/25 border border-gold-400/50 shadow-sm shadow-black/50"
               />
 
               {/* Grouped Tab Buttons — Daily/Operate first, Manage/Setup after divider.
@@ -492,7 +492,7 @@ export default function TabNavigation({
                       onFocus={() => scrollTabIntoView(tab.id, instantScrollPreferred() ? 'auto' : 'smooth')}
                       onKeyDown={(e) => handleTabKeyDown(e, idx)}
                       title={showDivider ? `${groupLabel}: ${tab.label}` : tab.label}
-                      className={`btn-press relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-1 ${
+                      className={`btn-press relative z-20 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] sm:min-h-[44px] scroll-mx-6 focus-visible:outline-2 focus-visible:outline-gold-400 focus-visible:outline-offset-1 ${
                         isActive
                           ? 'text-white font-bold'
                           : 'text-slate-300 hover:text-white hover:bg-white/[0.06] font-medium'
@@ -501,7 +501,7 @@ export default function TabNavigation({
                       <Icon
                         className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-all duration-200 ${
                           isActive
-                            ? 'text-indigo-200 scale-110'
+                            ? 'text-gold-200 scale-110'
                             : 'text-slate-500 group-hover:text-slate-300'
                         }`}
                       />
@@ -524,7 +524,7 @@ export default function TabNavigation({
 
             {/* Right edge fade — hints more tabs to the right */}
             {canScrollRight && (
-              <div className="absolute right-0 top-1 bottom-1 w-8 bg-gradient-to-l from-[#060b16] via-[#060b16]/70 to-transparent pointer-events-none z-20" aria-hidden="true" />
+              <div className="absolute right-0 top-1 bottom-1 w-8 bg-gradient-to-l from-[#0c0a09] via-[#0c0a09]/70 to-transparent pointer-events-none z-20" aria-hidden="true" />
             )}
           </div>
 
@@ -533,7 +533,7 @@ export default function TabNavigation({
             <button
               type="button"
               onClick={() => scrollStripBy(1)}
-              className="shrink-0 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/50 text-slate-300 hover:text-white transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-indigo-400 z-30"
+              className="shrink-0 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/60 hover:border-gold-500/50 text-slate-300 hover:text-white transition active:scale-95 min-h-[36px] min-w-[36px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-gold-400 z-30"
               aria-label="Scroll workspaces right to see more"
               title="See more workspaces"
             >
@@ -547,7 +547,7 @@ export default function TabNavigation({
       {hasOverflow && (
         <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/[0.06]" aria-hidden="true">
           <div
-            className="h-full bg-indigo-400/80 rounded-full transition-all duration-150"
+            className="h-full bg-gold-400/80 rounded-full transition-all duration-150"
             style={{ width: `${visiblePct}%`, marginLeft: `${progressLeftPct}%` }}
           />
         </div>

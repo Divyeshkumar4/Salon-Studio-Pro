@@ -32,17 +32,17 @@ export default function MobileSalonDock({
     <div
       className={`md:hidden -mx-3 px-3 pt-2 no-print ${
         needsAttention
-          ? 'sticky top-[calc(108px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#060b16] via-[#060b16]/95 to-transparent'
+          ? 'sticky top-[calc(108px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#0c0a09] via-[#0c0a09]/95 to-transparent'
           : 'relative z-0 pb-1 bg-transparent'
       }`}
     >
       <div
         className={`rounded-2xl border shadow-lg backdrop-blur-xl ${
           needsFix
-            ? 'p-3 bg-rose-950/70 border-rose-500/40 shadow-rose-950/40'
+            ? 'p-3 bg-rose-950/70 border-rose-500/40 shadow-black/40'
             : needsPolish
-              ? 'p-3 bg-amber-950/50 border-amber-500/30 shadow-amber-950/30'
-              : 'p-2.5 bg-emerald-950/40 border-emerald-500/25 shadow-emerald-950/30'
+              ? 'p-3 bg-amber-950/50 border-amber-500/30 shadow-black/30'
+              : 'p-2.5 bg-emerald-950/40 border-emerald-500/25 shadow-black/30'
         }`}
       >
         <div className="flex items-center gap-3">
@@ -107,9 +107,9 @@ export default function MobileSalonDock({
         {needsAttention && (
           <div className="mt-2.5 flex items-center gap-2" aria-hidden="true">
             <div className="h-1.5 flex-1 rounded-full bg-white/[0.08] overflow-hidden flex">
-              <div className="h-full bg-emerald-400/90 transition-all" style={{ width: `${healthyPct}%` }} />
-              <div className="h-full bg-amber-400/90" style={{ width: `${Math.round((thinCount / total) * 100)}%` }} />
-              <div className="h-full bg-rose-500/90" style={{ width: `${Math.round((lossCount / total) * 100)}%` }} />
+              <div className="h-full bg-gold-400/90 transition-all" style={{ width: `${healthyPct}%` }} />
+              <div className="h-full bg-gold-400/90" style={{ width: `${Math.round((thinCount / total) * 100)}%` }} />
+              <div className="h-full bg-gold-500/90" style={{ width: `${Math.round((lossCount / total) * 100)}%` }} />
             </div>
             <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">{healthyPct}% safe</span>
           </div>

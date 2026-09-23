@@ -29,7 +29,7 @@ function ExpenseMobileCard({
   onDeleteExpense,
 }) {
   return (
-    <div className="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
+    <div className="bg-[#141110] border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h4 className="font-bold text-white text-sm sm:text-base leading-snug break-words">
@@ -42,7 +42,7 @@ function ExpenseMobileCard({
             <span className="text-xs text-slate-400 capitalize font-medium">
               {expense.frequency || 'monthly'}
               {isNonMonthly && (
-                <span className="text-[10px] text-slate-500 ml-1 font-mono">
+                <span className="text-[10px] text-slate-400 ml-1 font-mono">
                   ({curr}{rawAmount.toLocaleString('en-IN')})
                 </span>
               )}
@@ -54,7 +54,7 @@ function ExpenseMobileCard({
           <button
             type="button"
             onClick={() => onEditExpense(expense)}
-            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[36px] min-w-[36px] flex items-center justify-center border border-slate-700/50 hover:border-slate-500/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-indigo-400"
+            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[36px] min-w-[36px] flex items-center justify-center border border-slate-700/50 hover:border-slate-500/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-gold-400"
             title="Edit expense"
             aria-label={`Edit ${expense.name}`}
           >
@@ -72,7 +72,7 @@ function ExpenseMobileCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-800/70 bg-slate-950/50 rounded-xl p-2.5">
+      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-800/70 bg-[#100e0c] rounded-xl p-2.5">
         <div>
           <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Monthly Cost</span>
           <span className="text-base font-black text-white font-mono">{curr}{monthly.toLocaleString('en-IN')}</span>
@@ -140,9 +140,10 @@ export default function ExpensesTab({
   return (
     <div className="space-y-6">
       {/* Top Banner & KPI */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20">
+      <div className="surface-card rounded-2xl p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
           <div>
+            <p className="h-kicker"><span className="h-kicker__index">01</span> Fixed costs</p>
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
                 <Building2 className="w-5 h-5" />
@@ -157,7 +158,7 @@ export default function ExpensesTab({
           </div>
           <button
             onClick={onAddExpense}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-indigo-950/40 shrink-0 active:scale-95 min-h-[40px]"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 shrink-0 active:scale-95 min-h-[40px]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Expense Item</span>
@@ -166,30 +167,30 @@ export default function ExpensesTab({
 
         {/* Quick KPI Tickers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-5">
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 sm:p-4 shadow-inner">
+          <div className="rounded-xl p-3.5 sm:p-4" style={{ backgroundColor: 'var(--surface-canvas-hex)', border: '1px solid var(--border-subtle)' }}>
             <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">Total Monthly Overheads</span>
-            <div className="text-xl sm:text-2xl font-black text-white font-mono mt-1">
-              {curr}{totalMonthly.toLocaleString('en-IN')}
+            <div className="text-xl sm:text-2xl font-black text-white font-mono tabular-nums mt-1">
+              {curr}{Math.round(totalMonthly).toLocaleString('en-IN')}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5">Rent, power, hygiene & support staff</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 block mt-0.5">Rent, power, hygiene & support staff</span>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 sm:p-4 shadow-inner">
+          <div className="rounded-xl p-3.5 sm:p-4" style={{ backgroundColor: 'var(--surface-canvas-hex)', border: '1px solid var(--border-subtle)' }}>
             <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">Daily Operating Overhead</span>
             <div className="text-xl sm:text-2xl font-black text-white font-mono tabular-nums mt-1">
               {curr}{Math.round(dailyCost).toLocaleString('en-IN')}
               <span className="text-xs font-medium text-slate-400 ml-1">/ day</span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5">Based on {capacity.workingDaysPerMonth} working days</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 block mt-0.5">Based on {capacity.workingDaysPerMonth} working days</span>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3.5 sm:p-4 shadow-inner">
+          <div className="rounded-xl p-3.5 sm:p-4" style={{ backgroundColor: 'var(--surface-canvas-hex)', border: '1px solid var(--border-subtle)' }}>
             <span className="text-[11px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider">Cost Per Station-Minute</span>
             <div className="text-xl sm:text-2xl font-black text-white font-mono tabular-nums mt-1">
               {curr}{minuteCost.toFixed(2)}
               <span className="text-xs font-medium text-slate-400 ml-1">/ min</span>
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 block mt-0.5">Factored into every client chair-minute</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-400 block mt-0.5">Factored into every client chair-minute</span>
           </div>
         </div>
 
@@ -199,17 +200,17 @@ export default function ExpensesTab({
             <span className="font-bold text-slate-200">Expense Allocation by Category</span>
             <span className="font-mono text-slate-400 font-medium">{expenses.length} Total Items</span>
           </div>
-          <div className="h-3.5 w-full bg-slate-950 rounded-full flex overflow-hidden border border-slate-800 shadow-inner p-0.5 gap-0.5">
+          <div className="h-3.5 w-full bg-[#100e0c] rounded-full flex overflow-hidden border border-slate-800 shadow-inner p-0.5 gap-0.5">
             {categorySummary.map((cat, i) => {
               const colors = [
-                'bg-sky-500',
+                'bg-gold-500',
                 'bg-amber-500',
                 'bg-rose-500',
                 'bg-emerald-500',
-                'bg-purple-500',
-                'bg-indigo-500',
-                'bg-pink-500',
-                'bg-teal-500',
+                'bg-stone-500',
+                'bg-gold-500',
+                'bg-stone-400',
+                'bg-cream-300',
               ];
               return (
                 <div
@@ -224,19 +225,19 @@ export default function ExpensesTab({
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3.5">
             {categorySummary.slice(0, 6).map((cat, i) => {
               const dots = [
-                'text-sky-400',
+                'text-gold-300',
                 'text-amber-400',
                 'text-rose-400',
                 'text-emerald-400',
-                'text-purple-400',
-                'text-indigo-400',
+                'text-cream-300',
+                'text-gold-300',
               ];
               return (
                 <div key={cat.name} className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-300">
                   <span className={`text-xs ${dots[i % dots.length]}`}>●</span>
                   <span className="text-slate-400 font-medium">{cat.name}:</span>
                   <span className="font-bold font-mono text-white">{curr}{cat.amount.toLocaleString('en-IN')}</span>
-                  <span className="text-slate-500 text-[10px] sm:text-[11px]">({cat.percentage.toFixed(0)}%)</span>
+                  <span className="text-slate-400 text-[10px] sm:text-[11px]">({cat.percentage.toFixed(0)}%)</span>
                 </div>
               );
             })}
@@ -254,7 +255,7 @@ export default function ExpensesTab({
               placeholder="Search expense, e.g. Rent, Power..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner min-h-[44px]"
+              className="w-full bg-[#100e0c] border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner min-h-[44px]"
             />
             {searchQuery && (
               <button
@@ -269,14 +270,14 @@ export default function ExpensesTab({
           </div>
 
           {/* View Mode Toggle: Cards vs Table vs Auto */}
-          <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Expense view mode">
+          <div className="flex items-center bg-[#100e0c] border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Expense view mode">
             <button
               type="button"
               onClick={() => setViewMode('auto')}
               aria-pressed={viewMode === 'auto'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'auto'
-                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Auto View (cards on phone, table on desktop)"
@@ -290,7 +291,7 @@ export default function ExpensesTab({
               aria-pressed={viewMode === 'cards'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
-                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Cards View (Mobile Optimized)"
@@ -304,7 +305,7 @@ export default function ExpensesTab({
               aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
-                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Table View (Full Columns)"
@@ -322,7 +323,7 @@ export default function ExpensesTab({
               onClick={() => setFilterCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 filterCategory === cat
-                  ? 'bg-indigo-600 text-white border border-indigo-500 shadow-md shadow-indigo-950/40'
+                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-md shadow-black/40'
                   : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'
               }`}
             >
@@ -334,7 +335,7 @@ export default function ExpensesTab({
 
       {/* Expense Items Display */}
       {filteredExpenses.length === 0 ? (
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-12 text-center text-slate-400">
+        <div className="bg-[#141110] border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
           <p className="font-semibold text-sm">{(expenses || []).length === 0 ? 'No shop bills added yet — add rent, power and upkeep to get true prices.' : `No overhead expenses found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
           <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
             <button
@@ -343,7 +344,7 @@ export default function ExpensesTab({
                 setSearchQuery('');
                 setFilterCategory('all');
               }}
-              className="text-xs text-indigo-300 hover:underline font-bold cursor-pointer"
+              className="text-xs text-gold-300 hover:underline font-bold cursor-pointer"
             >
               Reset all filters
             </button>
@@ -351,7 +352,7 @@ export default function ExpensesTab({
               <button
                 type="button"
                 onClick={onAddExpense}
-                className="text-xs px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg"
+                className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg"
               >
                 Add First Expense
               </button>
@@ -388,28 +389,28 @@ export default function ExpensesTab({
 
           {/* Table View (Rendered on desktop when auto, or always if table mode) */}
           {(viewMode === 'table' || viewMode === 'auto') && (
-            <div className={`bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl shadow-black/20 ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
+            <div className={`surface-card rounded-xl overflow-hidden ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
               {/* Horizontal Scroll Hint Banner for Mobile if in explicit table view */}
-              <div className="sm:hidden px-3.5 py-2 bg-slate-950/90 text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+              <div className="sm:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
                 <span>Scroll horizontally to view all costs and billing cycles</span>
-                <span className="text-indigo-300 font-bold font-mono">6 Columns</span>
+                <span className="text-gold-300 font-bold font-mono">6 Columns</span>
               </div>
 
               <div className="overflow-x-auto touch-scroll">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-slate-950/90 border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                  <thead className="bg-white/[0.02] border-b text-[11px] font-medium uppercase tracking-wider text-neutral-400" style={{ borderColor: 'var(--border-subtle)' }}>
                     <tr>
-                      <th className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-slate-950 z-20 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">
+                      <th className="px-4 py-3.5 sm:sticky sm:left-0 z-20 min-w-[130px] sm:min-w-[180px] font-medium" style={{ backgroundColor: 'var(--surface-card-hex)' }}>
                         Expense Name
                       </th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Category</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Frequency</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Monthly Cost</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Daily Cost</th>
-                      <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">Actions</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap font-medium">Category</th>
+                      <th className="px-4 py-3.5 whitespace-nowrap font-medium">Frequency</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Monthly Cost</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium tabular-nums">Daily Cost</th>
+                      <th className="px-4 py-3.5 text-right whitespace-nowrap font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {filteredExpenses.map((expense) => {
                       const monthly = normalizeExpenseAmount(expense.amount, expense.frequency);
                       const daily = monthly / (capacity.workingDaysPerMonth || 26);
@@ -417,35 +418,35 @@ export default function ExpensesTab({
                       const isNonMonthly = expense.frequency && expense.frequency !== 'monthly';
 
                       return (
-                        <tr key={expense.id} className="hover:bg-slate-800/40 transition-colors group">
-                          <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 font-bold text-slate-100 sm:sticky sm:left-0 bg-slate-900/95 group-hover:bg-slate-850 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[180px]">
+                        <tr key={expense.id} className="hover:bg-white/[0.03] transition-colors duration-150 group">
+                          <td className="px-4 py-3.5 font-bold text-white sm:sticky sm:left-0 z-10 min-w-[130px] sm:min-w-[180px]" style={{ backgroundColor: 'var(--surface-card-hex)' }}>
                             {expense.name}
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">
-                            <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700/50">
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/[0.04] text-neutral-400 border border-white/[0.08]">
                               {expense.category}
                             </span>
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-slate-400 capitalize whitespace-nowrap font-medium text-xs sm:text-sm">
+                          <td className="px-4 py-3.5 text-neutral-400 capitalize whitespace-nowrap font-medium text-xs sm:text-sm">
                             <span>{expense.frequency || 'monthly'}</span>
                             {isNonMonthly && (
-                              <span className="text-[10px] text-slate-500 block font-mono font-normal">
-                                ({curr}{rawAmount.toLocaleString('en-IN')})
+                              <span className="text-[10px] text-neutral-500 block font-mono tabular-nums font-normal">
+                                ({curr}{Math.round(rawAmount).toLocaleString('en-IN')})
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right font-black text-white font-mono whitespace-nowrap text-xs sm:text-sm">
-                            {curr}{monthly.toLocaleString('en-IN')}
+                          <td className="px-4 py-3.5 text-right font-black text-white font-mono tabular-nums whitespace-nowrap text-xs sm:text-sm">
+                            {curr}{Math.round(monthly).toLocaleString('en-IN')}
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right text-slate-400 font-mono whitespace-nowrap text-xs sm:text-sm">
+                          <td className="px-4 py-3.5 text-right text-neutral-400 font-mono tabular-nums whitespace-nowrap text-xs sm:text-sm">
                             {curr}{daily.toFixed(0)}
                           </td>
-                          <td className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 onClick={() => onEditExpense(expense)}
-                                className="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50 active:scale-95"
+                                className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition-colors duration-150 min-h-[34px] min-w-[34px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
                                 title="Edit expense"
                                 aria-label={`Edit ${expense.name}`}
                               >
@@ -454,7 +455,7 @@ export default function ExpensesTab({
                               <button
                                 type="button"
                                 onClick={() => onDeleteExpense(expense.id, expense.name)}
-                                className="p-2 rounded-lg bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition min-h-[34px] min-w-[34px] flex items-center justify-center border border-slate-700/50 cursor-pointer active:scale-95"
+                                className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors duration-150 min-h-[34px] min-w-[34px] flex items-center justify-center border border-transparent hover:border-rose-500/20 cursor-pointer md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
                                 title="Delete expense"
                                 aria-label={`Delete ${expense.name}`}
                               >

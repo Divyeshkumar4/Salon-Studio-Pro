@@ -21,13 +21,13 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#141110] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#0d1528] border-b border-white/[0.06] flex items-start justify-between shrink-0">
+        <div className="p-4 sm:p-6 bg-[#141110] border-b border-white/[0.06] flex items-start justify-between shrink-0">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-950/60 ring-2 ring-indigo-500/20 shrink-0">
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gold-500 flex items-center justify-center text-[#1a1408] shadow-lg shadow-black/50 ring-2 ring-gold-500/20 shrink-0">
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#1a1408]" />
             </div>
             <div>
               <h3 className="text-lg sm:text-xl font-black text-white">How Salon Studio Pro Pricing Works</h3>
@@ -54,7 +54,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
           {/* 4 Steps */}
           <div className="space-y-3.5">
             {/* Step 1 */}
-            <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 1
               </div>
@@ -72,7 +72,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
             </div>
 
             {/* Step 2 */}
-            <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 2
               </div>
@@ -90,8 +90,8 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
             </div>
 
             {/* Step 3 */}
-            <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
+            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gold-500/12 text-gold-300 border border-gold-500/25 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 3
               </div>
               <div className="space-y-1">
@@ -101,14 +101,14 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Salon rent, air conditioning, power, water heating, laundry, and support staff run continuously. Monthly operating bills are divided across billable chair minutes so each service covers its fair share.
                 </p>
-                <div className="text-[11px] text-sky-300 font-mono pt-1">
+                <div className="text-[11px] text-gold-200 font-mono pt-1">
                   Example: 35 chair minutes × {currency}1.78 per minute = {currency}62
                 </div>
               </div>
             </div>
 
             {/* Step 4 */}
-            <div className="bg-[#060911] p-4 rounded-2xl border border-emerald-500/25 flex items-start gap-3.5">
+            <div className="bg-[#100e0c] p-4 rounded-2xl border border-emerald-500/25 flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 4
               </div>
@@ -127,7 +127,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
           </div>
 
           {/* Color Badges Legend */}
-          <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] space-y-3">
+          <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.08] space-y-3">
             <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
               Health Status Indicators Across the App:
             </span>
@@ -160,10 +160,10 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex justify-end shrink-0">
+        <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-indigo-950/60 transition min-h-[44px] flex items-center justify-center cursor-pointer"
+            className="w-full sm:w-auto px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-black/50 transition min-h-[44px] flex items-center justify-center cursor-pointer"
           >
             Got It
           </button>

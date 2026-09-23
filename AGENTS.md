@@ -64,6 +64,11 @@ npm run preview
 - Maintain print media CSS in `src/index.css` (`.no-print` classes).
 - Reference: [.agents/rules/code-style-safety.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/code-style-safety.md)
 
+### 5. Visual Hierarchy & Findability
+- Every tab has ONE hero answer (`.kpi-hero` / `.kpi-hero-sm`), numbered section kickers (`.h-kicker`), one anchor card (`.anchor-card`), and one dominant CTA (`.btn-dominant`) beside the hero — never identical headers/KPIs/buttons everywhere.
+- Status is always icon + word, never color alone; no hues outside gold/stone + sage/sand/clay semantics.
+- Reference: [.agents/rules/visual-hierarchy.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/visual-hierarchy.md)
+
 ---
 
 ## 4. Verification Workflow for All Agents

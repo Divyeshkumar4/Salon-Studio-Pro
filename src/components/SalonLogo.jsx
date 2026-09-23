@@ -5,7 +5,7 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
         style={{ width: size, height: size }}
-        className="relative shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-slate-900 p-2 border border-indigo-400/30 shadow-lg shadow-indigo-950/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
+        className="relative shrink-0 rounded-xl bg-gradient-to-br from-gold-600 via-gold-500 to-noir-900 p-2 border border-gold-400/40 shadow-lg shadow-black/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
       >
         {/* Subtle professional sheen */}
         <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -18,30 +18,30 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
           stroke="currentColor"
         >
           {/* Outer Ornamental Ring */}
-          <circle cx="50" cy="50" r="46" strokeWidth="1.2" strokeDasharray="3 2" className="text-indigo-200/60" />
+          <circle cx="50" cy="50" r="46" strokeWidth="1.2" strokeDasharray="3 2" className="text-gold-200/60" />
           <circle cx="50" cy="50" r="41" strokeWidth="1.5" className="text-white" />
-          <circle cx="50" cy="50" r="37" strokeWidth="0.8" strokeDasharray="2 1.5" className="text-indigo-200/70" />
+          <circle cx="50" cy="50" r="37" strokeWidth="0.8" strokeDasharray="2 1.5" className="text-gold-200/70" />
 
           {/* Decorative Corner Filigree Petals */}
           <path
             d="M50 4 C52 14, 60 18, 50 25 C40 18, 48 14, 50 4 Z"
             fill="currentColor"
-            className="text-indigo-100"
+            className="text-gold-100"
           />
           <path
             d="M50 96 C52 86, 60 82, 50 75 C40 82, 48 86, 50 96 Z"
             fill="currentColor"
-            className="text-indigo-100"
+            className="text-gold-100"
           />
           <path
             d="M4 50 C14 52, 18 60, 25 50 C18 40, 14 48, 4 50 Z"
             fill="currentColor"
-            className="text-indigo-100"
+            className="text-gold-100"
           />
           <path
             d="M96 50 C86 52, 82 60, 75 50 C82 40, 86 48, 96 50 Z"
             fill="currentColor"
-            className="text-indigo-100"
+            className="text-gold-100"
           />
 
           {/* Crossed Scissors & Comb Silhouette in Center */}
@@ -51,7 +51,7 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
             {/* Scissor Right Blade */}
             <path d="M68 68 L32 32 M68 68 C70 72 65 76 61 73 C58 70 62 65 66 67" stroke="currentColor" fill="none" />
             {/* Center Pivot Gem */}
-            <circle cx="50" cy="50" r="3.5" fill="#22d3ee" stroke="#ffffff" strokeWidth="1.2" />
+            <circle cx="50" cy="50" r="3.5" fill="#d4a853" stroke="#ffffff" strokeWidth="1.2" />
           </g>
 
           {/* Sparkle Stars */}
@@ -62,11 +62,11 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
       {showText && (
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-brand font-bold text-lg sm:text-xl tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-100 to-amber-300 animate-gradient-text">
+            <span className="font-brand font-bold text-lg sm:text-xl tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-cream-100 to-gold-300 animate-gradient-text">
               SHIV UNISEX SALON
             </span>
           </div>
-          <p className="text-[11px] text-amber-400/90 font-medium tracking-wide">
+          <p className="text-[11px] text-gold-300/90 font-medium tracking-wide">
             Paresh Sharma • Master Stylist & Director
           </p>
         </div>

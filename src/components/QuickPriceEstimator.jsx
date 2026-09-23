@@ -111,20 +111,20 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
   };
 
   return (
-    <div className="no-print modal-pop bg-[#0d1528] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
+    <div className="no-print modal-pop bg-[#141110] border border-slate-800 rounded-xl p-5 sm:p-6 shadow-lg space-y-5 relative overflow-hidden">
 
       {/* Header — quote only, never adds to menu */}
       <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-800 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0">
-            <Zap className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-lg bg-gold-500 flex items-center justify-center text-[#1a1408] shrink-0">
+            <Zap className="w-5 h-5 text-[#1a1408]" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-display text-base sm:text-lg font-semibold text-white">
                 Quick Price Quote
               </h3>
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-200 font-semibold border border-indigo-500/25 uppercase tracking-wider">
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-gold-500/12 text-gold-200 font-semibold border border-gold-500/25 uppercase tracking-wider">
                 Instant
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold border border-slate-700 uppercase tracking-wider">
@@ -170,8 +170,8 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
                 aria-pressed={active}
                 className={`px-3 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition border min-h-[40px] shrink-0 ${
                   active
-                    ? 'bg-white text-slate-950 border-white'
-                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
+                    ? 'bg-gold-500 text-[#1a1408] border-gold-500'
+                    : 'bg-[#100e0c] text-slate-300 border-slate-800 hover:text-white'
                 }`}
               >
                 {p.label} • {p.mins}m
@@ -182,10 +182,10 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 relative z-10">
         {/* Step 1: Duration Slider & Presets */}
-        <div className="bg-slate-950/70 p-4 rounded-2xl border border-slate-800/80 space-y-2.5">
+        <div className="bg-[#100e0c] p-4 rounded-2xl border border-slate-800 space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-white text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+              <span className="w-5 h-5 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center shrink-0">1</span>
               <Clock className="w-4 h-4 text-slate-300" />
               <span>Chair Time</span>
             </span>
@@ -202,7 +202,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             aria-label="Chair time in minutes"
             aria-valuetext={`${estMinutes} minutes`}
             onChange={(e) => setEstMinutes(Number(e.target.value))}
-            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
+            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500"
           />
           <div role="group" aria-label="Chair time presets" className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[15, 30, 45, 60, 90, 120].map((m) => (
@@ -213,8 +213,8 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
                 aria-pressed={estMinutes === m}
                 className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 whitespace-nowrap ${
                   estMinutes === m
-                    ? 'bg-white text-slate-950 font-bold'
-                    : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                    ? 'bg-gold-500 text-[#1a1408] font-bold'
+                    : 'bg-[#100e0c] text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
                 {m}m
@@ -224,11 +224,11 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         </div>
 
         {/* Step 2: Creams & Consumables */}
-        <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2.5">
+        <div className="bg-[#100e0c] p-4 rounded-xl border border-slate-800 space-y-2.5">
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
-              <FlaskConical className="w-4 h-4 text-indigo-300" />
+              <span className="w-5 h-5 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+              <FlaskConical className="w-4 h-4 text-gold-300" />
               <span>Creams Cost</span>
             </span>
             <span className="font-bold text-white font-mono tabular-nums text-sm">{curr}{estProductCost}</span>
@@ -244,7 +244,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             aria-label="Creams and products cost"
             aria-valuetext={`${curr}${estProductCost}`}
             onChange={(e) => setEstProductCost(Number(e.target.value))}
-            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500"
           />
           <div className="mobile-preset-grid grid grid-cols-3 gap-1.5 pt-1">
             {[
@@ -261,8 +261,8 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
                 aria-pressed={estProductCost === p.val}
                 className={`flex-1 py-2 px-3 rounded-lg text-[11px] font-semibold transition min-h-[48px] sm:min-h-[40px] flex items-center justify-center active:scale-95 whitespace-nowrap ${
                   estProductCost === p.val
-                    ? 'bg-indigo-600 text-white font-bold'
-                    : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
+                    ? 'bg-gold-500 text-[#1a1408] font-bold'
+                    : 'bg-[#100e0c] text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
                 {curr}{p.val}
@@ -272,9 +272,9 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         </div>
 
         {/* Step 3: Stylist */}
-        <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">
+        <div className="bg-[#100e0c] p-4 rounded-xl border border-slate-800 space-y-2">
           <label htmlFor="quote-stylist" className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-            <span className="w-5 h-5 rounded-full bg-slate-700 text-white text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+            <span className="w-5 h-5 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center shrink-0">3</span>
             <Users className="w-4 h-4 text-slate-300" />
             <span>Who does it?</span>
           </label>
@@ -282,7 +282,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
             id="quote-stylist"
             value={estStaffId}
             onChange={(e) => setEstStaffId(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-indigo-500 font-medium min-h-[44px]"
+            className="w-full bg-[#100e0c] border border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-gold-500 font-medium min-h-[44px]"
           >
             <option value="blended">Salon Team Average (any stylist)</option>
             {(staff || []).map((s) => (
@@ -298,9 +298,9 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         </div>
 
         {/* Step 4: Profit Level */}
-        <div className="bg-slate-950/70 p-4 rounded-xl sm:rounded-2xl border border-slate-800/80 hover:border-slate-700 transition space-y-2.5">
+        <div className="bg-[#100e0c] p-4 rounded-xl sm:rounded-2xl border border-slate-800 hover:border-slate-700 transition space-y-2.5">
           <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-            <span className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center shrink-0">4</span>
+            <span className="w-5 h-5 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center shrink-0">4</span>
             <span>Profit you want to keep</span>
           </span>
           <div className="grid grid-cols-3 gap-1.5">
@@ -310,8 +310,8 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               aria-pressed={estProfitLevel === 25}
               className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 25
-                  ? 'bg-slate-800 text-white border-slate-600 shadow-sm'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-gold-500 text-[#1a1408] border-gold-500 font-bold'
+                  : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white'
               }`}
             >
               25%
@@ -320,10 +320,10 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               type="button"
               onClick={() => setEstProfitLevel(35)}
               aria-pressed={estProfitLevel === 35}
-              className={`py-2 rounded-lg text-[11px] font-semibold transition border min-h-[48px] active:scale-95 ${
+              className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 35
-                  ? 'bg-indigo-600 text-white border-indigo-500 font-bold'
-                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
+                  ? 'bg-gold-500 text-[#1a1408] border-gold-500 font-bold'
+                  : 'bg-[#100e0c] text-slate-300 border-slate-800 hover:text-white'
               }`}
             >
               35%
@@ -334,8 +334,8 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
               aria-pressed={estProfitLevel === 50}
               className={`py-2 rounded-xl text-[11px] font-bold transition border min-h-[48px] active:scale-95 ${
                 estProfitLevel === 50
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-950/40 font-black'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                  ? 'bg-gold-500 text-[#1a1408] border-gold-500 font-bold'
+                  : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white'
               }`}
             >
               50%
@@ -348,7 +348,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       </div>
 
       {/* Visual Cost Breakdown Segmented Bar */}
-      <div className="bg-slate-950/80 p-4 rounded-xl sm:rounded-2xl border border-slate-800/80 space-y-2.5 relative z-10">
+      <div className="bg-[#100e0c] p-4 rounded-xl sm:rounded-2xl border border-slate-800 space-y-2.5 relative z-10">
         <div className="flex justify-between items-center text-xs flex-wrap gap-1">
           <span className="text-slate-400 font-semibold">What it costs you:</span>
           <span className="text-slate-300 font-mono font-bold">
@@ -370,7 +370,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         <div className="h-3 w-full bg-slate-900 rounded-full overflow-hidden flex border border-slate-800">
           <div
             style={{ width: `${prodPct}%` }}
-            className="bg-indigo-400 h-full transition-all duration-300"
+            className="bg-gold-400 h-full transition-all duration-300"
             title={`Creams & Products: ${curr}${estProductCost}`}
           />
           <div
@@ -386,7 +386,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           {commissionAmt > 0 && (
             <div
               style={{ width: `${commPct}%` }}
-              className="bg-indigo-300 h-full transition-all duration-300"
+              className="bg-gold-300 h-full transition-all duration-300"
               title={`Stylist Commission: ${curr}${commissionAmt.toFixed(0)}`}
             />
           )}
@@ -400,7 +400,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
         {/* Legend */}
         <div className="flex flex-wrap items-center justify-start sm:justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-1 font-medium">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-gold-400 shrink-0" />
             <span>Products ({curr}{estProductCost})</span>
           </span>
           <span className="flex items-center gap-1">
@@ -413,7 +413,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           </span>
           {commissionAmt > 0 && (
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-indigo-300 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-gold-300 shrink-0" />
               <span>Commission ({curr}{commissionAmt.toFixed(0)})</span>
             </span>
           )}
@@ -425,7 +425,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
       </div>
 
       {/* Calculated Friendly Result Banner */}
-      <div className="bg-[#080d1a] p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
+      <div className="bg-[#100e0c] p-4 sm:p-5 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10">
         <div className="space-y-1 text-center sm:text-left">
           <div className="text-sm sm:text-base font-semibold text-white flex items-center gap-2 justify-center sm:justify-start">
             <span>Recommended Quote:</span>
@@ -447,7 +447,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           className={`mobile-tap-lg w-full sm:w-auto shrink-0 px-6 py-3 font-semibold text-xs sm:text-sm rounded-lg transition-all flex items-center justify-center gap-2 min-h-[52px] sm:min-h-[44px] active:scale-95 ${
             isCopied
               ? 'bg-emerald-500 text-white'
-              : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+              : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'
           }`}
           title="Copy quote"
         >

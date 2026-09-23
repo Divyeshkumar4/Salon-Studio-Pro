@@ -31,8 +31,9 @@ export default function StaffTab({
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="surface-card rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
+          <p className="h-kicker"><span className="h-kicker__index">01</span> Team pay</p>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
               <Users className="w-5 h-5" />
@@ -46,13 +47,13 @@ export default function StaffTab({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start sm:justify-end">
-          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
+          <div className="bg-[#100e0c] px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Average Stylist Rate</span>
             <span className="text-sm font-black text-white font-mono tabular-nums">
               {curr}{blendedRate.minuteRate.toFixed(2)}/min <span className="text-xs text-slate-400 font-normal">({curr}{blendedRate.hourlyRate.toFixed(0)}/h)</span>
             </span>
           </div>
-          <div className="bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
+          <div className="bg-[#100e0c] px-3.5 py-2 rounded-xl border border-slate-800 shadow-inner flex-1 sm:flex-initial min-w-[140px]">
             <span className="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Monthly Base Payroll</span>
             <span className="text-sm font-black text-white font-mono">
               {curr}{totalMonthlyPayroll.toLocaleString('en-IN')}<span className="text-xs text-slate-400 font-normal">/mo</span>
@@ -60,7 +61,7 @@ export default function StaffTab({
           </div>
           <button
             onClick={onAddStaff}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-indigo-950/40 shrink-0 min-h-[40px] active:scale-95"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-black text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 shrink-0 min-h-[40px] active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Stylist</span>
@@ -70,7 +71,7 @@ export default function StaffTab({
 
       {/* Staff Cards Grid */}
       {(!staff || staff.length === 0) ? (
-        <div className="bg-slate-900/80 backdrop-blur-xl border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-[#141110] border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-slate-800 text-slate-300 border border-slate-700 flex items-center justify-center mx-auto">
             <Users className="w-6 h-6" />
           </div>
@@ -80,7 +81,7 @@ export default function StaffTab({
           </p>
           <button
             onClick={onAddStaff}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 font-bold text-xs rounded-xl transition shadow-lg shadow-indigo-950/40 min-h-[38px] mt-2"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-bold text-xs rounded-xl transition shadow-lg shadow-black/40 min-h-[38px] mt-2"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add First Stylist</span>
@@ -94,7 +95,7 @@ export default function StaffTab({
           return (
             <div
               key={member.id}
-              className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 hover:border-slate-700/90 rounded-2xl p-5 shadow-xl transition-all space-y-4 relative group"
+              className="surface-card rounded-2xl p-5 transition-colors duration-150 space-y-4 relative group"
             >
               {/* Header with Name, Role & Actions */}
               <div className="flex items-start justify-between">
@@ -106,7 +107,7 @@ export default function StaffTab({
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
                       <span>{member.name || 'Unnamed stylist'}</span>
                       {String(member.name || '').includes('Paresh') && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-200 border border-indigo-500/25">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/10 text-gold-200 border border-gold-500/25">
                           Lead
                         </span>
                       )}
@@ -118,7 +119,7 @@ export default function StaffTab({
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => onEditStaff(member)}
-                    className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 min-h-[36px] min-w-[36px] flex items-center justify-center"
+                    className="p-2 rounded-xl bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition-colors duration-150 border border-transparent hover:border-white/[0.08] min-h-[36px] min-w-[36px] flex items-center justify-center md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
                     title="Edit stylist"
                     aria-label={`Edit ${member.name}`}
                   >
@@ -127,7 +128,7 @@ export default function StaffTab({
                   {staff.length > 1 ? (
                     <button
                       onClick={() => onDeleteStaff(member.id, `${member.name}${serviceUseCount(member.id) > 0 ? ` (used in ${serviceUseCount(member.id)} service${serviceUseCount(member.id) === 1 ? '' : 's'} — they will fall back to team average)` : ''}`)}
-                      className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                      className="p-2 rounded-xl bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors duration-150 border border-transparent hover:border-rose-500/20 min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
                       title={serviceUseCount(member.id) > 0 ? `Delete stylist — ${serviceUseCount(member.id)} service(s) will use team average` : 'Delete stylist'}
                       aria-label={`Delete ${member.name}`}
                     >
@@ -150,28 +151,28 @@ export default function StaffTab({
 
               {/* Salary & Metrics Grid */}
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 shadow-inner">
+                <div className="bg-[#100e0c] p-3 rounded-xl border border-slate-800 shadow-inner">
                   <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Monthly Base Salary</span>
                   <span className="text-base font-black text-white font-mono">
                     {curr}{Number(member.monthlyBaseSalary).toLocaleString('en-IN')}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 shadow-inner">
+                <div className="bg-[#100e0c] p-3 rounded-xl border border-slate-800 shadow-inner">
                   <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Service Commission</span>
                   <span className="text-base font-black text-slate-200 font-mono tabular-nums">
                     {member.commissionPercent || 0}%
                   </span>
                 </div>
 
-                <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 shadow-inner">
+                <div className="bg-[#100e0c] p-3 rounded-xl border border-slate-800 shadow-inner">
                   <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Effective Hourly Rate</span>
                   <span className="text-base font-black text-white font-mono tabular-nums">
                     {curr}{rates.hourlyRate.toFixed(1)}/hr
                   </span>
                 </div>
 
-                <div className="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 shadow-inner">
+                <div className="bg-[#100e0c] p-3 rounded-xl border border-slate-800 shadow-inner">
                   <span className="text-[11px] text-slate-400 block font-bold uppercase tracking-wider">Minute Cost Applied</span>
                   <span className="text-base font-black text-white font-mono tabular-nums">
                     {curr}{rates.minuteRate.toFixed(2)}/min
@@ -203,7 +204,7 @@ export default function StaffTab({
       )}
 
       {/* Educational Guide: Facility Occupancy vs Stylist Hands-on Time */}
-      <div className="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+      <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
             <HelpCircle className="w-5 h-5" />
@@ -214,7 +215,7 @@ export default function StaffTab({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
+          <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
                 Chair Occupancy (Facility)
@@ -226,13 +227,13 @@ export default function StaffTab({
             <p className="text-slate-300 leading-relaxed">
               The percentage of the day cutting chairs have clients seated in them. At 65% occupancy across a 10-hour day, each chair generates revenue for <strong>6.5 hours</strong>.
             </p>
-            <div className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 text-slate-300">
+            <div className="p-2.5 bg-[#100e0c] rounded-lg border border-slate-800 text-slate-300">
               <strong className="block text-white mb-0.5">Covers:</strong>
               Shop rent, electricity, air conditioning, and general operating expenses per chair-minute.
             </div>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
+          <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-4 space-y-2 shadow-inner">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-sm flex items-center gap-1.5">
                 Stylist Hands-On Time (Personnel)
@@ -244,7 +245,7 @@ export default function StaffTab({
             <p className="text-slate-300 leading-relaxed">
               The portion of a stylist's shift actively delivering services vs. setup, cleaning, or waiting between bookings. At 65% efficiency, a 10-hour shift yields <strong>6.5 billable client hours</strong>.
             </p>
-            <div className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 text-slate-300">
+            <div className="p-2.5 bg-[#100e0c] rounded-lg border border-slate-800 text-slate-300">
               <strong className="block text-white mb-0.5">Covers:</strong>
               Direct stylist salary and wages, converted into an exact cost per active service-minute.
             </div>
@@ -253,9 +254,9 @@ export default function StaffTab({
       </div>
 
       {/* Salon Best Practice Tip Card */}
-      <div className="bg-[#0d1528] border border-slate-800 rounded-xl p-5 text-xs text-slate-300 space-y-2 shadow-xl">
+      <div className="surface-card rounded-xl p-5 text-xs text-neutral-300 space-y-2">
         <h4 className="font-bold text-white text-sm flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-indigo-400" />
+          <Sparkles className="w-4 h-4 text-gold-300" />
           <span>Why True Billable Minutes Matter</span>
         </h4>
         <p className="leading-relaxed">

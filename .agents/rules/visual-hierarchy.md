@@ -1,0 +1,50 @@
+# Visual Hierarchy & Findability Rules
+
+> Users reported: "everything looks the same, hard to find important
+> information." Root cause was over-unification — every card, header, KPI,
+> and CTA spoke in the same gold/stone voice at the same size. This file is
+> the contract that keeps hierarchy while preserving the Noir Champagne theme.
+
+## 1. The One-Hero Rule (mandatory per tab)
+
+Every tab answers exactly ONE money question first. That answer is the **hero**:
+render it with `.kpi-hero` / `.kpi-hero-sm` (Fraunces display serif, tabular),
+status-colored only when it IS a status (loss/profit). All other numbers on
+the tab step down to `text-xl` or smaller.
+
+| Tab | Hero answer | Class |
+| :--- | :--- | :--- |
+| Simple Live Menu | Count below cost (+ ₹ leaking/mo) | `.kpi-hero-sm` rose/amber/emerald |
+| Overview | Menu health % + count needing fix | existing ring + `.h-kicker__count` |
+| Daily Business | Today's profit kept | `.kpi-hero-sm` in `.anchor-card` panel |
+| Services Matrix | Fixer bar (counts + dominant fix) | `.anchor-card` + `.btn-dominant` |
+| Menu / Grow / Expenses / Staff / Products / Tools | Header kicker + key count | `.h-kicker` |
+
+## 2. Section Kickers (landmarks, not decoration)
+
+Every scannable section opens with `.h-kicker`: gold index chip
+(`.h-kicker__index`, e.g. `01`), uppercase label, optional live count
+(`.h-kicker__count`). Eyes jump kicker → kicker instead of crawling cards.
+Never use a kicker without a label; never use two kickers adjacently.
+
+## 3. Anchor Cards & Dominant CTA
+
+The tab's primary card gets `.anchor-card` (gold top-rule, stronger border).
+Its money action gets `.btn-dominant` (52px, 14px, full-width on phones) and
+sits adjacent to the hero — never below secondary buttons. Exactly ONE
+dominant CTA per tab region (see action hierarchy in `src/index.css`).
+
+## 4. Lead vs Supporting Values
+
+Inside cards, the primary value uses `.stat-lead` (larger); context uses
+`.stat-sub` (11px muted). Loss rows additionally get `.row-alert` (directional
+tint), never color alone — status always pairs icon + word (Loss/Thin/Profit)
+for color-blind safety.
+
+## 5. Forbidden Regressions
+
+- Restoring identical `text-lg font-black text-white` headers on every tab.
+- Same-size/same-border KPI boxes with no hero.
+- Same-weight competing CTAs in one region.
+- Color-only status (no icon + word).
+- New hues outside gold/stone + sage/sand/clay semantics.

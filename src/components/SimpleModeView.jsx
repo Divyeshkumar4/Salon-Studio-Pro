@@ -87,7 +87,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
                 {service.category}
               </span>
               {service.isVariableLength && (
-                <span className="text-[10px] font-semibold text-indigo-200 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/25">
+                <span className="text-[10px] font-semibold text-gold-200 bg-gold-500/10 px-2 py-0.5 rounded-full border border-gold-500/25">
                   Length Tiers*
                 </span>
               )}
@@ -97,10 +97,10 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               onClick={() => onSelectServiceDetail && onSelectServiceDetail(service)}
               title="View full breakdown"
               aria-label={`View breakdown for ${service.name}`}
-              className="font-semibold text-[15px] min-[380px]:text-base text-white mt-2 cursor-pointer hover:text-indigo-200 transition flex items-start gap-1.5 group break-words text-left w-full"
+              className="font-semibold text-[15px] min-[380px]:text-base text-white mt-2 cursor-pointer hover:text-gold-200 transition flex items-start gap-1.5 group break-words text-left w-full"
             >
               <span className="break-words leading-snug line-clamp-2 min-w-0 flex-1">{service.name}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-300 transition shrink-0 mt-0.5" />
+              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-gold-300 transition shrink-0 mt-0.5" />
             </button>
           </div>
 
@@ -192,7 +192,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               ? 'bg-rose-950/50 text-rose-300 border border-rose-600/30'
               : isLow
               ? 'bg-amber-950/40 text-amber-300 border border-amber-600/30'
-              : 'bg-slate-950/80 text-slate-300 border border-slate-800'
+              : 'bg-[#100e0c] text-slate-300 border border-slate-800'
           }`}
         >
           <span className="truncate mr-2 min-w-0 flex-1">
@@ -215,7 +215,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           </strong>
         </div>
         {!isLoss && (
-          <p className="text-[11px] text-slate-500 mt-1.5">
+          <p className="text-[11px] text-slate-400 mt-1.5">
             ≈ {curr}{(Number.isFinite(perMinKeep) ? Math.max(0, perMinKeep) : 0).toFixed(2)}/min you keep in {service.durationMinutes} mins chair time
           </p>
         )}
@@ -229,8 +229,8 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
               isLoss
                 ? 'bg-rose-600 hover:bg-rose-500'
                 : isLow
-                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                : 'bg-indigo-600 hover:bg-indigo-500'
+                ? 'bg-amber-500 hover:bg-amber-400 text-[#1a1408]'
+                : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'
             }`}
           >
             <Check className="w-3.5 h-3.5" />
@@ -244,7 +244,7 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           onClick={() => setShowCosts((v) => !v)}
           aria-expanded={showCosts}
           aria-controls={`costs-${service.id}`}
-          className="w-full mt-2.5 py-2 px-3 rounded-lg bg-slate-950/60 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
+          className="w-full mt-2.5 py-2 px-3 rounded-lg bg-[#100e0c] hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
         >
           <span>{showCosts ? 'Hide cost breakup' : 'See why this price?'}</span>
           <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showCosts ? 'rotate-180' : ''}`} />
@@ -305,9 +305,9 @@ const SimpleServiceCard = React.memo(function SimpleServiceCard({
           <button
             type="button"
             onClick={() => onOpenHairLengthModal(service)}
-            className="w-full py-2 px-3 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 min-h-[40px]"
+            className="w-full py-2 px-3 rounded-lg bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 min-h-[40px]"
           >
-            <Scissors className="w-3.5 h-3.5 text-indigo-300" />
+            <Scissors className="w-3.5 h-3.5 text-gold-300" />
             <span>Short, Long & Thick Hair Rates</span>
           </button>
         )}
@@ -688,6 +688,19 @@ export default function SimpleModeView({
                 <><span className="text-emerald-300 font-semibold">All {healthyCount} services are healthy.</span> Every price covers products, stylist pay, and rent share.</>
               )}
             </p>
+            {/* Hero answer: the one number that matters, glanceable from 2m */}
+            <div className="flex items-end gap-3 mt-3" aria-live="polite">
+              <span className={`kpi-hero-sm ${lossCount > 0 ? 'text-rose-300' : thinCount > 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                {lossCount > 0 ? lossCount : thinCount > 0 ? thinCount : healthyCount}
+              </span>
+              <span className="kpi-sub !mt-0 pb-1.5">
+                {lossCount > 0
+                  ? <>selling below cost{leakMonth > 0 ? <> · ~{curr}{leakMonth.toLocaleString('en-IN')}/mo leaking</> : null}</>
+                  : thinCount > 0
+                    ? <>thin margins · fix when ready</>
+                    : <>prices healthy · nothing to fix</>}
+              </span>
+            </div>
           </div>
 
           <button
@@ -701,7 +714,7 @@ export default function SimpleModeView({
 
         {/* 3 Core Numbers for the Owner */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80 relative z-10">
-          <div className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
+          <div className="bg-[#100e0c] p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80">
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Average Take-Home</span>
             <div className={`text-lg sm:text-2xl lg:text-3xl font-black mt-1 font-mono tracking-tight ${avgKeepPerService < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
               {avgKeepPerService < 0 ? `-${curr}${Math.abs(avgKeepPerService).toLocaleString('en-IN')}` : `${curr}${avgKeepPerService.toLocaleString('en-IN')}`}
@@ -710,7 +723,7 @@ export default function SimpleModeView({
           </div>
 
           <div
-            className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
+            className="bg-[#100e0c] p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
             title={`Break-even target: Shop bills ${curr}${dailyOverhead}/day + Staff base pay ${curr}${Math.max(0, dailyBills - dailyOverhead)}/day = ${curr}${dailyBills}/day total fixed costs.`}
           >
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Daily Target</span>
@@ -731,7 +744,7 @@ export default function SimpleModeView({
           </div>
 
           <div
-            className="bg-slate-950/70 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
+            className="bg-[#100e0c] p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-800/80"
             title={`Monthly shop overheads: rent, power, laundry, WiFi & upkeep (${curr}${dailyOverhead}/day).`}
           >
             <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase tracking-wider block">Shop Rent &amp; Bills Share</span>
@@ -808,9 +821,9 @@ export default function SimpleModeView({
         </div>
       </div>
 
-      {/* 2. Fix Card — direct business impact */}
+      {/* 2. Fix Card — the tab hero action: underpriced count + dominant fix */}
       {(lossCount > 0 || thinCount > 0) ? (
-        <div className={`pro-card rounded-2xl p-4 sm:p-5 shadow-lg gap-4 ${lossCount > 0 ? 'pro-accent-danger' : 'pro-accent-warning'}`}>
+        <div className={`pro-card anchor-card rounded-2xl p-4 sm:p-5 shadow-lg gap-4 ${lossCount > 0 ? 'pro-accent-danger' : 'pro-accent-warning'}`}>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className={`p-2.5 rounded-xl border shrink-0 ${lossCount > 0 ? 'bg-rose-500/15 text-rose-300 border-rose-500/25' : 'bg-amber-500/15 text-amber-300 border-amber-500/25'}`}>
@@ -845,7 +858,7 @@ export default function SimpleModeView({
             {lossCount > 0 && thinCount > 0 && onApplyAllBelowTargetPrices ? (
               <button
                 onClick={handleFixAll}
-                className="action-primary order-first w-full sm:w-auto"
+                className="action-primary btn-dominant order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Fix All {lossCount + thinCount} Prices</span>
@@ -853,7 +866,7 @@ export default function SimpleModeView({
             ) : lossCount > 0 ? (
               <button
                 onClick={handleFixLoss}
-                className="action-primary order-first w-full sm:w-auto"
+                className="action-primary btn-dominant order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Fix Below-Cost Services</span>
@@ -861,7 +874,7 @@ export default function SimpleModeView({
             ) : (
               <button
                 onClick={handleFixThin}
-                className="action-primary order-first w-full sm:w-auto"
+                className="action-primary btn-dominant order-first w-full sm:w-auto"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Update Thin Margins</span>
@@ -884,7 +897,7 @@ export default function SimpleModeView({
               type="button"
               onClick={() => setShowFixPreview((v) => !v)}
               aria-expanded={showFixPreview}
-              className="w-full py-2 px-3 rounded-lg bg-slate-950/60 hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
+              className="w-full py-2 px-3 rounded-lg bg-[#100e0c] hover:bg-slate-900 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold transition flex items-center justify-between cursor-pointer min-h-[38px]"
             >
               <span>{showFixPreview ? 'Hide price changes' : `See which prices will change (${fixPreviewList.length}${(lossCount + thinCount) > fixPreviewList.length ? ` of ${lossCount + thinCount}` : ''})`}</span>
               <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showFixPreview ? 'rotate-180' : ''}`} />
@@ -892,7 +905,7 @@ export default function SimpleModeView({
             {showFixPreview && (
               <ul className="mt-2 space-y-1.5 text-xs">
                 {fixPreviewList.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">
+                  <li key={s.id} className="flex items-center justify-between gap-2 bg-[#100e0c] border border-slate-800/80 rounded-lg px-3 py-2">
                     <span className="text-slate-200 truncate">{s.name}</span>
                     <span className="font-mono tabular-nums shrink-0">
                       <span className="text-slate-400">{curr}{s.currentMenuPrice}</span>
@@ -921,7 +934,7 @@ export default function SimpleModeView({
           </div>
           <button
             onClick={() => onNavigateToTab('menucard')}
-            className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto"
+            className="px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto"
           >
             <Printer className="w-4 h-4" />
             <span>Print Rate Card</span>
@@ -972,6 +985,7 @@ export default function SimpleModeView({
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
+            <p className="h-kicker"><span className="h-kicker__index">02</span> Service menu<span className="h-kicker__count">{filteredServices.length} items</span></p>
             <h2 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
               <span>🏷️ Live Menu &amp; Rates</span>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono font-bold">
@@ -1037,7 +1051,7 @@ export default function SimpleModeView({
                 enterKeyHint="search"
                 inputMode="search"
                 autoComplete="off"
-                className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors min-h-[48px]"
+                className="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 transition-colors min-h-[48px]"
               />
               {searchTerm && (
                 <button
@@ -1097,9 +1111,9 @@ export default function SimpleModeView({
               <button
                 type="button"
                 onClick={() => onOpenHairLengthModal(null)}
-                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+                className="px-3 py-1.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
               >
-                <Scissors className="w-3.5 h-3.5 text-amber-400" />
+                <Scissors className="w-3.5 h-3.5 text-gold-300" />
                 <span>Hair Length & Thickness Rates</span>
               </button>
             )}
@@ -1136,7 +1150,7 @@ export default function SimpleModeView({
                 value={sortKey}
                 onChange={(e) => setSortKey(e.target.value)}
                 aria-label="Sort services"
-                className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 font-bold focus:outline-none focus:border-indigo-500 min-h-[36px] cursor-pointer"
+                className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 font-bold focus:outline-none focus:border-gold-500 min-h-[36px] cursor-pointer"
               >
                 <option value="triage">Losing first (recommended)</option>
                 <option value="profit">Biggest profit first</option>
@@ -1156,7 +1170,7 @@ export default function SimpleModeView({
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 active:scale-95 ${
                   selectedCategory === cat
-                    ? 'bg-indigo-600 text-white font-bold'
+                    ? 'bg-gold-500 text-[#1a1408] font-bold'
                     : 'bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
@@ -1165,7 +1179,7 @@ export default function SimpleModeView({
                 )}
                 <span>{cat === 'all' ? 'All Categories' : cat}</span>
                 {stat && stat.loss > 0 && <span className="sr-only">({stat.loss} losing)</span>}
-                <span className={`text-[10px] font-mono ${selectedCategory === cat ? 'text-indigo-100' : 'text-slate-500'}`}>
+                <span className={`text-[10px] font-mono ${selectedCategory === cat ? 'text-gold-100' : 'text-slate-500'}`}>
                   {cat === 'all' ? evaluatedServices.length : (stat ? stat.total : '')}
                 </span>
               </button>
@@ -1191,14 +1205,14 @@ export default function SimpleModeView({
               <div className="mt-4 flex items-center justify-center gap-2 flex-wrap">
                 <button
                   onClick={resetAllFilters}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition min-h-[40px]"
+                  className="px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-bold rounded-xl transition min-h-[40px]"
                 >
                   Reset all filters
                 </button>
                 {onRequestQuote && (
                   <button
                     onClick={onRequestQuote}
-                    className="px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 text-xs font-bold rounded-xl transition min-h-[40px] flex items-center gap-1.5"
+                    className="px-4 py-2 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-bold rounded-xl transition min-h-[40px] flex items-center gap-1.5"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>Quote custom price</span>
@@ -1241,7 +1255,7 @@ export default function SimpleModeView({
               <button
                 type="button"
                 onClick={() => setDisplayLimit(filteredServices.length)}
-                className="px-4 py-2 bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-200 border border-indigo-500/30 text-xs font-bold rounded-xl transition cursor-pointer"
+                className="px-4 py-2 bg-gold-500/15 hover:bg-gold-500/25 text-gold-200 border border-gold-500/25 text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Show All ({filteredServices.length})
               </button>

@@ -530,12 +530,12 @@ export default function AddEditServiceModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] lg:h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#141110] border border-white/[0.08] rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden my-auto max-h-[94dvh] lg:h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
-        <div className="p-3.5 sm:p-5 bg-[#080D1A] border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+        <div className="p-3.5 sm:p-5 bg-[#100e0c] border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-300 shrink-0">
               <Scissors className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -587,7 +587,7 @@ export default function AddEditServiceModal({
             <div className="lg:col-span-7 space-y-4 lg:overflow-y-auto lg:h-full lg:pr-3 touch-scroll min-h-0">
               
               {/* Card 1: Service Identity */}
-              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
+              <div className="bg-[#141110] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-medium text-slate-300 block mb-1.5">Service Name *</label>
@@ -597,7 +597,7 @@ export default function AddEditServiceModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Keratin Smooth, Hair Cut"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 focus:ring-1 focus:ring-gold-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                   </div>
 
@@ -609,7 +609,7 @@ export default function AddEditServiceModal({
                         onChange={(e) => {
                           if (e.target.value) setCategory(e.target.value);
                         }}
-                        className="text-[10px] bg-slate-800 text-amber-300 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
+                        className="text-[10px] bg-slate-800 text-gold-200 font-bold px-2 py-0.5 rounded-lg border border-slate-700 focus:outline-none cursor-pointer"
                         title="Pick existing category"
                       >
                         <option value="" disabled>▼ Pick</option>
@@ -627,7 +627,7 @@ export default function AddEditServiceModal({
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       placeholder="e.g. Hair, Facial"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 focus:ring-1 focus:ring-gold-500/30 text-white rounded-xl px-3.5 py-2.5 text-base sm:text-sm transition outline-none"
                     />
                     <datalist id="service-category-list">
                       {Array.from(new Set(['Hair', 'Hair Color', 'Hair Treatment', 'Facial & Skin', 'Waxing & Threading', 'Nails & Spa', ...(salonData?.services || []).map(s => s.category).filter(Boolean)])).sort().map((cat) => (
@@ -644,22 +644,22 @@ export default function AddEditServiceModal({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Short client notes, technique summary or steps"
-                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
+                    className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
                   />
                 </div>
               </div>
 
               {/* Card 2: Chair Timing & Stylist Allocation */}
-              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-inner">
+              <div className="bg-[#141110] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-inner">
                 <div className="flex items-center justify-between border-b border-white/[0.05] pb-2.5">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-sky-400" />
+                    <Clock className="w-4 h-4 text-gold-300" />
                     <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                       Chair Occupancy & Stylist Timing
                     </span>
                   </div>
                   <span className="text-[11px] font-mono text-slate-300">
-                    <strong className="text-sky-300">{totalMins}m</strong> Chair • <strong className="text-amber-300">{handsOnMins}m</strong> Active
+                    <strong className="text-gold-200">{totalMins}m</strong> Chair • <strong className="text-amber-300">{handsOnMins}m</strong> Active
                   </span>
                 </div>
 
@@ -680,7 +680,7 @@ export default function AddEditServiceModal({
                       onChange={(e) => handleDurationChange(e.target.value)}
                       onBlur={handleDurationBlur}
                       placeholder="30"
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
                     />
                     
                     {/* Quick Duration Preset Chips */}
@@ -692,7 +692,7 @@ export default function AddEditServiceModal({
                           onClick={() => handleQuickDuration(mins)}
                           className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
                             Number(durationMinutes) === mins
-                              ? 'bg-sky-500/25 text-sky-200 border border-sky-500/40 shadow-sm'
+                              ? 'bg-gold-500/25 text-gold-200 border border-gold-500/30 shadow-sm'
                               : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
                           }`}
                         >
@@ -715,7 +715,7 @@ export default function AddEditServiceModal({
                         <button
                           type="button"
                           onClick={handleMatchChairTime}
-                          className="text-[10px] text-amber-400 hover:text-amber-300 font-bold transition cursor-pointer shrink-0"
+                          className="text-[10px] text-gold-300 hover:text-gold-200 font-bold transition cursor-pointer shrink-0"
                           title="Set hands-on time equal to full chair time"
                         >
                           Match Chair
@@ -730,7 +730,7 @@ export default function AddEditServiceModal({
                       onChange={(e) => handleHandsOnChange(e.target.value)}
                       onBlur={handleHandsOnBlur}
                       placeholder={String(durationMinutes || 30)}
-                      className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-base sm:text-sm font-bold font-mono outline-none"
                     />
                     
                     {/* Quick Active Presets */}
@@ -740,7 +740,7 @@ export default function AddEditServiceModal({
                         onClick={handleMatchChairTime}
                         className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
                           handsOnMins === totalMins
-                            ? 'bg-amber-500/25 text-amber-200 border border-amber-500/40'
+                            ? 'bg-gold-500/25 text-gold-200 border border-gold-500/40'
                             : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
                         }`}
                       >
@@ -769,7 +769,7 @@ export default function AddEditServiceModal({
                       {Number(handsOnMinutes) > Number(durationMinutes) ? (
                         <span className="text-amber-400 font-medium">⚠️ Hands-on exceeds chair time</span>
                       ) : totalMins > handsOnMins ? (
-                        <span className="text-sky-400 font-medium">{totalMins - handsOnMins}m wait/processing (stylist free)</span>
+                        <span className="text-gold-300 font-medium">{totalMins - handsOnMins}m wait/processing (stylist free)</span>
                       ) : (
                         '100% active hands-on stylist work'
                       )}
@@ -792,7 +792,7 @@ export default function AddEditServiceModal({
                   <select
                     value={preferredStaffId}
                     onChange={(e) => setPreferredStaffId(e.target.value)}
-                    className="w-full bg-[#0B101D] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-base sm:text-xs outline-none cursor-pointer"
+                    className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-base sm:text-xs outline-none cursor-pointer"
                   >
                     <option value="blended">
                       🌟 Salon Team Average ({eco.isBlendedLabor ? eco.commissionPercent.toFixed(1) : (staff.length > 0 ? (staff.reduce((sum, s) => sum + (Number(s.commissionPercent) || 0), 0) / staff.length).toFixed(1) : 0)}% comm)
@@ -804,7 +804,7 @@ export default function AddEditServiceModal({
                     ))}
                   </select>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#0B101D] p-2.5 rounded-xl border border-white/[0.04]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#100e0c] p-2.5 rounded-xl border border-white/[0.04]">
                     <span className="text-slate-400">
                       Role: <strong className="text-slate-200 font-medium">{preferredStaffId === 'blended' ? 'Blended Salon Team' : staff.find((s) => s.id === preferredStaffId)?.role || 'Stylist'}</strong>
                     </span>
@@ -816,10 +816,10 @@ export default function AddEditServiceModal({
               </div>
 
               {/* Card 3: Chemical & Consumables Recipe */}
-              <div className="bg-[#060A14] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
+              <div className="bg-[#141110] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <FlaskConical className="w-4 h-4 text-rose-400" />
+                    <FlaskConical className="w-4 h-4 text-gold-300" />
                     <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                       Chemical & Consumable Recipe
                     </span>
@@ -830,7 +830,7 @@ export default function AddEditServiceModal({
                   <button
                     type="button"
                     onClick={handleOpenAddIngredientModal}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold rounded-xl transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Ingredient</span>
@@ -838,7 +838,7 @@ export default function AddEditServiceModal({
                 </div>
 
                 {materials.length === 0 ? (
-                  <div className="p-4 rounded-2xl bg-[#0B101D] border border-dashed border-white/[0.08] text-center text-xs text-slate-400 space-y-1">
+                  <div className="p-4 rounded-2xl bg-[#100e0c] border border-dashed border-white/[0.08] text-center text-xs text-slate-400 space-y-1">
                     <p className="font-medium text-slate-300">No chemical recipe attached</p>
                     <p className="text-[11px] text-slate-500">
                       Standard service with zero chemical consumption. Click "+ Add Ingredient" if creams, dyes, or disposables are used.
@@ -852,13 +852,13 @@ export default function AddEditServiceModal({
                       return (
                         <div
                           key={idx}
-                          className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#0B101D] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
+                          className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#100e0c] p-2.5 rounded-2xl border border-white/[0.06] hover:border-white/[0.12] transition"
                         >
                           {/* Product Selector */}
                           <select
                             value={mat.productId}
                             onChange={(e) => handleMaterialChange(idx, 'productId', e.target.value)}
-                            className="w-full sm:flex-1 min-w-0 bg-[#060A14] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-indigo-500"
+                            className="w-full sm:flex-1 min-w-0 bg-[#141110] border border-white/[0.08] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none focus:border-gold-500"
                           >
                             {!allProducts.some((p) => p.id === mat.productId) && mat.productId && (
                               <option value={mat.productId}>Unknown Product ({mat.productId})</option>
@@ -879,7 +879,7 @@ export default function AddEditServiceModal({
                                 min="0"
                                 value={mat.quantity}
                                 onChange={(e) => handleMaterialChange(idx, 'quantity', e.target.value)}
-                                className="w-20 bg-[#060A14] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-indigo-500"
+                                className="w-20 bg-[#141110] border border-white/[0.08] rounded-xl px-2.5 py-2 text-base sm:text-xs text-right text-white font-mono font-bold outline-none focus:border-gold-500"
                                 placeholder="Qty"
                               />
                               <span className="text-[11px] text-slate-400 min-w-[32px] font-mono">
@@ -917,10 +917,10 @@ export default function AddEditServiceModal({
             <div className="lg:col-span-5 space-y-4 lg:overflow-y-auto lg:h-full lg:pr-2 touch-scroll min-h-0">
               
               {/* Card A: Pricing & Margin Controller */}
-              <div className="bg-[#080E1C] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+              <div className="bg-[#141110] border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                 <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <Sparkles className="w-4 h-4 text-gold-300" />
                     <span className="text-xs font-bold text-white uppercase tracking-wider">
                       Price & Margin Controller
                     </span>
@@ -932,8 +932,8 @@ export default function AddEditServiceModal({
                     onClick={toggleAutoPrice}
                     className={`text-[10px] px-2.5 py-1 rounded-lg font-bold border transition cursor-pointer flex items-center gap-1 ${
                       autoSyncPrice
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
-                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40 hover:bg-gold-500/30'
+                        : 'bg-white/[0.05] text-slate-300 border-white/[0.08] hover:bg-white/[0.08]'
                     }`}
                     title={autoSyncPrice ? "Price locked to target margin (click for custom)" : "Custom price set (click to lock to target margin)"}
                   >
@@ -960,19 +960,19 @@ export default function AddEditServiceModal({
                       onChange={(e) => handlePriceChange(e.target.value)}
                       onBlur={handlePriceBlur}
                       placeholder={String(eco.recommendedPrice || 0)}
-                      className={`w-full bg-[#050811] border text-white rounded-xl pl-8 pr-4 py-2.5 text-xl sm:text-2xl font-black font-mono outline-none transition ${
+                      className={`w-full bg-[#100e0c] border text-white rounded-xl pl-8 pr-4 py-2.5 text-xl sm:text-2xl font-black font-mono outline-none transition ${
                         isLoss
                           ? 'border-rose-500/80 bg-rose-500/[0.05] text-rose-300'
-                          : autoSyncPrice
-                          ? 'border-emerald-500/50 focus:border-emerald-500 text-emerald-300'
-                          : 'border-white/[0.08] focus:border-indigo-500/80'
+                           : autoSyncPrice
+                           ? 'border-gold-500/50 focus:border-gold-500 text-gold-200'
+                          : 'border-white/[0.08] focus:border-gold-500/50'
                       }`}
                     />
                   </div>
 
                   {/* Smart suggestion: guarded apply + why + phased path (replaces bare recommended + apply) */}
                   {suggestion ? (
-                    <div className="mt-2 bg-[#050811] p-2.5 rounded-xl border border-white/[0.04]">
+                    <div className="mt-2 bg-[#100e0c] p-2.5 rounded-xl border border-white/[0.04]">
                       <SmartPriceApply
                         key={serviceToEdit?.id || 'new-service'}
                         suggestion={suggestion}
@@ -996,15 +996,15 @@ export default function AddEditServiceModal({
                       )}
                     </div>
                   ) : (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#050811] p-2 rounded-xl border border-white/[0.04]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#100e0c] p-2 rounded-xl border border-white/[0.04]">
                       <span className="text-slate-400">
-                        Recommended Price: <strong className="text-amber-400 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
+                        Recommended Price: <strong className="text-gold-200 font-mono font-bold">{curr}{eco.recommendedPrice}</strong>
                       </span>
                       {!autoSyncPrice && Number(currentMenuPrice) !== eco.recommendedPrice && (
                         <button
                           type="button"
                           onClick={handleApplyRecommended}
-                          className="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold transition cursor-pointer"
+                          className="text-[10px] px-2 py-0.5 rounded-md bg-gold-500/20 hover:bg-gold-500/30 text-gold-200 border border-gold-500/40 font-bold transition cursor-pointer"
                         >
                           Apply {curr}{eco.recommendedPrice}
                         </button>
@@ -1017,7 +1017,7 @@ export default function AddEditServiceModal({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-medium text-slate-300 block">Target Profit Margin (%)</label>
-                    <span className="text-xs font-bold text-rose-400 font-mono">{targetMarginPercent}% Margin</span>
+                    <span className="text-xs font-bold text-gold-200 font-mono">{targetMarginPercent}% Margin</span>
                   </div>
 
                   <input
@@ -1029,7 +1029,7 @@ export default function AddEditServiceModal({
                     onChange={(e) => handleMarginChange(e.target.value)}
                     onBlur={handleMarginBlur}
                     placeholder="35"
-                    className="w-full bg-[#050811] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm font-bold font-mono outline-none"
+                    className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-sm font-bold font-mono outline-none"
                   />
 
                   {/* Quick Margin Chips */}
@@ -1041,7 +1041,7 @@ export default function AddEditServiceModal({
                         onClick={() => handleQuickMargin(marginVal)}
                         className={`flex-1 py-1 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
                           Number(targetMarginPercent) === marginVal
-                            ? 'bg-rose-500/25 text-rose-200 border border-rose-500/40 shadow-sm'
+                            ? 'bg-gold-500/25 text-gold-200 border border-gold-500/40 shadow-sm'
                             : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
                         }`}
                       >
@@ -1057,27 +1057,27 @@ export default function AddEditServiceModal({
               </div>
 
               {/* Card B: TDABC 4-Pillar Cost Breakdown */}
-              <div className="bg-[#080E1C] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+              <div className="bg-[#141110] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
                 <div className="flex items-center justify-between border-b border-white/[0.05] pb-2">
                   <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Coins className="w-3.5 h-3.5 text-amber-400" />
+                    <Coins className="w-3.5 h-3.5 text-gold-300" />
                     <span>Cost Anatomy per Client</span>
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">
-                    Base Floor: <strong className="text-amber-300">{curr}{eco.baseCost.toFixed(1)}</strong>
+                    Base Floor: <strong className="text-gold-200">{curr}{eco.baseCost.toFixed(1)}</strong>
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   {/* Creams & Products */}
-                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                  <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
                     <span className="text-[10px] text-slate-400 font-medium block">Creams & Products</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.productCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-500 block mt-0.5 truncate">{materials.length} recipe items</span>
                   </div>
 
                   {/* Stylist Base Wage */}
-                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                  <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
                     <span className="text-[10px] text-slate-400 font-medium block">Stylist Time Pay</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.laborCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Direct labor minute rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
@@ -1086,16 +1086,16 @@ export default function AddEditServiceModal({
                   </div>
 
                   {/* Rent & Shop Bills */}
-                  <div className="p-2.5 rounded-xl bg-[#050811] border border-white/[0.05]">
+                  <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.05]">
                     <span className="text-[10px] text-slate-400 font-medium block">Rent & Shop Bills</span>
                     <span className="text-sm font-bold text-white font-mono">{curr}{eco.overheadCost.toFixed(1)}</span>
                     <span className="text-[9px] text-slate-400 block mt-0.5 truncate" title={`Shop overhead rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
-                      {totalMins}m @ <strong className="text-sky-400 font-mono">{curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/m</strong>
+                      {totalMins}m @ <strong className="text-gold-300 font-mono">{curr}{(eco.overheadMinuteRate ?? 0).toFixed(2)}/m</strong>
                     </span>
                   </div>
 
                   {/* Stylist Commission */}
-                  <div className="p-2.5 rounded-xl bg-[#050811] border border-amber-500/20 bg-amber-500/[0.03]">
+                  <div className="p-2.5 rounded-xl bg-[#100e0c] border border-amber-500/20 bg-amber-500/[0.03]">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] text-amber-300 font-medium block">Stylist Comm</span>
                       <span className="text-[9px] font-bold text-amber-400 font-mono">
@@ -1111,7 +1111,7 @@ export default function AddEditServiceModal({
               </div>
 
               {/* Card C: Cash Flow Waterfall & Salon Profit Kept */}
-              <div className="bg-[#060A14] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+              <div className="bg-[#141110] border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
                 <div className="space-y-1.5 text-xs font-mono">
                   <div className="flex justify-between items-center text-slate-400 text-[11px]">
                     <span>Base Break-Even (Products + Time + Rent):</span>
@@ -1154,7 +1154,7 @@ export default function AddEditServiceModal({
                 </div>
 
                 {/* Stylist Total Earnings Summary */}
-                <div className="p-2.5 rounded-xl bg-[#0B101D] border border-white/[0.04] flex items-center justify-between text-[11px]">
+                <div className="p-2.5 rounded-xl bg-[#100e0c] border border-white/[0.04] flex items-center justify-between text-[11px]">
                   <span className="text-slate-400">Stylist Total Take-Home:</span>
                   <span className="font-mono text-amber-300 font-bold">
                     {curr}{(eco.laborCost + eco.currentCommissionAmt).toFixed(1)}{' '}
@@ -1169,7 +1169,7 @@ export default function AddEditServiceModal({
           </div>
 
           {/* Modal Footer / Sticky Action Bar on Mobile */}
-          <div className="p-3 sm:p-4 bg-[#080D1A] border-t border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+          <div className="p-3 sm:p-4 bg-[#100e0c] border-t border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
             {/* Quick Live Recap (Left) */}
             <div className="min-w-0 flex items-center gap-2">
               <span className="text-xs text-slate-400 hidden sm:inline">Price:</span>
@@ -1194,7 +1194,7 @@ export default function AddEditServiceModal({
               </button>
               <button
                 type="submit"
-                className="px-5 sm:px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-950/60 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
+                className="px-5 sm:px-6 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[40px] flex items-center justify-center transition cursor-pointer active:scale-95"
               >
                 Save Service
               </button>
@@ -1213,12 +1213,12 @@ export default function AddEditServiceModal({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0D1424] border border-white/[0.12] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-150"
+            className="bg-[#141110] border border-white/[0.12] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-150"
           >
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+            <div className="p-4 sm:p-5 bg-[#100e0c] border-b border-white/[0.06] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                <div className="w-9 h-9 rounded-xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-300">
                   <FlaskConical className="w-4 h-4" />
                 </div>
                 <div>
@@ -1238,13 +1238,13 @@ export default function AddEditServiceModal({
 
             {/* Mode Switcher Tabs */}
             <div className="px-4 pt-4 sm:px-5 shrink-0">
-              <div className="flex rounded-xl bg-[#060911] p-1 border border-white/[0.06]">
+              <div className="flex rounded-xl bg-[#100e0c] p-1 border border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => setIngredientAddMode('inventory')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     ingredientAddMode === 'inventory'
-                      ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/30'
+                      ? 'bg-gold-500/15 text-gold-200 border border-gold-500/25'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -1256,7 +1256,7 @@ export default function AddEditServiceModal({
                   onClick={() => setIngredientAddMode('custom')}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     ingredientAddMode === 'custom'
-                      ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-500/30'
+                      ? 'bg-gold-500/15 text-gold-200 border border-gold-500/25'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -1284,7 +1284,7 @@ export default function AddEditServiceModal({
                           setInvQuantity(getDefaultQuantity(prod));
                         }
                       }}
-                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-sm outline-none cursor-pointer"
                     >
                       <option value="">-- Choose an ingredient / consumable --</option>
                       {allProducts.map((p) => (
@@ -1296,7 +1296,7 @@ export default function AddEditServiceModal({
                   </div>
 
                   {invProductId && (
-                    <div className="p-3 rounded-xl bg-[#060911] border border-white/[0.06] flex items-center justify-between text-xs">
+                    <div className="p-3 rounded-xl bg-[#100e0c] border border-white/[0.06] flex items-center justify-between text-xs">
                       <div>
                         <span className="text-white font-semibold block">{productMap.get(invProductId)?.name}</span>
                         <span className="text-[11px] text-slate-400">
@@ -1324,7 +1324,7 @@ export default function AddEditServiceModal({
                         value={invQuantity}
                         onChange={(e) => setInvQuantity(e.target.value)}
                         placeholder="e.g. 15"
-                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none"
+                        className="flex-1 bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none"
                       />
                       <span className="px-3 py-2.5 rounded-xl bg-white/[0.04] text-xs font-mono font-semibold text-slate-300 border border-white/[0.06]">
                         {invProductId ? productMap.get(invProductId)?.unit || 'qty' : 'unit'}
@@ -1350,7 +1350,7 @@ export default function AddEditServiceModal({
                       value={customName}
                       onChange={(e) => setCustomName(e.target.value)}
                       placeholder="e.g. Keratin Smoothing Infusion"
-                      className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2.5 text-sm outline-none"
+                      className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2.5 text-sm outline-none"
                     />
                   </div>
 
@@ -1362,7 +1362,7 @@ export default function AddEditServiceModal({
                         value={customBrand}
                         onChange={(e) => setCustomBrand(e.target.value)}
                         placeholder="e.g. L'Oréal, Matrix"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-sm outline-none"
                       />
                     </div>
 
@@ -1371,7 +1371,7 @@ export default function AddEditServiceModal({
                       <select
                         value={customCategory}
                         onChange={(e) => setCustomCategory(e.target.value)}
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-xs outline-none cursor-pointer"
+                        className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-xs outline-none cursor-pointer"
                       >
                         <option value="Hair Care">Hair Care</option>
                         <option value="Hair Color">Hair Color</option>
@@ -1393,7 +1393,7 @@ export default function AddEditServiceModal({
                         value={customPackSize}
                         onChange={(e) => setCustomPackSize(e.target.value)}
                         placeholder="e.g. 500"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
+                        className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
                       />
                     </div>
 
@@ -1402,7 +1402,7 @@ export default function AddEditServiceModal({
                       <select
                         value={customUnit}
                         onChange={(e) => setCustomUnit(e.target.value)}
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2 py-2 text-xs outline-none cursor-pointer"
+                        className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-2 py-2 text-xs outline-none cursor-pointer"
                       >
                         <option value="ml">ml (liquid)</option>
                         <option value="g">g (cream/powder)</option>
@@ -1418,7 +1418,7 @@ export default function AddEditServiceModal({
                         value={customPackCost}
                         onChange={(e) => setCustomPackCost(e.target.value)}
                         placeholder="e.g. 1500"
-                        className="w-full bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
+                        className="w-full bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-2.5 py-2 text-xs font-mono outline-none"
                       />
                     </div>
                   </div>
@@ -1433,7 +1433,7 @@ export default function AddEditServiceModal({
                         value={customQuantity}
                         onChange={(e) => setCustomQuantity(e.target.value)}
                         placeholder="e.g. 20"
-                        className="flex-1 bg-[#060911] border border-white/[0.08] focus:border-indigo-500/80 text-white rounded-xl px-3 py-2 text-sm font-mono font-bold outline-none"
+                        className="flex-1 bg-[#100e0c] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3 py-2 text-sm font-mono font-bold outline-none"
                       />
                       <span className="px-3 py-2 rounded-xl bg-white/[0.04] text-xs font-mono font-semibold text-slate-300 border border-white/[0.06]">
                         {customUnit}
@@ -1454,7 +1454,7 @@ export default function AddEditServiceModal({
             </div>
 
             {/* Window Footer */}
-            <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
+            <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsAddIngredientModalOpen(false)}
@@ -1471,7 +1471,7 @@ export default function AddEditServiceModal({
                   className={`px-5 py-2 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer ${
                     !invProductId || !Number(invQuantity) || Number(invQuantity) <= 0
                       ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
-                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-950/60'
+                      : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408] shadow-black/50'
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -1485,7 +1485,7 @@ export default function AddEditServiceModal({
                   className={`px-5 py-2 text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer ${
                     !customName.trim() || !Number(customPackSize) || !Number(customQuantity)
                       ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-50'
-                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-950/60'
+                      : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408] shadow-black/50'
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />

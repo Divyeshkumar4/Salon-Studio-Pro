@@ -99,7 +99,7 @@ export default function AddEditExpenseModal({
       >
         <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
+            <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-300">
               <Building2 className="w-5 h-5" />
             </div>
             <span>{expenseToEdit ? 'Edit Overhead Expense' : 'Add Overhead Expense'}</span>
@@ -130,7 +130,7 @@ export default function AddEditExpenseModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Shop Rent, Power Bill, Wi-Fi"
               aria-invalid={formError ? 'true' : undefined}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
           </div>
 
@@ -141,7 +141,7 @@ export default function AddEditExpenseModal({
                 id="expense-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
@@ -157,7 +157,7 @@ export default function AddEditExpenseModal({
                 id="expense-frequency"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 <option value="monthly">Monthly</option>
                 <option value="annual">Annual (divided by 12)</option>
@@ -178,7 +178,7 @@ export default function AddEditExpenseModal({
               step="any"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
             <p className="text-[11px] text-slate-500 mt-1">Must be more than zero. Daily amounts are multiplied by working days.</p>
           </div>
@@ -193,7 +193,7 @@ export default function AddEditExpenseModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-sky-950/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
               Save Expense
             </button>

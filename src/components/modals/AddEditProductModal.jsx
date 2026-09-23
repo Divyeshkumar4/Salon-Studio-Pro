@@ -211,7 +211,7 @@ export default function AddEditProductModal({
               }}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition min-h-[36px] ${
                 unit !== 'units' && Number(wastagePercent) > 0
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/40 font-black'
+                  ? 'bg-gold-500 text-[#1a1408] shadow-md shadow-black/40 font-black'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -226,7 +226,7 @@ export default function AddEditProductModal({
               }}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition min-h-[36px] ${
                 unit === 'units' || Number(wastagePercent) === 0
-                  ? 'bg-gradient-to-r from-sky-600 to-sky-500 text-white shadow-md shadow-sky-950/40 font-black'
+                  ? 'bg-gradient-to-r from-gold-600 to-gold-500 text-white shadow-md shadow-black/40 font-black'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -246,7 +246,7 @@ export default function AddEditProductModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Majirel Hair Color Shade 5.3, Clarifying Shampoo"
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
           </div>
 
@@ -264,7 +264,7 @@ export default function AddEditProductModal({
                   setBrand(e.target.value);
                 }
               }}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-300 focus:outline-none focus:border-indigo-500 cursor-pointer shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
             >
               <option value="" disabled>-- Select Existing Brand ({existingBrands.length}) --</option>
               {existingBrands.map((b) => (
@@ -285,7 +285,7 @@ export default function AddEditProductModal({
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
                   placeholder="Type new brand name here..."
-                  className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 shadow-inner"
+                  className="w-full bg-slate-950 border border-rose-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 shadow-inner"
                 />
               </div>
             )}
@@ -323,7 +323,7 @@ export default function AddEditProductModal({
                   setCategory(e.target.value);
                 }
               }}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-300 focus:outline-none focus:border-indigo-500 cursor-pointer shadow-inner"
+              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
             >
               <option value="" disabled>-- Select Existing Category ({existingCategories.length}) --</option>
               {existingCategories.map((cat) => (
@@ -344,7 +344,7 @@ export default function AddEditProductModal({
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="Type new category name here..."
-                  className="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 shadow-inner"
+                  className="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 shadow-inner"
                 />
               </div>
             )}
@@ -380,7 +380,7 @@ export default function AddEditProductModal({
                 step="any"
                 value={packSize}
                 onChange={(e) => setPackSize(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 font-mono shadow-inner"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
               />
             </div>
 
@@ -391,7 +391,7 @@ export default function AddEditProductModal({
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 {unitOptions.map((opt) => (
                   <option key={opt.value} value={opt.value} className="bg-slate-900 text-white">
@@ -411,7 +411,7 @@ export default function AddEditProductModal({
                 step="any"
                 value={packCost}
                 onChange={(e) => setPackCost(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-indigo-500 font-mono shadow-inner"
+                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
               />
             </div>
           </div>
@@ -455,7 +455,7 @@ export default function AddEditProductModal({
                 max="60"
                 value={wastagePercent}
                 onChange={(e) => setWastagePercent(e.target.value)}
-                className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-indigo-500 focus:outline-none"
+                className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-gold-500 focus:outline-none"
               />
               <span className="text-xs text-slate-400">%</span>
             </div>
@@ -492,7 +492,7 @@ export default function AddEditProductModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-indigo-950/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
               {productToEdit ? 'Save Changes' : 'Add Product'}
             </button>

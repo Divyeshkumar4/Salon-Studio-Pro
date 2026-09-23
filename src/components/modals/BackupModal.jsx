@@ -159,10 +159,10 @@ export default function BackupModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0D1424] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#141110] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-[#100e0c] border-b border-white/[0.06] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
               <ShieldCheck className="w-5 h-5" />
@@ -197,10 +197,10 @@ export default function BackupModal({
           </div>
 
           {/* Supabase Cloud Auto-Sync & Manual Backup Controls */}
-          <div className="bg-[#0A1020] p-4 rounded-2xl border border-sky-500/30 space-y-3">
+          <div className="bg-[#141110] p-4 rounded-2xl border border-gold-500/25 space-y-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-400">
+                <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/25 text-gold-300">
                   <Cloud className="w-5 h-5" />
                 </div>
                 <div>
@@ -243,7 +243,7 @@ export default function BackupModal({
                     onClose();
                     onOpenAuth && onOpenAuth();
                   }}
-                  className="w-full sm:w-auto px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl transition shadow-md shadow-sky-950/40 shrink-0 flex items-center justify-center gap-1.5"
+                  className="w-full sm:w-auto px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-bold rounded-xl transition shadow-md shadow-black/40 shrink-0 flex items-center justify-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5" />
                   <span>Connect Cloud</span>
@@ -262,7 +262,7 @@ export default function BackupModal({
                     type="button"
                     onClick={handleManualCloudBackup}
                     disabled={isCloudSaving}
-                    className="px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3 py-1.5 bg-gold-500/12 hover:bg-gold-500/30 text-gold-200 border border-gold-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {isCloudSaving ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -320,7 +320,7 @@ export default function BackupModal({
                 <span className="truncate">{salonData.products?.length || 0} Products & Chemical Rates</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
                 <span className="truncate">{salonData.expenses?.length || 0} Monthly Shop Overheads</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -328,21 +328,21 @@ export default function BackupModal({
                 <span className="truncate">{salonData.staff?.length || 0} Stylists, Wages & Rates</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
                 <span className="truncate">Chairs & Station Capacity</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-stone-400 shrink-0" />
                 <span className="truncate">GST Mode & Target Margins</span>
               </div>
             </div>
           </div>
 
           {/* Action 1: Export JSON File */}
-          <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <DownloadCloud className="w-4 h-4 text-sky-400" />
+                <DownloadCloud className="w-4 h-4 text-gold-300" />
                 <span>Export Full Backup (.json)</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
@@ -351,17 +351,17 @@ export default function BackupModal({
             </div>
             <button
               onClick={handleDownloadBackup}
-              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-indigo-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
               Export JSON
             </button>
           </div>
 
           {/* Action 2: Import JSON File */}
-          <div className="bg-[#060911] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-amber-400" />
+                <UploadCloud className="w-4 h-4 text-gold-300" />
                 <span>Restore from Backup</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
@@ -377,7 +377,7 @@ export default function BackupModal({
             />
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-indigo-950/50 shrink-0 min-h-[42px] flex items-center justify-center"
+              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center"
             >
               Upload File
             </button>
@@ -430,7 +430,7 @@ export default function BackupModal({
                       setShowResetConfirm(false);
                       onClose();
                     }}
-                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-rose-950/50"
+                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-black/50"
                   >
                     Yes, Reset Everything
                   </button>
@@ -441,7 +441,7 @@ export default function BackupModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-5 bg-[#0B101D] border-t border-white/[0.06] flex justify-end shrink-0">
+        <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
             className="w-full sm:w-auto px-6 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06]"

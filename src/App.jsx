@@ -32,6 +32,8 @@ import QuickPriceEstimator from './components/QuickPriceEstimator';
 import SimpleModeView from './components/SimpleModeView';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileSalonDock from './components/mobile/MobileSalonDock';
+import Sidebar from './components/Sidebar';
+import CommandPalette from './components/CommandPalette';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 import { appendLog, nextBillNo } from './utils/opsExtended';
@@ -100,6 +102,60 @@ export default function App() {
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+
+  // Phase 1 shell: collapsible desktop sidebar + command palette (presentation only).
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('salon_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('salon_sidebar_collapsed', sidebarCollapsed ? '1' : '0');
+    } catch (e) {
+      // ignore — collapse preference is non-critical
+    }
+  }, [sidebarCollapsed]);
+
+  // Global Cmd/Ctrl+K opens palette (Escape/arrows/Enter handled inside palette).
+  useEffect(() => {
+    const onKey = (e) => {
+      const isMod = e.metaKey || e.ctrlKey;
+      if (isMod && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setIsPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Sidebar selection reuses existing navigation primitives — no state-model change.
+  // (Simple Mode lives only in the Navbar toggle; the sidebar is pure routing.)
+  const handleSidebarSelect = useCallback((tabId) => {
+    setActiveTab(tabId);
+    setIsEstimatorOpen(false);
+  }, []);
+
+  const shellBreadcrumb = useMemo(() => {
+    const map = {
+      overview: { group: 'Operations', label: userMode === 'simple' ? 'Live Menu' : 'Dashboard' },
+      daily: { group: 'Operations', label: 'Daily Business' },
+      services: { group: 'Management', label: 'Services' },
+      expenses: { group: 'Management', label: userMode === 'simple' ? 'Shop Bills' : 'Expenses' },
+      staff: { group: 'Management', label: userMode === 'simple' ? 'Stylists' : 'Staff' },
+      products: { group: 'Management', label: 'Products' },
+      grow: { group: 'Management', label: 'Grow Team' },
+      menucard: { group: 'Tools & Config', label: 'Menu Card' },
+      formulas: { group: 'Tools & Config', label: 'Formulas' },
+      tools: { group: 'Tools & Config', label: 'Business Tools' },
+    };
+    return map[activeTab] || { group: 'Operations', label: activeTab };
+  }, [activeTab, userMode]);
 
   // When the Quote overlay opens (any device), bring it into view below the
   // sticky header + tab strip so phone users never miss it behind old content.
@@ -310,7 +366,7 @@ export default function App() {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#f43f5e', '#fb7185', '#eab308', '#38bdf8'],
+        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
       });
     } catch (e) {
       // Confetti fallback
@@ -342,7 +398,7 @@ export default function App() {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#f59e0b', '#fbbf24', '#10b981', '#38bdf8'],
+        colors: ['#d4a853', '#e9c87e', '#3da371', '#f5efe3'],
       });
     } catch (e) {
       // Confetti fallback
@@ -373,7 +429,7 @@ export default function App() {
         particleCount: 100,
         spread: 80,
         origin: { y: 0.6 },
-        colors: ['#f43f5e', '#f59e0b', '#10b981', '#38bdf8'],
+        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
       });
     } catch (e) {
       // Confetti fallback
@@ -423,7 +479,7 @@ export default function App() {
         particleCount: 70,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#f59e0b', '#10b981', '#f43f5e', '#38bdf8'],
+        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
       });
     } catch (e) {
       // Confetti fallback
@@ -1140,9 +1196,15 @@ export default function App() {
   }, [userMode]);
 
   const handleApplyComboAsService = useCallback((newComboService) => {
+    let comboId = `combo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) comboId = `combo-${crypto.randomUUID()}`;
+    } catch {
+      // fallback id above is already unique enough
+    }
     const comboWithId = {
       ...newComboService,
-      id: `combo-${Date.now()}`,
+      id: comboId,
     };
     setSalonData((prev) => ({
       ...prev,
@@ -1154,7 +1216,7 @@ export default function App() {
         particleCount: 70,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#38bdf8', '#818cf8', '#eab308'],
+        colors: ['#d4a853', '#e9c87e', '#f5efe3'],
       });
     } catch (e) {}
   }, [userMode]);
@@ -1243,9 +1305,44 @@ export default function App() {
     }
   }, []);
 
+  // Palette data — computed late so all existing handlers are in scope.
+  const paletteTabs = useMemo(() => {
+    const all = [
+      { id: 'overview', label: userMode === 'simple' ? 'Live Menu' : 'Dashboard', hint: 'Operations / Overview' },
+      { id: 'daily', label: 'Daily Business', hint: 'Operations / POS, bills & bookings' },
+      { id: 'services', label: 'Services Matrix', hint: 'Management / pricing' },
+      { id: 'expenses', label: userMode === 'simple' ? 'Shop Bills' : 'Overheads', hint: 'Management / rent & power' },
+      { id: 'staff', label: userMode === 'simple' ? 'Stylists' : 'Staff & Payroll', hint: 'Management / team' },
+      { id: 'products', label: 'Products', hint: 'Management / chemicals' },
+      { id: 'grow', label: 'Grow & Team', hint: 'Management / members & payouts' },
+      { id: 'menucard', label: 'Rate Card', hint: 'Tools & Config / print' },
+      { id: 'formulas', label: 'Formulas', hint: 'Tools & Config / math proof' },
+      { id: 'tools', label: 'Business Tools', hint: 'Tools & Config / combos' },
+    ];
+    return all.map((t) => ({ ...t, onSelect: handleSidebarSelect }));
+  }, [userMode, handleSidebarSelect]);
+
+  const paletteActions = useMemo(() => [
+    { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
+    { id: 'ratecard', label: 'Open Rate Card', hint: 'Tools & Config / print for desk', run: () => handleSidebarSelect('menucard') },
+    { id: 'fix', label: 'Fix All Below-Cost Services', hint: 'Raise loss-makers to safe price', run: () => handleApplyAllRecommendedPrices() },
+    { id: 'mode', label: userMode === 'simple' ? 'Switch to Pro Mode' : 'Switch to Simple Mode', hint: 'Toggle everyday / accountant view', run: () => handleSetUserMode(userMode === 'simple' ? 'pro' : 'simple') },
+    { id: 'settings', label: 'Open Salon Settings', hint: 'Rent, stations, tax', run: () => setIsSettingsOpen(true) },
+    { id: 'backup', label: 'Backup & Restore', hint: 'Export JSON', run: () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, userMode, handleSidebarSelect, handleApplyAllRecommendedPrices, handleSetUserMode]);
+
   return (
-    <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif] w-full overflow-x-clip">
-      {/* Top Sticky Header */}
+    <div className="h-screen w-screen flex overflow-hidden bg-[var(--surface-canvas)] text-slate-100 font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
+      {/* Phase 1: Linear-style desktop sidebar (hidden on mobile) */}
+      <Sidebar
+        activeTab={activeTab}
+        onSelect={handleSidebarSelect}
+        collapsed={sidebarCollapsed}
+        userMode={userMode}
+        lossCount={analytics.lossCount}
+      />
+      <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
+      {/* Slim utility rail header (56px) + preserved Navbar controls */}
       <Navbar
         salonData={salonData}
         activeTab={activeTab}
@@ -1266,12 +1363,15 @@ export default function App() {
         onToggleMobileMenu={setIsMobileDrawerOpen}
         onForceSync={handleForceSync}
         onSignOut={handleSignOut}
+        onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
+        sidebarCollapsed={sidebarCollapsed}
+        onOpenPalette={() => setIsPaletteOpen(true)}
+        breadcrumb={shellBreadcrumb}
       />
 
-      {/* Workspace tab strip — visible on ALL sizes so phone users can jump
-          to any tab in one tap without opening the More drawer. The bottom
-          thumb bar stays for Menu / Quote / Rate Card / Account / More. */}
-      <div>
+      {/* Phase 2: sidebar owns desktop routing — horizontal strip is mobile-only.
+          Contextual sub-tabs (if any) live inline inside each view's canvas. */}
+      <div className="md:hidden">
         <TabNavigation
           activeTab={activeTab}
           setActiveTab={handleTabChange}
@@ -1280,9 +1380,9 @@ export default function App() {
         />
       </div>
 
-      {/* Main Content Viewport (footer already clears the fixed bottom bar,
-          so keep main bottom padding tight to show more content on phones) */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 pb-6 md:pb-8 pb-safe">
+      {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored) */}
+      <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="max-w-7xl w-full mx-auto px-4 py-6 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-sm text-rose-200">
             <strong>Phone storage is full — changes are NOT being saved.</strong> Export a JSON backup (top-right Backup) and archive old bills before closing this tab, or data will be lost.
@@ -1475,10 +1575,11 @@ export default function App() {
             />
           )}
         </div>
+        </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/[0.06] py-5 pb-24 md:py-5 bg-[#060911] text-slate-400 text-xs text-center no-print">
+      <footer className="shrink-0 border-t border-white/[0.06] py-5 pb-24 md:py-5 bg-[#0c0a09] text-slate-400 text-xs text-center no-print">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-medium text-slate-300">
             Salon Studio Pro • {salonData.salonInfo.name} Edition
@@ -1502,6 +1603,15 @@ export default function App() {
         onToggleMobileDrawer={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
         isMobileDrawerOpen={isMobileDrawerOpen}
         lossCount={analytics.lossCount}
+      />
+      </div>
+
+      {/* Cmd+K palette — desktop + mobile, presentation only */}
+      <CommandPalette
+        open={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        tabs={paletteTabs}
+        actions={paletteActions}
       />
 
       {/* Modals */}

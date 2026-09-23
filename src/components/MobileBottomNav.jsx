@@ -13,8 +13,8 @@ import {
  * md:hidden by design: desktop workspace is intentionally untouched.
  *
  * ORGANISED into 3 visual groups so thumbs learn positions once:
- * DESTINATIONS (tabs — indigo active): Menu/Pricing · Rate Card
- * ACTION (overlay — amber, never a tab): Quote — SOLE mobile Quote entry.
+ * DESTINATIONS (tabs — gold active): Menu/Pricing · Rate Card
+ * ACTION (overlay — gold, never a tab): Quote — SOLE mobile Quote entry.
  *   The top dock + desk toolbars never duplicate it.
  * SYSTEM (quiet, no active dot): Account · More drawer.
  */
@@ -43,14 +43,15 @@ export default function MobileBottomNav({
   const isRateCardActive = !isQuoteOpen && activeTab === 'menucard';
 
   const baseBtn =
-    'flex-1 flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 rounded-2xl transition-all duration-150 min-h-[64px] cursor-pointer active:scale-90 select-none focus-visible:outline-2 focus-visible:outline-indigo-400';
+    'flex-1 flex flex-col items-center justify-center gap-0.5 py-2 px-0.5 rounded-2xl transition-all duration-150 min-h-[64px] cursor-pointer active:scale-90 select-none focus-visible:outline-2 focus-visible:outline-gold-400';
 
   const labelCls = 'text-[11px] tracking-tight font-semibold leading-none whitespace-nowrap mt-1';
-  const activeDot = <span className="w-5 h-1 rounded-full mt-1 bg-indigo-400" />;
+  const activeDot = <span className="w-5 h-1 rounded-full mt-1 bg-gold-400" />;
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060b16] border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-neutral-950/90 backdrop-blur-xl border-t select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
+      style={{ borderTopColor: 'var(--border-subtle)' }}
       aria-label="Mobile Salon Navigation"
     >
       {/* Thumb-comfort top padding so 5 targets breathe on 320px phones */}
@@ -61,16 +62,16 @@ export default function MobileBottomNav({
           onClick={() => setActiveTab(primaryTabId)}
           className={`${baseBtn} ${
             isPrimaryActive
-              ? 'text-white font-bold bg-indigo-500/20 ring-1 ring-indigo-400/40'
+              ? 'text-white font-bold bg-gold-500/20 ring-1 ring-gold-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
           aria-label={isSimple ? 'Live Menu and Pricing' : 'Service Pricing Matrix'}
           aria-current={isPrimaryActive ? 'page' : undefined}
         >
           <span className="relative">
-            <LayoutDashboard className={`w-[22px] h-[22px] ${isPrimaryActive ? 'text-indigo-200' : 'text-slate-400'}`} />
+            <LayoutDashboard className={`w-[22px] h-[22px] ${isPrimaryActive ? 'text-gold-200' : 'text-slate-400'}`} />
             {lossCount > 0 && (
-              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#060b16] animate-pulse">
+              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#0c0a09] animate-pulse">
                 {lossCount > 99 ? '99+' : lossCount}
               </span>
             )}
@@ -87,7 +88,7 @@ export default function MobileBottomNav({
           onClick={onToggleEstimator}
           className={`${baseBtn} ${
             isQuoteOpen
-              ? 'text-slate-950 font-black bg-amber-400 ring-1 ring-amber-300'
+              ? 'text-slate-950 font-black bg-gold-400 ring-1 ring-gold-300'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
           aria-label="Quick Price Quote (overlay)"
@@ -109,13 +110,13 @@ export default function MobileBottomNav({
           onClick={() => setActiveTab('menucard')}
           className={`${baseBtn} ${
             isRateCardActive
-              ? 'text-white font-bold bg-indigo-500/20 ring-1 ring-indigo-400/40'
+              ? 'text-white font-bold bg-gold-500/20 ring-1 ring-gold-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
           }`}
           aria-label="Client Rate Card"
           aria-current={isRateCardActive ? 'page' : undefined}
         >
-          <FileText className={`w-[22px] h-[22px] ${isRateCardActive ? 'text-indigo-200' : 'text-slate-400'}`} />
+          <FileText className={`w-[22px] h-[22px] ${isRateCardActive ? 'text-gold-200' : 'text-slate-400'}`} />
           <span className={labelCls}>Rate Card</span>
           {isRateCardActive ? activeDot : <span className="w-5 h-1 mt-1" />}
         </button>
@@ -142,7 +143,7 @@ export default function MobileBottomNav({
             )}
             {currentUser && (
               <span
-                className={`absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full ring-2 ring-[#060b16] ${
+                className={`absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full ring-2 ring-[#0c0a09] ${
                   syncStatus === 'syncing'
                     ? 'bg-amber-400 animate-pulse'
                     : syncStatus === 'error'

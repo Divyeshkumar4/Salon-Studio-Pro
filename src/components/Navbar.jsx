@@ -23,6 +23,8 @@ import {
   Zap,
   Check,
   ExternalLink,
+  PanelLeft,
+  Search,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo';
 
@@ -46,6 +48,10 @@ export default function Navbar({
   onToggleMobileMenu: controlledToggleMobileMenu,
   onForceSync,
   onSignOut,
+  onToggleSidebar,
+  sidebarCollapsed = false,
+  onOpenPalette,
+  breadcrumb,
 }) {
   const { salonInfo = {} } = salonData || {};
   const [internalMobileMenuOpen, setInternalMobileMenuOpen] = useState(false);
@@ -117,19 +123,38 @@ export default function Navbar({
 
   return (
     <header
-      style={{ backgroundColor: '#060b16' }}
-      className="sticky top-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-[#060b16] md:bg-[#060b16]/95 md:backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
+      style={{ backgroundColor: '#0c0a09' }}
+      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[#0c0a09] md:bg-[#0c0a09]/95 md:backdrop-blur-xl border-b border-white/[0.06] text-slate-100 no-print transition-all w-full overflow-visible"
     >
       {/* Subtle professional top hairline */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-2 min-[380px]:px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-16 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap">
-          
-          {/* ============================================================ */}
-          {/* ZONE 1: BRAND IDENTITY & EMBLEM */}
-          {/* ============================================================ */}
-          <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 min-w-0 flex-1 basis-0 overflow-hidden">
+        <div className="flex items-center justify-between h-14 sm:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'var(--header-height)' }}>
+          {/* Phase 1: sidebar collapse toggle (desktop only) */}
+          {onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="hidden md:flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08] shell-transition shrink-0"
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+          )}
+          {/* Phase 1: breadcrumb trail (desktop only) */}
+          {breadcrumb && (
+            <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-1.5 text-[12px] shrink-0 min-w-0">
+              <span className="text-slate-500 font-medium whitespace-nowrap">{breadcrumb.group}</span>
+              <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" aria-hidden="true" />
+              <span className="text-slate-200 font-semibold whitespace-nowrap">{breadcrumb.label}</span>
+            </nav>
+          )}
+
+          {/* Phase 3: brand lives in Sidebar header on desktop — Navbar brand is
+              mobile-only to stop collision with the centered search pill. */}
+          <div className="flex md:hidden items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 min-w-0 flex-1 basis-0 overflow-hidden">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
@@ -157,8 +182,8 @@ export default function Navbar({
                   <span className="min-[380px]:hidden font-bold text-xs tracking-wide text-white whitespace-nowrap truncate min-w-0">
                     SHIV SALON
                   </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 uppercase tracking-widest shrink-0">
-                    <Sparkles className="w-2.5 h-2.5 text-indigo-300" />
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-gold-500/12 text-gold-200 border border-gold-500/30 uppercase tracking-widest shrink-0">
+                    <Sparkles className="w-2.5 h-2.5 text-gold-300" />
                     <span>Salon Studio Pro</span>
                   </span>
                 </div>
@@ -169,6 +194,26 @@ export default function Navbar({
               </div>
             </button>
           </div>
+
+          {/* Phase 3: centered ⌘K pill — proper min/max so text never clips */}
+          {onOpenPalette && (
+            <div className="hidden md:flex flex-1 justify-center min-w-0">
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open command palette (Control K)"
+                title="Search or jump to… (Ctrl/⌘ + K)"
+                className="flex items-center gap-2 px-3 h-9 rounded-lg text-[12px] text-neutral-400 hover:text-neutral-200 shell-transition w-full max-w-[320px] mx-4"
+                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border-subtle)' }}
+              >
+                <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="text-neutral-500 flex-1 text-left truncate">Search or jump to…</span>
+                <kbd className="text-[10px] font-bold text-neutral-400 rounded px-1.5 py-0.5 ml-auto shrink-0" style={{ border: '1px solid var(--border-subtle)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+          )}
 
           {/* ============================================================ */}
           {/* ZONE 2: MODE SWITCHER — compact, fixed width so it never squeezes tools */}
@@ -186,8 +231,8 @@ export default function Navbar({
                 }}
                 className={`absolute top-0.5 sm:top-1 bottom-0.5 sm:bottom-1 left-0.5 sm:left-1 w-[calc(50%-2px)] sm:w-[calc(50%-4px)] rounded-lg sm:rounded-xl transition-transform duration-200 ease-out pointer-events-none ${
                   userMode === 'simple'
-                    ? 'bg-emerald-500'
-                    : 'bg-indigo-500'
+                    ? 'bg-gold-500'
+                    : 'bg-gold-500'
                 }`}
               />
 
@@ -199,7 +244,7 @@ export default function Navbar({
                 onClick={() => setUserMode('simple')}
                 className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'simple'
-                    ? 'text-slate-950 font-black'
+                    ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
                 title="Simple Mode: Clean numbers, zero accounting jargon"
@@ -217,7 +262,7 @@ export default function Navbar({
                 onClick={() => setUserMode('pro')}
                 className={`relative z-10 flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0 md:min-w-[68px] xl:min-w-[84px] px-1.5 min-[380px]:px-2 xl:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-[13px] font-extrabold whitespace-nowrap select-none transition-colors duration-150 min-h-[40px] cursor-pointer active:scale-95 ${
                   userMode === 'pro'
-                    ? 'text-white font-black'
+                    ? 'text-[#1a1408] font-black'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
                 title="Pro Mode: Capacity modeling, break-even curves, and full margin matrix"
@@ -252,82 +297,53 @@ export default function Navbar({
                 <span className="xl:hidden">Error</span>
               </button>
             ) : currentUser ? (
-              /* Signed-in: initial + dot. No email text in bar — saves ~80px, stops truncation overlap. */
+              /* Phase 3: compact 28px avatar — no truncated email pill. */
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group relative flex items-center gap-1.5 pl-1.5 pr-2 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 whitespace-nowrap"
+                aria-label={syncStatus === 'syncing' ? 'Cloud syncing — open account' : `Signed in — open account`}
+                className="group relative flex items-center justify-center w-9 h-9 rounded-full shell-transition shrink-0 text-xs font-black"
+                style={{ backgroundColor: 'rgba(61,163,113,0.12)', border: '1px solid var(--border-subtle)', color: '#6ee7b7' }}
                 title={`Signed in as ${currentUser.email}. Click to manage account.`}
               >
                 {syncStatus === 'syncing' ? (
-                  <span className="flex items-center gap-1.5 text-amber-400 font-semibold">
-                    <RefreshCw className="w-3 h-3 animate-spin shrink-0" />
-                    <span className="hidden xl:inline">Syncing…</span>
-                  </span>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 ) : (
-                  <span className="flex items-center gap-1.5">
-                    <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-black shrink-0">
-                      {(currentUser.email?.[0] || 'U').toUpperCase()}
-                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#060b16]" />
-                    </span>
-                    <span className="hidden xl:inline max-w-[90px] truncate font-bold text-slate-200 group-hover:text-emerald-300">
-                      {currentUser.email?.split('@')[0]}
-                    </span>
-                  </span>
+                  <span aria-hidden="true">{(currentUser.email?.[0] || 'U').toUpperCase()}</span>
                 )}
-
-                {/* Popover Cloud Account Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1rem)] p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] pointer-events-none text-left">
-                  <div className="font-bold text-white mb-2 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Cloud Sync Active</span>
-                  </div>
-                  <div className="space-y-1.5 text-[11px] text-slate-400">
-                    <div className="flex items-center justify-between">
-                      <span>Account:</span>
-                      <span className="text-emerald-400 font-medium truncate max-w-[130px]">
-                        {currentUser.email}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Status:</span>
-                      <span className="text-emerald-400 font-medium">
-                        {syncStatus === 'syncing' ? 'Syncing...' : 'Connected'}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
-                      Manage account or sign out.
-                    </div>
-                  </div>
-                </div>
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-0 -right-0 w-2.5 h-2.5 rounded-full ${syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`}
+                  style={{ boxShadow: '0 0 0 2px #0c0a09' }}
+                />
               </button>
             ) : (
               /* Guest: compact icon + dot. Text only on xl so bar never crowds. */
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-200 text-xs font-bold transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
+                className="group relative flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 hover:border-gold-500/60 text-gold-200 text-xs font-bold transition min-h-[36px] active:scale-95 cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
                 title="Salon data is saved locally on this device. Click to connect cloud sync."
                 aria-label="Cloud sync not connected. Click to sign in."
               >
                 <span className="relative shrink-0">
-                  <CloudOff className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border-2 border-[#060b16]" />
+                  <CloudOff className="w-3.5 h-3.5 text-gold-300" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border-2 border-[#0c0a09]" />
                 </span>
-                <span className="hidden xl:inline text-amber-300 font-bold">Sync</span>
+                <span className="hidden xl:inline text-gold-200 font-bold">Sync</span>
 
                 {/* Popover Audit Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] p-3.5 bg-slate-900/98 backdrop-blur-xl border border-amber-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] text-left pointer-events-none">
-                  <div className="font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
-                    <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
+                <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] p-3.5 bg-slate-900/98 backdrop-blur-xl border border-gold-500/40 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] text-left pointer-events-none">
+                  <div className="font-bold text-gold-200 mb-1.5 flex items-center gap-1.5">
+                    <CloudOff className="w-4 h-4 text-gold-300 shrink-0" />
                     <span>Cloud Backup</span>
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed font-normal">
                     Your salon prices are saved <strong>locally in this browser</strong>. Sign in free to sync across your phones and laptops.
                   </p>
-                  <div className="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-amber-300 font-bold flex items-center justify-between">
+                  <div className="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-gold-200 font-bold flex items-center justify-between">
                     <span>Sign In & Sync</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold-400 text-[#1a1408] font-black">
                       Free
                     </span>
                   </div>
@@ -335,8 +351,9 @@ export default function Navbar({
               </button>
             )}
 
-            {/* 2. Math status — L0 info-only. Quiet trust badge, never a competing CTA. */}
-            {integrity && !integrity.isHealthy ? (
+            {/* Phase 2: unified status — critical warning stays visible, healthy
+                Safe lives inside Settings dropdown to declutter the rail. */}
+            {integrity && !integrity.isHealthy && (
               <button
                 type="button"
                 onClick={() => alert(`Mathematical Invariant Warning:\n\n${integrity.errors.join('\n')}`)}
@@ -347,57 +364,15 @@ export default function Navbar({
                 <span className="hidden xl:inline">Math Warning ({integrity.errors.length})</span>
                 <span className="xl:hidden">Warning</span>
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setActiveTab('formulas')}
-                className="group relative flex items-center gap-1 px-2 py-1.5 rounded-xl bg-transparent hover:bg-slate-900 border border-transparent hover:border-slate-800 text-slate-400 hover:text-slate-200 text-xs cursor-pointer transition min-h-[36px] shrink-0 active:scale-95 shadow-none whitespace-nowrap"
-                title={`Costing formulas verified for all ${verifiedServicesCount} services. Click to view.`}
-                aria-label="Math Safe - 100% Verified"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="hidden xl:inline font-semibold transition text-xs">
-                  Safe
-                </span>
-
-                {/* Popover Math Audit Tooltip */}
-                <div className="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-900/98 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl text-slate-200 text-xs opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] pointer-events-none text-left">
-                  <div className="font-bold text-white mb-2 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Costing Engine: Safe</span>
-                  </div>
-                  <div className="space-y-1.5 text-[11px] text-slate-400">
-                    <div className="flex items-center justify-between">
-                      <span>Services Verified:</span>
-                      <span className="text-emerald-400 font-medium">
-                        {verifiedServicesCount} Services
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Loss Guard:</span>
-                      <span className="text-emerald-400 font-medium">Active</span>
-                    </div>
-                    <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-800">
-                      All margins verified against salon costs. Click to view formulas.
-                    </div>
-                  </div>
-                </div>
-              </button>
             )}
 
-            {/* Divider: status (info-only) ends here, money actions begin */}
-            <div className="action-group__divider" aria-hidden="true" />
-
-            {/* L2 Secondary: Quick Quote — daily tool, never louder than Rate Card */}
+            {/* Phase 2: ghost utilities — solid gold reserved for in-canvas primary */}
             <button
               type="button"
               onClick={onToggleEstimator}
               aria-expanded={isEstimatorOpen}
-              className={`action-secondary !min-h-[36px] !py-1.5 !px-2 xl:!px-3 !text-xs shrink-0 ${
-                isEstimatorOpen
-                  ? '!bg-indigo-600 !text-white !border-indigo-500'
-                  : ''
-              }`}
+              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2 xl:px-3 text-xs font-semibold rounded-lg shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/5"
+              style={{ border: '1px solid var(--border-subtle)', backgroundColor: isEstimatorOpen ? 'rgba(212,168,83,0.12)' : 'transparent' }}
               title="Quick price quote (10-second estimator while client waits)"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
@@ -405,16 +380,12 @@ export default function Navbar({
               <span className="xl:hidden">Quote</span>
             </button>
 
-            {/* L1 Primary: Customer Rate Card — the ONE solid CTA in this bar */}
             <button
               type="button"
               onClick={() => setActiveTab('menucard')}
               aria-current={activeTab === 'menucard' ? 'page' : undefined}
-              className={`action-primary !min-h-[36px] !py-1.5 !px-2 xl:!px-3.5 !text-xs shrink-0 ${
-                activeTab === 'menucard'
-                  ? '!bg-white !text-slate-950 !border-white'
-                  : ''
-              }`}
+              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2 xl:px-3.5 text-xs font-semibold rounded-lg shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/5"
+              style={{ border: '1px solid var(--border-subtle)', backgroundColor: activeTab === 'menucard' ? 'rgba(255,255,255,0.08)' : 'transparent' }}
               title="Client rate card — print / show at desk"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -432,7 +403,7 @@ export default function Navbar({
                 onClick={() => setSettingsMenuOpen(!settingsMenuOpen)}
                 className={`flex items-center gap-1 px-2 xl:px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 whitespace-nowrap ${
                   settingsMenuOpen
-                    ? 'bg-slate-800 text-white border-indigo-500/50'
+                    ? 'bg-slate-800 text-white border-gold-500/50'
                     : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
                 }`}
                 title="Salon settings & data"
@@ -440,20 +411,33 @@ export default function Navbar({
                 aria-expanded={settingsMenuOpen}
                 aria-haspopup="true"
               >
-                <Settings className={`w-3.5 h-3.5 text-indigo-300 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
+                <Settings className={`w-3.5 h-3.5 text-gold-300 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-90' : ''}`} />
                 <span className="hidden xl:inline">Settings</span>
-                <ChevronDown className={`w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-indigo-200' : ''}`} />
+                <ChevronDown className={`w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200 ${settingsMenuOpen ? 'rotate-180 text-gold-200' : ''}`} />
               </button>
 
               {/* Dropdown Menu Popover */}
               {settingsMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] bg-[#0d1528]/98 backdrop-blur-2xl border border-white/[0.07] rounded-2xl shadow-2xl shadow-black/80 py-2 z-[60] animate-in fade-in slide-in-from-top-2 duration-150">
+                <div
+                  className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+                  style={{ backgroundColor: 'var(--surface-overlay-hex)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.65)' }}
+                >
                   <div className="px-3.5 py-2 border-b border-slate-800/80">
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
                       Salon Controls &amp; Data
                     </p>
-                    <p className="text-[11px] text-slate-400 truncate">
+                    <p className="text-[11px] text-neutral-400 truncate">
                       {salonInfo.name || 'Shiv Unisex Salon'} • Admin
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-neutral-400">
+                      <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />
+                      <span>
+                        {integrity && !integrity.isHealthy
+                          ? `Math needs review (${integrity.errors.length})`
+                          : `Math Safe • ${verifiedServicesCount} verified`}
+                      </span>
+                      <span aria-hidden="true" className="text-neutral-600">•</span>
+                      <span className="truncate">{currentUser?.email || 'Local save'}</span>
                     </p>
                   </div>
 
@@ -467,11 +451,11 @@ export default function Navbar({
                       }}
                       className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-200 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-200 shrink-0 group-hover:scale-105 transition">
                         <Settings className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-100 group-hover:text-indigo-200 transition">
+                        <div className="text-xs font-bold text-slate-100 group-hover:text-gold-200 transition">
                           Salon Settings
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
@@ -489,11 +473,11 @@ export default function Navbar({
                       }}
                       className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-300 shrink-0 group-hover:scale-105 transition">
                         <DownloadCloud className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-100 group-hover:text-sky-300 transition">
+                        <div className="text-xs font-bold text-slate-100 group-hover:text-gold-200 transition">
                           Backup &amp; Restore
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
@@ -514,7 +498,7 @@ export default function Navbar({
                       <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 group-hover:scale-105 transition ${
                         currentUser
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                          : 'bg-sky-500/10 border-sky-500/20 text-sky-400'
+                          : 'bg-gold-500/10 border-gold-500/20 text-gold-300'
                       }`}>
                         {currentUser ? <User className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
                       </div>
@@ -522,7 +506,7 @@ export default function Navbar({
                         <div className="text-xs font-bold text-slate-100 group-hover:text-white transition flex items-center justify-between">
                           <span>{currentUser ? 'Cloud Account' : 'Cloud Sync Login'}</span>
                           {currentUser && (
-                            <span className="text-[9px] text-emerald-400 px-1.5 py-0.2 rounded bg-emerald-950/60 border border-emerald-500/30">
+                            <span className="text-[9px] text-emerald-300 px-1.5 py-0.2 rounded bg-emerald-950/60 border border-emerald-500/30">
                               Active
                             </span>
                           )}
@@ -542,11 +526,11 @@ export default function Navbar({
                       }}
                       className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center text-indigo-200 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-200 shrink-0 group-hover:scale-105 transition">
                         <HelpCircle className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-100 group-hover:text-indigo-200 transition">
+                        <div className="text-xs font-bold text-slate-100 group-hover:text-gold-200 transition">
                           How Pricing Works
                         </div>
                         <div className="text-[10px] text-slate-400 truncate">
@@ -569,7 +553,7 @@ export default function Navbar({
                           disabled={syncStatus === 'syncing'}
                           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition disabled:opacity-50"
                         >
-                          <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-amber-400' : 'text-sky-400'}`} />
+                          <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-gold-300' : 'text-gold-300'}`} />
                           <span>Sync Now</span>
                         </button>
                       )}
@@ -612,11 +596,11 @@ export default function Navbar({
               {mobileMenuOpen ? (
                 <X className="w-4 h-4 text-rose-400 transition-transform rotate-90" />
               ) : (
-                <Menu className="w-4 h-4 text-amber-400" />
+                <Menu className="w-4 h-4 text-gold-300" />
               )}
               {currentUser && !mobileMenuOpen && (
                 <span
-                  className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-[#060b16] ${
+                  className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-[#0c0a09] ${
                     syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' :
                     syncStatus === 'error' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'
                   }`}
@@ -649,11 +633,11 @@ export default function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Salon tools menu"
-            style={{ backgroundColor: '#060b16' }}
-            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#060b16] border-b border-white/[0.06] shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
+            style={{ backgroundColor: '#0c0a09' }}
+            className="relative z-10 w-full h-[100dvh] max-h-[100dvh] bg-[#0c0a09] border-b border-white/[0.06] shadow-2xl shadow-black flex flex-col pt-[env(safe-area-inset-top,0px)]"
           >
             {/* Drawer Header Bar */}
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06] shrink-0 bg-[#060b16]">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06] shrink-0 bg-[#0c0a09]">
               <div className="flex items-center gap-2.5">
                 <SalonLogo size={28} />
                 <div>
@@ -676,14 +660,14 @@ export default function Navbar({
             </div>
 
             {/* Scrollable Content inside Drawer */}
-            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#060b16]">
+            <div className="p-4 space-y-4 overflow-y-auto touch-scroll pb-28 flex-1 bg-[#0c0a09]">
               
               {/* 1. Cloud Account & Sync Status Card */}
               <div className="p-3.5 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-950 border border-slate-800 shadow-md space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                      currentUser ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'
+                      currentUser ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gold-500/15 text-gold-300'
                     }`}>
                       {currentUser ? <User className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
                     </div>
@@ -701,7 +685,7 @@ export default function Navbar({
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       syncStatus === 'syncing' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse' :
                       syncStatus === 'error' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
-                      'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      'bg-gold-500/20 text-gold-200 border-gold-500/40'
                     }`}>
                       {syncStatus === 'syncing' ? 'Syncing...' : syncStatus === 'error' ? 'Error' : 'Synced ✓'}
                     </span>
@@ -712,7 +696,7 @@ export default function Navbar({
                         onOpenAuth();
                         setMobileMenuOpen(false);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs transition shadow-md shadow-sky-950/50 cursor-pointer active:scale-95"
+                      className="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-black text-xs transition shadow-md shadow-black/50 cursor-pointer active:scale-95"
                     >
                       Sign In
                     </button>
@@ -730,7 +714,7 @@ export default function Navbar({
                       disabled={syncStatus === 'syncing'}
                       className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-amber-400' : 'text-sky-400'}`} />
+                      <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-gold-300' : 'text-gold-300'}`} />
                       <span>Sync Now</span>
                     </button>
 
@@ -742,7 +726,7 @@ export default function Navbar({
                       }}
                       className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition"
                     >
-                      <Settings className="w-3 h-3 text-amber-400" />
+                      <Settings className="w-3 h-3 text-gold-300" />
                       <span>Account</span>
                     </button>
 
@@ -777,9 +761,9 @@ export default function Navbar({
                       onToggleEstimator();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-rose-500/40 transition active:scale-95 cursor-pointer"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
                       <Calculator className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -795,9 +779,9 @@ export default function Navbar({
                       setActiveTab('menucard');
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 cursor-pointer"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
                       <FileText className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -813,9 +797,9 @@ export default function Navbar({
                       onOpenSettings();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 cursor-pointer"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
                       <Settings className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -831,9 +815,9 @@ export default function Navbar({
                       onOpenBackup();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-sky-500/40 transition active:scale-95 cursor-pointer"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/40 transition active:scale-95 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
                       <DownloadCloud className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -849,9 +833,9 @@ export default function Navbar({
                       onOpenHowItWorks();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-amber-500/40 transition active:scale-95 col-span-2 cursor-pointer"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-gold-500/30 transition active:scale-95 col-span-2 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-300 shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-300 shrink-0">
                       <HelpCircle className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -876,7 +860,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'overview'
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -892,7 +876,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'daily'
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -908,7 +892,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'grow'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -925,7 +909,7 @@ export default function Navbar({
                       }}
                       className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                         activeTab === 'services'
-                          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
+                          ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                           : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                       }`}
                     >
@@ -942,7 +926,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'expenses'
-                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -958,7 +942,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'staff'
-                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -974,7 +958,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'tools'
-                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -991,7 +975,7 @@ export default function Navbar({
                       }}
                       className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                         activeTab === 'products'
-                          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
+                          ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                           : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                       }`}
                     >
@@ -1008,7 +992,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'formulas'
-                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -1024,7 +1008,7 @@ export default function Navbar({
                     }}
                     className={`p-2.5 rounded-xl text-left border text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
                       activeTab === 'menucard'
-                        ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40'
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:text-white'
                     }`}
                   >
@@ -1048,10 +1032,10 @@ export default function Navbar({
                       onOpenAuth();
                       setMobileMenuOpen(false);
                     }}
-                    className="flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-semibold cursor-pointer transition"
+                    className="flex items-center gap-1.5 text-gold-200 hover:text-gold-100 font-semibold cursor-pointer transition"
                     title="Click to sign in and sync to cloud"
                   >
-                    <CloudOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <CloudOff className="w-3.5 h-3.5 text-gold-300 shrink-0" />
                     <span>Cloud Not Logged In • Tap to sync</span>
                   </button>
                 )}

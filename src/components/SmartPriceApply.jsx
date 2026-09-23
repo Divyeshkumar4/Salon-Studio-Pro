@@ -5,7 +5,8 @@ const num = (v, fallback = 0) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
 };
-const inr = (v, curr) => `${curr}${Math.round(num(v, 0)).toLocaleString('en-IN')}`;
+// Indian grouping (1,00,000) is wrong for $/€/£ — use en-US there.
+const inr = (v, curr) => `${curr}${Math.round(num(v, 0)).toLocaleString(curr === '₹' ? 'en-IN' : 'en-US')}`;
 
 /** Confidence as a quiet dot (full note lives in the Why panel). */
 function ConfidenceDot({ level }) {
@@ -13,7 +14,7 @@ function ConfidenceDot({ level }) {
   const label = level === 'high' ? 'High price surety' : level === 'medium' ? 'Medium price surety — verify recipe and timing' : 'Low price surety — check costs first';
   return (
     <span className="inline-flex items-center" role="img" aria-label={label} title={`Price surety: ${label}`}>
-      <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${color}`} />
+      <span aria-hidden="true" className={`w-2 h-2 rounded-full ring-1 ring-black/40 ${color}`} />
     </span>
   );
 }
@@ -49,12 +50,12 @@ export function PriceSuggestionWhy({ suggestion, curr = '₹', userMode = 'pro' 
     <ul className="space-y-1 rounded-lg bg-black/25 border border-white/[0.05] p-2.5 min-w-0 max-w-full overflow-hidden">
       {reasons.map((r, i) => (
         <li key={i} className="text-[11px] text-slate-400 leading-snug flex items-start gap-1.5 min-w-0">
-          <span className="text-slate-600 mt-px shrink-0">·</span>
+          <span className="text-slate-500 mt-px shrink-0">·</span>
           <span className="min-w-0 break-words [overflow-wrap:anywhere]">{r}</span>
         </li>
       ))}
       {!isSimple && num(suggestion.floorPrice, 0) > 0 && (
-        <li className="text-[10px] text-slate-600 leading-snug pt-1 border-t border-white/[0.05] break-words">
+        <li className="text-[10px] text-slate-500 leading-snug pt-1 border-t border-white/[0.05] break-words">
           Floor {inr(suggestion.floorPrice, curr)} · Ceiling {inr(suggestion.premiumPrice, curr)} · 10 bookings ≈ +{inr(suggestion.gainPer10Bookings, curr)}
         </li>
       )}
@@ -123,7 +124,7 @@ export default function SmartPriceApply({
           </span>
         );
       }
-      return <span className="text-[11px] text-slate-600">—</span>;
+      return <span className="text-[11px] text-slate-500">—</span>;
     }
     return (
       <span className="inline-flex flex-col items-end gap-1">
@@ -132,7 +133,7 @@ export default function SmartPriceApply({
           onClick={() => onApply && onApply(target)}
           title={applyTitle}
           aria-label={`Apply suggested price ${inr(target, curr)}`}
-          className="smart-apply-btn px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition text-xs font-semibold flex items-center gap-1 min-h-[36px]"
+          className="smart-apply-btn px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] transition text-xs font-semibold flex items-center gap-1 min-h-[36px]"
         >
           <Check className="w-3.5 h-3.5" />
           <span className="font-mono">{inr(target, curr)}</span>
@@ -194,7 +195,7 @@ export default function SmartPriceApply({
               onClick={() => onApply && onApply(target)}
               title={applyTitle}
               aria-label={`Apply suggested price ${inr(target, curr)}`}
-              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}`}
+              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
             >
               <Check className="w-3.5 h-3.5" />
               <span className="font-mono">{inr(target, curr)}</span>
@@ -317,7 +318,7 @@ export default function SmartPriceApply({
                 onClick={() => onApply && onApply(target)}
                 title={applyTitle}
                 aria-label={`Apply suggested price ${inr(target, curr)}`}
-                className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}`}
+                className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
               >
                 <Check className="w-3.5 h-3.5" />
                 <span className="font-mono">{inr(target, curr)}</span>
@@ -343,7 +344,7 @@ export default function SmartPriceApply({
       {/* Micro row: context + Why (only when an action is suggested) */}
       {showApply && (
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <span className="text-[10px] text-slate-500 truncate" title={riskShort || undefined}>
+          <span className="text-[10px] text-slate-400 truncate" title={riskShort || undefined}>
             {showPrice ? (
               <>Keeps {inr(profitAfter, curr)}/client{hasPhased && Number.isFinite(phasedProfit) && <> · Step-1 keeps {inr(phasedProfit, curr)}</>}{riskShort ? <span className="text-amber-300/80"> · {riskShort}</span> : null}</>
             ) : hasPhased ? (

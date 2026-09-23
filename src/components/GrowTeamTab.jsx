@@ -380,7 +380,8 @@ export default function GrowTeamTab({
 
   return (
     <div className="space-y-5">
-      <div className="pro-card rounded-2xl p-5 sm:p-6">
+      <div className="surface-card rounded-2xl p-5 sm:p-6">
+        <p className="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Repeat business</p>
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300"><Crown className="w-5 h-5" /></div>
           <div>
@@ -388,29 +389,42 @@ export default function GrowTeamTab({
             <p className="text-xs sm:text-sm text-slate-400 mt-0.5">Repeat visits, prepaid cash, team payouts, stock orders & day-close — plain English, no jargon.</p>
           </div>
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-4 pt-4 border-t border-white/[0.06]">
-          {tabs.map((t) => {
-            const Icon = t.icon;
-            const active = sub === t.id;
-            return (
-              <button key={t.id} type="button" onClick={() => setSub(t.id)} aria-pressed={active} className={`px-2 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col items-center justify-center gap-1 min-h-[52px] sm:min-h-[44px] border ${active ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:text-white'}`}>
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{t.label}</span>
-                <span className="sm:hidden">{t.short}</span>
-                {t.badge && <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-black ${active ? 'bg-slate-950/15' : 'bg-white/[0.07] text-slate-300'}`}>{t.badge}</span>}
-              </button>
-            );
-          })}
+        <div className="mt-4 pt-3 no-print" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+          <div role="tablist" aria-label="Grow and team tools" className="flex items-center gap-1 overflow-x-auto touch-scroll scrollbar-none p-1 rounded-xl [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" style={{ border: '1px solid var(--border-subtle)', backgroundColor: 'var(--surface-canvas-hex)' }}>
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              const active = sub === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSub(t.id)}
+                  title={t.badge ? `${t.label} — ${t.badge}` : t.label}
+                  className={`shrink-0 h-9 px-3 rounded-lg text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap ${
+                    active ? 'text-stone-950' : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04]'
+                  }`}
+                  style={active ? { backgroundColor: 'rgba(212,168,83,0.16)', border: '1px solid var(--brand-line)', color: '#f1deac' } : { border: '1px solid transparent' }}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t.label}</span>
+                  <span className="sm:hidden">{t.short}</span>
+                  {t.badge && <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${active ? '' : 'bg-white/[0.07] text-neutral-300'}`} style={active ? { backgroundColor: 'rgba(0,0,0,0.25)', color: '#f1deac' } : undefined}>{t.badge}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {sub === 'members' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Membership plans (sell once, fill chairs for months)</h3>
             <div className="space-y-2">
               {membershipPlans.map((p) => (
-                <div key={p.id} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                <div key={p.id} className="p-3 rounded-xl bg-[#100e0c] border border-slate-800 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
                     <p className="font-bold text-white">{p.name} • {p.discountPercent}% off • {p.validityDays} days</p>
                     <p className="text-[11px] text-slate-400">{p.description || ''} • Sells at {curr}{Math.round(toNum(p.price, 0)).toLocaleString('en-IN')}</p>
@@ -421,26 +435,61 @@ export default function GrowTeamTab({
               {membershipPlans.length === 0 && <p className="text-xs text-slate-500">No plans. Add your first below.</p>}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input value={planName} onChange={(e) => setPlanName(e.target.value)} placeholder="Plan name, e.g. Platinum" className="pro-input px-3 py-2.5 text-sm min-h-[44px] col-span-2" />
-              <input type="number" value={planPrice} onChange={(e) => setPlanPrice(Number(e.target.value))} placeholder="Price Rs." className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Plan price" />
-              <input type="number" value={planDisc} onChange={(e) => setPlanDisc(Number(e.target.value))} placeholder="Discount %" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Plan discount percent" />
-              <input type="number" value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} placeholder="Validity days" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Validity days" />
-              <button type="button" onClick={handleAddPlan} className="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black min-h-[44px] flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" /> Add plan</button>
+              <div className="col-span-2">
+                <label htmlFor="grow-plan-name" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Plan name</label>
+                <input id="grow-plan-name" value={planName} onChange={(e) => setPlanName(e.target.value)} placeholder="e.g. Platinum" className="surface-canvas-input px-3 py-2.5 text-sm min-h-[44px] w-full" />
+              </div>
+              <div>
+                <label htmlFor="grow-plan-price" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Price</label>
+                <div className="relative">
+                  <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">₹</span>
+                  <input id="grow-plan-price" type="number" value={planPrice} onChange={(e) => setPlanPrice(Number(e.target.value))} placeholder="2500" className="surface-canvas-input pl-7 pr-3 py-2.5 text-sm tabular-nums min-h-[44px] w-full" aria-label="Plan price in rupees" />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="grow-plan-disc" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Discount</label>
+                <div className="relative">
+                  <input id="grow-plan-disc" type="number" value={planDisc} onChange={(e) => setPlanDisc(Number(e.target.value))} placeholder="10" className="surface-canvas-input pl-3 pr-8 py-2.5 text-sm tabular-nums min-h-[44px] w-full" aria-label="Plan discount percent" />
+                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">%</span>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="grow-plan-days" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Validity</label>
+                <div className="relative">
+                  <input id="grow-plan-days" type="number" value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} placeholder="90" className="surface-canvas-input pl-3 pr-11 py-2.5 text-sm tabular-nums min-h-[44px] w-full" aria-label="Validity in days" />
+                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-500">days</span>
+                </div>
+              </div>
+              <div className="flex items-end">
+                <button type="button" onClick={handleAddPlan} className="w-full px-3 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-semibold min-h-[44px] flex items-center justify-center gap-1.5 transition-colors duration-150"><Plus className="w-4 h-4" /> Add plan</button>
+              </div>
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Sell membership (instant prepaid cash + loyal client)</h3>
-            <select value={sellPlanId} onChange={(e) => setSellPlanId(e.target.value)} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Plan to sell">
-              {membershipPlans.map((p) => <option key={p.id} value={p.id}>{p.name} — {curr}{Math.round(toNum(p.price, 0))} ({p.discountPercent}% off)</option>)}
-            </select>
-            <div className="grid grid-cols-2 gap-2">
-              <input value={sellName} onChange={(e) => setSellName(e.target.value)} placeholder="Client name" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" />
-              <input value={sellPhone} onChange={(e) => setSellPhone(e.target.value)} placeholder="Phone" inputMode="tel" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" />
+            <div>
+              <label htmlFor="grow-sell-plan" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Plan</label>
+              <select id="grow-sell-plan" value={sellPlanId} onChange={(e) => setSellPlanId(e.target.value)} className="surface-canvas-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Plan to sell">
+                {membershipPlans.map((p) => <option key={p.id} value={p.id}>{p.name} — {curr}{Math.round(toNum(p.price, 0))} ({p.discountPercent}% off)</option>)}
+              </select>
             </div>
-            <select value={sellPayMode} onChange={(e) => setSellPayMode(e.target.value)} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Membership payment mode">
-              {['Cash', 'UPI', 'Card', 'Pending'].map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-            <button type="button" onClick={handleSellMembership} disabled={!sellName.trim() || membershipPlans.length === 0} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm min-h-[48px]">Sell membership + record payment</button>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="grow-sell-name" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Client</label>
+                <input id="grow-sell-name" value={sellName} onChange={(e) => setSellName(e.target.value)} placeholder="Client name" className="surface-canvas-input px-3 py-2.5 text-sm min-h-[44px] w-full" />
+              </div>
+              <div>
+                <label htmlFor="grow-sell-phone" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Phone</label>
+                <input id="grow-sell-phone" value={sellPhone} onChange={(e) => setSellPhone(e.target.value)} placeholder="Phone" inputMode="tel" className="surface-canvas-input px-3 py-2.5 text-sm tabular-nums min-h-[44px] w-full" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="grow-sell-pay" className="block text-[11px] font-medium tracking-wider text-neutral-400 uppercase mb-1">Payment</label>
+              <select id="grow-sell-pay" value={sellPayMode} onChange={(e) => setSellPayMode(e.target.value)} className="surface-canvas-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Membership payment mode">
+                {['Cash', 'UPI', 'Card', 'Pending'].map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </div>
+            <button type="button" onClick={handleSellMembership} disabled={!sellName.trim() || membershipPlans.length === 0} className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-stone-950 font-semibold text-sm min-h-[48px] transition-colors duration-150">Sell membership + record payment</button>
             {(() => {
               // Do memberships actually fill chairs? Count member-discounted
               // bills straight from the register — no guessing.
@@ -454,13 +503,13 @@ export default function GrowTeamTab({
             })()}
             <div className="flex gap-1.5">
               {[['active', 'Usable'], ['all', 'All'], ['dead', 'Expired/off']].map(([k, label]) => (
-                <button key={k} type="button" onClick={() => setMemFilter(k)} aria-pressed={memFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${memFilter === k ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-950/70 text-slate-300 border-slate-800'}`}>{label}</button>
+                <button key={k} type="button" onClick={() => setMemFilter(k)} aria-pressed={memFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${memFilter === k ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800'}`}>{label}</button>
               ))}
             </div>
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {filteredMems.length === 0 && <p className="text-xs text-slate-500 text-center py-3">{memFilter === 'active' ? 'No usable memberships — sell the first one above.' : 'Nothing here.'}</p>}
               {filteredMems.map((m) => (
-                <div key={m.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                <div key={m.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{m.clientName} • {m.name} ({m.discountPercent}%)</p>
                     <p className="text-[11px] text-slate-400">till {(m.endsISO || '').slice(0, 10)} • Rs.{Math.round(toNum(m.amountPaid, 0))} • {m.status}</p>
@@ -475,29 +524,29 @@ export default function GrowTeamTab({
 
       {sub === 'gifts' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Issue gift card (festival cash in advance)</h3>
             <div className="grid grid-cols-2 gap-2">
               <input type="number" value={giftAmt} onChange={(e) => setGiftAmt(Number(e.target.value))} placeholder="Amount Rs." className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Gift amount" />
               <input value={giftTo} onChange={(e) => setGiftTo(e.target.value)} placeholder="Buyer / receiver name" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" />
             </div>
             <input value={giftPhone} onChange={(e) => setGiftPhone(e.target.value)} placeholder="Phone (to WhatsApp the code)" inputMode="tel" className="pro-input w-full px-3 py-2.5 text-sm min-h-[44px]" />
-            <button type="button" onClick={handleIssueGift} className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm min-h-[48px] flex items-center justify-center gap-2"><Gift className="w-4 h-4" /> Issue Rs.{Math.round(toNum(giftAmt, 0)).toLocaleString('en-IN')} gift card</button>
+            <button type="button" onClick={handleIssueGift} className="w-full py-3 rounded-xl bg-gold-400 hover:bg-gold-300 text-[#1a1408] font-black text-sm min-h-[48px] flex items-center justify-center gap-2"><Gift className="w-4 h-4" /> Issue Rs.{Math.round(toNum(giftAmt, 0)).toLocaleString('en-IN')} gift card</button>
             <p className="text-[11px] text-slate-400">Outstanding gift value: <strong className="text-white font-mono">{curr}{Math.round(giftOutstanding).toLocaleString('en-IN')}</strong> — that's future visits already paid for.</p>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3">
+          <div className="surface-card rounded-2xl p-5 space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input value={giftSearch} onChange={(e) => setGiftSearch(e.target.value)} placeholder="Search code, name, phone…" className="pro-input w-full pl-9 pr-3 py-2.5 text-sm min-h-[44px]" />
             </div>
             <div className="flex gap-1.5">
               {[['active', 'Usable'], ['all', 'All'], ['dead', 'Used/expired']].map(([k, label]) => (
-                <button key={k} type="button" onClick={() => setGiftFilter(k)} aria-pressed={giftFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${giftFilter === k ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-950/70 text-slate-300 border-slate-800'}`}>{label}</button>
+                <button key={k} type="button" onClick={() => setGiftFilter(k)} aria-pressed={giftFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${giftFilter === k ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800'}`}>{label}</button>
               ))}
             </div>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {filteredGifts.map((g) => (
-                <div key={g.id} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                <div key={g.id} className="p-3 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-mono font-black text-amber-300">{g.code}</p>
                     <div className="flex items-center gap-1.5">
@@ -520,7 +569,7 @@ export default function GrowTeamTab({
 
       {sub === 'coupons' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Coupon codes (controlled discounts, no margin leaks)</h3>
             <div className="space-y-2">
               {coupons.map((c) => {
@@ -529,7 +578,7 @@ export default function GrowTeamTab({
                 const used = sales.filter((s) => String(s?.couponCode || '').toUpperCase() === String(c.code || '').toUpperCase());
                 const usedRev = used.reduce((s, b) => s + toNum(b?.total, 0), 0);
                 return (
-                <div key={c.id} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                <div key={c.id} className="p-3 rounded-xl bg-[#100e0c] border border-slate-800 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
                     <p className="font-mono font-black text-white">{c.code} • {c.percent}% off</p>
                     <p className="text-[11px] text-slate-400">min bill {curr}{Math.round(toNum(c.minBill, 0))} • {c.active === false ? 'OFF' : 'ON'}{c.expiresISO ? ` • till ${String(c.expiresISO).slice(0, 10)}` : ' • no expiry'} {c.description ? `• ${c.description}` : ''}</p>
@@ -554,14 +603,14 @@ export default function GrowTeamTab({
               {cpnExp && <button type="button" onClick={() => setCpnExp('')} className="text-[11px] text-slate-400 hover:text-white min-h-[40px] px-2">Clear</button>}
             </div>
             {couponError && <p role="alert" className="text-[11px] text-rose-300 font-semibold">{couponError}</p>}
-            <button type="button" onClick={handleAddCoupon} className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black min-h-[44px] flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" /> Add coupon</button>
+            <button type="button" onClick={handleAddCoupon} className="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-black min-h-[44px] flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" /> Add coupon</button>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Loyalty wallet (automatic repeat visits)</h3>
             <p className="text-xs text-slate-400">Every client earns <strong className="text-white">1 point per {curr}{LOYALTY.pointsPerRs}</strong>. 1 point = {curr}{LOYALTY.rupeePerPoint} off, max {LOYALTY.maxRedeemPercent}% of bill. Points auto-add on every bill; redeem at billing in Daily Business.</p>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {[...clients].sort((a, b) => toNum(b.points, 0) - toNum(a.points, 0)).slice(0, 20).map((c) => (
-                <div key={c.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                <div key={c.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{c.name}</p>
                     <p className="text-[11px] text-slate-400">{c.visits || 0} visits • Rs.{Math.round(toNum(c.totalSpend, 0)).toLocaleString('en-IN')} total</p>
@@ -577,7 +626,7 @@ export default function GrowTeamTab({
 
       {sub === 'team' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h3 className="text-sm font-extrabold text-white">Mark attendance</h3>
               {staff.length > 0 && onMarkAttendance && (
@@ -589,7 +638,7 @@ export default function GrowTeamTab({
               {staff.map((st) => {
                 const cur = markFor(st.id, attDate)?.status || '';
                 return (
-                  <div key={st.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                  <div key={st.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                     <p className="font-bold text-white">{st.name} <span className="text-slate-400 font-medium">• Rs.{toNum(st.monthlyBaseSalary, 0).toLocaleString('en-IN')}/mo + {toNum(st.commissionPercent, 0)}%</span></p>
                     <div className="grid grid-cols-4 gap-1.5 mt-2">
                       {[['present', 'Present'], ['half', 'Half'], ['absent', 'Absent'], ['leave', 'Leave']].map(([k, label]) => (
@@ -602,7 +651,7 @@ export default function GrowTeamTab({
               {staff.length === 0 && <p className="text-xs text-slate-500">Add stylists in Staff tab first.</p>}
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">Monthly payout</h3>
               <input type="month" value={attMonth} onChange={(e) => setAttMonth(e.target.value)} className="pro-input px-3 py-2 text-xs min-h-[40px]" aria-label="Payout month" />
@@ -614,7 +663,7 @@ export default function GrowTeamTab({
                 const open = payoutOpen === row.staff.id;
                 const staffBills = open ? sales.filter((s) => s?.staffId === row.staff.id && String(s?.localDate || s?.dateISO || '').slice(0, 7) === attMonth).slice().reverse() : [];
                 return (
-                  <div key={row.staff.id} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                  <div key={row.staff.id} className="p-3 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                     <button type="button" onClick={() => setPayoutOpen(open ? '' : row.staff.id)} className="w-full flex items-center justify-between gap-2 text-left min-h-[40px]" aria-expanded={open} title="Tap to see every bill behind this commission">
                       <p className="font-bold text-white">{row.staff.name} <span className="text-slate-500 font-medium">{open ? '▴' : '▾'}</span></p>
                       <span className="font-mono font-black text-white shrink-0">{curr}{(salary + comm.due).toLocaleString('en-IN')}</span>
@@ -642,8 +691,8 @@ export default function GrowTeamTab({
 
       {sub === 'orders' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Truck className="w-4 h-4 text-amber-300" /> New stock order (auto-adds to shelf)</h3>
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Truck className="w-4 h-4 text-gold-300" /> New stock order (auto-adds to shelf)</h3>
             <input value={poSupplier} onChange={(e) => setPoSupplier(e.target.value)} placeholder="Supplier name, e.g. Beauty Wholesale" className="pro-input w-full px-3 py-2.5 text-sm min-h-[44px]" />
             <select value={poProductId} onChange={(e) => { setPoProductId(e.target.value); const p = products.find((x) => x.id === e.target.value); if (p) setPoCost(p.packCost); }} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Product">
               {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.packSize}{p.unit})</option>)}
@@ -653,14 +702,14 @@ export default function GrowTeamTab({
               <input type="number" min="0" value={poCost} onChange={(e) => setPoCost(Number(e.target.value))} placeholder="Cost per pack" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Cost per pack" />
             </div>
             <div className="flex justify-between text-xs"><span className="text-slate-400 font-semibold">Order total</span><span className="font-mono font-black text-white text-base">{curr}{poTotal.toLocaleString('en-IN')}</span></div>
-            <button type="button" onClick={handleSavePurchase} className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm min-h-[48px]">Save order + add to stock</button>
+            <button type="button" onClick={handleSavePurchase} className="w-full py-3 rounded-xl bg-gold-400 hover:bg-gold-300 text-[#1a1408] font-black text-sm min-h-[48px]">Save order + add to stock</button>
             <p className="text-[11px] text-slate-400">This month's orders: <strong className="text-white font-mono">{curr}{Math.round(poMonthSpend).toLocaleString('en-IN')}</strong></p>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-2.5">
+          <div className="surface-card rounded-2xl p-5 space-y-2.5">
             <h3 className="text-sm font-extrabold text-white">Recent orders</h3>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {[...purchases].reverse().slice(0, 25).map((p) => (
-                <div key={p.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                <div key={p.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{p.productName} × {p.qty}</p>
                     <p className="text-[11px] text-slate-400">{(p.dateISO || '').slice(0, 10)} • {p.supplier}</p>
@@ -679,12 +728,12 @@ export default function GrowTeamTab({
 
       {sub === 'packs' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Wallet className="w-4 h-4 text-amber-300" /> Package plans (client-locked wallets with bonus)</h3>
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Wallet className="w-4 h-4 text-gold-300" /> Package plans (client-locked wallets with bonus)</h3>
             <p className="text-[11px] text-slate-400">Unlike gift cards (anyone can use), packages belong to one client, carry bonus value, and expire — so prepaid cash never sits forever.</p>
             <div className="space-y-2">
               {packagePlans.map((p) => (
-                <div key={p.id} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                <div key={p.id} className="p-3 rounded-xl bg-[#100e0c] border border-slate-800 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
                     <p className="font-bold text-white">{p.name} • pay {curr}{Math.round(toNum(p.price, 0)).toLocaleString('en-IN')} → worth {curr}{Math.round(toNum(p.value, p.price)).toLocaleString('en-IN')}</p>
                     <p className="text-[11px] text-slate-400">{p.validityDays} days validity {p.description ? `• ${p.description}` : ''}</p>
@@ -699,10 +748,10 @@ export default function GrowTeamTab({
               <input type="number" value={packPrice} onChange={(e) => setPackPrice(Number(e.target.value))} placeholder="Pay Rs." className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Package price" />
               <input type="number" value={packValue} onChange={(e) => setPackValue(Number(e.target.value))} placeholder="Worth Rs." className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Package value" />
               <input type="number" value={packDays} onChange={(e) => setPackDays(Number(e.target.value))} placeholder="Validity days" className="pro-input px-3 py-2.5 text-sm min-h-[44px]" aria-label="Package validity days" />
-              <button type="button" onClick={handleAddPackPlan} className="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black min-h-[44px] flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" /> Add plan</button>
+              <button type="button" onClick={handleAddPackPlan} className="px-3 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-[#1a1408] text-xs font-black min-h-[44px] flex items-center justify-center gap-1.5"><Plus className="w-4 h-4" /> Add plan</button>
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white">Sell package (prepaid cash today, visits tomorrow)</h3>
             <select value={sellPackId} onChange={(e) => setSellPackId(e.target.value)} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Package to sell">
               {packagePlans.map((p) => <option key={p.id} value={p.id}>{p.name} — pay {curr}{Math.round(toNum(p.price, 0))}, worth {curr}{Math.round(toNum(p.value, p.price))}</option>)}
@@ -714,17 +763,17 @@ export default function GrowTeamTab({
             <select value={sellPackPayMode} onChange={(e) => setSellPackPayMode(e.target.value)} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Package payment mode">
               {['Cash', 'UPI', 'Card', 'Pending'].map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
-            <button type="button" onClick={handleSellPack} disabled={!sellPackName.trim() || packagePlans.length === 0} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-sm min-h-[48px]">Sell package + record payment</button>
+            <button type="button" onClick={handleSellPack} disabled={!sellPackName.trim() || packagePlans.length === 0} className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-stone-950 font-semibold text-sm min-h-[48px] transition-colors duration-150">Sell package + record payment</button>
             <p className="text-[11px] text-slate-400">Outstanding package liability: <strong className="text-white font-mono">{curr}{Math.round(packOutstanding).toLocaleString('en-IN')}</strong> — future visits already paid for.</p>
             <div className="flex gap-1.5">
               {[['active', 'Usable'], ['all', 'All'], ['dead', 'Used/expired']].map(([k, label]) => (
-                <button key={k} type="button" onClick={() => setPackFilter(k)} aria-pressed={packFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${packFilter === k ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-950/70 text-slate-300 border-slate-800'}`}>{label}</button>
+                <button key={k} type="button" onClick={() => setPackFilter(k)} aria-pressed={packFilter === k} className={`flex-1 px-2 py-2 rounded-xl text-[11px] font-bold border min-h-[40px] ${packFilter === k ? 'bg-gold-500 text-[#1a1408] border-gold-500' : 'bg-[#100e0c] text-slate-300 border-slate-800'}`}>{label}</button>
               ))}
             </div>
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {filteredPacks.length === 0 && <p className="text-xs text-slate-500 text-center py-3">{packFilter === 'active' ? 'No usable packages — sell the first one above.' : 'Nothing here.'}</p>}
               {filteredPacks.map((p) => (
-                <div key={p.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                <div key={p.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{p.clientName} • {p.name}</p>
                     <p className="text-[11px] text-slate-400">bal {curr}{Math.round(toNum(p.balance, 0))} (paid {curr}{Math.round(toNum(p.paid, 0))}) • till {(p.endsISO || '').slice(0, 10)} • {p.status}</p>
@@ -740,9 +789,9 @@ export default function GrowTeamTab({
 
       {sub === 'reports' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><FileBarChart className="w-4 h-4 text-emerald-300" /> Monthly P&L (for you + your CA)</h3>
+              <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><FileBarChart className="w-4 h-4 text-gold-300" /> Monthly P&L (for you + your CA)</h3>
               <input type="month" value={plMonth} onChange={(e) => setPlMonth(e.target.value)} className="pro-input px-3 py-2 text-xs min-h-[40px]" aria-label="P&L month" />
             </div>
             <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -751,18 +800,18 @@ export default function GrowTeamTab({
               <div className="pro-panel p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stock orders</p><p className="text-lg font-black text-white font-mono">{curr}{Math.round(plPurchT).toLocaleString('en-IN')}</p><p className="text-[11px] text-slate-400">{plPurch.length} orders</p></div>
               <div className="pro-panel p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cash net</p><p className={`text-lg font-black font-mono ${plCashNet < 0 ? 'text-rose-300' : 'text-white'}`}>{curr}{plCashNet.toLocaleString('en-IN')}</p><p className="text-[11px] text-slate-400">collection − orders − overheads − payroll</p></div>
             </div>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+            <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-3 text-xs space-y-1">
               <div className="flex justify-between text-slate-400"><span>Shop overheads (month)</span><span className="font-mono text-white">{curr}{plOverheads.toLocaleString('en-IN')}</span></div>
               <div className="flex justify-between text-slate-400"><span>Base payroll (month)</span><span className="font-mono text-white">{curr}{plPayroll.toLocaleString('en-IN')}</span></div>
               <div className="flex justify-between text-slate-400"><span>GST inside bills (estimate{salonInfo.gstEnabled ? `, ${salonInfo.taxRatePercent || 0}% ${salonInfo.taxInclusive !== false ? 'inclusive' : 'exclusive'}` : ', GST is OFF — enable in Settings if registered'})</span><span className="font-mono text-white">{curr}{plGst.toLocaleString('en-IN')}</span></div>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={exportPL} className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold min-h-[40px] flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Month CSV</button>
-              <button type="button" onClick={printPL} className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black min-h-[40px] flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Print P&L</button>
+              <button type="button" onClick={printPL} className="px-3 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-black min-h-[40px] flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Print P&L</button>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:col-span-2">
-            <div className="pro-card rounded-2xl p-5 space-y-2.5">
+            <div className="surface-card rounded-2xl p-5 space-y-2.5">
               <h3 className="text-sm font-extrabold text-white">Voids register — {plMonth}</h3>
               <p className="text-[11px] text-slate-400">Cancelled bills stay visible here with their invoice numbers. A void without a matching log entry is the red flag.</p>
               <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
@@ -778,18 +827,18 @@ export default function GrowTeamTab({
                 })()}
               </div>
             </div>
-            <div className="pro-card rounded-2xl p-5 space-y-2.5">
+            <div className="surface-card rounded-2xl p-5 space-y-2.5">
               <h3 className="text-sm font-extrabold text-white">Prepaid liabilities (owed in services)</h3>
               <p className="text-[11px] text-slate-400">Cash already taken for visits not yet delivered. If you shut for a month, this is what you owe.</p>
               <div className="space-y-1.5 text-xs">
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800"><span className="text-slate-300 font-semibold">Gift cards outstanding</span><span className="font-mono font-black text-white">{curr}{Math.round(giftOutstanding).toLocaleString('en-IN')}</span></div>
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800"><span className="text-slate-300 font-semibold">Package wallets outstanding</span><span className="font-mono font-black text-white">{curr}{Math.round(packOutstanding).toLocaleString('en-IN')}</span></div>
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800"><span className="text-slate-300 font-semibold">Active memberships</span><span className="font-mono font-black text-white">{activeCount} members</span></div>
+                <div className="flex justify-between p-2.5 rounded-xl bg-[#100e0c] border border-slate-800"><span className="text-slate-300 font-semibold">Gift cards outstanding</span><span className="font-mono font-black text-white">{curr}{Math.round(giftOutstanding).toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between p-2.5 rounded-xl bg-[#100e0c] border border-slate-800"><span className="text-slate-300 font-semibold">Package wallets outstanding</span><span className="font-mono font-black text-white">{curr}{Math.round(packOutstanding).toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between p-2.5 rounded-xl bg-[#100e0c] border border-slate-800"><span className="text-slate-300 font-semibold">Active memberships</span><span className="font-mono font-black text-white">{activeCount} members</span></div>
                 <div className="flex justify-between p-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/40 font-bold"><span className="text-amber-200">Total owed in services</span><span className="font-mono text-amber-200">{curr}{Math.round(giftOutstanding + packOutstanding).toLocaleString('en-IN')}</span></div>
               </div>
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3">
+          <div className="surface-card rounded-2xl p-5 space-y-3">
             <h3 className="text-sm font-extrabold text-white">How to read this (30 seconds)</h3>
             <div className="text-xs text-slate-300 space-y-2 leading-relaxed">
               <p><strong className="text-white">Collection</strong> is real cash in. <strong className="text-white">Service profit</strong> already removes creams, stylist pay and shop-share per bill.</p>
@@ -802,7 +851,7 @@ export default function GrowTeamTab({
 
       {sub === 'follow' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-2.5">
+          <div className="surface-card rounded-2xl p-5 space-y-2.5">
             <h3 className="text-sm font-extrabold text-white">Pending payments <span className="text-rose-300 font-mono">({curr}{Math.round(pendingTotal).toLocaleString('en-IN')})</span></h3>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {pendingBills.map((b) => {
@@ -815,7 +864,7 @@ export default function GrowTeamTab({
                   if (!Number.isNaN(bd.getTime())) ageDays = Math.max(0, Math.round((now - bd) / 86400000));
                 } catch {}
                 return (
-                <div key={b.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                <div key={b.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <p className="font-bold text-white truncate">
                     {b.clientName} • {curr}{Math.round(toNum(b.total, 0))}
                     <span className={`ml-1.5 text-[9px] font-black px-1.5 py-0.5 rounded-full border align-middle ${ageDays <= 1 ? 'bg-slate-800 text-slate-300 border-slate-700' : ageDays <= 7 ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-rose-500/15 text-rose-300 border-rose-500/40'}`}>
@@ -838,11 +887,11 @@ export default function GrowTeamTab({
               {pendingBills.length === 0 && <p className="text-xs text-slate-500 text-center py-4">No pending payments. Clean register!</p>}
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-2.5">
+          <div className="surface-card rounded-2xl p-5 space-y-2.5">
             <h3 className="text-sm font-extrabold text-white">Tomorrow's chairs <span className="text-slate-400 font-mono">({tomorrowKey})</span></h3>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {tomorrowAppts.map((a) => (
-                <div key={a.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                <div key={a.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <p className="font-bold text-white">{a.time} • {a.clientName} • {a.serviceName}</p>
                   {a.phone && <a href={buildWhatsAppLink(a.phone, `Hi ${a.clientName}! Confirming your ${a.serviceName} tomorrow (${a.dateISO} at ${a.time}) at ${salonInfo.name || 'our salon'}. Reply YES to confirm.`)} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Confirm</a>}
                 </div>
@@ -850,7 +899,7 @@ export default function GrowTeamTab({
               {tomorrowAppts.length === 0 && <p className="text-xs text-slate-500 text-center py-4">Nothing booked tomorrow — message 3 lapsed clients instead.</p>}
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-2.5">
+          <div className="surface-card rounded-2xl p-5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">Win back</h3>
               <select value={followLapse} onChange={(e) => setFollowLapse(Number(e.target.value))} className="pro-input pl-2 pr-1 py-1.5 text-[11px] font-bold min-h-[36px]" aria-label="Win-back threshold in days">
@@ -859,7 +908,7 @@ export default function GrowTeamTab({
             </div>
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {lapsedList.map((c) => (
-                <div key={c.id} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                <div key={c.id} className="p-2.5 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                   <p className="font-bold text-white truncate">{c.name} <span className="text-amber-300 font-medium">• {c.daysSince}d away</span></p>
                   <p className="text-[11px] text-slate-400">{c.visits || 0} visits • Rs.{Math.round(toNum(c.totalSpend, 0)).toLocaleString('en-IN')} lifetime</p>
                   <a href={buildWhatsAppLink(c.phone, `Hi ${c.name}! We miss you at ${salonInfo.name || 'our salon'}. Come back this week — free head massage with any service. Reply to book!`)} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-[11px] font-bold min-h-[36px] items-center gap-1"><MessageCircle className="w-3 h-3" /> Win-back</a>
@@ -873,7 +922,7 @@ export default function GrowTeamTab({
 
       {sub === 'close' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-white">Day close</h3>
               <input type="date" value={closeDate} onChange={(e) => setCloseDate(e.target.value)} className="pro-input px-3 py-2 text-xs min-h-[40px]" aria-label="Close date" />
@@ -885,7 +934,7 @@ export default function GrowTeamTab({
               <div className="pro-panel p-3"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net cash</p><p className="text-lg font-black text-white font-mono">{curr}{netCash.toLocaleString('en-IN')}</p><p className="text-[11px] text-slate-400">collection − orders{dayPending > 0 ? ` • ${curr}${Math.round(dayPending).toLocaleString('en-IN')} owed` : ''}</p></div>
             </div>
             <p className="text-[11px] text-slate-400">Fixed daily burn (rent + base pay): <strong className="text-white font-mono">{curr}{dailyBurn.toLocaleString('en-IN')}</strong> • Break-even needs <strong className="text-white font-mono">{curr}{Math.round(toNum(analytics?.breakEvenRevenuePerDay, 0)).toLocaleString('en-IN')}</strong>/day at register.</p>
-            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+            <div className="bg-[#100e0c] border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Drawer check — by payment mode</p>
               {dayModeSplit.length === 0 && <p className="text-[11px] text-slate-500">No bills this date.</p>}
               {dayModeSplit.map((r) => (
@@ -898,10 +947,10 @@ export default function GrowTeamTab({
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={exportDaySales} className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold min-h-[40px] flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Sales CSV</button>
               <button type="button" onClick={exportPurchases} className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold min-h-[40px] flex items-center gap-1.5"><Download className="w-3.5 h-3.5" /> Orders CSV</button>
-              <button type="button" onClick={printDayClose} className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black min-h-[40px] flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Print close</button>
+              <button type="button" onClick={printDayClose} className="px-3 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs font-black min-h-[40px] flex items-center gap-1.5"><Printer className="w-3.5 h-3.5" /> Print close</button>
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-2.5 lg:col-span-2">
+          <div className="surface-card rounded-2xl p-5 space-y-2.5 lg:col-span-2">
             <h3 className="text-sm font-extrabold text-white">Register activity — who did what on {closeDate}</h3>
             <p className="text-[11px] text-slate-400">Voids, paid-marking, gifts, stock orders — nothing here can be edited or deleted. If cash and bills ever disagree, this list tells you why.</p>
             <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -909,7 +958,7 @@ export default function GrowTeamTab({
                 const log = (Array.isArray(salonData?.activityLog) ? salonData.activityLog : []).filter((e) => String(e?.ts || '').slice(0, 10) === closeDate).slice(0, 20);
                 if (log.length === 0) return <p className="text-xs text-slate-500 text-center py-3">No register moves recorded for this date yet.</p>;
                 return log.map((e) => (
-                  <div key={e.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                  <div key={e.id} className="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#100e0c] border border-slate-800 text-xs">
                     <span className="text-slate-200 truncate">{e.text}</span>
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border shrink-0 ${e.kind === 'void' ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : e.kind === 'sale' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}`}>{e.kind}</span>
                   </div>
@@ -917,10 +966,10 @@ export default function GrowTeamTab({
               })()}
             </div>
           </div>
-          <div className="pro-card rounded-2xl p-5 space-y-3.5">
+          <div className="surface-card rounded-2xl p-5 space-y-3.5">
             <h3 className="text-sm font-extrabold text-white flex items-center gap-2"><Share2 className="w-4 h-4 text-emerald-300" /> Booking share (online booking, zero commission)</h3>
             <p className="text-xs text-slate-400">No marketplace fees. Clients tap, WhatsApp opens with booking text pre-filled. Print the QR for your desk mirror.</p>
-            <div className="flex items-center gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div className="flex items-center gap-3 bg-[#100e0c] border border-slate-800 rounded-xl p-3">
               <img src={qrURL} alt="Booking QR code" onError={(e) => { try { e.currentTarget.style.display = 'none'; } catch {} }} className="w-24 h-24 rounded-lg bg-white p-1 shrink-0" loading="lazy" />
               <div className="min-w-0 text-xs space-y-1.5">
                 <p className="text-slate-300 break-all leading-snug">{bookingLink}</p>
