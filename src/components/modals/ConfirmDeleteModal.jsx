@@ -51,10 +51,10 @@ export default function ConfirmDeleteModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#141110] border border-rose-500/30 rounded-3xl w-full max-w-md shadow-2xl shadow-black/40 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150"
+        className="bg-[#11131c] border border-rose-500/30 rounded-3xl w-full max-w-md shadow-2xl shadow-black/40 overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#100e0c] border-b border-white/[0.06] flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-[#0e1017] border-b border-white/[0.06] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
               <AlertTriangle className="w-5 h-5" />
@@ -83,7 +83,7 @@ export default function ConfirmDeleteModal({
         {/* Content */}
         <div className="p-5 sm:p-6 space-y-4">
           {itemName && (
-            <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/80">
+            <div className="p-3 rounded-xl bg-slate-950/80 border border-white/[0.08]">
               <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
                 Selected Record
               </span>
@@ -106,7 +106,7 @@ export default function ConfirmDeleteModal({
         </div>
 
         {/* Footer Actions — focus starts on Cancel (safe default) */}
-        <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
+        <div className="p-4 sm:p-5 bg-[#0e1017] border-t border-white/[0.06] flex items-center justify-end gap-2.5 shrink-0">
           <button
             onClick={onClose}
             data-action="cancel"

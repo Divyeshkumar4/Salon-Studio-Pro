@@ -182,10 +182,10 @@ export default function AuthModal({
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Cloud synchronization and authentication" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-md bg-[#141110] border border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-[#11131c] border border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
 
         {/* Modal Header */}
-        <div className="relative px-6 pt-6 pb-4 border-b border-white/[0.06] bg-[#100e0c]">
+        <div className="relative px-6 pt-6 pb-4 border-b border-white/[0.06] bg-[#0e1017]">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800/60 transition"
@@ -196,7 +196,7 @@ export default function AuthModal({
 
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gold-500 p-0.5 shadow-lg shadow-black/50">
-              <div className="w-full h-full bg-[#100e0c] rounded-[10px] flex items-center justify-center">
+              <div className="w-full h-full bg-[#0e1017] rounded-[10px] flex items-center justify-center">
                 <Cloud className="w-5 h-5 text-gold-300" />
               </div>
             </div>
@@ -224,16 +224,16 @@ export default function AuthModal({
                   <span>Connect Cloud Database in 2 Minutes</span>
                 </div>
                 <p>
-                  To enable multi-device sync and real-time cloud backup, supply your Supabase project keys in your root <code className="px-1.5 py-0.5 rounded bg-[#100e0c] text-amber-300 font-mono">.env</code> file:
+                  To enable multi-device sync and real-time cloud backup, supply your Supabase project keys in your root <code className="px-1.5 py-0.5 rounded bg-[#0e1017] text-amber-300 font-mono">.env</code> file:
                 </p>
-                <div className="p-2.5 bg-[#100e0c] rounded-lg border border-white/[0.08] text-[11px] font-mono text-slate-300 space-y-1">
+                <div className="p-2.5 bg-[#0e1017] rounded-lg border border-white/[0.08] text-[11px] font-mono text-slate-300 space-y-1">
                   <div>VITE_SUPABASE_URL=https://your-project.supabase.co</div>
                   <div>VITE_SUPABASE_ANON_KEY=your-anon-key</div>
                 </div>
               </div>
 
               {/* SQL Table Creation Accordion */}
-              <div className="p-3.5 rounded-xl bg-[#100e0c] border border-white/[0.08] space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#0e1017] border border-white/[0.08] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
                     <Key className="w-3.5 h-3.5 text-amber-400" />
@@ -272,7 +272,7 @@ export default function AuthModal({
           {/* CASE 2: User is already logged in */}
           {isSupabaseConfigured && currentUser && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#100e0c] border border-white/[0.08] space-y-3">
+              <div className="p-4 rounded-xl bg-[#0e1017] border border-white/[0.08] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-400">Active Session:</span>
                   <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
@@ -280,7 +280,7 @@ export default function AuthModal({
                     Cloud Connected
                   </span>
                 </div>
-                <div className="text-sm font-semibold text-white truncate font-mono bg-[#100e0c] p-2.5 rounded-lg border border-white/[0.08]">
+                <div className="text-sm font-semibold text-white truncate font-mono bg-[#0e1017] p-2.5 rounded-lg border border-white/[0.08]">
                   {currentUser.email}
                 </div>
 
@@ -301,7 +301,7 @@ export default function AuthModal({
                 type="button"
                 onClick={onForceSync}
                 disabled={syncStatus === 'syncing'}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#100e0c] hover:bg-slate-800 border border-white/[0.08] text-slate-200 text-xs font-bold transition disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e1017] hover:bg-slate-800 border border-white/[0.08] text-slate-200 text-xs font-bold transition disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin text-amber-400' : 'text-gold-300'}`} />
                 <span>Synchronize Cloud Storage Now</span>
@@ -323,7 +323,7 @@ export default function AuthModal({
           {isSupabaseConfigured && !currentUser && (
             <div>
               {/* Tab Selector */}
-              <div className="flex p-1 bg-[#100e0c] border border-white/[0.08] rounded-xl mb-4">
+              <div className="flex p-1 bg-[#0e1017] border border-white/[0.08] rounded-xl mb-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -333,7 +333,7 @@ export default function AuthModal({
                   }}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                     activeTab === 'signin'
-                      ? 'bg-gold-500 text-[#1a1408] shadow-md'
+                      ? 'bg-gold-500 text-[#08090c] shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -348,7 +348,7 @@ export default function AuthModal({
                   }}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
                     activeTab === 'signup'
-                      ? 'bg-gold-500 text-[#1a1408] shadow-md'
+                      ? 'bg-gold-500 text-[#08090c] shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -386,7 +386,7 @@ export default function AuthModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="paresh@shivsalon.com"
-                        className="w-full bg-[#100e0c] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
+                        className="w-full bg-[#0e1017] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
                       />
                     </div>
                   </div>
@@ -417,7 +417,7 @@ export default function AuthModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full bg-[#100e0c] border border-white/[0.08] rounded-xl pl-9 pr-10 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
+                        className="w-full bg-[#0e1017] border border-white/[0.08] rounded-xl pl-9 pr-10 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
                       />
                       <button
                         type="button"
@@ -439,7 +439,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-sm shadow-lg shadow-black/50 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-sm shadow-lg shadow-black/50 transition disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <>
@@ -466,7 +466,7 @@ export default function AuthModal({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="paresh@shivsalon.com"
-                        className="w-full bg-[#100e0c] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
+                        className="w-full bg-[#0e1017] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition"
                       />
                     </div>
                   </div>
@@ -474,7 +474,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-sm shadow-lg shadow-black/50 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-sm shadow-lg shadow-black/50 transition disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {loading ? (
                       <>

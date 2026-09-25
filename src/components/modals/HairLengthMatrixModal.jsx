@@ -206,10 +206,10 @@ export default function HairLengthMatrixModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#141110] border border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#11131c] border border-white/[0.08] rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-3.5 sm:p-6 bg-slate-950/60 border-b border-slate-800 flex items-start justify-between gap-2 sm:gap-3 shrink-0">
+        <div className="p-3.5 sm:p-6 bg-slate-950/60 border-b border-white/[0.08] flex items-start justify-between gap-2 sm:gap-3 shrink-0">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-gold-500/12 text-gold-200 border border-gold-500/25 flex items-center gap-1.5 max-w-full">
@@ -254,10 +254,10 @@ export default function HairLengthMatrixModal({
             </div>
           )}
           {/* Step 1 — Service Selector & Base Info Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#100e0c] p-3.5 sm:p-4 rounded-2xl border border-slate-800">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0e1017] p-3.5 sm:p-4 rounded-2xl border border-white/[0.08]">
             <div className="flex-1">
               <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center">1</span>
+                <span className="w-4 h-4 rounded-full bg-gold-500 text-[#08090c] text-[10px] font-black flex items-center justify-center">1</span>
                 Select Salon Service (Medium hair = baseline menu rate)
               </label>
               <select
@@ -275,7 +275,7 @@ export default function HairLengthMatrixModal({
 
             {/* Base price/time */}
             <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0 pt-1 sm:pt-5">
-              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
+              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-white/[0.08] text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                   Baseline Menu Price
                 </span>
@@ -283,7 +283,7 @@ export default function HairLengthMatrixModal({
                   {curr}{activeService?.currentMenuPrice || 0}
                 </span>
               </div>
-              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-slate-800 text-right min-w-0">
+              <div className="bg-slate-900 px-3 py-2 rounded-xl border border-white/[0.08] text-right min-w-0">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                   Baseline Duration
                 </span>
@@ -295,8 +295,8 @@ export default function HairLengthMatrixModal({
           </div>
 
           {/* Steps 2+3 — Live Quote Card for Reception / Consultation */}
-          <div className="bg-[#100e0c] p-4 sm:p-5 rounded-2xl border border-gold-500/25 shadow-lg space-y-4">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="bg-[#0e1017] p-4 sm:p-5 rounded-2xl border border-gold-500/25 shadow-lg space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
               <div>
                 <span className="text-[10px] font-bold text-gold-300 uppercase tracking-wider block">
                   Instant Chair-Side Client Quote
@@ -322,7 +322,7 @@ export default function HairLengthMatrixModal({
               {/* Length Selector */}
               <div>
                 <label className="text-xs text-slate-300 font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center">2</span>
+                  <span className="w-4 h-4 rounded-full bg-gold-500 text-[#08090c] text-[10px] font-black flex items-center justify-center">2</span>
                   Client Hair Length
                 </label>
                 <div className="grid grid-cols-2 mobile-keep-2col gap-1.5 sm:gap-2">
@@ -342,7 +342,7 @@ export default function HairLengthMatrixModal({
                         className={`p-2 min-[380px]:p-2.5 sm:p-3 rounded-xl text-left transition border cursor-pointer min-h-[56px] min-[380px]:min-h-[64px] ${
                           selected
                             ? 'bg-gold-500/12 border-gold-500/40 shadow-md'
-                            : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                            : 'bg-[#0e1017] text-slate-400 border-white/[0.08] hover:text-white hover:border-slate-700'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
@@ -368,7 +368,7 @@ export default function HairLengthMatrixModal({
               {/* Density Selector */}
               <div>
                 <label className="text-xs text-slate-300 font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <span className="w-4 h-4 rounded-full bg-gold-500 text-[#1a1408] text-[10px] font-black flex items-center justify-center">3</span>
+                  <span className="w-4 h-4 rounded-full bg-gold-500 text-[#08090c] text-[10px] font-black flex items-center justify-center">3</span>
                   Client Hair Density &amp; Thickness
                 </label>
                 <div className="grid grid-cols-1 gap-1.5 sm:gap-2">
@@ -384,7 +384,7 @@ export default function HairLengthMatrixModal({
                         className={`p-2.5 sm:p-3 rounded-xl text-left transition border cursor-pointer ${
                           selected
                             ? 'bg-gold-500/12 border-gold-500/40 shadow-md'
-                            : 'bg-[#100e0c] text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                            : 'bg-[#0e1017] text-slate-400 border-white/[0.08] hover:text-white hover:border-slate-700'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -410,7 +410,7 @@ export default function HairLengthMatrixModal({
 
             {/* Calculated Quote Output Box */}
             {activeQuoteEco && (
-              <div className="bg-slate-900/80 p-3 min-[380px]:p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="bg-slate-900/80 p-3 min-[380px]:p-4 rounded-xl border border-white/[0.08] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="space-y-1.5 text-center sm:text-left">
                   <div className="text-xs text-slate-300">
                     Client Quote for{' '}
@@ -433,7 +433,7 @@ export default function HairLengthMatrixModal({
                   </div>
                 </div>
 
-                <div className="text-center sm:text-right shrink-0 border-t border-slate-800 sm:border-0 pt-2.5 sm:pt-0">
+                <div className="text-center sm:text-right shrink-0 border-t border-white/[0.08] sm:border-0 pt-2.5 sm:pt-0">
                   <span className="text-[10px] uppercase tracking-wider text-gold-300 font-bold block">
                     Quote to Client
                   </span>
@@ -457,9 +457,9 @@ export default function HairLengthMatrixModal({
             </div>
 
             {/* Desktop / tablet: full 7-column matrix table */}
-            <div className="hidden sm:block bg-[#100e0c] rounded-2xl border border-slate-800 overflow-x-auto touch-scroll mobile-table-scroll">
+            <div className="hidden sm:block bg-[#0e1017] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll mobile-table-scroll">
               <table className="w-full text-left text-xs min-w-[640px]">
-                <thead className="bg-slate-900/80 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+                <thead className="bg-slate-900/80 text-slate-400 text-[10px] uppercase border-b border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-3.5">Hair Length</th>
                     <th className="py-3 px-3">Hair Density</th>
@@ -535,7 +535,7 @@ export default function HairLengthMatrixModal({
                     className={`w-full p-2.5 rounded-xl border text-left transition active:scale-[0.98] min-h-[56px] ${
                       isSelected
                         ? 'bg-gold-500/12 border-gold-500/40 shadow-md'
-                        : 'bg-[#100e0c] border-slate-800'
+                        : 'bg-[#0e1017] border-white/[0.08]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -571,7 +571,7 @@ export default function HairLengthMatrixModal({
           </div>
 
           {/* Action Callout: 1-Click Menu Variant Generator */}
-          <div className="bg-slate-900/60 p-4 sm:p-5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-slate-900/60 p-4 sm:p-5 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-gold-300" />
@@ -594,7 +594,7 @@ export default function HairLengthMatrixModal({
                   type="button"
                   onClick={handleCreateMenuVariants}
                   disabled={isCreating}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-black/40 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-[#08090c] font-black text-xs transition flex items-center justify-center gap-1.5 shadow-lg shadow-black/40 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{isCreating ? 'Publishing Variants…' : 'Publish 4 Length Variants to Menu'}</span>
@@ -605,7 +605,7 @@ export default function HairLengthMatrixModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 sm:p-4 bg-slate-950/60 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+        <div className="p-3.5 sm:p-4 bg-slate-950/60 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <span className="text-[11px] text-slate-400 flex items-center gap-1.5 leading-relaxed">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>Guarantees 100% full recovery of chemical products, chair overhead & stylist direct labor</span>

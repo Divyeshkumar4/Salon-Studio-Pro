@@ -125,7 +125,7 @@ export default function SmartPriceApply({
           onClick={() => onApply && onApply(target)}
           title={applyTitle}
           aria-label={`Apply suggested target price ${inr(target, curr)}`}
-          className="smart-apply-btn px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] transition text-xs font-semibold flex items-center gap-1 min-h-[36px]"
+          className="smart-apply-btn px-2.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] transition text-xs font-semibold flex items-center gap-1 min-h-[36px]"
         >
           <Check className="w-3.5 h-3.5" />
           <span className="font-mono">{inr(target, curr)}</span>
@@ -185,7 +185,7 @@ export default function SmartPriceApply({
               onClick={() => onApply && onApply(target)}
               title={applyTitle}
               aria-label={`Apply suggested target price ${inr(target, curr)}`}
-              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
+              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#08090c]'}`}
             >
               <Check className="w-3.5 h-3.5" />
               <span className="font-mono">{inr(target, curr)}</span>
@@ -308,7 +308,7 @@ export default function SmartPriceApply({
                 onClick={() => onApply && onApply(target)}
                 title={applyTitle}
                 aria-label={`Apply suggested target price ${inr(target, curr)}`}
-                className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#1a1408]'}`}
+                className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#08090c]'}`}
               >
                 <Check className="w-3.5 h-3.5" />
                 <span className="font-mono">{inr(target, curr)}</span>

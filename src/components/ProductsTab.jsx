@@ -24,7 +24,7 @@ function ProductMobileCard({
   onDeleteWithWarning,
 }) {
   return (
-    <div className="bg-[#141110] border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
+    <div className="bg-[#11131c] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col gap-3">
       {/* Header: Name, Brand, Category & Actions */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -65,7 +65,7 @@ function ProductMobileCard({
       </div>
 
       {/* Pricing & Specification Grid */}
-      <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-800/70 bg-[#100e0c] rounded-xl p-2.5">
+      <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.08] bg-[#0e1017] rounded-xl p-2.5">
         <div>
           <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Package Size</span>
           <span className="text-xs sm:text-sm font-black text-slate-200 font-mono block truncate">
@@ -139,7 +139,7 @@ export default function ProductsTab({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="bg-[#141110] border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-[#11131c] border border-white/[0.08] rounded-2xl p-4 sm:p-6 shadow-xl shadow-black/20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
           <p className="h-kicker"><span className="h-kicker__index">01</span> Chemical & consumable inventory</p>
           <div className="flex items-center gap-2.5">
@@ -156,7 +156,7 @@ export default function ProductsTab({
         </div>
         <button
           onClick={onAddProduct}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 w-full sm:w-auto shrink-0 min-h-[40px] active:scale-95"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] border border-gold-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 w-full sm:w-auto shrink-0 min-h-[40px] active:scale-95"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Add Product</span>
@@ -174,7 +174,7 @@ export default function ProductsTab({
               aria-label="Search products by name, brand, or category"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#100e0c] border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner min-h-[44px]"
+              className="w-full bg-[#0e1017] border border-white/[0.08] rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner min-h-[44px]"
             />
             {searchQuery && (
               <button
@@ -189,14 +189,14 @@ export default function ProductsTab({
           </div>
 
           {/* View Mode Switcher: Auto + Cards + Table */}
-          <div className="flex items-center bg-[#100e0c] border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Product view mode">
+          <div className="flex items-center bg-[#0e1017] border border-white/[0.08] rounded-xl p-0.5 shrink-0" role="group" aria-label="Product view mode">
             <button
               type="button"
               onClick={() => setViewMode('auto')}
               aria-pressed={viewMode === 'auto'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'auto'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Auto View (cards on mobile, table on desktop)"
@@ -210,7 +210,7 @@ export default function ProductsTab({
               aria-pressed={viewMode === 'cards'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Cards View"
@@ -224,7 +224,7 @@ export default function ProductsTab({
               aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Table View"
@@ -242,8 +242,8 @@ export default function ProductsTab({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 min-h-[32px] ${
                 selectedCategory === cat
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-md shadow-black/40'
-                  : 'bg-[#100e0c] text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-md shadow-black/40'
+                  : 'bg-[#0e1017] text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-white/[0.08]'
               }`}
             >
               {cat === 'all' ? 'All Inventory' : cat}
@@ -254,7 +254,7 @@ export default function ProductsTab({
 
       {/* Products Display (Cards or Table) */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-[#141110] border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
+        <div className="bg-[#11131c] border border-white/[0.08] rounded-2xl p-12 text-center text-slate-400">
           <p className="font-semibold text-sm">{(products || []).length === 0 ? 'No chemical products added yet — add hair colors, developer, treatments, and disposables to calculate true service costs.' : `No chemicals or products found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
           <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
             <button
@@ -271,7 +271,7 @@ export default function ProductsTab({
               <button
                 type="button"
                 onClick={onAddProduct}
-                className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg"
+                className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold rounded-lg"
               >
                 + Add First Product
               </button>
@@ -305,18 +305,18 @@ export default function ProductsTab({
 
           {/* Table View (Rendered on desktop when auto, or always if table mode) */}
           {(viewMode === 'table' || viewMode === 'auto') && (
-            <div className={`bg-[#141110] border border-slate-800 rounded-2xl overflow-hidden shadow-xl shadow-black/20 ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
+            <div className={`bg-[#11131c] border border-white/[0.08] rounded-2xl overflow-hidden shadow-xl shadow-black/20 ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
               {/* Horizontal Scroll Hint Banner for Mobile if in explicit table view */}
-              <div className="sm:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+              <div className="sm:hidden px-3.5 py-2 bg-[#0e1017] text-slate-400 text-xs flex items-center justify-between border-b border-white/[0.08]">
                 <span>Scroll horizontally to view container sizes, pack costs, and unit rates</span>
                 <span className="text-gold-300 font-bold font-mono">7 Columns</span>
               </div>
 
               <div className="overflow-x-auto touch-scroll">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-[#100e0c] border-b border-slate-800 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                  <thead className="bg-[#0e1017] border-b border-white/[0.08] text-slate-400 text-[11px] uppercase tracking-wider font-bold">
                     <tr>
-                      <th className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#100e0c] z-20 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[190px]">
+                      <th className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#0e1017] z-20 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[190px]">
                         Product & Brand
                       </th>
                       <th className="py-2.5 px-2.5 sm:py-3.5 sm:px-4 whitespace-nowrap">Category</th>
@@ -334,7 +334,7 @@ export default function ProductsTab({
 
                       return (
                         <tr key={product.id} className="hover:bg-slate-800/40 transition-colors group">
-                          <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#141110]/95 group-hover:bg-slate-800/95 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[190px]">
+                          <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 sm:sticky sm:left-0 bg-[#11131c]/95 group-hover:bg-slate-800/95 z-10 sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)] min-w-[130px] sm:min-w-[190px]">
                             <div className="font-bold text-slate-100 text-xs sm:text-sm">{product.name}</div>
                             <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium mt-0.5">{product.brand || 'Generic'}</div>
                           </td>

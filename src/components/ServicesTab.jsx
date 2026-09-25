@@ -167,7 +167,7 @@ const ServiceCard = React.memo(function ServiceCard({
               <span className="font-mono tabular-nums text-slate-200">{curr}{Math.round(num(eco.currentCommissionAmt)).toLocaleString('en-IN')}</span>
             </div>
           )}
-          <div className="flex justify-between pt-2 border-t border-slate-800/80 font-bold text-slate-300">
+          <div className="flex justify-between pt-2 border-t border-white/[0.08] font-bold text-slate-300">
             <span>Total Cost to Deliver:</span>
             <span
               className="font-mono text-white text-sm cursor-help"
@@ -180,7 +180,7 @@ const ServiceCard = React.memo(function ServiceCard({
       </div>
 
       {/* Pricing Action Area — menu price beside smart target */}
-      <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+      <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
         <div className="mobile-price-stack flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[11px] text-slate-400 font-medium block">Current Menu Price:</span>
@@ -234,7 +234,7 @@ const ServiceCard = React.memo(function ServiceCard({
               ? 'bg-amber-950/30 text-amber-300 border border-amber-800/40'
               : isUnknown
               ? 'bg-slate-800/60 text-slate-300 border border-slate-700/60'
-              : 'bg-slate-950/80 text-slate-300 border border-slate-800/80'
+              : 'bg-slate-950/80 text-slate-300 border border-white/[0.08]'
           }`}
         >
           <span>{isLoss ? 'Net loss per booking:' : isUnknown ? 'Cost data incomplete:' : 'Retained profit per client:'}</span>
@@ -698,7 +698,7 @@ export default function ServicesTab({
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Controls */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#141110] border border-slate-800 p-4 sm:p-5 rounded-xl">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-[#11131c] border border-white/[0.08] p-4 sm:p-5 rounded-xl">
         <div>
           <p className="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Catalog Economics & Pricing Matrix</p>
           <div className="flex items-center gap-2.5">
@@ -729,14 +729,14 @@ export default function ServicesTab({
           )}
 
           {/* Card vs Table View Switcher */}
-          <div className="bg-[#100e0c] p-1 rounded-lg border border-slate-800 flex items-center" role="group" aria-label="Service matrix layout mode">
+          <div className="bg-[#0e1017] p-1 rounded-lg border border-white/[0.08] flex items-center" role="group" aria-label="Service matrix layout mode">
             <button
               type="button"
               aria-pressed={viewMode === 'cards'}
               onClick={() => handleViewModeChange('cards')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'cards'
-                  ? 'bg-gold-500 text-[#1a1408]'
+                  ? 'bg-gold-500 text-[#08090c]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -749,7 +749,7 @@ export default function ServicesTab({
               onClick={() => handleViewModeChange('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[40px] ${
                 viewMode === 'table'
-                  ? 'bg-gold-500 text-[#1a1408]'
+                  ? 'bg-gold-500 text-[#08090c]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -761,7 +761,7 @@ export default function ServicesTab({
           <button
             type="button"
             onClick={onAddNewService}
-            className="flex items-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs sm:text-sm rounded-lg transition shrink-0 min-h-[40px] active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs sm:text-sm rounded-lg transition shrink-0 min-h-[40px] active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Service</span>
@@ -806,7 +806,7 @@ export default function ServicesTab({
               <button
                 type="button"
                 onClick={onApplyAllBelowTargetPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
                 title="Update all below-target services to target-margin prices in one click"
               >
                 <Check className="w-4 h-4" />
@@ -841,7 +841,7 @@ export default function ServicesTab({
       )}
 
       {/* Search & Filter Bar */}
-      <div className="bg-[#141110] border border-slate-800 p-4 rounded-xl space-y-3 no-print">
+      <div className="bg-[#11131c] border border-white/[0.08] p-4 rounded-xl space-y-3 no-print">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
@@ -855,7 +855,7 @@ export default function ServicesTab({
               enterKeyHint="search"
               inputMode="search"
               autoComplete="off"
-              className="w-full bg-[#100e0c] border border-slate-800 rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition min-h-[48px] sm:min-h-[44px]"
+              className="w-full bg-[#0e1017] border border-white/[0.08] rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition min-h-[48px] sm:min-h-[44px]"
             />
             {searchTerm && (
               <button
@@ -879,7 +879,7 @@ export default function ServicesTab({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border min-h-[36px] inline-flex items-center ${
                 healthFilter === 'all'
                   ? 'bg-slate-800 text-white border-slate-700 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-white border-slate-800/80 hover:border-slate-700'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-white border-white/[0.08] hover:border-slate-700'
               }`}
             >
               All Services ({allServices.length})
@@ -891,7 +891,7 @@ export default function ServicesTab({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'healthy'
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-black/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-slate-800/80'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-white/[0.08]'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -904,7 +904,7 @@ export default function ServicesTab({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'low-margin'
                   ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-black/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-slate-800/80'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-white/[0.08]'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
@@ -917,7 +917,7 @@ export default function ServicesTab({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                 healthFilter === 'loss'
                   ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm shadow-rose-950/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-slate-800/80'
+                  : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-white/[0.08]'
               }`}
             >
               <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
@@ -932,7 +932,7 @@ export default function ServicesTab({
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
                   healthFilter === 'unknown'
                     ? 'bg-slate-500/20 text-slate-200 border-slate-500/50 shadow-sm'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-slate-800/80'
+                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-white/[0.08]'
                 }`}
               >
                 <span>Needs Review ({unknownCount})</span>
@@ -948,7 +948,7 @@ export default function ServicesTab({
               aria-label="Sort services"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px] sm:min-h-0"
+              className="bg-slate-900 border border-white/[0.08] rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px] sm:min-h-0"
             >
               <option value="default">Menu Order (Default)</option>
               <option value="diff-desc">Underpriced First</option>
@@ -969,8 +969,8 @@ export default function ServicesTab({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 selectedCategory === cat
-                  ? 'bg-gold-500 text-[#1a1408]'
-                  : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
+                  ? 'bg-gold-500 text-[#08090c]'
+                  : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/[0.08]'
               }`}
             >
               {cat === 'all' ? 'All Categories' : cat}
@@ -995,7 +995,7 @@ export default function ServicesTab({
                     <button
                       type="button"
                       onClick={onAddNewService}
-                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                     >
                       + Add First Service
                     </button>
@@ -1015,7 +1015,7 @@ export default function ServicesTab({
                         setHealthFilter('all');
                         setSortBy('default');
                       }}
-                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                     >
                       Reset All Filters
                     </button>
@@ -1065,7 +1065,7 @@ export default function ServicesTab({
 
           {/* Progressive Load / Pagination Controls */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#141110] border border-slate-800 text-xs text-slate-400 no-print">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-[#11131c] border border-white/[0.08] text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services
@@ -1074,7 +1074,7 @@ export default function ServicesTab({
                 <button
                   type="button"
                   onClick={() => setDisplayLimit((prev) => prev + 24)}
-                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold transition min-h-[38px] active:scale-95"
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold transition min-h-[38px] active:scale-95"
                 >
                   Load Next 24 Services
                 </button>
@@ -1095,7 +1095,7 @@ export default function ServicesTab({
       {viewMode === 'table' && (
         <div className="surface-card rounded-xl overflow-hidden">
           {/* Horizontal Scroll Hint Banner for Mobile */}
-          <div className="md:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+          <div className="md:hidden px-3.5 py-2 bg-[#0e1017] text-slate-400 text-xs flex items-center justify-between border-b border-white/[0.08]">
             <span>Scroll horizontally to inspect chemical costs, stylist labor, overhead shares, and margin actions</span>
             <span className="text-slate-300 font-semibold font-mono">11 Columns</span>
           </div>
@@ -1133,7 +1133,7 @@ export default function ServicesTab({
                           <button
                             type="button"
                             onClick={onAddNewService}
-                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                           >
                             + Add First Service
                           </button>
@@ -1153,7 +1153,7 @@ export default function ServicesTab({
                               setHealthFilter('all');
                               setSortBy('default');
                             }}
-                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
                           >
                             Reset All Filters
                           </button>
@@ -1205,7 +1205,7 @@ export default function ServicesTab({
 
           {/* Progressive Load / Pagination Controls for Table View */}
           {filteredServices.length > displayLimit && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#100e0c] border-t border-slate-800 text-xs text-slate-400 no-print">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-[#0e1017] border-t border-white/[0.08] text-xs text-slate-400 no-print">
               <span>
                 Showing <strong className="text-white">{visibleServices.length}</strong> of{' '}
                 <strong className="text-white">{filteredServices.length}</strong> services
@@ -1214,7 +1214,7 @@ export default function ServicesTab({
                 <button
                   type="button"
                   onClick={() => setDisplayLimit((prev) => prev + 24)}
-                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-semibold transition min-h-[38px] active:scale-95"
+                  className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold transition min-h-[38px] active:scale-95"
                 >
                   Load Next 24 Rows
                 </button>

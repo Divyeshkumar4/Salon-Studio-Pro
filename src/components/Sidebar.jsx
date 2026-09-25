@@ -61,7 +61,7 @@ export default function Sidebar({
       className="hidden md:flex shrink-0 flex-col sticky top-0 h-screen no-print"
       style={{
         width: collapsed ? 'var(--sidebar-rail-width)' : 'var(--sidebar-width)',
-        backgroundColor: 'var(--surface-card-hex)',
+        backgroundColor: 'var(--surface-card)',
         borderRight: '1px solid var(--border-subtle)',
         transition: 'width var(--duration-med) var(--ease-snappy)',
       }}
@@ -80,7 +80,7 @@ export default function Sidebar({
         </span>
         {!collapsed && (
           <span className="min-w-0">
-            <span className="block text-[13px] font-bold text-white truncate tracking-tight">
+            <span className="block text-[13px] font-bold text-[var(--text-primary)] truncate tracking-tight">
               Salon Studio Pro
             </span>
             <span className="block text-[10px] text-slate-400 truncate">
@@ -118,7 +118,7 @@ export default function Sidebar({
                       } ${
                         isActive
                           ? 'font-bold text-white'
-                          : 'font-medium text-slate-400 hover:text-white'
+                          : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] dark:hover:bg-white/[0.05]'
                       }`}
                       style={
                         isActive

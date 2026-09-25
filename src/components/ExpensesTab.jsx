@@ -29,7 +29,7 @@ function ExpenseMobileCard({
   onDeleteExpense,
 }) {
   return (
-    <div className="bg-[#141110] border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
+    <div className="bg-[#11131c] border border-white/[0.08] rounded-2xl p-4 shadow-lg flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h4 className="font-bold text-white text-sm sm:text-base leading-snug break-words">
@@ -72,7 +72,7 @@ function ExpenseMobileCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-800/70 bg-[#100e0c] rounded-xl p-2.5">
+      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-white/[0.08] bg-[#0e1017] rounded-xl p-2.5">
         <div>
           <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Monthly Overhead</span>
           <span className="text-base font-black text-white font-mono">{curr}{monthly.toLocaleString('en-IN')}</span>
@@ -141,7 +141,7 @@ export default function ExpensesTab({
     <div className="space-y-6">
       {/* Top Banner & KPI */}
       <div className="surface-card rounded-2xl p-4 sm:p-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
           <div>
             <p className="h-kicker"><span className="h-kicker__index">01</span> Fixed facility commitments</p>
             <div className="flex items-center gap-2.5">
@@ -158,7 +158,7 @@ export default function ExpensesTab({
           </div>
           <button
             onClick={onAddExpense}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] border border-gold-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 shrink-0 active:scale-95 min-h-[40px]"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] border border-gold-500 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 shrink-0 active:scale-95 min-h-[40px]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Expense Item</span>
@@ -195,12 +195,12 @@ export default function ExpensesTab({
         </div>
 
         {/* Visual Category Breakdown Bar */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80">
+        <div className="mt-6 pt-5 border-t border-white/[0.08]">
           <div className="flex justify-between items-center text-xs text-slate-400 mb-2.5">
             <span className="font-bold text-slate-200">Overhead Distribution by Expense Category</span>
             <span className="font-mono text-slate-400 font-medium">{expenses.length} Tracked Expense Items</span>
           </div>
-          <div className="h-3.5 w-full bg-[#100e0c] rounded-full flex overflow-hidden border border-slate-800 shadow-inner p-0.5 gap-0.5">
+          <div className="h-3.5 w-full bg-[#0e1017] rounded-full flex overflow-hidden border border-white/[0.08] shadow-inner p-0.5 gap-0.5">
             {categorySummary.map((cat, i) => {
               const colors = [
                 'bg-gold-500',
@@ -256,7 +256,7 @@ export default function ExpensesTab({
               aria-label="Search overhead expenses by name or category"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#100e0c] border border-slate-800 rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner min-h-[44px]"
+              className="w-full bg-[#0e1017] border border-white/[0.08] rounded-xl pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner min-h-[44px]"
             />
             {searchQuery && (
               <button
@@ -272,14 +272,14 @@ export default function ExpensesTab({
           </div>
 
           {/* View Mode Toggle: Cards vs Table vs Auto */}
-          <div className="flex items-center bg-[#100e0c] border border-slate-800 rounded-xl p-0.5 shrink-0" role="group" aria-label="Expense view mode">
+          <div className="flex items-center bg-[#0e1017] border border-white/[0.08] rounded-xl p-0.5 shrink-0" role="group" aria-label="Expense view mode">
             <button
               type="button"
               onClick={() => setViewMode('auto')}
               aria-pressed={viewMode === 'auto'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'auto'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Auto View (cards on mobile, table on desktop)"
@@ -293,7 +293,7 @@ export default function ExpensesTab({
               aria-pressed={viewMode === 'cards'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'cards'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Cards View"
@@ -307,7 +307,7 @@ export default function ExpensesTab({
               aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[40px] ${
                 viewMode === 'table'
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-sm'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
               title="Table View"
@@ -325,8 +325,8 @@ export default function ExpensesTab({
               onClick={() => setFilterCategory(cat)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
                 filterCategory === cat
-                  ? 'bg-gold-500 text-[#1a1408] border border-gold-500 shadow-md shadow-black/40'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800/80'
+                  ? 'bg-gold-500 text-[#08090c] border border-gold-500 shadow-md shadow-black/40'
+                  : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-white/[0.08]'
               }`}
             >
               {cat === 'all' ? 'All Categories' : cat}
@@ -337,7 +337,7 @@ export default function ExpensesTab({
 
       {/* Expense Items Display */}
       {filteredExpenses.length === 0 ? (
-        <div className="bg-[#141110] border border-slate-800 rounded-2xl p-12 text-center text-slate-400">
+        <div className="bg-[#11131c] border border-white/[0.08] rounded-2xl p-12 text-center text-slate-400">
           <p className="font-semibold text-sm">{(expenses || []).length === 0 ? 'No overhead expenses recorded yet — add premises rent, electricity, disposables, and upkeep to establish your chair-minute rate.' : `No overhead expenses found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}</p>
           <div className="mt-3 flex items-center justify-center gap-2 flex-wrap">
             <button
@@ -354,7 +354,7 @@ export default function ExpensesTab({
               <button
                 type="button"
                 onClick={onAddExpense}
-                className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold rounded-lg"
+                className="text-xs px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold rounded-lg"
               >
                 + Add First Expense
               </button>
@@ -393,7 +393,7 @@ export default function ExpensesTab({
           {(viewMode === 'table' || viewMode === 'auto') && (
             <div className={`surface-card rounded-xl overflow-hidden ${viewMode === 'auto' ? 'hidden sm:block' : 'block'}`}>
               {/* Horizontal Scroll Hint Banner for Mobile if in explicit table view */}
-              <div className="sm:hidden px-3.5 py-2 bg-[#100e0c] text-slate-400 text-xs flex items-center justify-between border-b border-slate-800">
+              <div className="sm:hidden px-3.5 py-2 bg-[#0e1017] text-slate-400 text-xs flex items-center justify-between border-b border-white/[0.08]">
                 <span>Scroll horizontally to view normalized monthly amounts, billing cycles, and daily allocations</span>
                 <span className="text-gold-300 font-bold font-mono">6 Columns</span>
               </div>

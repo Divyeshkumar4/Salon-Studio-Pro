@@ -175,10 +175,10 @@ export default function AddEditProductModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-slate-900/95 backdrop-blur-2xl border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[92dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-white/[0.08] flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               <FlaskConical className="w-5 h-5" />
@@ -202,7 +202,7 @@ export default function AddEditProductModal({
             </div>
           )}
           {/* 0. Product Type Selector (Chemical vs Consumable) */}
-          <div className="bg-slate-950/80 p-1 rounded-2xl border border-slate-800 flex items-center shadow-inner">
+          <div className="bg-slate-950/80 p-1 rounded-2xl border border-white/[0.08] flex items-center shadow-inner">
             <button
               type="button"
               onClick={() => {
@@ -211,7 +211,7 @@ export default function AddEditProductModal({
               }}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition min-h-[36px] ${
                 unit !== 'units' && Number(wastagePercent) > 0
-                  ? 'bg-gold-500 text-[#1a1408] shadow-md shadow-black/40 font-black'
+                  ? 'bg-gold-500 text-[#08090c] shadow-md shadow-black/40 font-black'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -246,7 +246,7 @@ export default function AddEditProductModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Majirel Hair Color Shade 5.3, Clarifying Shampoo, Foil Strips"
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
           </div>
 
@@ -264,7 +264,7 @@ export default function AddEditProductModal({
                   setBrand(e.target.value);
                 }
               }}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
+              className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
             >
               <option value="" disabled>-- Select Existing Brand ({existingBrands.length}) --</option>
               {existingBrands.map((b) => (
@@ -300,7 +300,7 @@ export default function AddEditProductModal({
                   className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition ${
                     brand === popularBrand
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-bold'
-                      : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                      : 'bg-slate-950/60 text-slate-400 border-white/[0.08] hover:text-white'
                   }`}
                 >
                   {popularBrand}
@@ -323,7 +323,7 @@ export default function AddEditProductModal({
                   setCategory(e.target.value);
                 }
               }}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
+              className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-300 focus:outline-none focus:border-gold-500 cursor-pointer shadow-inner"
             >
               <option value="" disabled>-- Select Existing Category ({existingCategories.length}) --</option>
               {existingCategories.map((cat) => (
@@ -359,7 +359,7 @@ export default function AddEditProductModal({
                   className={`text-[10px] px-2 py-0.5 rounded-md font-medium border transition ${
                     category === popCat
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-bold'
-                      : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-white'
+                      : 'bg-slate-950/60 text-slate-400 border-white/[0.08] hover:text-white'
                   }`}
                 >
                   {popCat}
@@ -380,7 +380,7 @@ export default function AddEditProductModal({
                 step="any"
                 value={packSize}
                 onChange={(e) => setPackSize(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
+                className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
               />
             </div>
 
@@ -391,7 +391,7 @@ export default function AddEditProductModal({
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 {unitOptions.map((opt) => (
                   <option key={opt.value} value={opt.value} className="bg-slate-900 text-white">
@@ -411,13 +411,13 @@ export default function AddEditProductModal({
                 step="any"
                 value={packCost}
                 onChange={(e) => setPackCost(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
+                className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm font-black text-white focus:outline-none focus:border-gold-500 font-mono shadow-inner"
               />
             </div>
           </div>
 
           {/* 5. Wastage Factor (%) with Presets */}
-          <div className="pt-2 border-t border-slate-800/80 space-y-2">
+          <div className="pt-2 border-t border-white/[0.08] space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs text-slate-400 font-bold uppercase tracking-wider block">
                 Wastage &amp; Spillage Allowance (%)
@@ -436,7 +436,7 @@ export default function AddEditProductModal({
                   className={`p-2 rounded-xl text-[11px] font-bold border transition text-left ${
                     Number(wastagePercent) === preset.value
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/60 shadow-sm'
-                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
+                      : 'bg-slate-950/70 text-slate-400 border-white/[0.08] hover:text-white hover:border-slate-700'
                   }`}
                   title={preset.desc}
                 >
@@ -455,14 +455,14 @@ export default function AddEditProductModal({
                 max="60"
                 value={wastagePercent}
                 onChange={(e) => setWastagePercent(e.target.value)}
-                className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-gold-500 focus:outline-none"
+                className="w-20 bg-slate-950 border border-white/[0.08] rounded-lg px-2 py-1 text-xs text-white font-mono focus:border-gold-500 focus:outline-none"
               />
               <span className="text-xs text-slate-400">%</span>
             </div>
           </div>
 
           {/* 6. Calculated Cost Preview */}
-          <div className="bg-slate-950/90 p-4 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4 shadow-inner">
+          <div className="bg-slate-950/90 p-4 rounded-2xl border border-white/[0.08] grid grid-cols-2 gap-4 shadow-inner">
             <div>
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
                 Pure Unit Cost (without buffer):
@@ -482,7 +482,7 @@ export default function AddEditProductModal({
           </div>
 
           {/* Modal Actions */}
-          <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
@@ -492,7 +492,7 @@ export default function AddEditProductModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
               {productToEdit ? 'Save Product Changes' : 'Add Product to Inventory'}
             </button>

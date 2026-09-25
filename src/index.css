@@ -2,138 +2,48 @@
 
 @theme {
   --breakpoint-xs: 24rem;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter Tight", monospace;
+  --font-display: "Fraunces", Georgia, serif;
 
-  /* Premium type system — Salon Studio Pro
-     Body/UI: Plus Jakarta Sans (warm, high x-height, phone-legible, crisp ₹)
-     + Inter Tight ( #1 modern UI face, tight tabular numbers for prices).
-     Display: Fraunces variable serif (luxury editorial, optical sizing).
-     Brand/eyebrow: Marcellus (Roman luxury like Cinzel but wider + readable). */
-  --font-sans: "Plus Jakarta Sans", "Inter Tight", "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-brand: "Marcellus", "Cinzel", "Fraunces", Georgia, serif;
-  --font-mono: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* 1. OBSIDIAN & SPACE ZINC SURFACES (Linear & Vercel) */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8; /* Crisp readability, zero muddy khaki */
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #2d3342;
+  --color-slate-800: #1b1e28;
+  --color-slate-850: #141720;
+  --color-slate-900: #0e1017; /* Card surface level 1 */
+  --color-slate-950: #08090c; /* Deep Canvas background */
 
-  /* ── PREMIUM SALON PALETTE — "Noir Champagne" ──
-     Research: luxury unisex salons (Lakmé Absolute, Tony&Guy, Biguine) convert
-     on Noir + Champagne Gold + Ivory. Gold lifts perceived price tolerance,
-     warm noir calms chair-side glare, ivory keeps bills readable. Cold
-     tech-blue (indigo/sky) cheapens beauty, rainbow chrome confuses profit
-     vs loss — so indigo/sky/slate are remapped to warm luxury below.
-     Framework 60-25-10-5: 60% noir canvas / 25% warm stone text+hairlines /
-     10% champagne gold (ONE primary per screen) / 5% muted jewel semantics. */
-  --color-gold-100: #faf0d3;
-  --color-gold-200: #f1deac;
-  --color-gold-300: #e9c87e;
-  --color-gold-400: #ddb85c;
-  --color-gold-500: #d4a853;
-  --color-gold-600: #b78a2e;
-  --color-gold-700: #8a6722;
-  --color-noir-700: #322a22;
-  --color-noir-800: #221d18;
-  --color-noir-850: #1a1613;
-  --color-noir-900: #141110;
-  --color-noir-950: #0c0a09;
-  --color-cream-100: #f5efe3;
-  --color-cream-200: #ede6d6;
-  --color-cream-300: #cfc3af;
-  --color-cream-500: #8d8272;
+  /* 2. METALLIC CHAMPAGNE GOLD (Apple & Linear Luxury Accent) */
+  --color-gold-100: #fdf8eb;
+  --color-gold-200: #fbedc5;
+  --color-gold-300: #f7db91;
+  --color-gold-400: #f0c355;
+  --color-gold-500: #e5b842; /* Primary Brand Gold */
+  --color-gold-600: #bf9124;
+  --color-gold-700: #8c6712;
 
-  /* Warm remap: cold blue-grey slate → espresso noir (auto-premiums 600+ usages) */
-  --color-slate-100: #f5efe3;
-  --color-slate-200: #ede6d6;
-  --color-slate-300: #cfc3af;
-  --color-slate-400: #a89a83;
-  --color-slate-500: #8d8272;
-  --color-slate-600: #6b6257;
-  --color-slate-700: #322a22;
-  --color-slate-800: #221d18;
-  --color-slate-900: #141110;
-  --color-slate-950: #0c0a09;
-  /* Warm remap: tech indigo → champagne gold (chrome unification) */
-  --color-indigo-100: #faf0d3;
-  --color-indigo-200: #f1deac;
-  --color-indigo-300: #e9c87e;
-  --color-indigo-400: #ddb85c;
-  --color-indigo-500: #d4a853;
-  --color-indigo-600: #b78a2e;
-  /* Warm remap: neon sky cyan → champagne mist (kills cheap tech blue) */
-  --color-sky-300: #d6c39a;
-  --color-sky-400: #c9b184;
-  --color-sky-500: #b89b5e;
-  --color-sky-600: #8a6722;
-  --color-sky-950: #1a140d;
+  /* 3. STRIPE FINANCIAL JEWEL SEMANTICS */
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399; /* Safe / Profit */
+  --color-emerald-500: #10b981;
+  --color-emerald-950: #062316;
 
-  /* Muted remap: every leftover blue/purple family → warm neutrals.
-     Blue has no place in Noir Champagne: cool hues vibrate against gold
-     and read clinical on a salon floor. They become stone/gold/noir. */
-  --color-blue-300: #cfc3af;
-  --color-blue-400: #b89b5e;
-  --color-blue-500: #a07c4c;
-  --color-blue-600: #7a5f3c;
-  --color-cyan-300: #cfc3af;
-  --color-cyan-400: #c9b184;
-  --color-cyan-500: #b89b5e;
-  --color-teal-300: #bfae90;
-  --color-teal-400: #a89372;
-  --color-teal-500: #8a7557;
-  --color-indigo-900: #2e230b;
-  --color-indigo-950: #1a140d;
-  --color-violet-300: #cfc3af;
-  --color-violet-400: #b89b5e;
-  --color-violet-500: #a07c4c;
-  --color-purple-300: #cfc3af;
-  --color-purple-400: #b89b5e;
-  --color-purple-500: #a07c4c;
-  --color-fuchsia-300: #d9b8a6;
-  --color-fuchsia-400: #bd937f;
-  --color-fuchsia-500: #9c6f5d;
-  --color-pink-300: #d9b8a6;
-  --color-pink-400: #bd937f;
-  --color-pink-500: #9c6f5d;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24; /* Caution / Overhead */
+  --color-amber-500: #f59e0b;
+  --color-amber-950: #261604;
 
-  /* ── JEWEL SEMANTICS ──
-     Meaning is preserved (green = profit, sand = caution, clay = loss) at a
-     rich jewel saturation that glows cleanly on warm noir — never neon mint,
-     never muddy grey. Neon (#10b981) glares against champagne; muddy sage
-     looks dim and lifeless. Jewels sit between: saturated enough to read as
-     colour, deep enough to stay premium. */
-  --color-emerald-200: #a5d9bd;
-  --color-emerald-300: #5fbf8b;
-  --color-emerald-400: #3da371;
-  --color-emerald-500: #2f8a5e;
-  --color-emerald-600: #276e4c;
-  --color-emerald-800: #24503a;
-  --color-emerald-950: #12241b;
-  --color-green-300: #5fbf8b;
-  --color-green-400: #3da371;
-  --color-green-500: #2f8a5e;
-  --color-lime-300: #8fc79b;
-  --color-lime-400: #5da873;
-  --color-amber-200: #f0d3a0;
-  --color-amber-300: #e0aa54;
-  --color-amber-400: #c78f3a;
-  --color-amber-500: #a3732f;
-  --color-amber-600: #7d5c2a;
-  --color-amber-800: #54401f;
-  --color-amber-950: #261c10;
-  --color-yellow-300: #e0aa54;
-  --color-yellow-400: #c78f3a;
-  --color-yellow-500: #a3732f;
-  --color-orange-300: #dfa05c;
-  --color-orange-400: #c4833a;
-  --color-orange-500: #a36c2f;
-  --color-rose-200: #ecbdc0;
-  --color-rose-300: #d98a8f;
-  --color-rose-400: #c05f68;
-  --color-rose-500: #a34c55;
-  --color-rose-600: #844046;
-  --color-rose-800: #552e2c;
-  --color-rose-900: #3a2221;
-  --color-rose-950: #271414;
-  --color-red-300: #d98a8f;
-  --color-red-400: #c05f68;
-  --color-red-500: #a34c55;
-  --color-red-600: #844046;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185; /* Loss / Deficit */
+  --color-rose-500: #f43f5e;
+  --color-rose-950: #2c0b11;
 }
 
 @layer base {
@@ -152,9 +62,9 @@
     overflow: hidden;
   }
   body {
-    background-color: #0c0a09;
-    color: #f5efe3;
-    font-family: 'Plus Jakarta Sans', 'Inter Tight', 'Manrope', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-primary) !important;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     font-feature-settings: 'cv11', 'ss01', 'tnum', 'lnum', 'kern';
     font-optical-sizing: auto;
     font-size: 15px;
@@ -164,8 +74,8 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     background-image:
-      radial-gradient(ellipse 80% 40% at 50% -5%, rgba(212, 168, 83, 0.10), transparent 70%),
-      radial-gradient(ellipse 50% 35% at 90% 15%, rgba(212, 168, 83, 0.05), transparent 60%);
+      radial-gradient(ellipse 90% 45% at 50% -10%, rgba(229, 184, 66, 0.08), transparent 75%),
+      radial-gradient(ellipse 60% 40% at 85% 20%, rgba(56, 189, 248, 0.03), transparent 60%) !important;
     background-attachment: fixed;
     height: 100%;
     overflow: hidden;
@@ -188,7 +98,7 @@
 
   /* Clear keyboard focus for professional software (champagne gold ring) */
   :focus-visible {
-    outline: 2px solid #d4a853;
+    outline: 2px solid #e5b842;
     outline-offset: 2px;
     border-radius: 8px;
   }
@@ -197,7 +107,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #d4a853 !important;
+    outline: 2px solid #e5b842 !important;
     outline-offset: 1px;
   }
 
@@ -207,55 +117,72 @@
   .font-mono, [data-money] {
     font-family: "Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif !important;
     font-variant-numeric: tabular-nums lining-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em !important;
     font-feature-settings: 'tnum', 'lnum', 'kern';
+  }
+  .pro-money {
+    font-variant-numeric: tabular-nums lining-nums !important;
+    letter-spacing: -0.015em !important;
   }
 }
 
-/* Design tokens — Salon Studio Pro (Noir Champagne — premium unisex luxury) */
+/* ── 1. GLOBAL ROOT: DARK MODE (DEFAULT - LINEAR OBSIDIAN) ── */
 :root {
-  /* Brand & semantics — single source of truth.
-     Gold = the ONLY chrome/primary colour. Sage/Copper/Ruby are muted jewels
-     reserved strictly for money health (profit / caution / loss). Mist replaces
-     neon sky-cyan for quiet info so tabs never rainbow. */
-  --brand: #d4a853;
-  --brand-hover: #e9c87e;
-  --brand-deep: #8a6722;
-  --brand-soft: rgba(212, 168, 83, 0.12);
-  --brand-line: rgba(212, 168, 83, 0.32);
-  --info: #d6c39a;
-  --info-soft: rgba(214, 195, 154, 0.10);
-  --info-line: rgba(214, 195, 154, 0.28);
-  --success: #3da371;
-  --success-soft: rgba(61, 163, 113, 0.12);
-  --success-line: rgba(61, 163, 113, 0.32);
-  --warning: #c78f3a;
-  --warning-soft: rgba(199, 143, 58, 0.12);
-  --warning-line: rgba(199, 143, 58, 0.32);
-  --danger: #c05f68;
-  --danger-soft: rgba(192, 95, 104, 0.12);
-  --danger-line: rgba(192, 95, 104, 0.34);
+  color-scheme: dark;
+  --bg-canvas: #090a0f;
+  --bg-surface-1: #0e1017;
+  --bg-surface-2: #141722;
+  --bg-surface-3: #1b1f2e;
+  --bg-overlay: rgba(14, 16, 23, 0.94);
 
-  /* Surfaces — only 3 warm noir depths allowed (legacy, preserved) */
-  --ink: #0c0a09;
-  --surface: #1a1613;
-  --surface-2: #100e0c;
-  --line: rgba(237, 230, 214, 0.09);
-  --line-strong: rgba(237, 230, 214, 0.18);
+  --surface-canvas: #090a0f;
+  --surface-card: #0e1017;
+  --surface-card-hex: #0e1017;
+  --surface-overlay: rgba(14, 16, 23, 0.94);
+  --surface-overlay-hex: #0e1017;
 
-  /* ── Phase 0 — Linear/Stripe/Notion shell tokens (additive, non-breaking) ──
-     Compromise: neutral Zinc elevation + 1px white/8 borders, Gold preserved
-     strictly for primary CTA / active / critical badge. Legacy --surface vars
-     above stay untouched so existing cards never regress. */
-  --surface-canvas: oklch(0.141 0.005 285.82); /* zinc-950 #09090b */
-  --surface-card: oklch(0.182 0.005 286); /* neutral elevated #121215 */
-  --surface-overlay: oklch(0.23 0.006 286); /* modal/popover #1d1d20 */
-  --surface-canvas-hex: #09090b;
-  --surface-card-hex: #121215;
-  --surface-overlay-hex: #1d1d20;
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.12);
-  /* 4px grid — all new shell spacing must be multiples of 4 */
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-gold: rgba(229, 184, 66, 0.35);
+
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.6);
+  --shadow-gold-glow: 0 0 25px -4px rgba(229, 184, 66, 0.28);
+
+  --brand: #e5b842;
+  --brand-hover: #f0c355;
+  --brand-deep: #8c6712;
+  --brand-soft: rgba(229, 184, 66, 0.12);
+  --brand-line: rgba(229, 184, 66, 0.35);
+
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+
+  /* ── Backward-compat aliases (existing components reference these) ──
+     Soft/line tints use color-mix off the dynamic bases so they adapt to
+     light mode automatically; dark-mode output matches the legacy rgba. */
+  --info: #94a3b8;
+  --info-soft: color-mix(in srgb, var(--info) 10%, transparent);
+  --info-line: color-mix(in srgb, var(--info) 28%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+  --success-line: color-mix(in srgb, var(--success) 32%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+  --warning-line: color-mix(in srgb, var(--warning) 32%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  --danger-line: color-mix(in srgb, var(--danger) 34%, transparent);
+  --ink: #090a0f;
+  --surface: var(--bg-surface-2);
+  --surface-2: var(--bg-surface-1);
+  --line: var(--border-subtle);
+  --line-strong: var(--border-strong);
+  --surface-canvas-hex: var(--surface-canvas);
+  --surface-card-hex: var(--surface-card);
+  --surface-overlay-hex: var(--surface-overlay);
   --spacing-unit: 4px;
   --space-1: 4px;
   --space-2: 8px;
@@ -263,27 +190,57 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-  /* Type — Inter/Geist system stack, tight heading tracking */
-  --font-sans-system: "Inter", "Geist", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans-system: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --tracking-heading: -0.015em;
-  /* Motion — snappy Linear-style curves only (150–200ms) */
   --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
   --duration-med: 200ms;
-  /* Shell dimensions (Phase 1 sidebar/header prep, no layout applied yet) */
   --sidebar-width: 264px;
   --sidebar-rail-width: 68px;
   --header-height: 56px;
-
-  /* Text — only 3 warm ivory levels */
-  --text-1: #f5efe3;
-  --text-2: #cfc3af;
-  --text-3: #8d8272;
-
-  /* Shape & depth — one radius + one shadow language */
+  --text-1: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --text-3: var(--text-muted);
   --radius-card: 14px;
   --radius-inner: 10px;
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ── 2. LIGHT MODE: STRIPE & LINEAR ALABASTER/SNOW LUXURY ── */
+html.light, :root.light {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #f1f5f9;
+  --bg-surface-3: #e2e8f0;
+  --bg-overlay: rgba(255, 255, 255, 0.98);
+
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-card-hex: #ffffff;
+  --surface-overlay: rgba(255, 255, 255, 0.98);
+  --surface-overlay-hex: #ffffff;
+
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --border-gold: rgba(217, 119, 6, 0.35);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px -4px rgba(0, 0, 0, 0.06);
+  --shadow-gold-glow: 0 0 20px -2px rgba(217, 119, 6, 0.15);
+
+  --brand: #d97706;
+  --brand-hover: #b45309;
+  --brand-deep: #78350f;
+  --brand-soft: rgba(217, 119, 6, 0.10);
+  --brand-line: rgba(217, 119, 6, 0.25);
+
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #e11d48;
 }
 
 /* iOS momentum touch scrolling */
@@ -329,8 +286,8 @@ button, a, [role="button"], [role="tab"] {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #1a1613;
-    border: 3px solid #d4a853;
+    background: #141720;
+    border: 3px solid #e5b842;
   }
   /* Tighter cards on 320–360px phones so content never squeezes */
   .pro-card {
@@ -365,15 +322,15 @@ input[inputmode="numeric"] {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0a09;
+  background: #08090c;
 }
 ::-webkit-scrollbar-thumb {
-  background: #322a22;
+  background: #2d3342;
   border-radius: 9999px;
-  border: 2px solid #0c0a09;
+  border: 2px solid #08090c;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4a853;
+  background: #e5b842;
 }
 
 /* Hide scrollbar utility */
@@ -581,7 +538,7 @@ input[inputmode="numeric"] {
 
 /* Custom Professional Range Sliders with touch-friendly thumb */
 input[type="range"] {
-  accent-color: #d4a853;
+  accent-color: #e5b842 !important;
   touch-action: pan-y;
 }
 input[type="range"]::-webkit-slider-thumb {
@@ -589,14 +546,14 @@ input[type="range"]::-webkit-slider-thumb {
   height: 18px;
   border-radius: 50%;
   cursor: pointer;
-  background: #1a1613;
-  border: 2px solid #d4a853;
-  box-shadow: 0 0 0 4px rgba(212, 168, 83, 0.18);
+  background: #141720;
+  border: 2px solid #e5b842;
+  box-shadow: 0 0 0 4px rgba(229, 184, 66, 0.18);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.12);
-  box-shadow: 0 0 0 6px rgba(212, 168, 83, 0.25);
+  box-shadow: 0 0 0 6px rgba(229, 184, 66, 0.25);
 }
 input[type="range"]::-webkit-slider-thumb:active {
   transform: scale(1.2);
@@ -659,7 +616,7 @@ h2.premium-serif,
 
 /* Gold + champagne gradient headings for hero moments */
 .text-gradient-gold {
-  background: linear-gradient(100deg, #faf0d3 0%, #e9c87e 38%, #faf0d3 62%, #d4a853 100%);
+  background: linear-gradient(100deg, #fdf8eb 0%, #f7db91 38%, #fdf8eb 62%, #e5b842 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -668,7 +625,7 @@ h2.premium-serif,
 }
 
 .text-gradient-indigo {
-  background: linear-gradient(100deg, #faf0d3 0%, #e9c87e 35%, #d6c39a 60%, #faf0d3 100%);
+  background: linear-gradient(100deg, #fdf8eb 0%, #f7db91 35%, #cbd5e1 60%, #fdf8eb 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -708,22 +665,25 @@ h2.premium-serif,
 
 /* Professional polish utilities — calm surfaces, consistent hierarchy */
 ::selection {
-  background: rgba(212, 168, 83, 0.35);
-  color: #1a1613;
+  background: rgba(229, 184, 66, 0.35);
+  color: #08090c;
 }
-.pro-card {
-  background: linear-gradient(180deg, #1a1613 0%, #141110 100%);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+/* Linear & Vercel Surface Cards */
+.pro-card, .surface-card {
+  background: linear-gradient(180deg, #12141d 0%, #0d0f16 100%) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-card), var(--inner-highlight) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.pro-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 168, 83, 0.10);
+
+.pro-card:hover, .surface-card:hover {
+  border-color: var(--border-strong) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.75), 0 0 20px -2px rgba(229, 184, 66, 0.12) !important;
 }
 .pro-panel {
-  background: var(--surface-2);
+  background: var(--bg-surface-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-inner);
 }
@@ -733,21 +693,22 @@ h2.premium-serif,
    Gold remains the ONLY saturated CTA accent. */
 .surface-canvas { background-color: var(--surface-canvas-hex); }
 .surface-card {
-  background-color: var(--surface-card-hex);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  background: linear-gradient(180deg, #12141d 0%, #0d0f16 100%) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-card), var(--inner-highlight) !important;
 }
-.surface-overlay {
-  background-color: var(--surface-overlay-hex);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+/* Raycast Frosted Floating Overlays */
+.surface-overlay, div[role="dialog"] {
+  background-color: var(--bg-overlay) !important;
+  backdrop-filter: blur(24px) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85) !important;
 }
 /* ── Phase 3 — opaque overlay hardening (no bleed-through) ──
    All bottom-sheet/centered modal panels render on solid overlay, never
    translucent noir, so dashboard text can't ghost through dialogs. */
-div.fixed.inset-0.z-50[role="dialog"] > div[class*="bg-[#141110]"] {
+div.fixed.inset-0.z-50[role="dialog"] > div[class*="bg-[#0e1017]"] {
   background-color: var(--surface-overlay-hex) !important;
   border-color: var(--border-subtle) !important;
 }
@@ -791,39 +752,41 @@ h1, h2, h3, .shell-heading {
 .pro-text-2 { color: var(--text-2); }
 .pro-text-3 { color: var(--text-3); }
 
-/* Unified buttons — primary action is always champagne gold with dark ink text */
-.pro-btn-primary {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #e9c87e 0%, var(--brand) 55%, #b78a2e 100%);
-  color: #1a1408;
-  border: 1px solid rgba(233, 200, 126, 0.55);
-  border-radius: 10px;
-  font-weight: 800;
-  box-shadow: 0 6px 20px rgba(212, 168, 83, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.12s ease, box-shadow 0.22s ease, filter 0.22s ease;
+/* Apple & Linear Dominant CTA Buttons */
+.pro-btn-primary, .btn-dominant, .action-primary {
+  background: linear-gradient(180deg, #fce49e 0%, #e5b842 50%, #cca031 100%) !important;
+  color: #08090c !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 16px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.pro-btn-primary:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 26px rgba(212, 168, 83, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transform: translateY(-1px);
+
+.pro-btn-primary:hover, .btn-dominant:hover {
+  filter: brightness(1.06) !important;
+  box-shadow: 0 6px 24px rgba(229, 184, 66, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  transform: translateY(-1px) !important;
 }
-.pro-btn-primary:active { transform: scale(0.97); }
+
+.pro-btn-primary:active, .btn-dominant:active {
+  transform: scale(0.98) !important;
+}
+
 .pro-btn-secondary {
-  background: rgba(237, 230, 214, 0.06);
-  color: var(--text-1);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-weight: 600;
-  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--inner-highlight) !important;
+  transition: all 0.15s ease !important;
 }
+
 .pro-btn-secondary:hover {
-  background: rgba(237, 230, 214, 0.10);
-  border-color: var(--line-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--border-strong) !important;
+  transform: translateY(-1px) !important;
 }
-.pro-btn-secondary:active { transform: scale(0.98); }
 
 /* ── Noir Champagne contrast guard ──
    Legacy solid chrome (bg-indigo-600/500, bg-amber-400, bg-gold-*) is now
@@ -835,12 +798,30 @@ button.bg-indigo-500, a.bg-indigo-500,
 button.bg-gold-500, a.bg-gold-500,
 button.bg-gold-600, a.bg-gold-600,
 button.bg-amber-400, a.bg-amber-400 {
-  color: #1a1408 !important;
+  color: #08090c !important;
 }
 button.bg-indigo-600 *, a.bg-indigo-600 *,
 button.bg-indigo-500 *, a.bg-indigo-500 *,
 button.bg-gold-500 *, a.bg-gold-500 * {
-  color: #1a1408 !important;
+  color: #08090c !important;
+}
+
+/* Inputs & Form Controls */
+input:not([type="range"]):not([type="checkbox"]), select, textarea {
+  background-color: #0b0d13 !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: rgba(229, 184, 66, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.18) !important;
+}
+
+input[type="range"] {
+  accent-color: #e5b842 !important;
 }
 
 /* Unified inputs */
@@ -853,29 +834,29 @@ button.bg-gold-500 *, a.bg-gold-500 * {
 .pro-input:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(212, 168, 83, 0.22);
+  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.22);
 }
 .pro-input::placeholder { color: var(--text-3); }
 
-/* Unified status badges — one style per meaning (muted jewels, never neon) */
+/* Unified status badges — Stripe financial jewel semantics */
 .pro-badge-success {
   background: var(--success-soft);
-  color: #a5d9bd;
+  color: #6ee7b7;
   border: 1px solid var(--success-line);
 }
 .pro-badge-warning {
   background: var(--warning-soft);
-  color: #f0d3a0;
+  color: #fcd34d;
   border: 1px solid var(--warning-line);
 }
 .pro-badge-danger {
   background: var(--danger-soft);
-  color: #ecbdc0;
+  color: #fda4af;
   border: 1px solid var(--danger-line);
 }
 .pro-badge-info {
   background: var(--brand-soft);
-  color: #f1deac;
+  color: #fbedc5;
   border: 1px solid var(--brand-line);
 }
 
@@ -927,18 +908,18 @@ button.bg-gold-500 *, a.bg-gold-500 * {
 .action-ghost:active { transform: scale(0.97); }
 /* L1 — single money action per card/toolbar. Champagne gold = brand money action. */
 .action-primary {
-  background: linear-gradient(180deg, #e9c87e 0%, var(--brand) 55%, #b78a2e 100%);
-  color: #1a1408;
-  border: 1px solid rgba(233, 200, 126, 0.55);
-  box-shadow: 0 6px 20px rgba(212, 168, 83, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #fce49e 0%, #e5b842 50%, #cca031 100%) !important;
+  color: #08090c !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 4px 16px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
   padding: 10px 18px;
   font-size: 13px;
   min-height: 44px;
 }
 .action-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
-/* L2 — supporting actions: Quote, Print, Add, View. Quiet warm stone. */
+/* L2 — supporting actions: Quote, Print, Add, View. Quiet neutrals. */
 .action-secondary {
-  background: rgba(237, 230, 214, 0.06);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-1);
   border: 1px solid var(--line);
   padding: 10px 14px;
@@ -946,7 +927,7 @@ button.bg-gold-500 *, a.bg-gold-500 * {
   min-height: 44px;
   font-weight: 600;
 }
-.action-secondary:hover { background: rgba(237, 230, 214, 0.10); border-color: var(--line-strong); }
+.action-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--line-strong); }
 /* L3 — filters, chips, toggles. Smallest visual weight. */
 .action-ghost {
   background: transparent;
@@ -957,9 +938,9 @@ button.bg-gold-500 *, a.bg-gold-500 * {
   min-height: 38px;
   font-weight: 600;
 }
-.action-ghost:hover { background: rgba(237, 230, 214, 0.06); color: var(--text-1); }
+.action-ghost:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-1); }
 .action-ghost.is-active {
-  background: rgba(212, 168, 83, 0.14);
+  background: rgba(229, 184, 66, 0.14);
   border-color: var(--brand-line);
   color: #f1deac;
 }
@@ -988,7 +969,7 @@ button.bg-gold-500 *, a.bg-gold-500 * {
   font-size: 11px;
   font-weight: 700;
   border: 1px solid var(--line);
-  background: rgba(237, 230, 214, 0.05);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -1048,7 +1029,7 @@ button.bg-gold-500 *, a.bg-gold-500 * {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
-  background: rgba(237, 230, 214, 0.06);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line);
   border-radius: 9999px;
   padding: 2px 9px;
@@ -1176,8 +1157,8 @@ html {
   }
 
   body {
-    background: #141110 !important;
-    color: #f5efe3 !important;
+    background: #0e1017 !important;
+    color: #f1f5f9 !important;
     background-image: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -1249,8 +1230,8 @@ html {
   }
 
   .print-menu-card-container {
-    background-color: #141110 !important;
-    color: #f5efe3 !important;
+    background-color: #0e1017 !important;
+    color: #f1f5f9 !important;
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 !important;
@@ -1263,7 +1244,7 @@ html {
 
   /* Dark print: keep gold accents readable, mute hairlines */
   .print-menu-card-container .print-border-light {
-    border-color: rgba(237, 230, 214, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
   }
 
   body.print-light-theme .print-menu-card-container {
@@ -1442,7 +1423,7 @@ html {
   }
   /* Active tab gets a top thumb-indicator in addition to pill */
   #salon-workspaces-nav > button[aria-selected="true"] {
-    box-shadow: inset 0 2px 0 0 #e9c87e;
+    box-shadow: inset 0 2px 0 0 #e5b842;
   }
 
   /* --- Sticky salon tools (search + chips sit under header + workspace
@@ -1451,7 +1432,7 @@ html {
     position: sticky;
     top: calc(108px + env(safe-area-inset-top, 0px));
     z-index: 20;
-    background: linear-gradient(180deg, #0c0a09 94%, rgba(6, 11, 22, 0.92) 78%, rgba(6, 11, 22, 0));
+    background: linear-gradient(180deg, #08090c 94%, rgba(6, 11, 22, 0.92) 78%, rgba(6, 11, 22, 0));
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     padding-top: 8px;
@@ -1463,7 +1444,7 @@ html {
   }
   .mobile-sticky-tools input {
     min-height: 48px !important;
-    background: #100e0c !important;
+    background: #0b0d13 !important;
   }
 
   /* --- Chip rows: snap scrolling, no accidental wrap --- */
@@ -1554,7 +1535,7 @@ html {
   }
   .mobile-table-scroll tbody tr:active,
   main .overflow-x-auto tbody tr:active {
-    background: rgba(212, 168, 83, 0.08) !important;
+    background: rgba(229, 184, 66, 0.08) !important;
   }
   /* Pro cards rendered outside .mobile-service-grid (legacy grids) */
   main .pro-card button[class*="bg-indigo"],
@@ -1624,12 +1605,12 @@ html {
     min-height: 64px !important;
   }
   nav[aria-label="Mobile Salon Navigation"] button[aria-current="page"] {
-    box-shadow: inset 0 2px 0 0 #e9c87e;
+    box-shadow: inset 0 2px 0 0 #e5b842;
   }
 
   /* --- Sunlight glare: lift secondary text one step on phones only --- */
   .pro-text-3 {
-    color: #cfc3af !important;
+    color: #cbd5e1 !important;
   }
 
   /* --- Load-more / pagination: stacked full-width thumbs --- */
@@ -1817,7 +1798,7 @@ html {
     border-right: none !important;
     border-bottom: none !important;
     border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-    background-color: #141417 !important;
+    background-color: #0e1017 !important;
     max-height: 92vh !important;
     max-height: 92dvh !important;
     overflow-y: auto !important;
@@ -1928,4 +1909,1097 @@ html {
   div.fixed.inset-0.z-50[role="dialog"] > div::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* ── STRIPE & LINEAR LIGHT MODE TOKENS ── */
+html.light {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #f1f5f9;
+  --bg-surface-3: #e2e8f0;
+  --bg-overlay: rgba(255, 255, 255, 0.98);
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --border-gold: rgba(217, 119, 6, 0.35);
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px -4px rgba(0, 0, 0, 0.06);
+  --shadow-gold-glow: 0 0 20px -2px rgba(217, 119, 6, 0.15);
+}
+
+html.light body {
+  background-color: var(--bg-canvas) !important;
+  color: #0f172a !important;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(217, 119, 6, 0.05), transparent 75%),
+    radial-gradient(ellipse 60% 40% at 85% 20%, rgba(56, 189, 248, 0.03), transparent 60%) !important;
+}
+
+html.light .pro-card,
+html.light .surface-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 20px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .pro-card:hover,
+html.light .surface-card:hover {
+  border-color: rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.08), 0 0 16px -2px rgba(217, 119, 6, 0.12) !important;
+}
+
+html.light .surface-overlay,
+html.light div[role="dialog"] {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+  border: 1px solid rgba(0, 0, 0, 0.10) !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Light mode text adaptors */
+html.light h1, html.light h2, html.light h3, html.light .text-white {
+  color: #0f172a !important;
+}
+html.light .text-slate-100, html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+html.light .text-slate-300, html.light .text-slate-400, html.light .text-neutral-400 {
+  color: #475569 !important;
+}
+html.light .text-slate-500, html.light .text-neutral-500 {
+  color: #64748b !important;
+}
+
+/* Light mode container adaptors — superseded by the comprehensive
+   WORLD-CLASS DUAL THEME SYSTEM at the end of this file (valid
+   attribute selectors); the old `.bg-[#…]` class selectors below were
+   invalid CSS and dropped by the minifier, so they are retired. */
+html.light .border-white\/\[0\.08\], html.light .border-white\/\[0\.12\], html.light .border-white\/\[0\.16\], html.light .border-slate-800 {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Inputs in light mode */
+html.light input:not([type="range"]):not([type="checkbox"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* Secondary buttons in light mode */
+html.light .pro-btn-secondary {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+html.light .pro-btn-secondary:hover {
+  background: #e2e8f0 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Primary buttons in light mode maintain dark ink text on radiant gold */
+html.light .pro-btn-primary,
+html.light .btn-dominant {
+  color: #08090c !important;
+}
+
+/* ── 3. BODY & CANVAS ADAPTORS ── */
+body {
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html:not(.light) body {
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(229, 184, 66, 0.08), transparent 75%),
+    radial-gradient(ellipse 60% 40% at 85% 20%, rgba(56, 189, 248, 0.03), transparent 60%) !important;
+}
+
+html.light body {
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(217, 119, 6, 0.05), transparent 75%),
+    radial-gradient(ellipse 60% 40% at 85% 20%, rgba(56, 189, 248, 0.03), transparent 60%) !important;
+}
+
+/* ── 4. CARDS & PANELS ── */
+.pro-card, .surface-card {
+  background: var(--bg-surface-1) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-card), var(--inner-highlight) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html:not(.light) .pro-card, html:not(.light) .surface-card {
+  background: linear-gradient(180deg, #12141d 0%, #0d0f16 100%) !important;
+}
+
+.pro-card:hover, .surface-card:hover {
+  border-color: var(--border-strong) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ── 5. LIGHT MODE TEXT & ELEMENT HARMONIZATION ── */
+html.light h1, html.light h2, html.light h3, html.light .text-white {
+  color: var(--text-primary) !important;
+}
+html.light .text-slate-100, html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+html.light .text-slate-300, html.light .text-slate-400, html.light .text-neutral-400 {
+  color: var(--text-secondary) !important;
+}
+html.light .text-slate-500, html.light .text-neutral-500 {
+  color: var(--text-muted) !important;
+}
+
+/* ── 6. STRIPE LIGHT MODE STATUS BADGES ── */
+html.light .text-emerald-400, html.light .text-emerald-300 {
+  color: #047857 !important;
+}
+html.light .bg-emerald-500\/10 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+html.light .text-amber-400, html.light .text-amber-300 {
+  color: #b45309 !important;
+}
+html.light .bg-amber-500\/10 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+html.light .text-rose-400, html.light .text-rose-300 {
+  color: #be123c !important;
+}
+html.light .bg-rose-500\/10 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+/* ── 7. INPUTS & OVERLAYS ── */
+html.light input:not([type="range"]):not([type="checkbox"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light .surface-overlay, html.light div[role="dialog"] {
+  background-color: var(--bg-overlay) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* ============================================================
+   WORLD-CLASS DUAL THEME SYSTEM — uniform light + corrected dark.
+   The app body uses ~600 hardcoded obsidian utilities
+   (bg-slate-950, bg-[#0e1017], text-white, border-white/8 …).
+   Rewriting every component would risk regressions, so this single
+   adapter layer remaps ALL of them under `html.light`, while the
+   dark block below only corrects contrast/hue uniformity.
+   Order matters: this block is last, so it wins every tie.
+   (Unlayered CSS also beats Tailwind v4's layered utilities.)
+   ============================================================ */
+
+/* ── LIGHT A. SURFACES — every dark panel becomes a light surface ──
+   Exclusions keep semantic solids (gold/emerald/rose/amber active
+   pills, black scrim backdrops) exactly as designed.
+   The generic bg-[#0 / bg-[#1 catch-alls future-proof this: ANY new
+   near-black arbitrary hex (footer #0c0a09, dock #09090b, toggles
+   #141110 …) is remapped automatically. Gold fills (#e5b842,
+   #fce49e, #cca031) and gold-ink text (#1a1408, #08090c) never match. */
+html.light [class*="bg-[#0"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-black"]) {
+  background-color: #f8fafc !important;
+}
+html.light [class*="bg-[#1"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-black"]) {
+  background-color: #ffffff !important;
+}
+html.light [class*="bg-slate-950"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-black"]) {
+  background-color: #eef2f7 !important;
+}
+html.light [class*="bg-[#0e1017]"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]),
+html.light [class*="bg-[#100e0c]"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]),
+html.light [class*="bg-[#11131c]"],
+html.light [class*="bg-[#0f1119]"],
+html.light [class*="bg-[#090b10]"],
+html.light [class*="bg-[#08090c]"]:not([class*="bg-gold"]) {
+  background-color: #f8fafc !important;
+}
+html.light [class*="bg-slate-900"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-black"]) {
+  background-color: #ffffff !important;
+}
+html.light [class*="bg-[#141722]"],
+html.light [class*="bg-[#1b1f2e]"] {
+  background-color: #f1f5f9 !important;
+}
+/* Slate-800/700/600/500 solids are ALWAYS secondary chrome in this
+   app (filter pills, print/copy buttons, toggles) — never semantic
+   fills — so they unconditionally become light chrome. NOTE: no
+   :not(text-white) guard here by design; white text on these is
+   remapped to ink by section C, which is what makes active pills
+   like `bg-slate-800 text-white` readable. */
+html.light [class*="bg-slate-800"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]) {
+  background-color: #e8edf3 !important;
+}
+html.light [class*="bg-slate-700"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]) {
+  background-color: #e2e8f0 !important;
+}
+html.light [class*="bg-slate-600"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]),
+html.light [class*="bg-slate-500"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]) {
+  background-color: #e2e8f0 !important;
+}
+/* Translucent white washes (chips, badges, hovers) → light washes */
+html.light [class*="bg-white/"]:not([class*="bg-gold"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-black"]) {
+  background-color: #eef2f7 !important;
+}
+/* Alert/semantic tints → pastel paper */
+html.light [class*="bg-rose-950"],
+html.light [class*="bg-rose-900"] {
+  background-color: #fff1f2 !important;
+}
+html.light [class*="bg-emerald-950"],
+html.light [class*="bg-emerald-900"] {
+  background-color: #ecfdf5 !important;
+}
+html.light [class*="bg-amber-950"],
+html.light [class*="bg-amber-900"] {
+  background-color: #fffbeb !important;
+}
+html.light [class*="bg-emerald-500/"],
+html.light [class*="bg-emerald-400/"] {
+  background-color: #ecfdf5 !important;
+}
+html.light [class*="bg-rose-500/"],
+html.light [class*="bg-rose-400/"] {
+  background-color: #fff1f2 !important;
+}
+html.light [class*="bg-amber-500/"],
+html.light [class*="bg-amber-400/"] {
+  background-color: #fffbeb !important;
+}
+html.light [class*="bg-gold-500/"] {
+  background-color: #fffbeb !important;
+}
+/* Inline-style dark surfaces (mobile drawer, avatar rings) */
+html.light [style*="#0e1017"] {
+  background-color: #ffffff !important;
+}
+html.light [style*="#08090c"] {
+  box-shadow: 0 0 0 2px #ffffff !important;
+}
+/* Frosted mobile dock keeps its blur over scrolling content */
+html.light nav[class*="bg-[#09090b]"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.10) !important;
+}
+/* App footer settles to clean paper with a crisp hairline */
+html.light footer[class*="bg-[#0c0a09]"] {
+  background-color: #ffffff !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
+}
+
+/* ── LIGHT B. HOVER / ACTIVE SURFACES — dark hovers become light ── */
+html.light [class*="hover:bg-slate-800"]:hover {
+  background-color: #e2e8f0 !important;
+}
+html.light [class*="hover:bg-slate-700"]:hover,
+html.light [class*="hover:bg-slate-600"]:hover {
+  background-color: #cbd5e1 !important;
+}
+html.light [class*="hover:bg-slate-900"]:hover,
+html.light [class*="hover:bg-slate-950"]:hover {
+  background-color: #eef2f7 !important;
+}
+html.light [class*="hover:bg-white/"]:hover {
+  background-color: #e2e8f0 !important;
+}
+/* Row-level group hovers (sticky table cells) stay on paper */
+html.light .group:hover [class*="group-hover:bg-slate-800"],
+html.light .group:hover [class*="group-hover:bg-slate-900"] {
+  background-color: #f1f5f9 !important;
+}
+/* Harsh offset drop-shadows on sticky columns soften on paper */
+html.light [class*="shadow-[2px"],
+html.light [class*="rgba(0,0,0,0.6)"] {
+  --tw-shadow-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 2px 0 8px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* ── LIGHT C. TEXT — full slate ramp remapped to ink ──
+   :not() guards keep white text legible on solid rose/emerald/
+   amber/indigo/gold fills (e.g. armed-delete, solid pills). */
+html.light .text-white:not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-indigo"]):not([class*="bg-gold"]) {
+  color: #0f172a !important;
+}
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+html.light .text-slate-400,
+html.light .text-neutral-400,
+html.light .text-neutral-300 {
+  color: #475569 !important;
+}
+html.light .text-slate-500,
+html.light .text-neutral-500 {
+  color: #64748b !important;
+}
+html.light .text-slate-600 {
+  color: #475569 !important;
+}
+html.light .text-slate-700 {
+  color: #334155 !important;
+}
+/* Hover-only light text (base stays, hover turns ink — never white) */
+html.light [class*="hover:text-white"]:hover {
+  color: #0f172a !important;
+}
+html.light [class*="hover:text-slate-200"]:hover,
+html.light [class*="hover:text-slate-100"]:hover {
+  color: #0f172a !important;
+}
+html.light .group:hover [class*="group-hover:text-white"] {
+  color: #0f172a !important;
+}
+/* Placeholders lift one step so hints survive sunlight */
+html.light [class*="placeholder-slate-500"]::placeholder,
+html.light [class*="placeholder:text-slate-500"]::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+/* Native dropdown options */
+html.light option,
+html.light optgroup {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* ── LIGHT D. GOLD TEXT — champagne tones are invisible on white,
+   so they deepen to bronze/amber while gold FILLS stay radiant ── */
+html.light .text-gold-100,
+html.light .text-gold-200,
+html.light .text-gold-300 {
+  color: #92400e !important;
+}
+html.light .text-gold-400,
+html.light .text-gold-500 {
+  color: #b45309 !important;
+}
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important;
+}
+html.light .text-amber-500 {
+  color: #d97706 !important;
+}
+/* Status text deepens to AAA on white */
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+html.light .text-emerald-500 {
+  color: #059669 !important;
+}
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important;
+}
+html.light .text-rose-500 {
+  color: #e11d48 !important;
+}
+/* Gradient display headings: champagne → bronze on paper */
+html.light .text-gradient-gold {
+  background: linear-gradient(100deg, #92400e 0%, #d97706 38%, #92400e 62%, #b45309 100%) !important;
+  background-size: 200% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+html.light .text-gradient-indigo {
+  background: linear-gradient(100deg, #92400e 0%, #d97706 35%, #475569 60%, #92400e 100%) !important;
+  background-size: 200% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* ── LIGHT E. BORDERS / DIVIDERS / RINGS / SHADOWS ── */
+html.light [class*="border-white/"],
+html.light [class*="border-slate-800"],
+html.light [class*="border-slate-700"],
+html.light [class*="border-slate-600"],
+html.light [class*="border-slate-500"],
+html.light [class*="border-slate-400"] {
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+html.light [class*="divide-white"] > * + *,
+html.light [class*="divide-slate-800"] > * + *,
+html.light [class*="divide-slate-700"] > * + * {
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+html.light [class*="hover:border-slate-700"]:hover,
+html.light [class*="hover:border-slate-600"]:hover,
+html.light [class*="hover:border-slate-800"]:hover,
+html.light [class*="hover:border-slate-500"]:hover {
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+/* Deep translucent black boxes (explanation lists) become paper;
+   heavy /70+ scrims stay dark — correct over light UI too. */
+html.light [class*="bg-black/25"],
+html.light [class*="bg-black/20"],
+html.light [class*="bg-black/10"],
+html.light [class*="bg-black/5"] {
+  background-color: #f1f5f9 !important;
+}
+html.light [class*="shadow-black"] {
+  --tw-shadow-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.12) !important;
+}
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border: 2px solid #f1f5f9 !important;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #d97706 !important;
+}
+html.light ::selection {
+  background: rgba(217, 119, 6, 0.22) !important;
+  color: #0f172a !important;
+}
+
+/* ── LIGHT F. COMPONENT SYSTEMS — buttons, badges, chips, tabs ── */
+html.light .action-secondary {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+html.light .action-secondary:hover {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+html.light .action-ghost {
+  color: #475569 !important;
+}
+html.light .action-ghost:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+html.light .action-ghost.is-active {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-color: rgba(217, 119, 6, 0.35) !important;
+  color: #92400e !important;
+}
+html.light .action-icon-danger:hover {
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+html.light .status-chip {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #475569 !important;
+}
+html.light .pro-badge-success {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+html.light .pro-badge-warning {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+html.light .pro-badge-danger {
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+}
+html.light .pro-badge-info {
+  background: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+html.light .pro-panel {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+html.light .pro-input {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html.light .surface-canvas-input {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html.light .h-kicker__count {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #475569 !important;
+}
+html.light .row-alert {
+  background: linear-gradient(90deg, #fff1f2, transparent 65%) !important;
+}
+html.light .mobile-table-scroll tbody tr:active,
+html.light main .overflow-x-auto tbody tr:active {
+  background: rgba(217, 119, 6, 0.10) !important;
+}
+html.light input[type="range"]::-webkit-slider-thumb {
+  background: #ffffff !important;
+  border: 2px solid #d97706 !important;
+  box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* ── LIGHT G. PHONE SHELL — the mobile media queries force obsidian
+   surfaces with !important; these later, more-specific rules win ── */
+html.light .mobile-sticky-tools {
+  background: linear-gradient(180deg, #f8fafc 94%, rgba(248, 250, 252, 0.92) 78%, rgba(248, 250, 252, 0)) !important;
+}
+html.light .mobile-sticky-tools input {
+  background: #ffffff !important;
+}
+@media (max-width: 767px) {
+  html.light div.fixed.inset-0.z-50[role="dialog"] > div {
+    background-color: #ffffff !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
+  }
+  html.light div.fixed.inset-0.z-50[role="dialog"] > div::before {
+    background: rgba(15, 23, 42, 0.22) !important;
+  }
+  html.light div.fixed.inset-0.z-50[role="dialog"] form > div:has(> button[type="submit"]) {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
+  }
+  html.light div.fixed.inset-0.z-50[role="dialog"] {
+    background-color: rgba(15, 23, 42, 0.45) !important;
+  }
+  /* Sunlight rule inverted: muted text stays slate on paper, not ice */
+  html.light .pro-text-3 {
+    color: #64748b !important;
+  }
+}
+
+/* ============================================================
+   DARK MODE COLOUR CORRECTIONS — uniformity pass for obsidian.
+   Fixes: neutral/slate hue drift (neutral-400 ≠ slate-400), dim
+   500-level text on near-black, muddy emerald-500/amber-500 text,
+   faint hairline borders, and tooltip/drawer surface consistency.
+   Solids, fills and brand gold are untouched.
+   ============================================================ */
+html:not(.light) .text-neutral-400 {
+  color: #94a3b8 !important;
+}
+html:not(.light) .text-neutral-500 {
+  color: #7d8aa0 !important;
+}
+html:not(.light) .text-neutral-300 {
+  color: #cbd5e1 !important;
+}
+/* Muted slate lifts one step so 11px labels hold 4.5:1 on obsidian */
+html:not(.light) .text-slate-500 {
+  color: #7d8aa0 !important;
+}
+html:not(.light) [class*="placeholder-slate-500"]::placeholder,
+html:not(.light) [class*="placeholder:text-slate-500"]::placeholder {
+  color: #7d8aa0 !important;
+  opacity: 1 !important;
+}
+/* Jewel text: 500-level solids are fills, not text — lift to 400 */
+html:not(.light) .text-emerald-500 {
+  color: #34d399 !important;
+}
+html:not(.light) .text-amber-500 {
+  color: #fbbf24 !important;
+}
+/* Amber-200 on dark drifts yellow-white; settle to champagne */
+html:not(.light) .text-amber-200 {
+  color: #f1deac !important;
+}
+/* Hairlines below 8% white vanish on budget panels — floor them */
+html:not(.light) [class*="border-white/[0.06]"],
+html:not(.light) [class*="border-white/[0.07]"] {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+/* Warm noir panels (#100e0c) rejoin the cool obsidian scale */
+html:not(.light) [class*="bg-[#100e0c]"] {
+  background-color: #0e1017 !important;
+}
+
+/* ============================================================
+   LIGHT-MODE GAP CLOSURE PASS 2 — stone/neutral brights, dark
+   gradients, SVG chart tracks, hover-text guards.
+   Found by auditing every remaining unreadable element:
+   - OverviewTab speaks `text-stone-*` (invisible warm gray on paper)
+   - ghost buttons hover to `hover:text-neutral-200` (white flash)
+   - Revenue segment cards use from-[#…]/to-[#…] gradients (no
+     `bg-[#` substring, so pass 1 never caught them)
+   - SVG ring tracks are presentation attributes (#191d29)
+   ============================================================ */
+
+/* ── STONE RAMP — warm secondary text deepens to warm ink ── */
+html.light .text-stone-100,
+html.light .text-stone-200 {
+  color: #44403c !important;
+}
+html.light .text-stone-300 {
+  color: #57534e !important;
+}
+html.light .text-stone-400 {
+  color: #78716c !important;
+}
+html.light .text-stone-500 {
+  color: #57534e !important;
+}
+html.light [class*="hover:text-stone-200"]:hover,
+html.light [class*="hover:text-stone-100"]:hover {
+  color: #1c1917 !important;
+}
+
+/* ── NEUTRAL BRIGHTS — near-white body text becomes near-black ── */
+html.light .text-neutral-100 {
+  color: #171717 !important;
+}
+html.light .text-neutral-200 {
+  color: #262626 !important;
+}
+/* Every ghost-button hover that flashes white/ice on paper */
+html.light [class*="hover:text-neutral-100"]:hover,
+html.light [class*="hover:text-neutral-200"]:hover,
+html.light [class*="hover:text-neutral-300"]:hover {
+  color: #0f172a !important;
+}
+html.light [class*="hover:border-white"]:hover {
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+/* ── CREAM ACCENTS — legend dots stay visible on paper ── */
+html.light .text-cream-200,
+html.light .text-cream-300 {
+  color: #8d8272 !important;
+}
+/* Brand wordmark gradient: champagne → bronze on paper */
+html.light [class*="bg-clip-text"][class*="from-gold-200"] {
+  background-image: linear-gradient(100deg, #92400e 0%, #b45309 45%, #92400e 100%) !important;
+}
+
+/* ── DARK GRADIENTS — non-gold dark washes flatten to paper ──
+   Semantic fills (emerald/amber/rose/gold progress bars, gold CTA,
+   logo tile) never match: they use named stops, not dark hex. */
+html.light [class*="from-[#0"],
+html.light [class*="from-[#1"],
+html.light [class*="from-black"] {
+  background-image: none !important;
+  background-color: #ffffff !important;
+}
+/* Dark gradient mid-stops dissolve instead of smudging gray */
+html.light [class*="via-slate-900"],
+html.light [class*="via-slate-800"] {
+  --tw-gradient-via: rgba(241, 245, 249, 0.7) !important;
+}
+/* Sticky dock fade keeps its fade, re-tinted to canvas */
+html.light [class*="from-[#0c0a09]"] {
+  background-image: linear-gradient(to bottom, #f8fafc, rgba(248, 250, 252, 0.95), transparent) !important;
+  background-color: transparent !important;
+}
+
+/* ── SVG CHART TRACKS — obsidian rings become paper rings ──
+   (CSS stroke beats the hardcoded presentation attribute) */
+html.light circle[stroke="#191d29"] {
+  stroke: #e2e8f0 !important;
+}
+
+/* ============================================================
+   LIGHT-MODE GAP CLOSURE PASS 3 — opacity variants, hover-ice
+   text, high-opacity tints, noir panels, hex rings, pale fills.
+   Found by diffing EVERY unique color token in src/*.jsx against
+   passes 1–2. Two systematic holes closed here:
+   (a) exact `.text-x-400` selectors never match `text-x-400/70`;
+   (b) tint-flattening also caught saturated /70–/90 fills that
+       carry white text (rose floor-bar segment).
+   ============================================================ */
+
+/* ── 3A. OPACITY-MODIFIED TEXT — exact escaped selectors so
+   hover-only tokens never leak into base colors ── */
+html.light .text-amber-200\/70,
+html.light .text-amber-300\/80,
+html.light .text-amber-300\/90,
+html.light .text-amber-400\/70 {
+  color: #b45309 !important;
+}
+html.light .text-emerald-200,
+html.light .text-emerald-200\/70,
+html.light .text-emerald-300\/90,
+html.light .text-emerald-400\/70,
+html.light .text-emerald-400\/80,
+html.light .text-emerald-400\/90 {
+  color: #047857 !important;
+}
+html.light .text-rose-200,
+html.light .text-rose-200\/90,
+html.light .text-rose-300\/80 {
+  color: #be123c !important;
+}
+html.light .text-gold-200\/60,
+html.light .text-gold-200\/70,
+html.light .text-gold-300\/90 {
+  color: #92400e !important;
+}
+html.light .text-slate-400\/90 {
+  color: #475569 !important;
+}
+
+/* ── 3B. HOVER-ICE TEXT — every hover:* that flashes light on
+   paper now lands on its family ink (:hover gates it, safe) ── */
+html.light [class*="hover:text-amber-300"]:hover {
+  color: #b45309 !important;
+}
+html.light [class*="hover:text-emerald-200"]:hover,
+html.light [class*="hover:text-emerald-300"]:hover {
+  color: #047857 !important;
+}
+html.light [class*="hover:text-rose-200"]:hover,
+html.light [class*="hover:text-rose-300"]:hover,
+html.light [class*="hover:text-rose-400"]:hover {
+  color: #be123c !important;
+}
+html.light [class*="hover:text-gold-100"]:hover,
+html.light [class*="hover:text-gold-200"]:hover {
+  color: #92400e !important;
+}
+html.light [class*="hover:text-slate-300"]:hover {
+  color: #0f172a !important;
+}
+html.light .group:hover [class*="group-hover:text-gold-200"] {
+  color: #92400e !important;
+}
+
+/* ── 3C. HIGH-OPACITY TINTS — saturated fills stay saturated.
+   Must sit AFTER the pastel tint rules (same specificity,
+   later wins): rose floor-bar keeps white text legible, gold
+   week/dock/floor bars keep their emphasis with dark ink. ── */
+html.light [class*="bg-rose-500/80"] {
+  background-color: rgba(244, 63, 94, 0.92) !important;
+}
+html.light [class*="bg-amber-500/80"] {
+  background-color: rgba(245, 158, 11, 0.92) !important;
+}
+html.light [class*="bg-gold-500/70"],
+html.light [class*="bg-gold-500/80"],
+html.light [class*="bg-gold-500/90"] {
+  background-color: rgba(212, 168, 83, 0.9) !important;
+}
+/* ── 3D. UNTINTED FAMILIES — emerald-600 and rose-900 tints
+   join the pastel system (icon tiles, row hovers) ── */
+html.light [class*="bg-emerald-600/"] {
+  background-color: #ecfdf5 !important;
+}
+html.light [class*="bg-rose-900/"] {
+  background-color: #fff1f2 !important;
+}
+/* ── 3E. NOIR PANELS — warm dark translucents become warm paper
+   (gold text inside already maps to bronze) ── */
+html.light [class*="bg-noir-950/"] {
+  background-color: #faf6ef !important;
+}
+/* ── 3F. HEX RINGS & BORDERS — near-black details turn white ── */
+html.light [class*="ring-[#09090b]"] {
+  --tw-ring-color: #ffffff !important;
+}
+html.light [class*="border-[#08090c]"] {
+  border-color: #ffffff !important;
+}
+/* ── 3G. PALE SLATE FILLS — progress fill + dot go gold so the
+   estimator bar reads on a white track ── */
+html.light .bg-slate-300 {
+  background-color: #d97706 !important;
+}
+
+/* ============================================================
+   LIGHT-MODE GAP CLOSURE PASS 4 — WORLD-CLASS FINAL POLISH.
+   Closes every remaining unreadable surface found by auditing all
+   33 JSX surfaces token-by-token against passes 1–3:
+   (a) near-black modal scrims stay charcoal over paper — softened;
+   (b) inline-style / runtime-JS washes (search pill, kbd, sidebar
+       hover, drawer, donut empty-state) bypass class selectors;
+   (c) ungated tint rules force hover-only rose/emerald/gold washes
+       as permanent bases — transparent & chrome bases restored;
+   (d) white-on-pastel actives (mobile dock) lose their label;
+   (e) leftover ramps/rings/shadows/gradients (stone-600+, slate
+       borders, white rings, dock shadow, dark gradient ends).
+   Order: last in file, so it wins every tie. All !important by
+   design (beats Tailwind v4 layered utilities + inline styles).
+   ============================================================ */
+
+/* ── 4A. SCRIMS — charcoal veils become slate veils over paper.
+   Semantic solids untouched; only high-opacity black washes. ── */
+html.light [class*="bg-black/85"],
+html.light [class*="bg-black/80"],
+html.light [class*="bg-black/75"],
+html.light [class*="bg-black/70"] {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+html.light [class*="bg-black/60"],
+html.light [class*="bg-black/50"] {
+  background-color: rgba(15, 23, 42, 0.35) !important;
+}
+
+/* ── 4B. INLINE-STYLE / RUNTIME washes — class selectors can't see
+   style="" attributes, so these attribute rules do. Gold tints
+   (rgba 212,168,83) already read on paper and are left alone. ── */
+/* Navbar ⌘K pill + kbd + sidebar JS hover wash */
+html.light [style*="rgba(255,255,255,0.04)"] {
+  background-color: #f1f5f9 !important;
+}
+html.light [style*="rgba(255,255,255,0.05)"] {
+  background-color: #eef2f7 !important;
+}
+/* Remaining obsidian hexes used inline (drawer, avatar rings,
+   donut empty-state, dock, footer, warm noir toggles) */
+html.light [style*="#11131c"] {
+  background-color: #ffffff !important;
+}
+html.light [style*="#090b10"] {
+  background-color: #f8fafc !important;
+}
+html.light [style*="#0c0a09"] {
+  background-color: #ffffff !important;
+}
+html.light [style*="#141110"] {
+  background-color: #faf6ef !important;
+}
+html.light [style*="#191d29"] {
+  background-color: #e2e8f0 !important;
+}
+/* Sidebar avatar dot ring + loss-badge ring drawn in JS hex */
+html.light [style*="0 0 0 2px #08090c"] {
+  box-shadow: 0 0 0 2px #ffffff !important;
+}
+
+/* ── 4C. HOVER / ACTIVE honesty — hover-only tints must not paint
+   the resting state. Bases restored when not hovered; true hover
+   feedback defined with :hover so thumbs always see response. ── */
+/* Transparent ghost buttons with hover-only semantic washes */
+html.light [class*="bg-transparent"][class*="hover:bg-rose-"]:not(:hover),
+html.light [class*="bg-transparent"][class*="hover:bg-emerald-"]:not(:hover),
+html.light [class*="bg-transparent"][class*="hover:bg-amber-"]:not(:hover),
+html.light [class*="bg-transparent"][class*="hover:bg-gold-"]:not(:hover),
+html.light [class*="bg-transparent"][class*="hover:bg-slate-"]:not(:hover) {
+  background-color: transparent !important;
+}
+/* White-wash bases with hover-only semantic washes keep paper base */
+html.light [class*="bg-white/"][class*="hover:bg-rose-"]:not(:hover),
+html.light [class*="bg-white/"][class*="hover:bg-emerald-"]:not(:hover),
+html.light [class*="bg-white/"][class*="hover:bg-amber-"]:not(:hover),
+html.light [class*="bg-white/"][class*="hover:bg-gold-"]:not(:hover) {
+  background-color: #eef2f7 !important;
+}
+/* Slate-chrome bases (idle delete, toggles) keep chrome, not pink */
+html.light [class*="bg-slate-800"][class*="hover:bg-rose-"]:not(:hover),
+html.light [class*="bg-slate-800"][class*="hover:bg-emerald-"]:not(:hover),
+html.light [class*="bg-slate-900"][class*="hover:bg-rose-"]:not(:hover) {
+  background-color: #e8edf3 !important;
+}
+/* True hover feedback on paper (later + :hover wins the ungated base) */
+html.light [class*="hover:bg-rose-500/"]:hover {
+  background-color: #ffe4e6 !important;
+}
+html.light [class*="hover:bg-rose-950"]:hover,
+html.light [class*="hover:bg-rose-900/"]:hover {
+  background-color: #fff1f2 !important;
+}
+html.light [class*="hover:bg-emerald-500/"]:hover,
+html.light [class*="hover:bg-emerald-600/"]:hover {
+  background-color: #d1fae5 !important;
+}
+html.light [class*="hover:bg-amber-500/"]:hover {
+  background-color: #fef3c7 !important;
+}
+html.light [class*="hover:bg-gold-500/"]:hover {
+  background-color: #fef3c7 !important;
+}
+html.light [class*="hover:bg-slate-800/"]:hover {
+  background-color: #e2e8f0 !important;
+}
+html.light [class*="active:bg-white/"]:active {
+  background-color: #e2e8f0 !important;
+}
+/* Row hover washes stay whisper-light, never charcoal */
+html.light [class*="hover:bg-white/[0.03]"]:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* ── 4D. TEXT — leftover ramps that passes 1–3 never gated. Dark
+   warm/ink tones have no rule by design (they already read on
+   paper) and are re-asserted here so future edits can't wash them. ── */
+html.light .text-stone-600 {
+  color: #57534e !important;
+}
+html.light .text-stone-700 {
+  color: #44403c !important;
+}
+html.light .text-stone-800 {
+  color: #292524 !important;
+}
+html.light .text-stone-900 {
+  color: #1c1917 !important;
+}
+html.light .text-stone-950 {
+  color: #0c0a09 !important;
+}
+html.light .text-neutral-600 {
+  color: #525252 !important;
+}
+html.light .text-amber-600 {
+  color: #d97706 !important;
+}
+html.light .text-amber-700 {
+  color: #b45309 !important;
+}
+html.light .text-amber-800 {
+  color: #92400e !important;
+}
+html.light .text-slate-800 {
+  color: #1e293b !important;
+}
+html.light .text-slate-900 {
+  color: #0f172a !important;
+}
+html.light .text-slate-950 {
+  color: #020617 !important;
+}
+html.light .text-black {
+  color: #020617 !important;
+}
+/* Opacity-cut whites (badges, captions) become slate, never ghosts */
+html.light [class*="text-white/"] {
+  color: #475569 !important;
+}
+/* Amber-400 icons carry no opacity rule — 70–90% cuts join bronze */
+html.light .text-amber-400\/80,
+html.light .text-amber-400\/90 {
+  color: #b45309 !important;
+}
+html.light .text-gold-400\/70,
+html.light .text-gold-500\/80 {
+  color: #b45309 !important;
+}
+
+/* ── 4E. GRADIENTS / DOTS / CREAM — dark ends flatten, warm paper
+   stays warm, chart fills keep their jewel identity on white. ── */
+html.light [class*="to-slate-900"],
+html.light [class*="to-noir-900"],
+html.light [class*="to-black"],
+html.light [class*="from-black"] {
+  --tw-gradient-to: rgba(241, 245, 249, 0.9) !important;
+}
+html.light [class*="via-amber-600"],
+html.light [class*="via-amber-400"] {
+  --tw-gradient-via: rgba(251, 191, 36, 0.55) !important;
+}
+html.light .bg-cream-300 {
+  background-color: #e7dcc3 !important;
+}
+html.light [class*="border-slate-900"] {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+/* Chart legend dots are fills — a hairline ring keeps them crisp */
+html.light [class*="bg-gold-600"],
+html.light [class*="bg-gold-400"],
+html.light [class*="bg-amber-500"],
+html.light [class*="bg-stone-400"],
+html.light [class*="bg-emerald-400"],
+html.light [class*="bg-rose-400"] {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* ── 4F. CHROME — dock, nav, rings, shadows, tables, palette. ── */
+/* Mobile dock: frosted paper, slate hairline, soft lift */
+html.light nav[class*="bg-[#09090b]"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.10) !important;
+}
+html.light [class*="shadow-[0_-8px_30px_rgba(0,0,0,0.55)]"] {
+  --tw-shadow-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.10) !important;
+}
+/* Dock actives: pastel amber/ghost pills carry INK labels, not white.
+   (Pass-1 :not(bg-amber) guard preserves white on saturated fills;
+   these later, more-specific rules win for 10% pastel actives.) */
+html.light nav [class*="bg-amber-400/[0.10]"],
+html.light nav [class*="bg-amber-400/[0.08]"] {
+  background-color: #fef3c7 !important;
+  border: 1px solid rgba(217, 119, 6, 0.35) !important;
+}
+html.light nav [class*="bg-amber-400/[0.10]"].text-white,
+html.light nav [class*="bg-amber-400/[0.08]"].text-white {
+  color: #92400e !important;
+}
+html.light nav [class*="bg-white/[0.08]"].text-white {
+  color: #0f172a !important;
+}
+html.light nav [class*="ring-white/20"] {
+  --tw-ring-color: rgba(15, 23, 42, 0.16) !important;
+}
+/* White rings/borders on ghost actives become slate on paper */
+html.light [class*="ring-white/"] {
+  --tw-ring-color: rgba(15, 23, 42, 0.16) !important;
+}
+html.light [class*="hover:ring-white/"]:hover {
+  --tw-ring-color: rgba(15, 23, 42, 0.22) !important;
+}
+/* Hover-ice icons inside ghost buttons land on slate, never white */
+html.light [class*="hover:text-neutral-400"]:hover {
+  color: #475569 !important;
+}
+/* Command palette: paper sheet, ink query, gold cursor row */
+html.light div[class*="bg-black/70"][style*="blur(4px)"] {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+/* Sticky table head/cell hairlines already paper via 1E; the offset
+   column shadow softens here (both arbitrary-shadow spellings) */
+html.light [class*="sm:shadow-[2px_0_8px_rgba(0,0,0,0.6)]"] {
+  box-shadow: 2px 0 8px rgba(15, 23, 42, 0.08) !important;
+}
+/* Sidebar: JS hover wash handled in 4B; active gold tick keeps ink */
+html.light aside [class*="text-white"].font-bold {
+  color: #0f172a !important;
+}
+/* Footer hairline already paper; muted line stays slate */
+html.light footer [class*="text-slate-400"] {
+  color: #64748b !important;
+}
+
+/* ============================================================
+   DARK-MODE LEGIBILITY COMPANION — warm-ink tokens are invisible
+   on obsidian (print-theme leftovers). Lifted to warm paper tones.
+   Light mode untouched (asserted in 4D above). Solids untouched.
+   ============================================================ */
+html:not(.light) .text-stone-950 {
+  color: #f5f5f4 !important;
+}
+html:not(.light) .text-stone-900 {
+  color: #e7e5e4 !important;
+}
+html:not(.light) .text-stone-800 {
+  color: #d6d3d1 !important;
 }

@@ -109,6 +109,33 @@ export default function App() {
     }
   }, [sidebarCollapsed]);
 
+  // Light / Dark theme (presentation only — default obsidian dark).
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('salon_theme') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    } else {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    }
+    try {
+      localStorage.setItem('salon_theme', theme);
+    } catch {}
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  }, []);
+
   // Global Cmd/Ctrl+K opens palette (Escape/arrows/Enter handled inside palette).
   useEffect(() => {
     const onKey = (e) => {
@@ -1288,7 +1315,7 @@ export default function App() {
   ], [isEstimatorOpen, handleSidebarSelect, handleApplyAllRecommendedPrices]);
 
   return (
-    <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--surface-canvas)] text-slate-100 font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
+    <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
       {/* Phase 1: Linear-style desktop sidebar (hidden on mobile) */}
       <Sidebar
         activeTab={activeTab}
@@ -1320,6 +1347,8 @@ export default function App() {
         sidebarCollapsed={sidebarCollapsed}
         onOpenPalette={() => setIsPaletteOpen(true)}
         breadcrumb={shellBreadcrumb}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored).

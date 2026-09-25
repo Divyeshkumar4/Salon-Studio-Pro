@@ -95,9 +95,9 @@ export default function AddEditExpenseModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900/95 backdrop-blur-2xl border border-slate-800/90 rounded-3xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-slate-900/95 backdrop-blur-2xl border border-white/[0.08] rounded-3xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
-        <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-white/[0.08] flex items-center justify-between shrink-0">
           <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/20 text-gold-300">
               <Building2 className="w-5 h-5" />
@@ -130,7 +130,7 @@ export default function AddEditExpenseModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Salon Premises Rent, Electricity & AC, High-Speed Wi-Fi"
               aria-invalid={formError ? 'true' : undefined}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
           </div>
 
@@ -141,7 +141,7 @@ export default function AddEditExpenseModal({
                 id="expense-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
@@ -157,7 +157,7 @@ export default function AddEditExpenseModal({
                 id="expense-frequency"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
-                className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
+                className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500 shadow-inner cursor-pointer"
               >
                 <option value="monthly">Monthly</option>
                 <option value="annual">Annual (divided by 12 months)</option>
@@ -178,12 +178,12 @@ export default function AddEditExpenseModal({
               step="any"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
+              className="w-full bg-slate-950/90 border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-base font-black font-mono text-white focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition shadow-inner"
             />
             <p className="text-[11px] text-slate-500 mt-1">Monthly equivalent is allocated across all operational chair-minutes to compute your salon overhead rate.</p>
           </div>
 
-          <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-end gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
@@ -193,7 +193,7 @@ export default function AddEditExpenseModal({
             </button>
             <button
               type="submit"
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/40 min-h-[42px] flex items-center justify-center transition active:scale-95"
             >
               Save Overhead Expense
             </button>

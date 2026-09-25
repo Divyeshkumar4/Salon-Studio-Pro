@@ -33,6 +33,8 @@ import {
   FlaskConical,
   Crown,
   Printer,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo';
 
@@ -58,6 +60,8 @@ export default function Navbar({
   sidebarCollapsed = false,
   onOpenPalette,
   breadcrumb,
+  theme = 'dark',
+  onToggleTheme,
 }) {
   const { salonInfo = {} } = salonData || {};
   const [internalMobileMenuOpen, setInternalMobileMenuOpen] = useState(false);
@@ -129,8 +133,7 @@ export default function Navbar({
 
   return (
     <header
-      style={{ backgroundColor: 'rgba(9,9,11,0.9)' }}
-      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[#09090b]/90 backdrop-blur-xl md:bg-[#0c0a09]/95 border-b border-white/[0.08] text-slate-100 no-print transition-all w-full overflow-visible"
+      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[var(--bg-overlay)] backdrop-blur-xl border-b border-[var(--border-subtle)] text-[var(--text-primary)] no-print transition-colors duration-200 w-full overflow-visible"
     >
       {/* Subtle professional top hairline */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />
@@ -242,7 +245,7 @@ export default function Navbar({
                 <span
                   aria-hidden="true"
                   className={`absolute -bottom-0 -right-0 w-2.5 h-2.5 rounded-full ${syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`}
-                  style={{ boxShadow: '0 0 0 2px #0c0a09' }}
+                  style={{ boxShadow: '0 0 0 2px #08090c' }}
                 />
               </button>
             ) : (
@@ -256,7 +259,7 @@ export default function Navbar({
               >
                 <span className="relative shrink-0">
                   <CloudOff className="w-3.5 h-3.5 text-gold-300" />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border-2 border-[#0c0a09]" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 border-2 border-[#08090c]" />
                 </span>
                 <span className="hidden xl:inline text-gold-200 font-bold">Sync</span>
 
@@ -271,7 +274,7 @@ export default function Navbar({
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-gold-200 font-bold flex items-center justify-between">
                     <span>Connect Cloud Account</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold-400 text-[#1a1408] font-black">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gold-400 text-[#08090c] font-black">
                       Free
                     </span>
                   </div>
@@ -321,6 +324,14 @@ export default function Navbar({
               <span className="xl:hidden">Menu</span>
             </button>
 
+            <button type="button" onClick={onToggleTheme} className="flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-white dark:hover:text-white hover:bg-white/[0.08] dark:hover:bg-white/[0.08] border border-white/[0.08] shell-transition shrink-0 cursor-pointer active:scale-95" aria-label="Toggle theme">
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-600" />
+              )}
+            </button>
+
             {/* Divider before overflow menu */}
             <div className="action-group__divider" aria-hidden="true" />
 
@@ -347,8 +358,7 @@ export default function Navbar({
               {/* Dropdown Menu Popover */}
               {settingsMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                  style={{ backgroundColor: 'var(--surface-overlay-hex)', border: '1px solid var(--border-subtle)', boxShadow: '0 24px 64px rgba(0,0,0,0.65)' }}
+                  className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1rem)] bg-[#0e1017]/95 backdrop-blur-2xl border border-white/[0.12] rounded-2xl shadow-2xl shadow-black/90 p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
                 >
                   <div className="px-3.5 py-2 border-b border-slate-800/80">
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">
@@ -377,9 +387,9 @@ export default function Navbar({
                         onOpenSettings();
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
+                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-white/[0.06] text-slate-200 transition-all cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-200 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 bg-white/[0.05] border border-white/[0.08] text-amber-300 rounded-lg p-2 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                         <Settings className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -399,9 +409,9 @@ export default function Navbar({
                         onOpenBackup();
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
+                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-white/[0.06] text-slate-200 transition-all cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-300 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 bg-white/[0.05] border border-white/[0.08] text-amber-300 rounded-lg p-2 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                         <DownloadCloud className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -421,13 +431,9 @@ export default function Navbar({
                         onOpenAuth();
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
+                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-white/[0.06] text-slate-200 transition-all cursor-pointer group"
                     >
-                      <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 group-hover:scale-105 transition ${
-                        currentUser
-                          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                          : 'bg-gold-500/10 border-gold-500/20 text-gold-300'
-                      }`}>
+                      <div className="w-8 h-8 bg-white/[0.05] border border-white/[0.08] text-amber-300 rounded-lg p-2 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                         {currentUser ? <User className="w-4 h-4" /> : <Cloud className="w-4 h-4" />}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -452,9 +458,9 @@ export default function Navbar({
                         onOpenHowItWorks();
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/80 transition cursor-pointer group"
+                      className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-white/[0.06] text-slate-200 transition-all cursor-pointer group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-gold-500/10 border border-gold-500/25 flex items-center justify-center text-gold-200 shrink-0 group-hover:scale-105 transition">
+                      <div className="w-8 h-8 bg-white/[0.05] border border-white/[0.08] text-amber-300 rounded-lg p-2 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                         <HelpCircle className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -465,6 +471,18 @@ export default function Navbar({
                           Interactive 60-second guide to salon unit economics
                         </div>
                       </div>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between px-3 py-2 border-t border-slate-800/80 mt-1 text-xs">
+                    <span className="text-slate-400 font-medium">Appearance</span>
+                    <button
+                      type="button"
+                      onClick={onToggleTheme}
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.10] text-slate-200 text-xs font-semibold cursor-pointer"
+                    >
+                      {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
+                      <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
                     </button>
                   </div>
 
@@ -479,7 +497,7 @@ export default function Navbar({
                             setSettingsMenuOpen(false);
                           }}
                           disabled={syncStatus === 'syncing'}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold transition disabled:opacity-50"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.12] text-slate-100 text-[11px] font-medium transition disabled:opacity-50"
                         >
                           <RefreshCw className={`w-3 h-3 ${syncStatus === 'syncing' ? 'animate-spin text-gold-300' : 'text-gold-300'}`} />
                           <span>Sync Now</span>
@@ -493,7 +511,7 @@ export default function Navbar({
                             onSignOut();
                             setSettingsMenuOpen(false);
                           }}
-                          className="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition cursor-pointer"
+                          className="flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-[11px] font-medium transition cursor-pointer"
                           title="Sign Out"
                         >
                           <LogOut className="w-3 h-3 text-rose-400" />
@@ -533,7 +551,7 @@ export default function Navbar({
                     syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' :
                     syncStatus === 'error' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'
                   }`}
-                  style={{ boxShadow: '0 0 0 2px #0c0a09' }}
+                  style={{ boxShadow: '0 0 0 2px #08090c' }}
                   aria-hidden="true"
                 />
               )}
@@ -564,8 +582,8 @@ export default function Navbar({
             role="dialog"
             aria-modal="true"
             aria-label="Salon tools menu"
-            style={{ backgroundColor: '#121215' }}
-            className="relative z-10 inset-x-0 bottom-0 w-full max-h-[88vh] max-h-[88dvh] bg-[#121215] border-t border-white/[0.12] rounded-t-3xl overflow-y-auto overscroll-contain p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col animate-in slide-in-from-bottom duration-200 [-webkit-overflow-scrolling:touch] no-scrollbar"
+            style={{ backgroundColor: '#0e1017' }}
+            className="relative z-10 inset-x-0 bottom-0 w-full max-h-[88vh] max-h-[88dvh] bg-[#0e1017] border-t border-white/[0.12] rounded-t-3xl overflow-y-auto overscroll-contain p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col animate-in slide-in-from-bottom duration-200 [-webkit-overflow-scrolling:touch] no-scrollbar"
           >
             {/* Single Apple grab pill */}
             <div className="w-9 h-1 rounded-full bg-white/20 mx-auto my-2.5 shrink-0" aria-hidden="true" />

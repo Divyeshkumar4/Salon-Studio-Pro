@@ -24,10 +24,10 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#141110] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-[#11131c] border border-white/[0.08] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#141110] border-b border-white/[0.06] flex items-start justify-between shrink-0">
+        <div className="p-4 sm:p-6 bg-[#11131c] border-b border-white/[0.06] flex items-start justify-between shrink-0">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
               <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-gold-400" />
@@ -57,7 +57,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
           {/* 4 Steps */}
           <div className="space-y-3.5">
             {/* Step 1 */}
-            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+            <div className="bg-[#0e1017] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 1
               </div>
@@ -75,7 +75,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
             </div>
 
             {/* Step 2 */}
-            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+            <div className="bg-[#0e1017] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 2
               </div>
@@ -93,7 +93,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
             </div>
 
             {/* Step 3 */}
-            <div className="bg-[#100e0c] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
+            <div className="bg-[#0e1017] p-4 rounded-2xl border border-white/[0.06] flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gold-500/12 text-gold-300 border border-gold-500/25 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 3
               </div>
@@ -111,7 +111,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
             </div>
 
             {/* Step 4 */}
-            <div className="bg-[#100e0c] p-4 rounded-2xl border border-emerald-500/25 flex items-start gap-3.5">
+            <div className="bg-[#0e1017] p-4 rounded-2xl border border-emerald-500/25 flex items-start gap-3.5">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
                 4
               </div>
@@ -130,7 +130,7 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
           </div>
 
           {/* Color Badges Legend */}
-          <div className="bg-[#100e0c] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-3">
+          <div className="bg-[#0e1017] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-3">
             <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
               Health Status Indicators Across the Application:
             </span>
@@ -163,10 +163,10 @@ export default function HowItWorksModal({ isOpen, onClose, currency = '₹' }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-5 bg-[#100e0c] border-t border-white/[0.06] flex justify-end shrink-0">
+        <div className="p-4 sm:p-5 bg-[#0e1017] border-t border-white/[0.06] flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-black/50 transition min-h-[44px] flex items-center justify-center cursor-pointer"
+            className="w-full sm:w-auto px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-black/50 transition min-h-[44px] flex items-center justify-center cursor-pointer"
           >
             Understand &amp; Return to Salon
           </button>

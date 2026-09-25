@@ -247,7 +247,7 @@ export default function OverviewTab({
         rupees: moneyTotals.creams,
         target: 'Benchmark 8–15%',
         healthy: (Number(analytics.cogsRatio) || 0) <= 15,
-        color: '#d4a853',
+        color: '#e5b842',
         bar: 'bg-gold-500',
         text: 'text-gold-200',
         advice:
@@ -264,9 +264,9 @@ export default function OverviewTab({
         rupees: moneyTotals.pay,
         target: 'Benchmark 30–40%',
         healthy: (Number(analytics.laborRatio) || 0) <= 40,
-        color: '#a89a83',
-        bar: 'bg-stone-500',
-        text: 'text-cream-300',
+        color: '#94a3b8',
+        bar: 'bg-slate-400',
+        text: 'text-slate-300',
         advice:
           (analytics.laborRatio || 0) <= 40
             ? 'Direct labor and commissions are well balanced against service billing rates.'
@@ -281,7 +281,7 @@ export default function OverviewTab({
         rupees: moneyTotals.bills,
         target: 'Benchmark 20–30%',
         healthy: (Number(analytics.overheadRatio) || 0) <= 30,
-        color: '#c78f3a',
+        color: '#fbbf24',
         bar: 'bg-amber-500',
         text: 'text-amber-300',
         advice:
@@ -298,7 +298,7 @@ export default function OverviewTab({
         rupees: moneyTotals.keep,
         target: 'Benchmark 15%+',
         healthy: (Number(analytics.profitRatio) || 0) >= 15,
-        color: '#3da371',
+        color: '#34d399',
         bar: 'bg-emerald-500',
         text: 'text-emerald-300',
         advice:
@@ -328,7 +328,7 @@ export default function OverviewTab({
       const endDeg = (acc / 100) * 360;
       stops.push(`${s.color} ${startDeg.toFixed(1)}deg ${endDeg.toFixed(1)}deg`);
     }
-    if (stops.length === 0) return { background: '#322a22' };
+    if (stops.length === 0) return { background: '#191d29' };
     return { background: `conic-gradient(${stops.join(', ')})` };
   }, [flowSegments]);
 
@@ -346,7 +346,7 @@ export default function OverviewTab({
       {/* ── DASHBOARD HEADER ─────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h1 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+          <h1 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] tracking-tight">
             Executive Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 mt-0.5">
@@ -385,13 +385,13 @@ export default function OverviewTab({
               {/* Score ring — glanceable health, tabular % */}
               <div className="shrink-0 relative w-[72px] h-[72px]" role="img" aria-label={`Catalog health score ${healthyPct} percent`}>
                 <svg viewBox="0 0 72 72" className="w-[72px] h-[72px] -rotate-90">
-                  <circle cx="36" cy="36" r="30" fill="none" stroke="#322a22" strokeWidth="8" />
+                  <circle cx="36" cy="36" r="30" fill="none" stroke="#191d29" strokeWidth="8" />
                   <circle
                     cx="36"
                     cy="36"
                     r="30"
                     fill="none"
-                    stroke={isAllHealthy ? '#3da371' : (analytics.lossCount || 0) > 0 ? '#c05f68' : '#c78f3a'}
+                    stroke={isAllHealthy ? '#34d399' : (analytics.lossCount || 0) > 0 ? '#fb7185' : '#fbbf24'}
                     strokeWidth="8"
                     strokeLinecap="round"
                     strokeDasharray={`${(healthyPct / 100) * 188.5} 188.5`}
@@ -839,10 +839,10 @@ export default function OverviewTab({
           <div className="flex flex-col sm:flex-row items-center gap-5 mt-5">
             {/* Donut: instant share-of-wallet read */}
             <div className="shrink-0 relative" role="img" aria-label={`Retained net profit is ${keepPct.toFixed(1)} percent per 100 rupees billed`}>
-              <div className="w-36 h-36 rounded-full border border-white/10" style={donutStyle} />
-              <div className="absolute inset-4 rounded-full bg-[#141110] border border-white/[0.07] flex flex-col items-center justify-center">
+              <div className="w-36 h-36 rounded-full border border-[#e5b842]/30 shadow-[0_0_25px_-4px_rgba(229,184,66,0.28)]" style={donutStyle} />
+              <div className="absolute inset-4 rounded-full bg-[#0e1017] border border-white/[0.07] flex flex-col items-center justify-center">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-stone-300">Retained Profit</span>
-                <span className={`text-2xl font-black pro-money ${isOverallLoss ? 'text-rose-300' : 'text-emerald-300'}`}>
+                <span className={isOverallLoss ? 'text-rose-300 text-5xl font-black tracking-tight tabular-nums' : 'text-white text-5xl font-black tracking-tight tabular-nums'}>
                   {keepPct.toFixed(0)}%
                 </span>
                 <span className="text-[10px] text-stone-300 font-semibold">per {curr}100 billed</span>
@@ -881,7 +881,7 @@ export default function OverviewTab({
 
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
             {flowSegments.map((s) => (
-              <li key={s.key} className="pro-panel p-3.5">
+              <li key={s.key} className="bg-gradient-to-b from-[#11131c] to-[#0c0e15] border border-white/[0.08] hover:border-white/[0.18] rounded-2xl p-5 shadow-lg transition-all">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-bold text-white">
                     <span className={s.text}>{s.icon}</span>
@@ -890,11 +890,11 @@ export default function OverviewTab({
                   <span className="text-[10px] text-stone-300 font-semibold">{s.proLabel}</span>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 mt-1.5">
-                  <p className="text-xl font-black text-white pro-money">
+                  <p className="text-white text-3xl font-extrabold tabular-nums tracking-tight pro-money">
                     {curr}{Math.round((s.value / 100) * 100)}
                     <span className="text-[11px] font-semibold text-stone-300 ml-1">of {curr}100 · {s.value.toFixed(1)}%</span>
                   </p>
-                  <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full border ${s.healthy ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}`}>
+                  <span className={`font-semibold px-2.5 py-0.5 rounded-full text-xs border ${s.healthy ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-amber-500/10 border-amber-500/25 text-amber-400'}`}>
                     {s.healthy ? 'OPTIMAL' : 'ELEVATED'}
                   </span>
                 </div>
