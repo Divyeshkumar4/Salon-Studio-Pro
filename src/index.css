@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
   --breakpoint-xs: 24rem;
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
@@ -226,7 +228,7 @@ html.light, :root.light {
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #64748b;
 
   --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px -4px rgba(0, 0, 0, 0.06);
@@ -238,9 +240,9 @@ html.light, :root.light {
   --brand-soft: rgba(217, 119, 6, 0.10);
   --brand-line: rgba(217, 119, 6, 0.25);
 
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #e11d48;
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #be123c;
 }
 
 /* iOS momentum touch scrolling */
@@ -668,9 +670,9 @@ h2.premium-serif,
   background: rgba(229, 184, 66, 0.35);
   color: #08090c;
 }
-/* Linear & Vercel Surface Cards */
+/* ── Linear, Vercel & Apple Surface Cards ── */
 .pro-card, .surface-card {
-  background: linear-gradient(180deg, #12141d 0%, #0d0f16 100%) !important;
+  background: linear-gradient(180deg, rgba(18, 20, 29, 0.95) 0%, rgba(13, 15, 22, 0.98) 100%) !important;
   border: 1px solid var(--border-subtle) !important;
   border-radius: 14px !important;
   box-shadow: var(--shadow-card), var(--inner-highlight) !important;
@@ -680,34 +682,40 @@ h2.premium-serif,
 .pro-card:hover, .surface-card:hover {
   border-color: var(--border-strong) !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.75), 0 0 20px -2px rgba(229, 184, 66, 0.12) !important;
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.75), 0 0 24px -2px rgba(229, 184, 66, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.1) !important;
 }
+
+html.light .pro-card,
+html.light .surface-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px -3px rgba(15, 23, 42, 0.05), inset 0 1px 0 0 #ffffff !important;
+}
+
+html.light .pro-card:hover,
+html.light .surface-card:hover {
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), 0 12px 28px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 #ffffff !important;
+}
+
 .pro-panel {
   background: var(--bg-surface-2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner);
 }
 
-/* ── Phase 0 — Neutral shell primitives (opt-in, zero refactor of .pro-*) ──
-   Canvas -> Card -> Overlay elevation uses flat 1px borders, no heavy shadow.
-   Gold remains the ONLY saturated CTA accent. */
+/* ── Phase 0 — Neutral shell primitives (opt-in, zero refactor of .pro-*) ── */
 .surface-canvas { background-color: var(--surface-canvas-hex); }
-.surface-card {
-  background: linear-gradient(180deg, #12141d 0%, #0d0f16 100%) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 14px !important;
-  box-shadow: var(--shadow-card), var(--inner-highlight) !important;
-}
-/* Raycast Frosted Floating Overlays */
-.surface-overlay, div[role="dialog"] {
+
+/* Raycast & Apple Frosted Floating Overlays */
+.surface-overlay, div[role="dialog"] > div {
   background-color: var(--bg-overlay) !important;
-  backdrop-filter: blur(24px) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
   border: 1px solid var(--border-strong) !important;
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85) !important;
+  box-shadow: 0 25px 65px -15px rgba(0, 0, 0, 0.85) !important;
 }
-/* ── Phase 3 — opaque overlay hardening (no bleed-through) ──
-   All bottom-sheet/centered modal panels render on solid overlay, never
-   translucent noir, so dashboard text can't ghost through dialogs. */
+
+/* Modal hardening */
 div.fixed.inset-0.z-50[role="dialog"] > div[class*="bg-[#0e1017]"] {
   background-color: var(--surface-overlay-hex) !important;
   border-color: var(--border-subtle) !important;
@@ -730,6 +738,7 @@ div.fixed.inset-0.z-50[role="dialog"] > div[class*="bg-[#0e1017]"] {
     color var(--duration-fast) var(--ease-snappy),
     transform var(--duration-med) var(--ease-snappy);
 }
+
 /* Heading tracking standard (-0.015em) + system stack opt-in */
 h1, h2, h3, .shell-heading {
   letter-spacing: var(--tracking-heading);
@@ -747,39 +756,41 @@ h1, h2, h3, .shell-heading {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-/* Unified text hierarchy — use these instead of ad-hoc slate shades */
+/* Unified text hierarchy */
 .pro-text-1 { color: var(--text-1); }
 .pro-text-2 { color: var(--text-2); }
 .pro-text-3 { color: var(--text-3); }
 
-/* Apple & Linear Dominant CTA Buttons */
+/* ── Apple & Linear Dominant CTA Buttons (Champagne Metallic Gold) ── */
 .pro-btn-primary, .btn-dominant, .action-primary {
-  background: linear-gradient(180deg, #fce49e 0%, #e5b842 50%, #cca031 100%) !important;
+  background: linear-gradient(180deg, #fef4d1 0%, #f4cd68 22%, #e5b842 68%, #ca961f 100%) !important;
   color: #08090c !important;
   font-weight: 700 !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 4px 16px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 4px 18px -2px rgba(229, 184, 66, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
 }
 
-.pro-btn-primary:hover, .btn-dominant:hover {
-  filter: brightness(1.06) !important;
-  box-shadow: 0 6px 24px rgba(229, 184, 66, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+.pro-btn-primary:hover, .btn-dominant:hover, .action-primary:hover {
+  filter: brightness(1.05) !important;
+  box-shadow: 0 8px 28px -2px rgba(229, 184, 66, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
   transform: translateY(-1px) !important;
 }
 
-.pro-btn-primary:active, .btn-dominant:active {
+.pro-btn-primary:active, .btn-dominant:active, .action-primary:active {
   transform: scale(0.98) !important;
 }
 
 .pro-btn-secondary {
   background: rgba(255, 255, 255, 0.05) !important;
-  color: #f1f5f9 !important;
+  color: var(--text-primary) !important;
   border: 1px solid var(--border-subtle) !important;
-  border-radius: 10px !important;
+  border-radius: 11px !important;
   box-shadow: var(--inner-highlight) !important;
   transition: all 0.15s ease !important;
+  cursor: pointer;
 }
 
 .pro-btn-secondary:hover {
@@ -788,36 +799,117 @@ h1, h2, h3, .shell-heading {
   transform: translateY(-1px) !important;
 }
 
-/* ── Noir Champagne contrast guard ──
-   Legacy solid chrome (bg-indigo-600/500, bg-amber-400, bg-gold-*) is now
-   champagne gold. White text on gold fails contrast, so force dark ink text
-   on every solid gold button while semantic emerald/rose solids keep theirs.
-   New code should use .pro-btn-primary / .action-primary (already dark text). */
-button.bg-indigo-600, a.bg-indigo-600,
-button.bg-indigo-500, a.bg-indigo-500,
+/* ── Raycast-style mechanical 3D keycaps ── */
+kbd, .pro-kbd {
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  user-select: none;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+}
+html.light kbd, html.light .pro-kbd {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  color: #334155 !important;
+}
+
+/* ── Noir Champagne contrast guard: radiant buttons enforce dark ink in BOTH themes ── */
 button.bg-gold-500, a.bg-gold-500,
 button.bg-gold-600, a.bg-gold-600,
-button.bg-amber-400, a.bg-amber-400 {
+button.bg-gold-400, a.bg-gold-400,
+button.bg-amber-400, a.bg-amber-400,
+button.bg-amber-300, a.bg-amber-300 {
   color: #08090c !important;
 }
-button.bg-indigo-600 *, a.bg-indigo-600 *,
-button.bg-indigo-500 *, a.bg-indigo-500 *,
-button.bg-gold-500 *, a.bg-gold-500 * {
+button.bg-gold-500 *, a.bg-gold-500 *,
+button.bg-gold-600 *, a.bg-gold-600 *,
+button.bg-gold-400 *, a.bg-gold-400 *,
+button.bg-amber-400 *, a.bg-amber-400 *,
+button.bg-amber-300 *, a.bg-amber-300 * {
   color: #08090c !important;
 }
 
-/* Inputs & Form Controls */
-input:not([type="range"]):not([type="checkbox"]), select, textarea {
-  background-color: #0b0d13 !important;
-  border: 1px solid var(--border-subtle) !important;
+/* ── Deep jewel CTA button guard: indigo, rose, emerald buttons enforce crisp white text ── */
+button.bg-indigo-600, a.bg-indigo-600,
+button.bg-indigo-500, a.bg-indigo-500,
+button.bg-rose-600, a.bg-rose-600,
+button.bg-rose-700, a.bg-rose-700,
+button.bg-emerald-600, a.bg-emerald-600,
+button.bg-emerald-700, a.bg-emerald-700 {
   color: #ffffff !important;
+}
+button.bg-indigo-600 *, a.bg-indigo-600 *,
+button.bg-indigo-500 *, a.bg-indigo-500 *,
+button.bg-rose-600 *, a.bg-rose-600 *,
+button.bg-rose-700 *, a.bg-rose-700 *,
+button.bg-emerald-600 *, a.bg-emerald-600 *,
+button.bg-emerald-700 *, a.bg-emerald-700 * {
+  color: #ffffff !important;
+}
+
+/* ── Vercel & Linear Inputs & Form Controls ── */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):not([class*="bg-transparent"]), select, textarea {
+  background-color: #0b0d14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #f8fafc !important;
   border-radius: 10px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  border-color: rgba(229, 184, 66, 0.6) !important;
-  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.18) !important;
+  border-color: rgba(229, 184, 66, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.18), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+
+html.light input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):not([class*="bg-transparent"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* Transparent inputs stay borderless and see-through in BOTH themes */
+input.bg-transparent,
+input[class*="bg-transparent"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+}
+
+option, optgroup {
+  background-color: #0e1017 !important;
+  color: #f8fafc !important;
+}
+html.light option, html.light optgroup {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 input[type="range"] {
@@ -838,29 +930,52 @@ input[type="range"] {
 }
 .pro-input::placeholder { color: var(--text-3); }
 
-/* Unified status badges — Stripe financial jewel semantics */
+/* ── Stripe Financial Jewel Semantics ── */
 .pro-badge-success {
-  background: var(--success-soft);
-  color: #6ee7b7;
-  border: 1px solid var(--success-line);
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.28) !important;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.15);
 }
 .pro-badge-warning {
-  background: var(--warning-soft);
-  color: #fcd34d;
-  border: 1px solid var(--warning-line);
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
 }
 .pro-badge-danger {
-  background: var(--danger-soft);
-  color: #fda4af;
-  border: 1px solid var(--danger-line);
+  background: rgba(244, 63, 94, 0.12) !important;
+  color: #fb7185 !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.15);
 }
 .pro-badge-info {
-  background: var(--brand-soft);
-  color: #fbedc5;
-  border: 1px solid var(--brand-line);
+  background: rgba(229, 184, 66, 0.12) !important;
+  color: #fbedc5 !important;
+  border: 1px solid rgba(229, 184, 66, 0.30) !important;
 }
 
-/* Status left-accent bar — replaces ad-hoc border-l-4 + double borders */
+html.light .pro-badge-success {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+html.light .pro-badge-warning {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+html.light .pro-badge-danger {
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+}
+html.light .pro-badge-info {
+  background: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+}
+
+/* Status left-accent bar */
 .pro-accent-danger { border: 1px solid var(--danger-line); border-left: 3px solid var(--danger); }
 .pro-accent-warning { border: 1px solid var(--warning-line); border-left: 3px solid var(--warning); }
 .pro-accent-success { border: 1px solid var(--success-line); border-left: 3px solid var(--success); }
@@ -1948,15 +2063,15 @@ html.light .surface-card:hover {
   box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.08), 0 0 16px -2px rgba(217, 119, 6, 0.12) !important;
 }
 
-html.light .surface-overlay,
-html.light div[role="dialog"] {
+html.light .surface-overlay {
   background-color: rgba(255, 255, 255, 0.98) !important;
   border: 1px solid rgba(0, 0, 0, 0.10) !important;
   box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.14) !important;
 }
 
 /* Light mode text adaptors */
-html.light h1, html.light h2, html.light h3, html.light .text-white {
+html.light h1, html.light h2, html.light h3,
+html.light .text-white:not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-indigo"]):not([class*="bg-gold"]):not([class*="bg-blue"]):not([class*="bg-red"]):not(.btn-dominant):not(.pro-btn-primary) {
   color: #0f172a !important;
 }
 html.light .text-slate-100, html.light .text-slate-200 {
@@ -1978,7 +2093,7 @@ html.light .border-white\/\[0\.08\], html.light .border-white\/\[0\.12\], html.l
 }
 
 /* Inputs in light mode */
-html.light input:not([type="range"]):not([type="checkbox"]),
+html.light input:not([type="range"]):not([type="checkbox"]):not(.bg-transparent):not([class*="bg-transparent"]),
 html.light select,
 html.light textarea {
   background-color: #ffffff !important;
@@ -2048,7 +2163,8 @@ html:not(.light) .pro-card, html:not(.light) .surface-card {
 }
 
 /* ── 5. LIGHT MODE TEXT & ELEMENT HARMONIZATION ── */
-html.light h1, html.light h2, html.light h3, html.light .text-white {
+html.light h1, html.light h2, html.light h3,
+html.light .text-white:not([class*="bg-rose"]):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-indigo"]):not([class*="bg-gold"]):not([class*="bg-blue"]):not([class*="bg-red"]):not(.btn-dominant):not(.pro-btn-primary) {
   color: var(--text-primary) !important;
 }
 html.light .text-slate-100, html.light .text-slate-200 {
@@ -2087,7 +2203,7 @@ html.light .bg-rose-500\/10 {
 }
 
 /* ── 7. INPUTS & OVERLAYS ── */
-html.light input:not([type="range"]):not([type="checkbox"]),
+html.light input:not([type="range"]):not([type="checkbox"]):not(.bg-transparent):not([class*="bg-transparent"]),
 html.light select,
 html.light textarea {
   background-color: #ffffff !important;
@@ -2095,10 +2211,200 @@ html.light textarea {
   color: #0f172a !important;
 }
 
-html.light .surface-overlay, html.light div[role="dialog"] {
+/* Transparent inputs guard (CommandPalette search & InlinePriceInput pill):
+   never force a nested white box or double border inside transparent inputs */
+html.light input.bg-transparent,
+html.light input[class*="bg-transparent"],
+html.light [class*="bg-transparent"] > input {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.light .surface-overlay {
   background-color: var(--bg-overlay) !important;
   border: 1px solid var(--border-subtle) !important;
   box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* ── MODAL SYSTEM: Scrim backdrop veil vs floating white card (Stripe & Linear standard) ── */
+html.light div.fixed.inset-0[role="dialog"],
+html.light div[role="dialog"].fixed.inset-0 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Dialog Backdrop: clean blur scrim */
+div[role="dialog"] > div.fixed.inset-0,
+div.fixed.inset-0[role="dialog"] > div.fixed.inset-0 {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.light div[role="dialog"].fixed.inset-0 > div.fixed.inset-0,
+html.light div.fixed.inset-0[role="dialog"] > div.fixed.inset-0 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html.light div.fixed.inset-0[role="dialog"] > div:not(.fixed),
+html.light div[role="dialog"].fixed.inset-0 > div:not(.fixed),
+html.light div.fixed.inset-0.z-50 > div:not(.fixed),
+html.light div.fixed.inset-0.z-60 > div:not(.fixed),
+html.light div.fixed.inset-0.z-\[80\] > div:not(.fixed),
+html.light [role="dialog"] > div:not(.fixed).relative {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22), 0 0 1px 1px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Inset wells & section panels inside modal card: Stripe & Linear #f8fafc elevation */
+html.light [role="dialog"] > div:not(.fixed) form div[class*="bg-[#0e1017]"],
+html.light [role="dialog"] > div:not(.fixed) form div[class*="bg-[#11131c]"],
+html.light [role="dialog"] > div:not(.fixed) .touch-scroll div[class*="bg-[#0e1017]"],
+html.light [role="dialog"] > div:not(.fixed) .touch-scroll div[class*="bg-[#11131c]"],
+html.light [role="dialog"] > div:not(.fixed) .overflow-y-auto div[class*="bg-[#0e1017]"],
+html.light [role="dialog"] > div:not(.fixed) .overflow-y-auto div[class*="bg-[#11131c]"] {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Modal Header separation */
+html.light [role="dialog"] > div:not(.fixed) > div:first-child[class*="bg-[#0e1017]"],
+html.light [role="dialog"] > div:not(.fixed) > div:first-child[class*="bg-[#11131c]"] {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Modal Footer separation */
+html.light [role="dialog"] > div:not(.fixed) > div:last-child[class*="bg-[#0e1017]"],
+html.light [role="dialog"] > div:not(.fixed) > form > div:last-child[class*="bg-[#0e1017]"] {
+  background-color: #f8fafc !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Quick Price Quoter Panel in Light Mode */
+html.light .modal-pop.bg-\[\#11131c\],
+html.light .modal-pop[class*="bg-[#11131c]"] {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 0 1px 1px rgba(15, 23, 42, 0.05) !important;
+}
+html.light .modal-pop div[class*="bg-[#0e1017]"] {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Mobile Nav Drawer in Light Mode */
+html.light #mobile-nav-drawer {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html.light .mobile-drawer-backdrop {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Command Palette floating surface card: Linear & Raycast styling */
+.command-palette-dialog {
+  box-shadow: 0 25px 65px -15px rgba(0, 0, 0, 0.85), 0 0 35px -5px rgba(229, 184, 66, 0.15) !important;
+}
+html.light .command-palette-dialog {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 20px 50px -10px rgba(15, 23, 42, 0.18), 0 0 1px 1px rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+html.light .command-palette-dialog .text-white,
+html.light .command-palette-dialog [class*="text-white"] {
+  color: #0f172a !important;
+}
+html.light .command-palette-dialog button[aria-selected="true"] {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(229, 184, 66, 0.45) !important;
+}
+html.light .command-palette-dialog button[aria-selected="true"] * {
+  color: #0f172a !important;
+}
+html.light .command-palette-dialog button[aria-selected="true"] .text-slate-400,
+html.light .command-palette-dialog button[aria-selected="true"] [class*="text-slate-400"] {
+  color: #64748b !important;
+}
+html.light .command-palette-dialog button:not([aria-selected="true"]):hover {
+  background-color: #f8fafc !important;
+}
+html.light .command-palette-dialog div[class*="divide-white"] {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Toast notifications: Raycast-style adaptive elevation */
+.pro-toast-card {
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(229, 184, 66, 0.15);
+}
+.pro-toast-card[data-type="success"] {
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(52, 211, 153, 0.15);
+}
+.pro-toast-card[data-type="error"] {
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(251, 113, 133, 0.15);
+}
+.pro-toast-card[data-type="warning"] {
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5), 0 0 16px -2px rgba(251, 191, 36, 0.15);
+}
+
+html.light .pro-toast-card {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.10), 0 0 1px 1px rgba(15, 23, 42, 0.06) !important;
+}
+html.light .pro-toast-card[data-type="success"] {
+  border-color: #a7f3d0 !important;
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.10), 0 0 16px -2px rgba(16, 185, 129, 0.15) !important;
+}
+html.light .pro-toast-card[data-type="error"] {
+  border-color: #fecdd3 !important;
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.10), 0 0 16px -2px rgba(244, 63, 94, 0.15) !important;
+}
+html.light .pro-toast-card[data-type="warning"] {
+  border-color: #fde68a !important;
+  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.10), 0 0 16px -2px rgba(245, 158, 11, 0.15) !important;
+}
+
+/* Solid semantic CTA buttons retain crisp white text in BOTH themes */
+[class*="bg-rose-600"],
+[class*="bg-rose-700"],
+[class*="bg-emerald-600"],
+[class*="bg-emerald-700"],
+[class*="bg-indigo-600"] {
+  color: #ffffff !important;
+}
+[class*="bg-rose-600"] *,
+[class*="bg-rose-700"] *,
+[class*="bg-emerald-600"] *,
+[class*="bg-emerald-700"] *,
+[class*="bg-indigo-600"] * {
+  color: #ffffff !important;
+}
+
+/* Solid radiant buttons maintain dark ink text in BOTH themes */
+.bg-amber-400,
+.bg-amber-300,
+.bg-gold-400,
+.bg-gold-500,
+.btn-dominant.bg-gold-500,
+.pro-btn-primary {
+  color: #08090c !important;
+}
+.bg-amber-400 *,
+.bg-amber-300 *,
+.bg-gold-400 *,
+.bg-gold-500 *,
+.btn-dominant.bg-gold-500 *,
+.pro-btn-primary * {
+  color: #08090c !important;
 }
 
 /* ============================================================
@@ -2305,22 +2611,18 @@ html.light .text-amber-400 {
   color: #b45309 !important;
 }
 html.light .text-amber-500 {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 /* Status text deepens to AAA on white */
 html.light .text-emerald-300,
-html.light .text-emerald-400 {
+html.light .text-emerald-400,
+html.light .text-emerald-500 {
   color: #047857 !important;
 }
-html.light .text-emerald-500 {
-  color: #059669 !important;
-}
 html.light .text-rose-300,
-html.light .text-rose-400 {
-  color: #be123c !important;
-}
+html.light .text-rose-400,
 html.light .text-rose-500 {
-  color: #e11d48 !important;
+  color: #be123c !important;
 }
 /* Gradient display headings: champagne → bronze on paper */
 html.light .text-gradient-gold {
@@ -2513,6 +2815,19 @@ html:not(.light) .text-neutral-500 {
 }
 html:not(.light) .text-neutral-300 {
   color: #cbd5e1 !important;
+}
+/* Stone ramp in dark mode: harmonize warm brownish khaki to cool obsidian slate (only outside white paper) */
+html:not(.light) :not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) > .text-stone-300,
+html:not(.light) .text-stone-300:not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) {
+  color: #cbd5e1 !important;
+}
+html:not(.light) :not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) > .text-stone-400,
+html:not(.light) .text-stone-400:not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) {
+  color: #94a3b8 !important;
+}
+html:not(.light) :not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) > .text-stone-500,
+html:not(.light) .text-stone-500:not(.bg-white):not([class*="bg-white"]):not(.print-menu-card-container.bg-white *) {
+  color: #7d8aa0 !important;
 }
 /* Muted slate lifts one step so 11px labels hold 4.5:1 on obsidian */
 html:not(.light) .text-slate-500 {
@@ -2990,16 +3305,89 @@ html.light footer [class*="text-slate-400"] {
 }
 
 /* ============================================================
-   DARK-MODE LEGIBILITY COMPANION — warm-ink tokens are invisible
-   on obsidian (print-theme leftovers). Lifted to warm paper tones.
-   Light mode untouched (asserted in 4D above). Solids untouched.
+   RATE CARD & WHITE PAPER HIGH-CONTRAST PRINT INK PRESERVATION
+   In BOTH Dark and Light modes, any printable rate card or preview
+   container with white paper (.bg-white, .print-menu-card-container)
+   MUST strictly preserve deep, crisp, charcoal-black print typography.
    ============================================================ */
-html:not(.light) .text-stone-950 {
-  color: #f5f5f4 !important;
+.bg-white .text-stone-950,
+.print-menu-card-container.bg-white .text-stone-950,
+[class*="bg-white"] .text-stone-950 {
+  color: #0c0a09 !important;
 }
-html:not(.light) .text-stone-900 {
-  color: #e7e5e4 !important;
+.bg-white .text-stone-900,
+.print-menu-card-container.bg-white .text-stone-900,
+[class*="bg-white"] .text-stone-900 {
+  color: #1c1917 !important;
 }
-html:not(.light) .text-stone-800 {
-  color: #d6d3d1 !important;
+.bg-white .text-stone-800,
+.print-menu-card-container.bg-white .text-stone-800,
+[class*="bg-white"] .text-stone-800 {
+  color: #292524 !important;
+}
+.bg-white .text-stone-700,
+.print-menu-card-container.bg-white .text-stone-700,
+[class*="bg-white"] .text-stone-700 {
+  color: #44403c !important;
+}
+.bg-white .text-stone-600,
+.print-menu-card-container.bg-white .text-stone-600,
+[class*="bg-white"] .text-stone-600 {
+  color: #57534e !important;
+}
+.bg-white .text-stone-500,
+.print-menu-card-container.bg-white .text-stone-500,
+[class*="bg-white"] .text-stone-500 {
+  color: #78716c !important;
+}
+.bg-white .text-stone-400,
+.print-menu-card-container.bg-white .text-stone-400,
+[class*="bg-white"] .text-stone-400 {
+  color: #a8a29e !important;
+}
+.bg-white .print-text-dark,
+.print-menu-card-container.bg-white .print-text-dark {
+  color: #1c1917 !important;
+}
+.bg-white .print-text-muted,
+.print-menu-card-container.bg-white .print-text-muted {
+  color: #78716c !important;
+}
+
+/* ============================================================
+   MENU CARD DARK LUXURY PRESERVATION IN LIGHT MODE
+   When a salon operator chooses the "Dark Luxury" printable rate card
+   in MenuCardTab, the on-screen card preview and print styles must stay
+   in opulent dark obsidian noir even if the overall app is in Light Mode.
+   ============================================================ */
+html.light .print-menu-card-container.bg-\[\#141110\],
+html.light .print-menu-card-container[class*="bg-[#141110]"] {
+  background-color: #141110 !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .text-white,
+html.light .print-menu-card-container[class*="bg-[#141110]"] .text-white {
+  color: #ffffff !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .text-slate-200,
+html.light .print-menu-card-container[class*="bg-[#141110]"] .text-slate-200 {
+  color: #e2e8f0 !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .text-slate-400,
+html.light .print-menu-card-container[class*="bg-[#141110]"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .text-slate-500,
+html.light .print-menu-card-container[class*="bg-[#141110]"] .text-slate-500 {
+  color: #64748b !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .text-amber-300,
+html.light .print-menu-card-container[class*="bg-[#141110]"] .text-amber-300 {
+  color: #fcd34d !important;
+}
+html.light .print-menu-card-container.bg-\[\#141110\] .border-white\/\[0\.07\],
+html.light .print-menu-card-container.bg-\[\#141110\] .border-white\/\[0\.05\],
+html.light .print-menu-card-container.bg-\[\#141110\] .border-amber-400\/20 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }

@@ -1208,6 +1208,9 @@ export default function AddEditServiceModal({
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsAddIngredientModalOpen(false);
           }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add Chemical Ingredient or Consumable"
           className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-150"
         >
           <div

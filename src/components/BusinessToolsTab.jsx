@@ -314,11 +314,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => selectSubTool('discount')}
             className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeSubTool === 'discount'
-                ? 'border border-amber-400 text-stone-950 bg-amber-400 hover:bg-amber-300'
+                ? 'border border-amber-400 text-slate-950 font-black bg-amber-400 hover:bg-amber-300'
                 : 'bg-transparent text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04] border-transparent'
             }`}
           >
-            <Percent className={`w-4 h-4 shrink-0 ${activeSubTool === 'discount' ? 'text-white' : 'text-rose-400'}`} />
+            <Percent className={`w-4 h-4 shrink-0 ${activeSubTool === 'discount' ? 'text-slate-950' : 'text-rose-400'}`} />
             <span className="truncate"><span className="sm:hidden">Discount</span><span className="hidden sm:inline">Discount Erosion Simulator</span></span>
           </button>
 
@@ -335,11 +335,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => selectSubTool('length')}
             className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeSubTool === 'length'
-                ? 'border border-amber-400 text-stone-950 bg-amber-400 hover:bg-amber-300'
+                ? 'border border-amber-400 text-slate-950 font-black bg-amber-400 hover:bg-amber-300'
                 : 'bg-transparent text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04] border-transparent'
             }`}
           >
-            <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-white' : 'text-gold-300'}`} />
+            <Scissors className={`w-4 h-4 shrink-0 ${activeSubTool === 'length' ? 'text-slate-950' : 'text-gold-300'}`} />
             <span className="truncate"><span className="sm:hidden">Lengths</span><span className="hidden sm:inline">Hair Length &amp; Density</span></span>
           </button>
 
@@ -356,11 +356,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => selectSubTool('combo')}
             className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeSubTool === 'combo'
-                ? 'border border-amber-400 text-stone-950 bg-amber-400 hover:bg-amber-300'
+                ? 'border border-amber-400 text-slate-950 font-black bg-amber-400 hover:bg-amber-300'
                 : 'bg-transparent text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04] border-transparent'
             }`}
           >
-            <Package className={`w-4 h-4 shrink-0 ${activeSubTool === 'combo' ? 'text-white' : 'text-gold-200'}`} />
+            <Package className={`w-4 h-4 shrink-0 ${activeSubTool === 'combo' ? 'text-slate-950' : 'text-gold-200'}`} />
             <span className="truncate"><span className="sm:hidden">Combos</span><span className="hidden sm:inline">Combo Package Builder</span></span>
           </button>
 
@@ -377,11 +377,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
             onClick={() => selectSubTool('target')}
             className={`px-2 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeSubTool === 'target'
-                ? 'border border-amber-400 text-stone-950 bg-amber-400 hover:bg-amber-300'
+                ? 'border border-amber-400 text-slate-950 font-black bg-amber-400 hover:bg-amber-300'
                 : 'bg-transparent text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04] border-transparent'
             }`}
           >
-            <Target className={`w-4 h-4 shrink-0 ${activeSubTool === 'target' ? 'text-white' : 'text-gold-200'}`} />
+            <Target className={`w-4 h-4 shrink-0 ${activeSubTool === 'target' ? 'text-slate-950' : 'text-gold-200'}`} />
             <span className="truncate"><span className="sm:hidden">Targets</span><span className="hidden sm:inline">Monthly Target Planner</span></span>
           </button>
         </div>

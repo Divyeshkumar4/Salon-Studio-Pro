@@ -577,6 +577,16 @@ export default function ServicesTab({
     return ['all', ...list];
   }, [allServices]);
 
+  // Dynamic service counts per category (Stripe Dashboard pattern)
+  const categoryCounts = useMemo(() => {
+    const counts = { all: allServices.length };
+    for (const s of allServices) {
+      const cat = s?.category || 'General';
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    return counts;
+  }, [allServices]);
+
   // Calculate economics + smart suggestion for all services — one corrupt service must never blank the matrix.
   const evaluatedServices = useMemo(() => {
     return allServices.filter(Boolean).map((service) => {
@@ -848,7 +858,7 @@ export default function ServicesTab({
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search services, stylist, or category…"
+              placeholder="Search services, stylist, or category… (Press / to focus)"
               aria-label="Search services by name, stylist, category, or description"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -961,21 +971,33 @@ export default function ServicesTab({
 
         {/* Category Pills */}
         <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" role="group" aria-label="Filter services by category">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              aria-pressed={selectedCategory === cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center ${
-                selectedCategory === cat
-                  ? 'bg-gold-500 text-[#08090c]'
-                  : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/[0.08]'
-              }`}
-            >
-              {cat === 'all' ? 'All Categories' : cat}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const count = cat === 'all' ? allServices.length : (categoryCounts[cat] || 0);
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={selectedCategory === cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center gap-1.5 ${
+                  selectedCategory === cat
+                    ? 'bg-gold-500 text-[#08090c] shadow-sm shadow-black/40'
+                    : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/[0.08]'
+                }`}
+              >
+                <span>{cat === 'all' ? 'All Categories' : cat}</span>
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                    selectedCategory === cat
+                      ? 'bg-black/25 text-slate-950 font-black'
+                      : 'bg-white/[0.08] text-slate-400'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -27,6 +27,8 @@ import HowItWorksModal from './components/modals/HowItWorksModal';
 import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
+import ShortcutsModal from './components/modals/ShortcutsModal';
+import { ToastProvider, useToast } from './components/Toast';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileSalonDock from './components/mobile/MobileSalonDock';
@@ -36,7 +38,10 @@ import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 import { appendLog, nextBillNo } from './utils/opsExtended';
 
-export default function App() {
+function SalonStudioProApp() {
+  const { success: toastSuccess, info: toastInfo, warning: toastWarning } = useToast();
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+
   // One-time cleanup of obsolete userMode preference
   useEffect(() => {
     try {
@@ -120,12 +125,17 @@ export default function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const meta = document.getElementById('theme-color-meta') || document.querySelector('meta[name="theme-color"]');
     if (theme === 'light') {
       root.classList.add('light');
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+      if (meta) meta.setAttribute('content', '#f8fafc');
     } else {
       root.classList.add('dark');
       root.classList.remove('light');
+      root.style.colorScheme = 'dark';
+      if (meta) meta.setAttribute('content', '#08090c');
     }
     try {
       localStorage.setItem('salon_theme', theme);
@@ -133,21 +143,12 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  }, []);
-
-  // Global Cmd/Ctrl+K opens palette (Escape/arrows/Enter handled inside palette).
-  useEffect(() => {
-    const onKey = (e) => {
-      const isMod = e.metaKey || e.ctrlKey;
-      if (isMod && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault();
-        setIsPaletteOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      toastInfo?.(`Switched to ${next === 'dark' ? 'Dark Obsidian' : 'Alabaster Snow'} theme`);
+      return next;
+    });
+  }, [toastInfo]);
 
   // Sidebar selection reuses existing navigation primitives — unified routing.
   const handleSidebarSelect = useCallback((tabId) => {
@@ -343,21 +344,29 @@ export default function App() {
   const handleUpdateServicePrice = useCallback((serviceId, newPrice) => {
     const numeric = typeof newPrice === 'number' ? newPrice : Number(newPrice);
     if (isNaN(numeric) || numeric < 0) return;
-    setSalonData((prev) => ({
-      ...prev,
-      services: prev.services.map((s) =>
-        s.id === serviceId ? { ...s, currentMenuPrice: numeric } : s
-      ),
-    }));
-  }, []);
+    setSalonData((prev) => {
+      const targetService = prev.services?.find((s) => s.id === serviceId);
+      const name = targetService?.name || 'Service';
+      const curr = prev.salonInfo?.currency || '₹';
+      toastSuccess?.(`Updated price for ${name}: ${curr}${numeric.toLocaleString('en-IN')}`);
+      return {
+        ...prev,
+        services: prev.services.map((s) =>
+          s.id === serviceId ? { ...s, currentMenuPrice: numeric } : s
+        ),
+      };
+    });
+  }, [toastSuccess]);
 
   const handleApplyAllRecommendedPrices = useCallback(() => {
+    let fixedCount = 0;
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
         // Safeguard existing profits: only raise prices for services that are loss-making.
         // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
         if (eco.healthStatus === 'loss' && eco.recommendedPrice > 0) {
+          fixedCount += 1;
           return {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
@@ -370,6 +379,12 @@ export default function App() {
         services: updatedServices,
       };
     });
+
+    if (fixedCount > 0) {
+      toastSuccess?.(`Safeguarded ${fixedCount} below-cost ${fixedCount === 1 ? 'service' : 'services'} to safe target margins!`);
+    } else {
+      toastSuccess?.('All services are already protected above cost!');
+    }
 
     try {
       confetti({
@@ -381,15 +396,17 @@ export default function App() {
     } catch (e) {
       // Confetti fallback
     }
-  }, []);
+  }, [toastSuccess]);
 
   const handleApplyThinRecommendedPrices = useCallback(() => {
+    let calibratedCount = 0;
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
         // Only raise prices for services that are thin margin (low-margin).
         // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
         if (eco.healthStatus === 'low-margin' && eco.recommendedPrice > 0) {
+          calibratedCount += 1;
           return {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
@@ -403,6 +420,10 @@ export default function App() {
       };
     });
 
+    if (calibratedCount > 0) {
+      toastSuccess?.(`Calibrated ${calibratedCount} narrow-margin ${calibratedCount === 1 ? 'service' : 'services'} to target margins!`);
+    }
+
     try {
       confetti({
         particleCount: 80,
@@ -413,7 +434,7 @@ export default function App() {
     } catch (e) {
       // Confetti fallback
     }
-  }, []);
+  }, [toastSuccess]);
 
   const handleApplyAllBelowTargetPrices = useCallback(() => {
     setSalonData((prev) => {
@@ -699,8 +720,9 @@ export default function App() {
         activityLog,
       };
     });
+    toastSuccess?.(`Generated Bill #${stamped.billNo} for ${stamped.clientName || 'Walk-in'} (₹${Math.round(Number(stamped.total) || 0).toLocaleString('en-IN')})`);
     return stamped.billNo;
-  }, []);
+  }, [toastSuccess]);
 
   const handleUpdateSalePayment = useCallback((saleId, mode) => {
     // Front-desk reality: "Pending" clients pay on the next visit. Flipping the
@@ -1306,13 +1328,148 @@ export default function App() {
     return all.map((t) => ({ ...t, onSelect: handleSidebarSelect }));
   }, [handleSidebarSelect]);
 
+  // Memoized evaluated services with costing for Command Palette instant search
+  const evaluatedPaletteServices = useMemo(() => {
+    return (salonData?.services || []).map((srv) => {
+      try {
+        const eco = calculateServiceEconomics(srv, salonData);
+        return { ...srv, eco };
+      } catch {
+        return srv;
+      }
+    });
+  }, [salonData]);
+
   const paletteActions = useMemo(() => [
-    { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
-    { id: 'ratecard', label: 'Open Rate Card', hint: 'Tools & Config / print for desk', run: () => handleSidebarSelect('menucard') },
-    { id: 'fix', label: 'Fix All Below-Cost Services', hint: 'Raise loss-makers to safe price', run: () => handleApplyAllRecommendedPrices() },
-    { id: 'settings', label: 'Open Salon Settings', hint: 'Rent, stations, tax', run: () => setIsSettingsOpen(true) },
-    { id: 'backup', label: 'Backup & Restore', hint: 'Export JSON', run: () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, handleSidebarSelect, handleApplyAllRecommendedPrices]);
+    { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote (Q)', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
+    { id: 'ratecard', label: 'Open Client Rate Card (8)', hint: 'Tools & Config / printable reception menu', run: () => handleSidebarSelect('menucard') },
+    { id: 'fix', label: 'Fix All Below-Cost Services (F)', hint: 'Raise loss-makers to safe price in 1 click', run: () => handleApplyAllRecommendedPrices() },
+    { id: 'shortcuts', label: 'Keyboard Shortcuts Guide (?)', hint: 'View all keyboard velocity keys & cheatsheet', run: () => setIsShortcutsOpen(true) },
+    { id: 'theme', label: `Switch to ${theme === 'dark' ? 'Snow Luxury (Light)' : 'Obsidian (Dark)'} (T)`, hint: 'Toggle display theme palette', run: toggleTheme },
+    { id: 'new-service', label: 'Add New Salon Service', hint: 'Create custom service, hair cut, or chemical treatment', run: () => { setServiceToEdit(null); setIsServiceModalOpen(true); } },
+    { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log salon rent, power, or recurring facility overhead', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
+    { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Configure stylist payroll and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
+    { id: 'settings', label: 'Open Salon Settings', hint: 'Rent, stations, operating hours, GST preferences', run: () => setIsSettingsOpen(true) },
+    { id: 'backup', label: 'Backup & Restore', hint: 'Export JSON file or import previous salon catalog', run: () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, handleSidebarSelect, handleApplyAllRecommendedPrices, theme, toggleTheme]);
+
+  // Global Keyboard Velocity (Linear, Raycast & Superhuman standard)
+  useEffect(() => {
+    const onKey = (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isInput = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || document.activeElement?.isContentEditable;
+
+      const isMod = e.metaKey || e.ctrlKey;
+
+      // ⌘K / Ctrl+K opens Command Palette
+      if (isMod && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setIsPaletteOpen((v) => !v);
+        return;
+      }
+
+      // If user is currently typing in an input field, do not hijack normal typing!
+      if (isInput) return;
+
+      // When ANY modal or dialog overlay is active, suppress global single-key shortcuts
+      // (Linear & Raycast pattern: prevent switching tabs or firing actions behind an open modal)
+      const isAnyModalOpen = Boolean(
+        isPaletteOpen ||
+        isShortcutsOpen ||
+        isServiceModalOpen ||
+        isProductModalOpen ||
+        isExpenseModalOpen ||
+        isStaffModalOpen ||
+        isSettingsOpen ||
+        isBackupOpen ||
+        isHowItWorksOpen ||
+        isAuthOpen ||
+        selectedServiceDetail ||
+        isHairLengthModalOpen ||
+        deleteConfirmation?.isOpen ||
+        document.querySelector('div[role="dialog"]')
+      );
+      if (isAnyModalOpen) return;
+
+      // ? or Shift+/ opens Keyboard Shortcuts
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+        e.preventDefault();
+        setIsShortcutsOpen(true);
+        return;
+      }
+
+      // / focuses active search input on current page
+      if (e.key === '/' && !isMod) {
+        e.preventDefault();
+        const searchInput = document.querySelector('input[type="text"][aria-label*="Search"]') || document.querySelector('input[type="text"]');
+        searchInput?.focus();
+        return;
+      }
+
+      // q or Q toggles Quick Quote
+      if ((e.key === 'q' || e.key === 'Q') && !isMod) {
+        e.preventDefault();
+        setIsEstimatorOpen((v) => !v);
+        return;
+      }
+
+      // t or T toggles theme
+      if ((e.key === 't' || e.key === 'T') && !isMod) {
+        e.preventDefault();
+        toggleTheme();
+        return;
+      }
+
+      // f or F on services or overview tab triggers apply all recommended prices
+      if ((e.key === 'f' || e.key === 'F') && !isMod && (activeTab === 'services' || activeTab === 'overview')) {
+        if (analytics?.lossCount > 0) {
+          e.preventDefault();
+          handleApplyAllRecommendedPrices();
+          return;
+        }
+      }
+
+      // Number keys 1-9, 0 for instant tab navigation (Linear pattern)
+      const tabKeyMap = {
+        '1': 'overview',
+        '2': 'daily',
+        '3': 'services',
+        '4': 'expenses',
+        '5': 'staff',
+        '6': 'products',
+        '7': 'grow',
+        '8': 'menucard',
+        '9': 'formulas',
+        '0': 'tools',
+      };
+      if (tabKeyMap[e.key] && !isMod) {
+        e.preventDefault();
+        handleTabChange(tabKeyMap[e.key]);
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [
+    handleTabChange,
+    toggleTheme,
+    activeTab,
+    analytics?.lossCount,
+    handleApplyAllRecommendedPrices,
+    isPaletteOpen,
+    isShortcutsOpen,
+    isServiceModalOpen,
+    isProductModalOpen,
+    isExpenseModalOpen,
+    isStaffModalOpen,
+    isSettingsOpen,
+    isBackupOpen,
+    isHowItWorksOpen,
+    isAuthOpen,
+    selectedServiceDetail,
+    isHairLengthModalOpen,
+    deleteConfirmation
+  ]);
 
   return (
     <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
@@ -1322,6 +1479,7 @@ export default function App() {
         onSelect={handleSidebarSelect}
         collapsed={sidebarCollapsed}
         lossCount={analytics.lossCount}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
       <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
       {/* Slim utility rail header (56px) + preserved Navbar controls */}
@@ -1349,6 +1507,7 @@ export default function App() {
         breadcrumb={shellBreadcrumb}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
       {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored).
@@ -1551,12 +1710,25 @@ export default function App() {
       />
       </div>
 
-      {/* Cmd+K palette — desktop + mobile, presentation only */}
+      {/* Cmd+K palette — Linear & Raycast style command center */}
       <CommandPalette
         open={isPaletteOpen}
         onClose={() => setIsPaletteOpen(false)}
         tabs={paletteTabs}
         actions={paletteActions}
+        services={evaluatedPaletteServices}
+        onSelectService={(srv) => {
+          setSelectedServiceDetail(srv);
+          setIsPaletteOpen(false);
+        }}
+        onNavigateToServices={handleNavigateToServices}
+        currency={salonData?.salonInfo?.currency || '₹'}
+      />
+
+      {/* Linear-style Keyboard Shortcuts Cheatsheet */}
+      <ShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
 
       {/* Modals */}
@@ -1724,5 +1896,13 @@ export default function App() {
         confirmText="Yes, Delete"
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <SalonStudioProApp />
+    </ToastProvider>
   );
 }

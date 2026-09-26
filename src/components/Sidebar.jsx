@@ -10,6 +10,7 @@ import {
   Printer,
   Calculator,
   Sparkles,
+  Command,
 } from 'lucide-react';
 
 /**
@@ -23,28 +24,28 @@ const GROUPS = [
     id: 'operations',
     label: 'Operations',
     items: [
-      { id: 'overview', label: 'Executive Dashboard', icon: LayoutDashboard },
-      { id: 'daily', label: 'Daily Business & POS', icon: Wallet },
+      { id: 'overview', label: 'Executive Dashboard', icon: LayoutDashboard, shortcut: '1' },
+      { id: 'daily', label: 'Daily Business & POS', icon: Wallet, shortcut: '2' },
     ],
   },
   {
     id: 'management',
     label: 'Management',
     items: [
-      { id: 'services', label: 'Services & Pricing', icon: Tag },
-      { id: 'expenses', label: 'Operating Expenses', icon: Building2 },
-      { id: 'staff', label: 'Stylist Compensation', icon: Users },
-      { id: 'products', label: 'Chemical Inventory', icon: FlaskConical },
-      { id: 'grow', label: 'Client Retention & Team', icon: Crown },
+      { id: 'services', label: 'Services & Pricing', icon: Tag, shortcut: '3' },
+      { id: 'expenses', label: 'Operating Expenses', icon: Building2, shortcut: '4' },
+      { id: 'staff', label: 'Stylist Compensation', icon: Users, shortcut: '5' },
+      { id: 'products', label: 'Chemical Inventory', icon: FlaskConical, shortcut: '6' },
+      { id: 'grow', label: 'Client Retention & Team', icon: Crown, shortcut: '7' },
     ],
   },
   {
     id: 'tools',
     label: 'Strategy & Tools',
     items: [
-      { id: 'menucard', label: 'Client Rate Card', icon: Printer },
-      { id: 'formulas', label: 'Financial Proofs', icon: Calculator },
-      { id: 'tools', label: 'Business Growth Tools', icon: Sparkles },
+      { id: 'menucard', label: 'Client Rate Card', icon: Printer, shortcut: '8' },
+      { id: 'formulas', label: 'Financial Proofs', icon: Calculator, shortcut: '9' },
+      { id: 'tools', label: 'Business Growth Tools', icon: Sparkles, shortcut: '0' },
     ],
   },
 ];
@@ -54,6 +55,7 @@ export default function Sidebar({
   onSelect,
   collapsed = false,
   lossCount = 0,
+  onOpenShortcuts,
 }) {
   return (
     <aside
@@ -68,7 +70,7 @@ export default function Sidebar({
     >
       {/* Brand mark row — 56px to align with header rail */}
       <div
-        className="flex items-center gap-2 px-3 shrink-0"
+        className="flex items-center gap-2.5 px-3.5 shrink-0"
         style={{ height: 'var(--header-height)', borderBottom: '1px solid var(--border-subtle)' }}
       >
         <span
@@ -110,27 +112,16 @@ export default function Sidebar({
                     <button
                       type="button"
                       onClick={() => onSelect(item.id)}
-                      title={collapsed ? `${group.label} / ${label}` : `${group.label} / ${label}`}
+                      title={collapsed ? `${group.label} / ${label} (${item.shortcut})` : `${group.label} / ${label} (Key: ${item.shortcut})`}
                       aria-label={`${group.label}: ${label}`}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`shell-transition relative w-full flex items-center rounded-lg text-[13px] ${
-                        collapsed ? 'justify-center px-0 py-2.5' : 'gap-2.5 px-2.5 py-2'
+                      className={`shell-transition group relative w-full flex items-center rounded-xl text-[13px] ${
+                        collapsed ? 'justify-center px-0 py-2.5' : 'gap-2.5 px-3 py-2'
                       } ${
                         isActive
-                          ? 'font-bold text-white'
-                          : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] dark:hover:bg-white/[0.05]'
+                          ? 'font-bold text-[var(--text-primary)] bg-[var(--brand-soft)] border border-[var(--brand-line)] shadow-sm'
+                          : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] dark:hover:bg-white/[0.05] light:hover:bg-slate-200/60 border border-transparent'
                       }`}
-                      style={
-                        isActive
-                          ? { backgroundColor: 'rgba(212,168,83,0.12)' }
-                          : { backgroundColor: 'transparent' }
-                      }
-                      onMouseEnter={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)';
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
-                      }}
                     >
                       {/* Gold active tick */}
                       {isActive && (
@@ -153,6 +144,9 @@ export default function Sidebar({
                               {lossCount}
                             </span>
                           )}
+                          <kbd className="pro-kbd text-[10px] opacity-40 group-hover:opacity-100 shrink-0 transition">
+                            {item.shortcut}
+                          </kbd>
                         </>
                       )}
                     </button>
@@ -164,12 +158,31 @@ export default function Sidebar({
         ))}
       </nav>
 
-      {/* Collapse hint footer */}
+      {/* Collapse & Velocity hint footer */}
       <div
-        className="px-3 py-2.5 shrink-0 text-[10px] text-slate-500"
+        className="px-3 py-2.5 shrink-0 flex items-center justify-between text-[11px] text-slate-500"
         style={{ borderTop: '1px solid var(--border-subtle)' }}
       >
-        {!collapsed ? '⌘K to jump anywhere' : '⌘K'}
+        {!collapsed ? (
+          <>
+            <span className="flex items-center gap-1 text-slate-400">
+              <Command className="w-3 h-3 text-gold-400" />
+              <span>⌘K jump</span>
+            </span>
+            {onOpenShortcuts && (
+              <button
+                type="button"
+                onClick={onOpenShortcuts}
+                className="text-slate-400 hover:text-white px-1.5 py-0.5 rounded hover:bg-white/[0.06] transition cursor-pointer"
+                title="View Keyboard Shortcuts (?)"
+              >
+                ? keys
+              </button>
+            )}
+          </>
+        ) : (
+          <span className="mx-auto font-mono text-[10px] text-slate-400">⌘K</span>
+        )}
       </div>
     </aside>
   );

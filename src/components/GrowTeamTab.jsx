@@ -407,14 +407,25 @@ export default function GrowTeamTab({
                   onClick={() => setSub(t.id)}
                   title={t.badge ? `${t.label} — ${t.badge}` : t.label}
                   className={`shrink-0 h-9 px-3 rounded-lg text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap ${
-                    active ? 'text-stone-950' : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04]'
+                    active
+                      ? 'bg-amber-400/15 border border-amber-400/35 text-amber-200 dark:text-amber-200 light:text-amber-900 light:bg-amber-100/80 light:border-amber-400/40 font-bold shadow-sm'
+                      : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.04] border border-transparent'
                   }`}
-                  style={active ? { backgroundColor: 'rgba(212,168,83,0.16)', border: '1px solid var(--brand-line)', color: '#f1deac' } : { border: '1px solid transparent' }}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="hidden sm:inline">{t.label}</span>
                   <span className="sm:hidden">{t.short}</span>
-                  {t.badge && <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${active ? '' : 'bg-white/[0.07] text-neutral-300'}`} style={active ? { backgroundColor: 'rgba(0,0,0,0.25)', color: '#f1deac' } : undefined}>{t.badge}</span>}
+                  {t.badge && (
+                    <span
+                      className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+                        active
+                          ? 'bg-black/25 text-amber-200 dark:text-amber-200 light:bg-amber-200 light:text-amber-950'
+                          : 'bg-white/[0.07] text-neutral-300'
+                      }`}
+                    >
+                      {t.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -465,7 +476,7 @@ export default function GrowTeamTab({
                 </div>
               </div>
               <div className="flex items-end">
-                <button type="button" onClick={handleAddPlan} className="w-full px-3 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-semibold min-h-[44px] flex items-center justify-center gap-1.5 transition-colors duration-150"><Plus className="w-4 h-4" /> Add Plan</button>
+                <button type="button" onClick={handleAddPlan} className="w-full px-3 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold min-h-[44px] flex items-center justify-center gap-1.5 transition-colors duration-150"><Plus className="w-4 h-4" /> Add Plan</button>
               </div>
             </div>
           </div>
@@ -787,7 +798,7 @@ export default function GrowTeamTab({
             <select value={sellPackPayMode} onChange={(e) => setSellPackPayMode(e.target.value)} className="pro-input w-full px-3 py-2.5 text-xs font-semibold min-h-[44px]" aria-label="Package payment mode">
               {['Cash', 'UPI', 'Card', 'Pending'].map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
-            <button type="button" onClick={handleSellPack} disabled={!sellPackName.trim() || packagePlans.length === 0} className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-stone-950 font-semibold text-sm min-h-[48px] transition-colors duration-150">Enroll Client & Record Prepaid Collection</button>
+            <button type="button" onClick={handleSellPack} disabled={!sellPackName.trim() || packagePlans.length === 0} className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 font-bold text-sm min-h-[48px] transition-colors duration-150">Enroll Client &amp; Record Prepaid Collection</button>
             <p className="text-[11px] text-slate-400">Total outstanding package liability: <strong className="text-white font-mono">{curr}{Math.round(packOutstanding).toLocaleString('en-IN')}</strong> — committed future salon appointments pre-funded by clients.</p>
             <div className="flex gap-1.5">
               {[['active', 'Active & Usable'], ['all', 'All Packages'], ['dead', 'Fully Redeemed / Expired']].map(([k, label]) => (
