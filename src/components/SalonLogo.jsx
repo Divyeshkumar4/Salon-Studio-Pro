@@ -5,7 +5,7 @@ export default function SalonLogo({ size = 48, className = '', showText = false 
     <div className={`inline-flex items-center gap-3 ${className}`}>
       <div
         style={{ width: size, height: size }}
-        className="relative shrink-0 rounded-xl bg-gradient-to-br from-gold-600 via-gold-500 to-noir-900 p-2 border border-gold-400/40 shadow-lg shadow-black/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
+        className="relative shrink-0 rounded-xl bg-gradient-to-br from-gold-600 via-gold-500 to-slate-950 p-2 border border-gold-400/40 shadow-lg shadow-black/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
       >
         {/* Subtle professional sheen */}
         <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />

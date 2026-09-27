@@ -3391,3 +3391,538 @@ html.light .print-menu-card-container.bg-\[\#141110\] .border-white\/\[0\.05\],
 html.light .print-menu-card-container.bg-\[\#141110\] .border-amber-400\/20 {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* ============================================================
+   WORL-CLASS RATECARD PAPER — isolated WYSIWYG, app-theme proof
+   .ratecard-paper owns every ink color via [data-theme], never via
+   html.light/dark. Same structure, only palette swaps, so the menu
+   is equally legible in both app modes and on paper.
+   ============================================================ */
+.ratecard-stage {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+  min-width: 0;
+}
+.ratecard-paper {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 28px 24px;
+  border: 1px solid;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 640px) {
+  .ratecard-paper { padding: 40px 40px; }
+}
+.ratecard-paper--light {
+  background:
+    radial-gradient(ellipse 80% 32% at 50% -6%, rgba(180, 120, 40, 0.09), transparent 65%),
+    linear-gradient(180deg, #fffefb 0%, #fdf9f0 100%);
+  color: #1c1917;
+  border-color: #e7e0d3;
+  box-shadow: 0 24px 64px -20px rgba(120, 84, 20, 0.28), 0 2px 8px rgba(28, 25, 23, 0.06);
+}
+.ratecard-paper--dark {
+  background:
+    radial-gradient(ellipse 80% 32% at 50% -6%, rgba(212, 175, 55, 0.09), transparent 65%),
+    linear-gradient(180deg, #1a1614 0%, #141110 100%);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+/* Hard isolation: app light mode must never wash paper inks */
+html.light .ratecard-paper--dark { background-color: #141110 !important; color: #e2e8f0 !important; border-color: rgba(255,255,255,0.08) !important; }
+html.light .ratecard-paper--light { background-color: #fffefb !important; color: #1c1917 !important; border-color: #e7e0d3 !important; }
+
+.ratecard-cover { text-align: center; padding-bottom: 22px; border-bottom: 1px solid; }
+.ratecard-paper--light .ratecard-cover { border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-cover { border-color: rgba(255,255,255,0.07); }
+.ratecard-emblem { display: flex; justify-content: center; margin-bottom: 10px; }
+.ratecard-eyebrow {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.32em; margin: 0 0 6px 0;
+}
+.ratecard-paper--light .ratecard-eyebrow { color: #92400e; }
+.ratecard-paper--dark .ratecard-eyebrow { color: rgba(252, 211, 77, 0.9); }
+.ratecard-brand {
+  font-family: "Marcellus", "Cinzel", Georgia, serif;
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.2em; line-height: 1.15; margin: 0;
+}
+.ratecard-paper--light .ratecard-brand { color: #1c1917; }
+.ratecard-paper--dark .ratecard-brand { color: #ffffff; }
+.ratecard-brand--sm { font-size: clamp(1.25rem, 3.6vw, 1.875rem); }
+.ratecard-rule { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px auto; }
+.ratecard-rule::before, .ratecard-rule::after {
+  content: ""; height: 1px; width: 72px;
+}
+.ratecard-paper--light .ratecard-rule::before, .ratecard-paper--light .ratecard-rule::after {
+  background: linear-gradient(90deg, transparent, rgba(146, 64, 14, 0.55), transparent);
+}
+.ratecard-paper--dark .ratecard-rule::before, .ratecard-paper--dark .ratecard-rule::after {
+  background: linear-gradient(90deg, transparent, rgba(252, 211, 77, 0.55), transparent);
+}
+.ratecard-diamond { width: 7px; height: 7px; transform: rotate(45deg); display: inline-block; }
+.ratecard-paper--light .ratecard-diamond { background: #b45309; box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15); }
+.ratecard-paper--dark .ratecard-diamond { background: #f7db91; box-shadow: 0 0 0 3px rgba(247, 219, 145, 0.15); }
+.ratecard-tagline { font-size: 13px; font-style: italic; letter-spacing: 0.01em; margin: 0; }
+.ratecard-paper--light .ratecard-tagline { color: #78716c; }
+.ratecard-paper--dark .ratecard-tagline { color: #94a3b8; }
+.ratecard-stylist { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.18em; margin: 6px 0 0 0; }
+.ratecard-paper--light .ratecard-stylist { color: #57534e; }
+.ratecard-paper--dark .ratecard-stylist { color: #64748b; }
+.ratecard-contact { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: 12px; margin: 10px 0 0 0; }
+.ratecard-paper--light .ratecard-contact { color: #57534e; }
+.ratecard-paper--dark .ratecard-contact { color: #94a3b8; }
+.ratecard-contact-item { display: inline-flex; align-items: center; gap: 5px; }
+.ratecard-hero {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px 10px; margin-top: 14px; padding: 8px 16px; border-radius: 9999px;
+  font-size: 12px; border: 1px solid;
+}
+.ratecard-paper--light .ratecard-hero { background: rgba(180, 120, 40, 0.06); border-color: rgba(146, 64, 14, 0.22); color: #57534e; }
+.ratecard-paper--dark .ratecard-hero { background: rgba(229, 184, 66, 0.07); border-color: rgba(229, 184, 66, 0.25); color: #cbd5e1; }
+.ratecard-hero strong { font-variant-numeric: tabular-nums; }
+.ratecard-paper--light .ratecard-hero strong { color: #1c1917; }
+.ratecard-paper--dark .ratecard-hero strong { color: #ffffff; }
+.ratecard-dot { opacity: 0.5; }
+
+.ratecard-jump { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 18px 0 4px 0; }
+.ratecard-jump-link {
+  font-size: 11px; font-weight: 700; padding: 8px 12px; border-radius: 9999px;
+  border: 1px solid; text-decoration: none; min-height: 36px;
+  display: inline-flex; align-items: center;
+}
+.ratecard-paper--light .ratecard-jump-link { color: #78350f; border-color: #e7e0d3; background: #ffffff; }
+.ratecard-paper--light .ratecard-jump-link:hover { border-color: #b45309; }
+.ratecard-paper--dark .ratecard-jump-link { color: #f7db91; border-color: rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); }
+.ratecard-paper--dark .ratecard-jump-link:hover { border-color: rgba(229,184,66,0.5); }
+
+.ratecard-empty { text-align: center; padding: 40px 24px; border: 1px dashed; border-radius: 16px; margin-top: 20px; }
+.ratecard-paper--light .ratecard-empty { border-color: #d6cfbf; background: rgba(255,255,255,0.6); }
+.ratecard-paper--dark .ratecard-empty { border-color: rgba(255,255,255,0.15); background: rgba(0,0,0,0.25); }
+.ratecard-empty-icon { margin: 0 auto 10px auto; }
+.ratecard-paper--light .ratecard-empty-icon { color: #b45309; }
+.ratecard-paper--dark .ratecard-empty-icon { color: #f7db91; }
+.ratecard-empty-title { font-weight: 800; font-size: 15px; margin: 0; }
+.ratecard-paper--light .ratecard-empty-title { color: #1c1917; }
+.ratecard-paper--dark .ratecard-empty-title { color: #fff; }
+.ratecard-empty-sub { font-size: 12px; max-width: 34rem; margin: 6px auto 0 auto; line-height: 1.6; }
+.ratecard-paper--light .ratecard-empty-sub { color: #78716c; }
+.ratecard-paper--dark .ratecard-empty-sub { color: #94a3b8; }
+.ratecard-empty-btn {
+  margin-top: 14px; padding: 12px 18px; border-radius: 12px; min-height: 44px;
+  font-size: 13px; font-weight: 800; cursor: pointer; border: 1px solid;
+}
+.ratecard-paper--light .ratecard-empty-btn { background: #1c1917; color: #fdf9f0; border-color: #1c1917; }
+.ratecard-paper--dark .ratecard-empty-btn { background: #e5b842; color: #1a1408; border-color: #e5b842; }
+
+.ratecard-combos { margin-top: 20px; border-radius: 16px; padding: 16px; border: 1px solid; }
+.ratecard-paper--light .ratecard-combos { background: rgba(180, 120, 40, 0.05); border-color: rgba(146, 64, 14, 0.22); }
+.ratecard-paper--dark .ratecard-combos { background: rgba(229, 184, 66, 0.05); border-color: rgba(229, 184, 66, 0.22); }
+.ratecard-combos-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid; }
+.ratecard-paper--light .ratecard-combos-head { border-color: rgba(146,64,14,0.18); }
+.ratecard-paper--dark .ratecard-combos-head { border-color: rgba(255,255,255,0.08); }
+.ratecard-combos-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; margin: 0; }
+.ratecard-paper--light .ratecard-combos-title { color: #92400e; }
+.ratecard-paper--dark .ratecard-combos-title { color: #f7db91; }
+.ratecard-combos-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) { .ratecard-combos-grid { grid-template-columns: repeat(3, 1fr); } }
+.ratecard-combo-card { border-radius: 12px; padding: 12px; border: 1px solid; display: flex; flex-direction: column; gap: 6px; }
+.ratecard-paper--light .ratecard-combo-card { background: #ffffff; border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-combo-card { background: rgba(0,0,0,0.32); border-color: rgba(255,255,255,0.07); }
+.ratecard-combo-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ratecard-combo-name { font-size: 12px; font-weight: 800; line-height: 1.35; margin: 0; }
+.ratecard-paper--light .ratecard-combo-name { color: #1c1917; }
+.ratecard-paper--dark .ratecard-combo-name { color: #fff; }
+.ratecard-combo-desc { font-size: 11px; line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ratecard-paper--light .ratecard-combo-desc { color: #78716c; }
+.ratecard-paper--dark .ratecard-combo-desc { color: #94a3b8; }
+.ratecard-combo-price { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px solid; padding-top: 8px; margin-top: 2px; }
+.ratecard-paper--light .ratecard-combo-price { border-color: #f0ebe0; }
+.ratecard-paper--dark .ratecard-combo-price { border-color: rgba(255,255,255,0.06); }
+.ratecard-combo-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+.ratecard-paper--light .ratecard-combo-label { color: #a8a29e; }
+.ratecard-paper--dark .ratecard-combo-label { color: #64748b; }
+.ratecard-combo-figures { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.ratecard-combo-note { font-size: 10px; font-style: italic; margin: 0; }
+.ratecard-paper--light .ratecard-combo-note { color: #047857; }
+.ratecard-paper--dark .ratecard-combo-note { color: #6ee7b7; }
+
+.ratecard-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.04em;
+  padding: 2px 7px; border-radius: 9999px; border: 1px solid;
+  white-space: nowrap; vertical-align: 1px; margin-left: 6px;
+}
+.ratecard-paper--light .ratecard-badge--save { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.ratecard-paper--dark .ratecard-badge--save { background: rgba(16,185,129,0.15); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+.ratecard-paper--light .ratecard-badge--combo { background: rgba(180,120,40,0.08); color: #92400e; border-color: rgba(146,64,14,0.3); }
+.ratecard-paper--dark .ratecard-badge--combo { background: rgba(229,184,66,0.12); color: #f7db91; border-color: rgba(229,184,66,0.35); }
+
+.ratecard-columns { display: grid; grid-template-columns: 1fr; gap: 26px 40px; margin-top: 24px; }
+@media (min-width: 768px) { .ratecard-columns { grid-template-columns: 1fr 1fr; } }
+.ratecard-section { min-width: 0; break-inside: avoid; }
+.ratecard-cat-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid; margin-bottom: 4px; }
+.ratecard-paper--light .ratecard-cat-head { border-color: rgba(146,64,14,0.28); }
+.ratecard-paper--dark .ratecard-cat-head { border-color: rgba(229,184,66,0.25); }
+.ratecard-cat-index {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px;
+  font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; border: 1px solid;
+}
+.ratecard-paper--light .ratecard-cat-index { background: rgba(146,64,14,0.08); border-color: rgba(146,64,14,0.3); color: #92400e; }
+.ratecard-paper--dark .ratecard-cat-index { background: rgba(229,184,66,0.12); border-color: rgba(229,184,66,0.35); color: #f7db91; }
+.ratecard-cat-name { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.16em; margin: 0; }
+.ratecard-paper--light .ratecard-cat-name { color: #78350f; }
+.ratecard-paper--dark .ratecard-cat-name { color: #fcd34d; }
+.ratecard-cat-count {
+  font-size: 10px; font-weight: 800; border-radius: 9999px; padding: 1px 8px; border: 1px solid; font-variant-numeric: tabular-nums;
+}
+.ratecard-paper--light .ratecard-cat-count { color: #78716c; border-color: #e7e0d3; background: #fff; }
+.ratecard-paper--dark .ratecard-cat-count { color: #94a3b8; border-color: rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); }
+.ratecard-cat-rule { height: 1px; flex: 1; }
+.ratecard-paper--light .ratecard-cat-rule { background: linear-gradient(90deg, rgba(146,64,14,0.3), transparent); }
+.ratecard-paper--dark .ratecard-cat-rule { background: linear-gradient(90deg, rgba(229,184,66,0.3), transparent); }
+
+.ratecard-items { list-style: none; margin: 0; padding: 0; }
+.ratecard-item { padding: 7px 0; border-bottom: 1px solid; break-inside: avoid; }
+.ratecard-paper--light .ratecard-item { border-color: #f0ebe0; }
+.ratecard-paper--dark .ratecard-item { border-color: rgba(255,255,255,0.05); }
+.ratecard-item-row { display: flex; align-items: flex-end; gap: 10px; }
+.ratecard-item-main { min-width: 0; flex: 1 1 auto; }
+.ratecard-item-name { font-size: 13.5px; font-weight: 600; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+.ratecard-paper--light .ratecard-item-name { color: #292524; }
+.ratecard-paper--dark .ratecard-item-name { color: #e2e8f0; }
+.ratecard-star { font-size: 11px; margin-left: 2px; }
+.ratecard-paper--light .ratecard-star { color: #b45309; }
+.ratecard-paper--dark .ratecard-star { color: #f7db91; }
+.ratecard-item-desc {
+  font-size: 11px; font-style: italic; line-height: 1.45; margin: 1px 0 0 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ratecard-paper--light .ratecard-item-desc { color: #a8a29e; }
+.ratecard-paper--dark .ratecard-item-desc { color: #64748b; }
+.ratecard-item-tiers { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 3px 0 0 0; }
+.ratecard-paper--light .ratecard-item-tiers { color: #92400e; }
+.ratecard-paper--dark .ratecard-item-tiers { color: rgba(247, 219, 145, 0.9); }
+.ratecard-leader { flex: 1 1 24px; min-width: 20px; border-bottom: 1px dotted; transform: translateY(-5px); }
+.ratecard-paper--light .ratecard-leader { border-color: #d6cfbf; }
+.ratecard-paper--dark .ratecard-leader { border-color: rgba(255,255,255,0.18); }
+.ratecard-item-price { flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.ratecard-was { font-size: 11px; text-decoration: line-through; font-variant-numeric: tabular-nums; }
+.ratecard-paper--light .ratecard-was { color: #a8a29e; }
+.ratecard-paper--dark .ratecard-was { color: #64748b; }
+.ratecard-now { font-size: 14px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ratecard-paper--light .ratecard-now { color: #1c1917; }
+.ratecard-paper--dark .ratecard-now { color: #ffffff; }
+.ratecard-combo-price .ratecard-now, .ratecard-item-price .ratecard-badge--save + .ratecard-now { }
+.ratecard-item-price:has(.ratecard-was) .ratecard-now, .ratecard-combo-figures:has(.ratecard-was) .ratecard-now { }
+.ratecard-paper--light .ratecard-item-price:has(.ratecard-was) .ratecard-now,
+.ratecard-paper--light .ratecard-combo-figures:has(.ratecard-was) .ratecard-now { color: #047857; }
+.ratecard-paper--dark .ratecard-item-price:has(.ratecard-was) .ratecard-now,
+.ratecard-paper--dark .ratecard-combo-figures:has(.ratecard-was) .ratecard-now { color: #6ee7b7; }
+.ratecard-consult { font-size: 11px; font-style: italic; font-weight: 600; white-space: nowrap; }
+.ratecard-paper--light .ratecard-consult { color: #78716c; }
+.ratecard-paper--dark .ratecard-consult { color: #94a3b8; }
+
+.ratecard-legend { margin-top: 20px; border-radius: 12px; padding: 12px 14px; border: 1px solid; }
+.ratecard-paper--light .ratecard-legend { background: #faf7f0; border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-legend { background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.07); }
+.ratecard-legend-title { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 4px 0; }
+.ratecard-paper--light .ratecard-legend-title { color: #57534e; }
+.ratecard-paper--dark .ratecard-legend-title { color: #cbd5e1; }
+.ratecard-legend-body { font-size: 12px; line-height: 1.6; margin: 0; }
+.ratecard-paper--light .ratecard-legend-body { color: #78716c; }
+.ratecard-paper--dark .ratecard-legend-body { color: #94a3b8; }
+.ratecard-legend-body strong { font-weight: 800; }
+.ratecard-paper--light .ratecard-legend-body strong { color: #1c1917; }
+.ratecard-paper--dark .ratecard-legend-body strong { color: #fff; }
+
+.ratecard-footer { margin-top: 22px; padding-top: 14px; border-top: 1px solid; text-align: center; }
+.ratecard-paper--light .ratecard-footer { border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-footer { border-color: rgba(255,255,255,0.07); }
+.ratecard-footer-line { font-size: 12px; font-style: italic; margin: 0; }
+.ratecard-paper--light .ratecard-footer-line { color: #78716c; }
+.ratecard-paper--dark .ratecard-footer-line { color: #94a3b8; }
+.ratecard-footer-meta { display: flex; flex-direction: column; gap: 4px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid; font-size: 11px; }
+@media (min-width: 640px) { .ratecard-footer-meta { flex-direction: row; justify-content: space-between; } }
+.ratecard-paper--light .ratecard-footer-meta { border-color: #f0ebe0; }
+.ratecard-paper--dark .ratecard-footer-meta { border-color: rgba(255,255,255,0.05); }
+.ratecard-footer-terms { font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 10px; }
+.ratecard-paper--light .ratecard-footer-terms { color: #57534e; }
+.ratecard-paper--dark .ratecard-footer-terms { color: #94a3b8; }
+.ratecard-footer-note { }
+.ratecard-paper--light .ratecard-footer-note { color: #78716c; }
+.ratecard-paper--dark .ratecard-footer-note { color: #64748b; }
+.ratecard-footer-contact { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 11px; margin: 8px 0 0 0; }
+.ratecard-paper--light .ratecard-footer-contact { color: #57534e; }
+.ratecard-paper--dark .ratecard-footer-contact { color: #94a3b8; }
+.ratecard-footer-contact span { display: inline-flex; align-items: center; gap: 5px; }
+
+.ratecard-matrix-wrap { margin-top: 20px; }
+.ratecard-matrix-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid; -webkit-overflow-scrolling: touch; }
+.ratecard-paper--light .ratecard-matrix-scroll { border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-matrix-scroll { border-color: rgba(255,255,255,0.07); }
+.ratecard-matrix { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ratecard-matrix thead th {
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 12px; text-align: center; border-bottom: 1px solid; white-space: nowrap;
+}
+.ratecard-paper--light .ratecard-matrix thead th { background: #faf7f0; color: #78716c; border-color: #e7e0d3; }
+.ratecard-paper--dark .ratecard-matrix thead th { background: rgba(255,255,255,0.02); color: #94a3b8; border-color: rgba(255,255,255,0.07); }
+.ratecard-matrix thead th.ratecard-matrix-service { text-align: left; padding-left: 14px; }
+.ratecard-matrix tbody td { padding: 11px 12px; text-align: center; white-space: nowrap; border-bottom: 1px solid; }
+.ratecard-paper--light .ratecard-matrix tbody td { border-color: #f0ebe0; color: #57534e; }
+.ratecard-paper--dark .ratecard-matrix tbody td { border-color: rgba(255,255,255,0.05); color: #cbd5e1; }
+.ratecard-matrix tbody tr:last-child td { border-bottom: none; }
+.ratecard-matrix-service { text-align: left !important; padding-left: 14px !important; white-space: normal !important; min-width: 180px; }
+.ratecard-matrix-name { font-weight: 700; font-size: 13px; }
+.ratecard-paper--light .ratecard-matrix-name { color: #1c1917; }
+.ratecard-paper--dark .ratecard-matrix-name { color: #f1f5f9; }
+.ratecard-matrix-sub { font-size: 11px; font-weight: 400; margin-top: 1px; }
+.ratecard-paper--light .ratecard-matrix-sub { color: #a8a29e; }
+.ratecard-paper--dark .ratecard-matrix-sub { color: #64748b; }
+.ratecard-matrix-base { font-weight: 800; }
+.ratecard-paper--light .ratecard-matrix-base { color: #1c1917 !important; }
+.ratecard-paper--dark .ratecard-matrix-base { color: #ffffff !important; }
+.ratecard-matrix-right { text-align: right !important; padding-right: 14px !important; }
+
+/* ============================================================
+   PRINT: WYSIWYG premium — dark prints dark, light prints light.
+   Expert fixes for the evidence in the reported PDF:
+   a) Letter-spacing reset — wide screen tracking (0.2–0.32em) makes
+      Chrome's PDF emitter split glyphs, extracting as "H A I R",
+      "C OL OR", "withPassion". Print uses tight, extractor-safe
+      tracking + print-safe serif so copy/select stays perfect.
+   b) Pagination — sections may flow across columns/pages (the old
+      break-inside:avoid on whole sections created full blank
+      columns). Only atoms (item, header, legend, footer, row) are
+      kept unbroken; headers stay glued to their first items.
+   c) Flattened inks — gradients, blurs, translucency and shadows
+      band or vanish in PDF. Print uses solid inks only; dark theme
+      stays dark via print-color-adjust:exact (keep "Background
+      graphics" ON for Dark Luxury).
+   d) Footer restore — the global `footer{display:none}` print rule
+      also hid the menu footer; it is re-enabled below.
+   ============================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 9mm 8mm 10mm 8mm;
+  }
+
+  .ratecard-stage { display: block !important; padding: 0 !important; }
+  .ratecard-paper {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    padding: 0 0 2mm 0 !important;
+  }
+  .ratecard-paper--light { background: #fffdf8 !important; color: #1c1917 !important; }
+  .ratecard-paper--dark { background: #141110 !important; color: #ece7dd !important; }
+
+  /* Freeze motion — keyframes/sheens are dead ink on paper */
+  .ratecard-paper *, .ratecard-paper *::before, .ratecard-paper *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ratecard-paper .sheen-sweep::after { display: none !important; }
+
+  /* Cover stays together on page one */
+  .ratecard-paper .ratecard-cover { break-inside: avoid !important; page-break-inside: avoid !important; padding-bottom: 5mm !important; }
+  .ratecard-paper--light .ratecard-cover { border-color: #d8c79a !important; }
+  .ratecard-paper--dark .ratecard-cover { border-color: #3a332c !important; }
+
+  /* — Extractor-safe typography (tight tracking, print serif) — */
+  .ratecard-paper .ratecard-brand {
+    font-family: Georgia, "Times New Roman", serif !important;
+    letter-spacing: 0.06em !important;
+    word-spacing: normal !important;
+    font-size: 22pt !important;
+    line-height: 1.2 !important;
+  }
+  .ratecard-paper .ratecard-eyebrow { letter-spacing: 0.2em !important; word-spacing: normal !important; font-size: 8.5pt !important; }
+  .ratecard-paper .ratecard-tagline { letter-spacing: normal !important; word-spacing: normal !important; font-size: 9.5pt !important; }
+  .ratecard-paper .ratecard-stylist { letter-spacing: 0.1em !important; word-spacing: normal !important; font-size: 7.5pt !important; }
+  .ratecard-paper .ratecard-contact { font-size: 8.5pt !important; }
+  .ratecard-paper .ratecard-hero { font-size: 8pt !important; letter-spacing: normal !important; }
+  .ratecard-paper .ratecard-cat-name { letter-spacing: 0.08em !important; word-spacing: normal !important; font-size: 10pt !important; }
+  .ratecard-paper .ratecard-footer-terms { letter-spacing: 0.1em !important; font-size: 7.5pt !important; }
+  .ratecard-paper .ratecard-legend-title,
+  .ratecard-paper .ratecard-matrix thead th { letter-spacing: 0.06em !important; }
+
+  /* — Solid gold rules (no gradient banding) — */
+  .ratecard-paper .ratecard-rule::before, .ratecard-paper .ratecard-rule::after { background: #8a6d2f !important; height: 1pt !important; width: 22mm !important; }
+  .ratecard-paper--light .ratecard-rule::before, .ratecard-paper--light .ratecard-rule::after { background: #c49a3f !important; }
+  .ratecard-paper .ratecard-diamond { box-shadow: none !important; }
+  .ratecard-paper--dark .ratecard-cat-rule { background: #8a6d2f !important; }
+  .ratecard-paper--light .ratecard-cat-rule { background: #c49a3f !important; }
+
+  /* — Pagination: flow sections, protect atoms — */
+  .print-menu-columns {
+    column-gap: 1.6rem !important;
+    column-fill: auto !important;
+  }
+  .ratecard-paper .ratecard-section { break-inside: auto !important; page-break-inside: auto !important; }
+  .ratecard-paper .ratecard-cat-head {
+    break-inside: avoid !important; page-break-inside: avoid !important;
+    break-after: avoid !important; page-break-after: avoid !important;
+  }
+  .ratecard-paper .ratecard-item,
+  .ratecard-paper .ratecard-legend,
+  .ratecard-paper footer.ratecard-footer { break-inside: avoid !important; page-break-inside: avoid !important; }
+
+  /* — Restore the menu footer (global print hides all <footer>) — */
+  .ratecard-paper footer.ratecard-footer { display: block !important; }
+  .ratecard-paper--light footer.ratecard-footer { border-color: #d8c79a !important; }
+  .ratecard-paper--dark footer.ratecard-footer { border-color: #3a332c !important; }
+
+  /* — Dense, premium print type scale — */
+  .ratecard-paper .ratecard-columns { gap: 5mm 7mm !important; margin-top: 5mm !important; }
+  .ratecard-paper .ratecard-item { padding: 1.6mm 0 !important; orphans: 3; widows: 3; }
+  .ratecard-paper .ratecard-item-name { font-size: 10pt !important; line-height: 1.35 !important; }
+  .ratecard-paper .ratecard-item-desc { font-size: 8pt !important; -webkit-line-clamp: 2; }
+  .ratecard-paper .ratecard-item-tiers { font-size: 7.5pt !important; }
+  .ratecard-paper .ratecard-now { font-size: 10.5pt !important; }
+  .ratecard-paper .ratecard-was { font-size: 8pt !important; }
+  .ratecard-paper .ratecard-badge { font-size: 7pt !important; }
+  .ratecard-paper .ratecard-legend-body, .ratecard-paper .ratecard-footer-line,
+  .ratecard-paper .ratecard-footer-note { font-size: 8pt !important; }
+
+  /* — Solid print inks: LIGHT paper — */
+  .ratecard-paper--light .ratecard-eyebrow { color: #92400e !important; }
+  .ratecard-paper--light .ratecard-brand { color: #1c1917 !important; }
+  .ratecard-paper--light .ratecard-tagline { color: #57534e !important; }
+  .ratecard-paper--light .ratecard-stylist { color: #57534e !important; }
+  .ratecard-paper--light .ratecard-hero { background: transparent !important; border-color: #d8c79a !important; color: #57534e !important; }
+  .ratecard-paper--light .ratecard-hero strong { color: #1c1917 !important; }
+  .ratecard-paper--light .ratecard-cat-head { border-color: #c49a3f !important; }
+  .ratecard-paper--light .ratecard-cat-index { background: transparent !important; border-color: #c49a3f !important; color: #92400e !important; }
+  .ratecard-paper--light .ratecard-cat-name { color: #78350f !important; }
+  .ratecard-paper--light .ratecard-cat-count { background: transparent !important; border-color: #d8c79a !important; color: #57534e !important; }
+  .ratecard-paper--light .ratecard-item { border-color: #e9e0d0 !important; }
+  .ratecard-paper--light .ratecard-item-name { color: #1c1917 !important; }
+  .ratecard-paper--light .ratecard-item-desc { color: #6b6259 !important; }
+  .ratecard-paper--light .ratecard-item-tiers { color: #92400e !important; }
+  .ratecard-paper--light .ratecard-leader { border-color: #c9bfa9 !important; }
+  .ratecard-paper--light .ratecard-was { color: #a8a29e !important; }
+  .ratecard-paper--light .ratecard-now { color: #1c1917 !important; }
+  .ratecard-paper--light .ratecard-badge--save { background: #e6f4ec !important; color: #047857 !important; border-color: #9fd3b4 !important; }
+  .ratecard-paper--light .ratecard-badge--combo { background: transparent !important; color: #92400e !important; border-color: #c49a3f !important; }
+  .ratecard-paper--light .ratecard-legend { background: transparent !important; border-color: #d8c79a !important; }
+  .ratecard-paper--light .ratecard-footer-meta { border-color: #e9e0d0 !important; }
+
+  /* — Solid print inks: DARK paper — */
+  .ratecard-paper--dark .ratecard-eyebrow { color: #e9c86a !important; }
+  .ratecard-paper--dark .ratecard-brand { color: #ffffff !important; }
+  .ratecard-paper--dark .ratecard-tagline { color: #b8b0a4 !important; }
+  .ratecard-paper--dark .ratecard-stylist { color: #9a917f !important; }
+  .ratecard-paper--dark .ratecard-contact { color: #b8b0a4 !important; }
+  .ratecard-paper--dark .ratecard-hero { background: transparent !important; border-color: #8a6d2f !important; color: #d8d0c0 !important; }
+  .ratecard-paper--dark .ratecard-hero strong { color: #ffffff !important; }
+  .ratecard-paper--dark .ratecard-cat-head { border-color: #8a6d2f !important; }
+  .ratecard-paper--dark .ratecard-cat-index { background: transparent !important; border-color: #8a6d2f !important; color: #e9c86a !important; }
+  .ratecard-paper--dark .ratecard-cat-name { color: #e9c86a !important; }
+  .ratecard-paper--dark .ratecard-cat-count { background: transparent !important; border-color: #3a332c !important; color: #b8b0a4 !important; }
+  .ratecard-paper--dark .ratecard-item { border-color: #2e2823 !important; }
+  .ratecard-paper--dark .ratecard-item-name { color: #f5f1e8 !important; }
+  .ratecard-paper--dark .ratecard-star { color: #e9c86a !important; }
+  .ratecard-paper--dark .ratecard-item-desc { color: #a89e8d !important; }
+  .ratecard-paper--dark .ratecard-item-tiers { color: #e9c86a !important; }
+  .ratecard-paper--dark .ratecard-leader { border-color: #4a4238 !important; }
+  .ratecard-paper--dark .ratecard-was { color: #7d7466 !important; }
+  .ratecard-paper--dark .ratecard-now { color: #ffffff !important; }
+  .ratecard-paper--dark .ratecard-badge--save { background: #0f2e22 !important; color: #7fd6a8 !important; border-color: #1f5c40 !important; }
+  .ratecard-paper--dark .ratecard-badge--combo { background: transparent !important; color: #e9c86a !important; border-color: #8a6d2f !important; }
+  .ratecard-paper--dark .ratecard-legend { background: transparent !important; border-color: #3a332c !important; }
+  .ratecard-paper--dark .ratecard-legend-title { color: #ece7dd !important; }
+  .ratecard-paper--dark .ratecard-legend-body { color: #b8b0a4 !important; }
+  .ratecard-paper--dark .ratecard-footer-meta { border-color: #2e2823 !important; }
+
+  /* — Length matrix: fit page width, repeat header, never split rows — */
+  .ratecard-paper .ratecard-matrix-wrap { margin-top: 5mm !important; }
+  .ratecard-paper .ratecard-matrix-scroll { overflow: visible !important; }
+  .ratecard-paper .ratecard-matrix { min-width: 0 !important; width: 100% !important; font-size: 9pt !important; }
+  .ratecard-paper .ratecard-matrix thead { display: table-header-group !important; }
+  .ratecard-paper .ratecard-matrix tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .ratecard-paper .ratecard-matrix thead th, .ratecard-paper .ratecard-matrix tbody td { padding: 2mm 2.5mm !important; white-space: normal !important; }
+  .ratecard-paper--light .ratecard-matrix thead th { background: #f5eedd !important; color: #57534e !important; border-color: #d8c79a !important; }
+  .ratecard-paper--dark .ratecard-matrix thead th { background: #1b1713 !important; color: #b8b0a4 !important; border-color: #3a332c !important; }
+
+  .ratecard-jump { display: none !important; }
+}
+
+/* ============================================================
+   BLANK-PAGE ELIMINATION — print only the paper, zero dead space
+   Expert diagnosis (app chrome already hides via .no-print, so the
+   blanks come from the flow itself):
+   1) Dead app spacing: <main>'s inner wrapper keeps screen padding
+      (md:py-8 + md:pb-8 ≈ 4rem) and the tab root .space-y-6 drops a
+      1.5rem top margin on the paper even though the action bar is
+      hidden. That dead space tips the last page over into a blank.
+   2) Multicol fragmentation: column balancing + avoid-rules can park
+      a whole column on a fresh page. Sections flow freely while
+      atoms (item / header / legend / footer / row) stay unbroken,
+      and nothing after the paper may force a trailing break.
+   ============================================================ */
+@media print {
+  /* — 1. Reclaim every millimetre of app dead space — */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  main > div,
+  main div[class*="max-w-7xl"] {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  body {
+    padding: 0 !important;
+  }
+
+  /* — 2. Neutralize the tab's vertical rhythm (v3 margin-top + v4
+        margin-block-start, belt & braces) so the hidden action bar
+        leaves no phantom gap above the paper — */
+  .space-y-6 > * + * {
+    margin-top: 0 !important;
+    margin-block-start: 0 !important;
+    margin-bottom: 0 !important;
+    margin-block-end: 0 !important;
+  }
+
+  /* — 3. Multicol hardening: fill pages top-to-bottom, never strand
+        widowed lines, never break before the first section — */
+  .print-menu-columns {
+    orphans: 2 !important;
+    widows: 2 !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+  .ratecard-paper .ratecard-columns > section:first-child {
+    break-before: avoid !important;
+    page-break-before: avoid !important;
+  }
+
+  /* — 4. No trailing break, no trailing margin — */
+  .ratecard-paper > :last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .ratecard-paper .ratecard-footer {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    margin-bottom: 0 !important;
+  }
+}
