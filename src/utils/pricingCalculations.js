@@ -50,6 +50,209 @@ export const SALON_BENCHMARKS = Object.freeze({
 });
 
 /**
+ * Indian Salon Industry Product & Chemical Benchmarks
+ * Provides non-salon business owners with authentic product consumption and cost baselines.
+ */
+export const INDIAN_SALON_BENCHMARKS = Object.freeze({
+  haircut: Object.freeze({
+    key: 'haircut',
+    label: "Hair Cut & Basic Styling",
+    typicalCost: 20,
+    range: [15, 35],
+    items: "Sanitized neck strip, cutting cape usage, water spray, 2ml Argan/Moroccan serum, sanitizer",
+  }),
+  hairWash: Object.freeze({
+    key: 'hairWash',
+    label: "Hair Cleansing & Conditioning",
+    typicalCost: 40,
+    range: [25, 55],
+    items: "15-20ml professional salon shampoo (L'Oreal/Matrix), 10-15ml deep conditioner, towel laundry",
+  }),
+  blowDryStyling: Object.freeze({
+    key: 'blowDryStyling',
+    label: "Blow Dry & Thermal Styling",
+    typicalCost: 25,
+    range: [15, 40],
+    items: "Heat protection thermal spray (5ml), styling smoothing serum (2-3ml), setting mist",
+  }),
+  rootTouchUp: Object.freeze({
+    key: 'rootTouchUp',
+    label: "Root Touch-Up / Grey Coverage",
+    typicalCost: 180,
+    range: [140, 220],
+    items: "30g professional permanent color (Majirel/Inoa), 30ml 20-volume oxidant developer, barrier cream, gloves",
+  }),
+  globalColor: Object.freeze({
+    key: 'globalColor',
+    label: "Global Hair Coloring / Balayage",
+    typicalCost: 350,
+    range: [260, 480],
+    items: "60g professional color cream, 60ml developer, highlighting foils, post-color acid wash, gloves",
+  }),
+  highlightStreak: Object.freeze({
+    key: 'highlightStreak',
+    label: "Pen Stick / Foil Highlight Streak",
+    typicalCost: 60,
+    range: [40, 90],
+    items: "15g blonder powder, 20ml developer, premium aluminum foil, toner wash",
+  }),
+  hairSpa: Object.freeze({
+    key: 'hairSpa',
+    label: "Nourishing Hair Spa / Mask",
+    typicalCost: 200,
+    range: [150, 280],
+    items: "40g deep conditioning spa cream (L'Oreal Hair Spa/Schwarzkopf), 1 booster serum ampoule, steam towel",
+  }),
+  keratinKerasmooth: Object.freeze({
+    key: 'keratinKerasmooth',
+    label: "Keratin Treatment / Kera-Smooth",
+    typicalCost: 550,
+    range: [400, 750],
+    items: "40-60ml premium formaldehyde-safe keratin smoothing solution (Cadiveu/GK), clarifying shampoo",
+  }),
+  rebondingStraightening: Object.freeze({
+    key: 'rebondingStraightening',
+    label: "Hair Straightening / Rebonding",
+    typicalCost: 650,
+    range: [500, 850],
+    items: "100ml permanent relaxing cream (Matrix Opti.Straight/L'Oreal X-Tenso), 100ml neutralizing fix cream",
+  }),
+  botoxNanoplastia: Object.freeze({
+    key: 'botoxNanoplastia',
+    label: "Hair Botox / Blue Tox / Nanoplastia",
+    typicalCost: 600,
+    range: [450, 800],
+    items: "50ml organic nanoplastia / botox capillary filler, amino acid infusion spray, clarifying wash",
+  }),
+  cleanup: Object.freeze({
+    key: 'cleanup',
+    label: "Express Face Cleanup",
+    typicalCost: 120,
+    range: [80, 160],
+    items: "Cleansing milk, exfoliation walnut/apricot scrub, steam treatment, calming face pack, cotton wipes (Lotus/O3+)",
+  }),
+  facial: Object.freeze({
+    key: 'facial',
+    label: "Professional Luxury Facial",
+    typicalCost: 250,
+    range: [180, 380],
+    items: "Complete single-use multi-step facial kit (O3+ / Cheryl's / Lotus), massage cream, peel-off mask, eye pads",
+  }),
+  dtanFace: Object.freeze({
+    key: 'dtanFace',
+    label: "D-Tan Sun Removal (Face & Neck)",
+    typicalCost: 80,
+    range: [50, 120],
+    items: "25-35g Raaga/Sara D-Tan cream, cooling aloe wipe, application brush & disposable spatula",
+  }),
+  dtanBody: Object.freeze({
+    key: 'dtanBody',
+    label: "D-Tan Sun Removal (Body Parts / Full Body)",
+    typicalCost: 250,
+    range: [150, 500],
+    items: "80-200g professional D-Tan pack, moist body sponges, calming post-tan aloe gel",
+  }),
+  waxingFace: Object.freeze({
+    key: 'waxingFace',
+    label: "Face Waxing (Brazilian / Peel-off)",
+    typicalCost: 35,
+    range: [20, 60],
+    items: "25g Rica/peel-off hard wax beads, pre-wax antiseptic gel, soothing post-wax chamomile lotion",
+  }),
+  waxingCream: Object.freeze({
+    key: 'waxingCream',
+    label: "Strip Waxing (Normal / Cream Wax)",
+    typicalCost: 45,
+    range: [25, 75],
+    items: "50-80g honey/cream wax, non-woven wax strips, wooden spatulas, astringent lotion",
+  }),
+  waxingLipo: Object.freeze({
+    key: 'waxingLipo',
+    label: "Liposoluble / White Chocolate Waxing",
+    typicalCost: 90,
+    range: [50, 150],
+    items: "Rica liposoluble cartridge/tin wax (reduced skin pull), post-wax cleansing oil, cotton pads",
+  }),
+  threading: Object.freeze({
+    key: 'threading',
+    label: "Facial Threading (Brow, Lip, Forehead)",
+    typicalCost: 5,
+    range: [2, 10],
+    items: "High-tensile organic cotton threading yarn (Griffin/Vardhman), talcum powder, cooling astringent lotion",
+  }),
+  mensGrooming: Object.freeze({
+    key: 'mensGrooming',
+    label: "Men's Beard Trim & Shave",
+    typicalCost: 25,
+    range: [15, 45],
+    items: "Single-use stainless blade, rich shaving gel/foam, hot steam towel, antiseptic alum/aftershave balm",
+  }),
+  generalConsumable: Object.freeze({
+    key: 'generalConsumable',
+    label: "General Salon Consumable",
+    typicalCost: 30,
+    range: [15, 60],
+    items: "Standard salon disposables, hygiene kit, and basic cleansing supplies",
+  }),
+});
+
+/**
+ * Estimates realistic chemical / consumable product cost based on service name & category.
+ * Highly accessible for non-salon business owners.
+ */
+export function estimateServiceProductCost(service = {}) {
+  const name = String(service?.name || '').toLowerCase();
+  const cat = String(service?.category || '').toLowerCase();
+
+  if (name.includes('thread')) return INDIAN_SALON_BENCHMARKS.threading;
+  if (name.includes('bangs') || name.includes('fringe')) return { ...INDIAN_SALON_BENCHMARKS.haircut, typicalCost: 10, range: [5, 15] };
+  if (name.includes('hair cut') || name.includes('haircut') || name.includes('cut')) {
+    if (name.includes('men')) return { ...INDIAN_SALON_BENCHMARKS.haircut, typicalCost: 15, range: [10, 25] };
+    return INDIAN_SALON_BENCHMARKS.haircut;
+  }
+  if (name.includes('wash') || name.includes('shampoo')) return INDIAN_SALON_BENCHMARKS.hairWash;
+  if (name.includes('root') || name.includes('touch up') || name.includes('touch-up')) return INDIAN_SALON_BENCHMARKS.rootTouchUp;
+  if (name.includes('highlight') || name.includes('pen stick') || name.includes('streak')) return INDIAN_SALON_BENCHMARKS.highlightStreak;
+  if (name.includes('global') || name.includes('balayage') || name.includes('ombre') || cat.includes('color')) return INDIAN_SALON_BENCHMARKS.globalColor;
+  if (name.includes('keratin') || name.includes('kera-smooth') || name.includes('kerasmooth')) return INDIAN_SALON_BENCHMARKS.keratinKerasmooth;
+  if (name.includes('straight') || name.includes('rebond')) return INDIAN_SALON_BENCHMARKS.rebondingStraightening;
+  if (name.includes('botox') || name.includes('blue tox') || name.includes('nanoplastia') || name.includes('nano plastia')) return INDIAN_SALON_BENCHMARKS.botoxNanoplastia;
+  if (name.includes('spa') || name.includes('deep condition') || name.includes('sealer') || name.includes('pro-longer') || name.includes('dandruff') || name.includes('absolute')) return INDIAN_SALON_BENCHMARKS.hairSpa;
+  if (name.includes('cleanup') || name.includes('clean up')) return INDIAN_SALON_BENCHMARKS.cleanup;
+  if (name.includes('facial') || cat.includes('facial')) return INDIAN_SALON_BENCHMARKS.facial;
+  if (name.includes('d-tan') || name.includes('dtan') || name.includes('tan')) {
+    if (name.includes('body') || name.includes('legs') || name.includes('arms') || name.includes('back')) return INDIAN_SALON_BENCHMARKS.dtanBody;
+    return INDIAN_SALON_BENCHMARKS.dtanFace;
+  }
+  if (name.includes('brazilian') || cat.includes('brazilian')) return INDIAN_SALON_BENCHMARKS.waxingFace;
+  if (name.includes('lipo') || cat.includes('lipo')) return INDIAN_SALON_BENCHMARKS.waxingLipo;
+  if (name.includes('cream wax') || cat.includes('cream wax') || cat.includes('wax')) return INDIAN_SALON_BENCHMARKS.waxingCream;
+  if (name.includes('blow dry') || name.includes('ironing') || name.includes('steampod') || name.includes('tongs')) return INDIAN_SALON_BENCHMARKS.blowDryStyling;
+  if (name.includes('beard') || name.includes('shave') || name.includes('grooming')) return INDIAN_SALON_BENCHMARKS.mensGrooming;
+
+  if (cat.includes('hair')) return INDIAN_SALON_BENCHMARKS.haircut;
+  if (cat.includes('skin')) return INDIAN_SALON_BENCHMARKS.cleanup;
+  if (cat.includes('wax')) return INDIAN_SALON_BENCHMARKS.waxingCream;
+  return INDIAN_SALON_BENCHMARKS.generalConsumable;
+}
+
+/**
+ * Defensively resolves the gender target of a service ('women' | 'men').
+ * Salons maintain segregated pricing and menus; 'unisex' is deprecated and defaults to 'women'.
+ */
+export function inferServiceGender(service = {}) {
+  if (service?.gender === 'men') return 'men';
+  if (service?.gender === 'women') return 'women';
+  const name = String(service?.name || '').toLowerCase();
+  const cat = String(service?.category || '').toLowerCase();
+
+  if (name.includes('beard') || name.includes('shave') || name.includes("men's") || name.includes('mens') || name.includes('moustache')) {
+    return 'men';
+  }
+  return 'women';
+}
+
+/**
  * Resolves the effective tax rate taking into account whether the GST feature is enabled.
  * Small salons (exempt from GST under Indian turnover laws) have GST disabled by default.
  * When disabled (default), the effective tax rate is strictly 0.
@@ -277,6 +480,118 @@ export function applyRounding(rawPrice, method = 'nearest-10') {
 }
 
 /**
+ * Resolves standard 4-tier hair length matrix prices for a service.
+ * Supports salonData to compute exact TDABC pricing, or uses pre-configured lengthTiers.
+ * Follows Indian salon industry benchmarks:
+ * - Short: Neck / bob (chin to nape)
+ * - Medium: Shoulder length (baseline)
+ * - Long: Mid-back
+ * - Extra Long: Waist / hip length
+ */
+export function getServiceLengthTiers(service = {}, basePrice = null, salonData = null) {
+  if (!service) return null;
+
+  const rawOwnerPrice = basePrice !== null && basePrice !== undefined
+    ? Number(basePrice)
+    : (Number(service.currentMenuPrice) || 0);
+  const ownerPrice = Number.isFinite(rawOwnerPrice) && rawOwnerPrice > 0 ? rawOwnerPrice : 0;
+
+  // Case 1: Owner has set a manual menu price (> 0)
+  // Medium hair length IS the baseline menu price. Short, Long, and Extra Long adjust proportionally.
+  if (ownerPrice > 0) {
+    let rShort = 0.82;
+    let rLong = 1.22;
+    let rXL = 1.50;
+
+    // Check if custom lengthTiers were already explicitly configured with matching medium price
+    if (
+      service.lengthTiers &&
+      typeof service.lengthTiers === 'object' &&
+      Number(service.lengthTiers.medium) === ownerPrice &&
+      Number(service.lengthTiers.short) > 0 &&
+      Number(service.lengthTiers.long) > 0
+    ) {
+      return {
+        short: Number(service.lengthTiers.short),
+        medium: ownerPrice,
+        long: Number(service.lengthTiers.long),
+        extraLong: Number(service.lengthTiers.extraLong) || Math.max(Number(service.lengthTiers.long) + 10, Math.round((ownerPrice * 1.50) / 10) * 10),
+      };
+    }
+
+    // Try deriving exact TDABC relative ratios from salonData
+    let derivedFromTDABC = false;
+    if (salonData && (salonData.expenses || salonData.capacity || salonData.staff)) {
+      try {
+        const medEco = calculateLengthAdjustedPricing(service, 'medium', salonData, 'normal');
+        const shortEco = calculateLengthAdjustedPricing(service, 'short', salonData, 'normal');
+        const longEco = calculateLengthAdjustedPricing(service, 'long', salonData, 'normal');
+        const xlEco = calculateLengthAdjustedPricing(service, 'extraLong', salonData, 'normal');
+        if (medEco?.recommendedPrice && medEco.recommendedPrice > 0) {
+          rShort = shortEco.recommendedPrice / medEco.recommendedPrice;
+          rLong = longEco.recommendedPrice / medEco.recommendedPrice;
+          rXL = (xlEco?.recommendedPrice || (medEco.recommendedPrice * 1.5)) / medEco.recommendedPrice;
+          derivedFromTDABC = true;
+        }
+      } catch {}
+    }
+
+    // If not derived from TDABC, check if service has existing lengthTiers ratios to maintain
+    if (!derivedFromTDABC && service.lengthTiers && typeof service.lengthTiers === 'object' && Number(service.lengthTiers.medium) > 0) {
+      const prevMed = Number(service.lengthTiers.medium);
+      if (Number(service.lengthTiers.short) > 0) rShort = Number(service.lengthTiers.short) / prevMed;
+      if (Number(service.lengthTiers.long) > 0) rLong = Number(service.lengthTiers.long) / prevMed;
+      if (Number(service.lengthTiers.extraLong) > 0) rXL = Number(service.lengthTiers.extraLong) / prevMed;
+    }
+
+    const medium = ownerPrice;
+    const rawShort = Math.round((ownerPrice * rShort) / 10) * 10;
+    const short = Math.min(medium - 10, Math.max(10, rawShort));
+    const rawLong = Math.round((ownerPrice * rLong) / 10) * 10;
+    const long = Math.max(medium + 10, rawLong);
+    const rawXL = Math.round((ownerPrice * rXL) / 10) * 10;
+    const extraLong = Math.max(long + 10, rawXL);
+
+    return { short, medium, long, extraLong };
+  }
+
+  // Case 2: No manual menu price set (ownerPrice <= 0)
+  // If explicit lengthTiers object exists, return it with 4 tiers
+  if (service.lengthTiers && typeof service.lengthTiers === 'object') {
+    const short = Number(service.lengthTiers.short) || 100;
+    const medium = Number(service.lengthTiers.medium) || Math.round((short * 1.30) / 10) * 10;
+    const long = Number(service.lengthTiers.long) || Math.round((short * 1.60) / 10) * 10;
+    const extraLong = Number(service.lengthTiers.extraLong) || Math.round((short * 1.90) / 10) * 10;
+    return { short, medium, long, extraLong };
+  }
+
+  // Case 3: If salonData is provided, calculate pure TDABC recommended rates dynamically
+  if (salonData && (salonData.expenses || salonData.capacity || salonData.staff)) {
+    try {
+      const shortEco = calculateLengthAdjustedPricing(service, 'short', salonData, 'normal');
+      const medEco = calculateLengthAdjustedPricing(service, 'medium', salonData, 'normal');
+      const longEco = calculateLengthAdjustedPricing(service, 'long', salonData, 'normal');
+      const xlEco = calculateLengthAdjustedPricing(service, 'extraLong', salonData, 'normal');
+      if (shortEco?.recommendedPrice && medEco?.recommendedPrice && longEco?.recommendedPrice) {
+        return {
+          short: shortEco.recommendedPrice,
+          medium: medEco.recommendedPrice,
+          long: longEco.recommendedPrice,
+          extraLong: xlEco?.recommendedPrice || Math.round((medEco.recommendedPrice * 1.60) / 10) * 10,
+        };
+      }
+    } catch {}
+  }
+
+  // Fallback calculation using Indian salon industry length scale
+  const defaultShort = 200;
+  const medium = Math.round((defaultShort * 1.30) / 10) * 10;
+  const long = Math.round((defaultShort * 1.60) / 10) * 10;
+  const extraLong = Math.round((defaultShort * 1.90) / 10) * 10;
+  return { short: defaultShort, medium, long, extraLong };
+}
+
+/**
  * Complete Service Economics & Pricing Calculation
  * Incorporates:
  * - Hands-on Stylist Time vs Processing Time
@@ -420,6 +735,36 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
     healthStatus = 'healthy';
   }
 
+  // Gender resolution
+  const gender = s.gender || inferServiceGender(s);
+
+  // Hair Length Matrix detection & Tiers
+  const hasHairLengthMatrix = Boolean(s.hasHairLengthMatrix ?? s.isVariableLength ?? isHairVariableService(s));
+  let lengthTiers = null;
+  if (hasHairLengthMatrix) {
+    lengthTiers = getServiceLengthTiers(s, Number(s.currentMenuPrice) || recommendedPrice || 0);
+  }
+
+  // Combo package resolution
+  const isCombo = Boolean(s.isCombo || (Array.isArray(s.comboServiceIds) && s.comboServiceIds.length > 0));
+  let comboDetails = null;
+  if (isCombo) {
+    const rawIds = Array.isArray(s.comboServiceIds) ? s.comboServiceIds : [];
+    const allSvcs = Array.isArray(salonData?.services) ? salonData.services : [];
+    const components = rawIds.map((id) => allSvcs.find((cs) => cs?.id === id)).filter(Boolean);
+    const individualSum = components.reduce((sum, cs) => sum + (Number(cs.currentMenuPrice) || 0), 0);
+    const discountAmt = Math.max(0, individualSum - currentMenuPrice);
+    const discountPct = individualSum > 0 ? Math.round((discountAmt / individualSum) * 100) : 0;
+    comboDetails = {
+      isCombo: true,
+      componentIds: rawIds,
+      componentServices: components.map((cs) => ({ id: cs.id, name: cs.name, price: cs.currentMenuPrice })),
+      individualSum,
+      discountAmount: discountAmt,
+      discountPercent: discountPct,
+    };
+  }
+
   return {
     serviceId: s.id,
     serviceName: s.name,
@@ -431,6 +776,17 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
     assignedStaffRole,
     isBlendedLabor: preferredId === 'blended',
     commissionPercent,
+
+    // Gender & categorization
+    gender,
+
+    // Hair Length Matrix
+    hasHairLengthMatrix,
+    lengthTiers,
+
+    // Combo package
+    isCombo,
+    comboDetails,
 
     // Cost Breakdown
     productCost: totalProductCost,
@@ -834,16 +1190,50 @@ export const HAIR_DENSITY_TIERS = Object.freeze({
 
 /**
  * Checks whether a service is variable across hair length and thickness.
+ * Strictly excludes skincare, waxing, threading, facial, cleanup, and grooming services.
  */
 export function isHairVariableService(service = {}) {
   if (!service) return false;
-  if (service.isVariableLength === true) return true;
-  const cat = (service.category || '').toLowerCase();
-  const name = (service.name || '').toLowerCase();
+  const cat = String(service.category || '').toLowerCase();
+  const name = String(service.name || '').toLowerCase();
+
+  // Skincare, waxing, threading, and body treatments CANNOT be hair variable
+  if (
+    cat.includes('wax') ||
+    cat.includes('skin') ||
+    cat.includes('facial') ||
+    cat.includes('cleanup') ||
+    cat.includes('threading') ||
+    cat.includes('body') ||
+    cat.includes('detan') ||
+    cat.includes('d-tan') ||
+    cat.includes('bleach') ||
+    cat.includes('manicure') ||
+    cat.includes('pedicure') ||
+    cat.includes('nail') ||
+    name.includes('wax') ||
+    name.includes('facial') ||
+    name.includes('cleanup') ||
+    name.includes('threading') ||
+    name.includes('bleach') ||
+    name.includes('d-tan') ||
+    name.includes('detan') ||
+    name.includes('manicure') ||
+    name.includes('pedicure') ||
+    name.includes('beard') ||
+    name.includes('shave') ||
+    name.includes('curtain bangs')
+  ) {
+    return false;
+  }
 
   // Non-variable single-charge or fixed-length items
-  if (name.includes('curtain bangs') || name.includes('pen stick')) return false;
   if (name.includes('short length') || name.includes('medium length') || name.includes('long length')) return false;
+
+  // Explicit flags
+  if (service.hasHairLengthMatrix === true || service.isVariableLength === true) return true;
+  if (service.hasHairLengthMatrix === false && service.isVariableLength === false) return false;
+  if (service.lengthTiers && (service.lengthTiers.medium || service.lengthTiers.long || service.lengthTiers.short)) return true;
 
   if (cat.includes('treatment') || cat.includes('color') || cat.includes('hair spa') || cat === 'hair') {
     return true;
@@ -862,7 +1252,10 @@ export function isHairVariableService(service = {}) {
     name.includes('spa') ||
     name.includes('color') ||
     name.includes('balayage') ||
-    name.includes('highlight')
+    name.includes('highlight') ||
+    name.includes('hair cut') ||
+    name.includes('haircut') ||
+    name.includes('hair wash')
   ) {
     return true;
   }
@@ -873,6 +1266,8 @@ export function isHairVariableService(service = {}) {
 /**
  * Calculates length and density adjusted economics.
  * Defaults densityKey to 'normal' for 100% backward compatibility.
+ * Incorporates TDABC chemical dosage scaling, hands-on stylist application time,
+ * and total chair overhead occupancy.
  */
 export function calculateLengthAdjustedPricing(baseService = {}, lengthKey = 'medium', salonData = {}, densityKey = 'normal') {
   const service = baseService || {};
@@ -902,6 +1297,16 @@ export function calculateLengthAdjustedPricing(baseService = {}, lengthKey = 'me
   };
 
   const eco = calculateServiceEconomics(virtualService, salonData);
+
+  // If explicit length tier price exists, use it; otherwise, use the TDABC recommended price
+  const tiers = service.lengthTiers;
+  const rawTierPrice = Number(tiers?.[lengthKey]);
+  const tierPrice = (Number.isFinite(rawTierPrice) && rawTierPrice > 0)
+    ? rawTierPrice
+    : eco.recommendedPrice;
+
+  const finalTierMenuPrice = densityKey === 'thick' ? Math.round((tierPrice * 1.15) / 10) * 10 : tierPrice;
+
   return {
     ...eco,
     lengthKey,
@@ -912,6 +1317,7 @@ export function calculateLengthAdjustedPricing(baseService = {}, lengthKey = 'me
     densityShortLabel: densityTier.shortLabel,
     productMultiplier: totalProductMultiplier,
     timeMultiplier: totalTimeMultiplier,
+    tierMenuPrice: finalTierMenuPrice,
   };
 }
 
@@ -946,6 +1352,7 @@ export function calculateFullHairMatrix(baseService = {}, salonData = {}) {
         baseCost: eco.baseCost,
         recommendedPrice: eco.recommendedPrice,
         clientDisplayPrice: eco.clientDisplayPrice,
+        tierMenuPrice: eco.tierMenuPrice,
         recommendedNetProfit: eco.recommendedNetProfit,
         recommendedNetMarginPercent: eco.recommendedNetMarginPercent,
         materialsBreakdown: eco.materialsBreakdown,
@@ -962,6 +1369,72 @@ export function calculateFullHairMatrix(baseService = {}, salonData = {}) {
     currentMenuPrice: Number(service.currentMenuPrice) || 0,
     matrix,
   };
+}
+
+/**
+ * Canonical Hair Length Matrix Pricing Helper
+ * Computes exact 4-tier TDABC length rates for a service (Normal and Thick Density).
+ * Single source of truth for ServicesTab, MenuCardTab, modals, and presets.
+ */
+export function calculateServiceLengthMatrix(baseService = {}, salonData = {}) {
+  const service = baseService || {};
+  const full = calculateFullHairMatrix(service, salonData);
+
+  const recommendedTiers = {};
+  const thickRecommendedTiers = {};
+  const durationTiers = {};
+  const economics = {};
+
+  for (const row of full.matrix) {
+    if (row.densityKey === 'normal') {
+      recommendedTiers[row.lengthKey] = row.recommendedPrice;
+      durationTiers[row.lengthKey] = row.durationMinutes;
+    } else if (row.densityKey === 'thick') {
+      thickRecommendedTiers[row.lengthKey] = row.recommendedPrice;
+    }
+    economics[`${row.lengthKey}_${row.densityKey}`] = row;
+  }
+
+  // Tiers adjusted to owner's menu price if set, otherwise TDABC recommended prices
+  const ownerPrice = Number(service.currentMenuPrice) || 0;
+  const normalTiers = ownerPrice > 0
+    ? getServiceLengthTiers(service, ownerPrice, salonData)
+    : recommendedTiers;
+
+  // Thick tiers scaled proportionally from normal tiers (+15% to +20%)
+  const thickTiers = {};
+  for (const lKey of ['short', 'medium', 'long', 'extraLong']) {
+    const normP = normalTiers[lKey] || recommendedTiers[lKey] || 0;
+    const recThick = thickRecommendedTiers[lKey] || Math.round((normP * 1.20) / 10) * 10;
+    if (ownerPrice > 0 && recommendedTiers[lKey] > 0) {
+      const thickRatio = recThick / recommendedTiers[lKey];
+      thickTiers[lKey] = Math.max(normP + 10, Math.round((normP * thickRatio) / 10) * 10);
+    } else {
+      thickTiers[lKey] = recThick;
+    }
+  }
+
+  return {
+    serviceId: service.id,
+    serviceName: service.name,
+    category: service.category,
+    currentMenuPrice: ownerPrice,
+    tiers: normalTiers, // { short, medium, long, extraLong } (adjusted to owner manual price)
+    recommendedTiers,   // Pure TDABC target floor recommendations
+    thickTiers,         // { short, medium, long, extraLong }
+    thickRecommendedTiers,
+    durationTiers,     // { short, medium, long, extraLong }
+    fullMatrix: full.matrix,
+    economics,
+  };
+}
+
+/**
+ * Direct shortcut to retrieve or calculate 4-tier length prices.
+ */
+export function calculateServiceLengthTiers(service = {}, salonData = {}) {
+  const matrixResult = calculateServiceLengthMatrix(service, salonData);
+  return matrixResult.tiers;
 }
 
 /**

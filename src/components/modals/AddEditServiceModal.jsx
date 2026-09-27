@@ -18,8 +18,20 @@ import {
   ChevronDown,
   Info,
   Percent,
+  Layers,
+  Sparkle,
+  Ruler,
 } from 'lucide-react';
-import { calculateServiceEconomics, calculatePriceSuggestion } from '../../utils/pricingCalculations';
+import {
+  calculateServiceEconomics,
+  calculatePriceSuggestion,
+  estimateServiceProductCost,
+  inferServiceGender,
+  isHairVariableService,
+  getServiceLengthTiers,
+  calculateServiceLengthMatrix,
+  INDIAN_SALON_BENCHMARKS,
+} from '../../utils/pricingCalculations';
 import SmartPriceApply from '../SmartPriceApply';
 
 export default function AddEditServiceModal({
@@ -30,7 +42,7 @@ export default function AddEditServiceModal({
   serviceToEdit,
   salonData,
 }) {
-  const { products = [], staff = [], salonInfo = {} } = salonData || {};
+  const { products = [], staff = [], salonInfo = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
 
   const [name, setName] = useState(serviceToEdit?.name || '');
@@ -50,6 +62,25 @@ export default function AddEditServiceModal({
     serviceToEdit?.preferredStaffId || salonInfo.defaultCostingStaffId || staff[0]?.id || 'blended'
   );
   const [materials, setMaterials] = useState(serviceToEdit?.materials || []);
+
+  // Gender Segmentation (Women or Men)
+  const [gender, setGender] = useState(serviceToEdit?.gender === 'men' ? 'men' : 'women');
+
+  // Hair Length Variable Matrix
+  const [hasHairLengthMatrix, setHasHairLengthMatrix] = useState(
+    Boolean(serviceToEdit?.hasHairLengthMatrix ?? serviceToEdit?.isVariableLength ?? false)
+  );
+  const [lengthTiers, setLengthTiers] = useState(
+    serviceToEdit?.lengthTiers || getServiceLengthTiers(serviceToEdit, serviceToEdit?.currentMenuPrice || 300)
+  );
+
+  // Combo Package Builder State
+  const [isCombo, setIsCombo] = useState(
+    Boolean(serviceToEdit?.isCombo || (Array.isArray(serviceToEdit?.comboServiceIds) && serviceToEdit.comboServiceIds.length > 0))
+  );
+  const [comboServiceIds, setComboServiceIds] = useState(serviceToEdit?.comboServiceIds || []);
+  const [comboDiscountPercent, setComboDiscountPercent] = useState(serviceToEdit?.comboDiscountPercent ?? 15);
+  const [comboSearch, setComboSearch] = useState('');
 
   // Track newly created custom products locally so they appear immediately before re-render
   const [localAddedProducts, setLocalAddedProducts] = useState([]);
@@ -80,6 +111,15 @@ export default function AddEditServiceModal({
     setTargetMarginPercent(serviceToEdit?.targetMarginPercent ?? salonInfo.defaultTargetMargin ?? 35);
     setPreferredStaffId(serviceToEdit?.preferredStaffId || salonInfo.defaultCostingStaffId || staff[0]?.id || 'blended');
     setMaterials(serviceToEdit?.materials || []);
+    setGender(serviceToEdit?.gender === 'men' ? 'men' : 'women');
+    const isVar = Boolean(serviceToEdit?.hasHairLengthMatrix ?? serviceToEdit?.isVariableLength ?? false);
+    setHasHairLengthMatrix(isVar);
+    const baseP = Number(serviceToEdit?.currentMenuPrice) || 300;
+    setLengthTiers(serviceToEdit?.lengthTiers || getServiceLengthTiers(serviceToEdit, baseP));
+    setIsCombo(Boolean(serviceToEdit?.isCombo || (Array.isArray(serviceToEdit?.comboServiceIds) && serviceToEdit.comboServiceIds.length > 0)));
+    setComboServiceIds(serviceToEdit?.comboServiceIds || []);
+    setComboDiscountPercent(serviceToEdit?.comboDiscountPercent ?? 15);
+    setComboSearch('');
     setAutoSyncPrice(!serviceToEdit);
     setLocalAddedProducts([]);
     setIsAddIngredientModalOpen(false);
@@ -150,6 +190,12 @@ export default function AddEditServiceModal({
     currentMenuPrice: cleanPrice,
     targetMarginPercent: cleanMargin,
     preferredStaffId,
+    gender,
+    hasHairLengthMatrix,
+    lengthTiers,
+    isCombo,
+    comboServiceIds,
+    comboDiscountPercent,
     materials: materials.map((m) => ({
       productId: m.productId,
       quantity: Math.max(0, Number(m.quantity) || 0),
@@ -164,8 +210,18 @@ export default function AddEditServiceModal({
     cleanPrice,
     cleanMargin,
     preferredStaffId,
+    gender,
+    hasHairLengthMatrix,
+    lengthTiers,
+    isCombo,
+    comboServiceIds,
+    comboDiscountPercent,
     materials,
   ]);
+
+  const benchmark = useMemo(() => {
+    return estimateServiceProductCost({ name, category });
+  }, [name, category]);
 
   const eco = useMemo(() => {
     return calculateServiceEconomics(simulatedService, salonData);
@@ -185,6 +241,94 @@ export default function AddEditServiceModal({
       setCurrentMenuPrice(eco.recommendedPrice);
     }
   }, [autoSyncPrice, eco?.recommendedPrice, cleanPrice]);
+
+  // Auto-populate materials from Indian Salon standard benchmarks for non-stylist owners
+  const handleApplyBenchmarkRecipe = (customKey) => {
+    const targetKey = customKey || benchmark?.benchmarkKey || 'haircut';
+    const targetBench = INDIAN_SALON_BENCHMARKS[targetKey] || benchmark;
+    if (!targetBench) return;
+
+    const prodList = allProducts || [];
+    const findProd = (predicate) => prodList.find(predicate);
+
+    const newMaterials = [];
+
+    if (targetKey === 'haircut' || targetKey === 'beard' || targetKey === 'threading') {
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables') || prodList[0];
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+      if (targetKey !== 'threading') {
+        const serum = findProd((p) => p.id === 'prod-3' || p.category === 'Styling');
+        if (serum) newMaterials.push({ productId: serum.id, quantity: 1 });
+      }
+    } else if (targetKey === 'wash') {
+      const sh = findProd((p) => p.id === 'prod-1' || p.name?.toLowerCase().includes('shampoo')) || prodList[0];
+      const cond = findProd((p) => p.id === 'prod-2' || p.name?.toLowerCase().includes('conditioner'));
+      if (sh) newMaterials.push({ productId: sh.id, quantity: 30 });
+      if (cond) newMaterials.push({ productId: cond.id, quantity: 15 });
+    } else if (targetKey === 'color_root') {
+      const col = findProd((p) => p.id === 'prod-4' || p.category === 'Hair Color') || prodList[0];
+      const dev = findProd((p) => p.id === 'prod-5' || p.name?.toLowerCase().includes('developer'));
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (col) newMaterials.push({ productId: col.id, quantity: 30 });
+      if (dev) newMaterials.push({ productId: dev.id, quantity: 30 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'color_global') {
+      const col = findProd((p) => p.id === 'prod-4' || p.category === 'Hair Color') || prodList[0];
+      const dev = findProd((p) => p.id === 'prod-5' || p.name?.toLowerCase().includes('developer'));
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (col) newMaterials.push({ productId: col.id, quantity: 60 });
+      if (dev) newMaterials.push({ productId: dev.id, quantity: 60 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'hair_spa') {
+      const spa = findProd((p) => p.id === 'prod-11' || p.name?.toLowerCase().includes('spa')) || prodList[0];
+      const sh = findProd((p) => p.id === 'prod-1' || p.name?.toLowerCase().includes('shampoo'));
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (spa) newMaterials.push({ productId: spa.id, quantity: 60 });
+      if (sh) newMaterials.push({ productId: sh.id, quantity: 20 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'keratin') {
+      const ker = findProd((p) => p.id === 'prod-7' || p.name?.toLowerCase().includes('keratin')) || prodList[0];
+      const sh = findProd((p) => p.id === 'prod-1' || p.name?.toLowerCase().includes('shampoo'));
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (ker) newMaterials.push({ productId: ker.id, quantity: 60 });
+      if (sh) newMaterials.push({ productId: sh.id, quantity: 30 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'straightening') {
+      const st = findProd((p) => p.id === 'prod-10' || p.name?.toLowerCase().includes('straightening')) || prodList[0];
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (st) newMaterials.push({ productId: st.id, quantity: 120 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'botox') {
+      const bot = findProd((p) => p.id === 'prod-8' || p.name?.toLowerCase().includes('botox')) || prodList[0];
+      const sh = findProd((p) => p.id === 'prod-1' || p.name?.toLowerCase().includes('shampoo'));
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (bot) newMaterials.push({ productId: bot.id, quantity: 60 });
+      if (sh) newMaterials.push({ productId: sh.id, quantity: 30 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'facial') {
+      const fac = findProd((p) => p.id === 'prod-14' || p.id === 'prod-13' || p.category === 'Skin & Facial') || prodList[0];
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (fac) newMaterials.push({ productId: fac.id, quantity: 1 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey === 'dtan') {
+      const dt = findProd((p) => p.id === 'prod-15' || p.name?.toLowerCase().includes('d-tan')) || prodList[0];
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (dt) newMaterials.push({ productId: dt.id, quantity: 40 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else if (targetKey.startsWith('wax')) {
+      const wax = findProd((p) => p.id === 'prod-17' || p.id === 'prod-18' || p.category === 'Waxing') || prodList[0];
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables');
+      if (wax) newMaterials.push({ productId: wax.id, quantity: 60 });
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    } else {
+      const disp = findProd((p) => p.id === 'prod-20' || p.category === 'Disposables') || prodList[0];
+      if (disp) newMaterials.push({ productId: disp.id, quantity: 1 });
+    }
+
+    if (newMaterials.length > 0) {
+      setMaterials(newMaterials);
+    }
+  };
 
   // Calculate individual material line-item cost (including product wastage)
   const getMaterialCost = (productId, quantity) => {
@@ -503,6 +647,21 @@ export default function AddEditServiceModal({
       currentMenuPrice: Math.round(menuPrice),
       targetMarginPercent: margin,
       preferredStaffId,
+      gender,
+      hasHairLengthMatrix,
+      ...(hasHairLengthMatrix ? {
+        lengthTiers: {
+          short: Math.max(0, Number(lengthTiers.short) || Math.round(menuPrice)),
+          medium: Math.max(0, Number(lengthTiers.medium) || Math.round(menuPrice * 1.3)),
+          long: Math.max(0, Number(lengthTiers.long) || Math.round(menuPrice * 1.6)),
+          extraLong: Math.max(0, Number(lengthTiers.extraLong) || Math.round(menuPrice * 1.9)),
+        }
+      } : {}),
+      isCombo: Boolean(isCombo),
+      ...(isCombo ? {
+        comboServiceIds,
+        comboDiscountPercent: Number(comboDiscountPercent) || 15,
+      } : {}),
       materials: materials
         .filter((m) => m.productId && Number(m.quantity) > 0)
         .map((m) => ({
@@ -647,6 +806,164 @@ export default function AddEditServiceModal({
                     className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 text-white rounded-xl px-3.5 py-2 text-base sm:text-xs transition outline-none"
                   />
                 </div>
+
+                {/* Gender & Package Mode Selectors */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/[0.05]">
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 block mb-1.5">Target Client (Gender Segment)</label>
+                    <div className="grid grid-cols-2 gap-1.5 bg-[#0e1017] p-1 rounded-xl border border-white/[0.08]">
+                      <button
+                        type="button"
+                        onClick={() => setGender('women')}
+                        className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                          gender === 'women'
+                            ? 'bg-rose-500/30 text-rose-200 border border-rose-500/40 shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span>👩 Women</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGender('men')}
+                        className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                          gender === 'men'
+                            ? 'bg-blue-600/30 text-blue-200 border border-blue-500/40 shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span>👨 Men</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 block mb-1.5">Service Structure</label>
+                    <div className="grid grid-cols-2 gap-1 bg-[#0e1017] p-1 rounded-xl border border-white/[0.08]">
+                      <button
+                        type="button"
+                        onClick={() => setIsCombo(false)}
+                        className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer ${
+                          !isCombo
+                            ? 'bg-gold-500/20 text-gold-200 border border-gold-500/40 shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <Scissors className="w-3.5 h-3.5" />
+                        <span>Single Service</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsCombo(true)}
+                        className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer ${
+                          isCombo
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40 shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                        <span>🎁 Combo Package</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Combo Package Builder Drawer */}
+                {isCombo && (
+                  <div className="p-3.5 rounded-2xl bg-[#0a0c12] border border-amber-500/30 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-amber-400" />
+                        <span className="text-xs font-bold text-amber-200 uppercase tracking-wider">
+                          Bundled Services in Combo ({comboServiceIds.length} selected)
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-400">
+                        Select 2+ complementary services
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                      {services
+                        .filter((s) => s?.id !== serviceToEdit?.id)
+                        .map((srv) => {
+                          const isSelected = comboServiceIds.includes(srv.id);
+                          return (
+                            <label
+                              key={srv.id}
+                              className={`flex items-center justify-between p-2 rounded-xl text-xs transition cursor-pointer select-none border ${
+                                isSelected
+                                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-100'
+                                  : 'bg-[#11131c] border-white/[0.06] text-slate-400 hover:text-white'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => {
+                                    if (isSelected) {
+                                      setComboServiceIds(comboServiceIds.filter((id) => id !== srv.id));
+                                    } else {
+                                      setComboServiceIds([...comboServiceIds, srv.id]);
+                                    }
+                                  }}
+                                  className="accent-gold-500 rounded"
+                                />
+                                <span className="truncate font-medium">{srv.name}</span>
+                              </div>
+                              <span className="font-mono text-slate-300 shrink-0 ml-2">
+                                {curr}{srv.currentMenuPrice}
+                              </span>
+                            </label>
+                          );
+                        })}
+                    </div>
+
+                    {comboServiceIds.length > 0 && (() => {
+                      const bundled = services.filter((s) => comboServiceIds.includes(s.id));
+                      const totalOriginal = bundled.reduce((sum, s) => sum + (Number(s.currentMenuPrice) || 0), 0);
+                      const combinedMins = bundled.reduce((sum, s) => sum + (Number(s.durationMinutes) || 30), 0);
+                      const discountAmt = Math.round(totalOriginal * (comboDiscountPercent / 100));
+                      const packagePrice = Math.max(0, totalOriginal - discountAmt);
+
+                      return (
+                        <div className="space-y-2 pt-2 border-t border-white/[0.08]">
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="text-slate-400 font-medium">Bundle Discount: {comboDiscountPercent}% OFF</span>
+                            <span className="text-gold-300 font-bold font-mono">Save {curr}{discountAmt}</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="0"
+                            max="40"
+                            step="1"
+                            value={comboDiscountPercent}
+                            onChange={(e) => setComboDiscountPercent(Number(e.target.value) || 0)}
+                            className="w-full accent-gold-500 cursor-pointer"
+                          />
+                          <div className="flex items-center justify-between text-xs pt-1">
+                            <span className="text-slate-400">Sum: <span className="line-through">{curr}{totalOriginal}</span></span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCurrentMenuPrice(packagePrice);
+                                setDurationMinutes(combinedMins);
+                                setHandsOnMinutes(Math.round(combinedMins * 0.85));
+                                if (!description) {
+                                  setDescription(`Combo: ${bundled.map((b) => b.name).join(' + ')} (Save ${curr}${discountAmt})`);
+                                }
+                              }}
+                              className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 rounded-lg font-bold text-[11px] cursor-pointer"
+                            >
+                              Sync Combo Price ({curr}{packagePrice}) & Duration ({combinedMins}m)
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
               </div>
 
               {/* Card 2: Chair Timing & Stylist Allocation */}
@@ -815,6 +1132,193 @@ export default function AddEditServiceModal({
                 </div>
               </div>
 
+              {/* Card 2.5: Hair Length Matrix Pricing (*) */}
+              <div className="bg-[#11131c] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Ruler className="w-4 h-4 text-gold-300" />
+                    <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                      Hair Length Matrix Pricing (*)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !hasHairLengthMatrix;
+                      setHasHairLengthMatrix(next);
+                      if (next && (!lengthTiers.short || Number(lengthTiers.short) === 0)) {
+                        const base = cleanPrice || 500;
+                        setLengthTiers({
+                          short: base,
+                          medium: Math.round(base * 1.3),
+                          long: Math.round(base * 1.6),
+                        });
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold transition cursor-pointer border ${
+                      hasHairLengthMatrix
+                        ? 'bg-gold-500/20 text-gold-200 border-gold-500/40'
+                        : 'bg-white/[0.04] text-slate-400 border-white/[0.08] hover:text-white'
+                    }`}
+                  >
+                    <span>{hasHairLengthMatrix ? 'Matrix Active (*)' : 'Off (Flat Rate)'}</span>
+                    <div
+                      className={`w-3.5 h-3.5 rounded-full transition ${
+                        hasHairLengthMatrix ? 'bg-gold-400 shadow-sm' : 'bg-slate-600'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {hasHairLengthMatrix ? (
+                  <div className="space-y-3 pt-2 border-t border-white/[0.05]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <p className="text-xs text-slate-400">
+                        Prices scale across 4 hair length tiers based on chemical dosage and chair styling duration.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const draftService = {
+                            id: serviceToEdit?.id || 'draft-service',
+                            name: name || 'Service',
+                            category: category || 'Hair',
+                            durationMinutes: cleanDuration,
+                            handsOnMinutes: handsOn,
+                            currentMenuPrice: cleanPrice,
+                            targetMarginPercent: margin,
+                            preferredStaffId,
+                            materials: materials
+                              .filter((m) => m.productId && Number(m.quantity) > 0)
+                              .map((m) => ({
+                                productId: m.productId,
+                                quantity: Number(m.quantity),
+                              })),
+                          };
+                          const matrixResult = calculateServiceLengthMatrix(draftService, salonData);
+                          if (matrixResult && matrixResult.tiers) {
+                            setLengthTiers({
+                              short: matrixResult.tiers.short,
+                              medium: matrixResult.tiers.medium,
+                              long: matrixResult.tiers.long,
+                              extraLong: matrixResult.tiers.extraLong,
+                            });
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-gold-500/15 hover:bg-gold-500/25 text-gold-300 border border-gold-500/35 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                        title="Calculate exact TDABC rates based on recipe, stylist minutes, and overhead"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+                        <span>⚡ Calculate TDABC Rates</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+                      {/* Short */}
+                      <div className="p-2.5 rounded-xl bg-[#0e1017] border border-white/[0.06]">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] font-bold text-slate-300">Short</span>
+                          <span className="text-[10px] text-slate-500 font-mono">Chin/Bob</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-slate-400">{curr}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={lengthTiers.short ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setLengthTiers((prev) => ({ ...prev, short: val }));
+                            }}
+                            className="w-full bg-transparent text-white font-mono font-bold text-sm outline-none"
+                            placeholder={String(cleanPrice)}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Medium */}
+                      <div className="p-2.5 rounded-xl bg-[#0e1017] border border-white/[0.06]">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] font-bold text-slate-300">Medium</span>
+                          <span className="text-[10px] text-gold-300 font-mono">Shoulder</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-slate-400">{curr}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={lengthTiers.medium ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setLengthTiers((prev) => ({ ...prev, medium: val }));
+                            }}
+                            className="w-full bg-transparent text-white font-mono font-bold text-sm outline-none"
+                            placeholder={String(Math.round(cleanPrice * 1.3))}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Long */}
+                      <div className="p-2.5 rounded-xl bg-[#0e1017] border border-white/[0.06]">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] font-bold text-slate-300">Long</span>
+                          <span className="text-[10px] text-amber-300 font-mono">Mid-Back</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-slate-400">{curr}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={lengthTiers.long ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setLengthTiers((prev) => ({ ...prev, long: val }));
+                            }}
+                            className="w-full bg-transparent text-white font-mono font-bold text-sm outline-none"
+                            placeholder={String(Math.round(cleanPrice * 1.6))}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Extra Long */}
+                      <div className="p-2.5 rounded-xl bg-[#0e1017] border border-white/[0.06]">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] font-bold text-slate-300">Extra Long</span>
+                          <span className="text-[10px] text-rose-300 font-mono">Waist/Hip</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-slate-400">{curr}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={lengthTiers.extraLong ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setLengthTiers((prev) => ({ ...prev, extraLong: val }));
+                            }}
+                            className="w-full bg-transparent text-white font-mono font-bold text-sm outline-none"
+                            placeholder={String(Math.round(cleanPrice * 1.9))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 text-xs">
+                      <span className="text-slate-400 font-mono text-[11px]">
+                        Menu Card Preview: <strong className="text-gold-300">{curr}{lengthTiers.short || cleanPrice}*</strong>
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        Thick hair quotes calculate automatically in the rate card (+15–30%)
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Turn ON if this service varies by hair length (e.g. Haircut, Color, Spa, Straightening). When ON, the rate card displays an asterisk (*) with live length pricing.
+                  </p>
+                )}
+              </div>
+
               {/* Card 3: Chemical & Consumables Recipe */}
               <div className="bg-[#11131c] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-inner">
                 <div className="flex items-center justify-between">
@@ -835,6 +1339,59 @@ export default function AddEditServiceModal({
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Product Ingredient</span>
                   </button>
+                </div>
+
+                {/* Indian Salon Standard Benchmark Assistant for Non-Salon Owners */}
+                <div className="p-3 rounded-2xl bg-[#0a0c12] border border-gold-500/25 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-gold-400 shrink-0" />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-gold-200">
+                            Indian Salon Benchmark Assistant
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                            Non-Stylist Guide
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Standard usage for <strong className="text-slate-200">{benchmark.label}</strong>: {benchmark.items} (approx <strong className="text-gold-300">{curr}{benchmark.typicalCost}</strong>)
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyBenchmarkRecipe()}
+                      className="px-2.5 py-1.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-200 border border-gold-500/40 text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 shadow-sm"
+                    >
+                      ⚡ Auto-Apply Recipe
+                    </button>
+                  </div>
+
+                  {/* Benchmark Quick Chips */}
+                  <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/[0.04]">
+                    <span className="text-[10px] text-slate-500 mr-1">Quick Benchmarks:</span>
+                    {[
+                      { key: 'haircut', label: '✂️ Disposables', cost: 20 },
+                      { key: 'wash', label: '🧴 Hair Wash', cost: 40 },
+                      { key: 'color_root', label: '🎨 Root Color', cost: 180 },
+                      { key: 'hair_spa', label: '💆 Hair Spa', cost: 200 },
+                      { key: 'keratin', label: '✨ Keratin/Botox', cost: 550 },
+                      { key: 'facial', label: '🌿 Facial Kit', cost: 250 },
+                      { key: 'wax_full_arms', label: '🍯 Lipo Wax', cost: 90 },
+                    ].map((chip) => (
+                      <button
+                        key={chip.key}
+                        type="button"
+                        onClick={() => handleApplyBenchmarkRecipe(chip.key)}
+                        className="px-2 py-0.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.06] text-[10px] font-medium transition cursor-pointer"
+                        title={`Apply ${chip.label} (~${curr}${chip.cost})`}
+                      >
+                        {chip.label} ({curr}{chip.cost})
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {materials.length === 0 ? (

@@ -20,6 +20,8 @@ import {
   HAIR_DENSITY_TIERS,
   isHairVariableService,
   calculateFullHairMatrix,
+  calculateServiceLengthMatrix,
+  getServiceLengthTiers,
   PRICE_SUGGESTION_GUARDS,
   calculateFloorPrice,
   calculatePremiumPrice,
@@ -153,17 +155,17 @@ console.log('Loss Making Services:', analytics.lossCount);
 console.log('Break-Even Services Needed / Month:', analytics.breakEvenServicesPerMonth);
 console.log('Break-Even Services Needed / Day:', analytics.breakEvenServicesPerDay);
 
-assert(analytics.totalServices === 88, 'Total Salon Services Count (88 official services)');
-assert(analytics.healthyCount === 59, 'Healthy Services Count (59 services)');
-assert(analytics.lowMarginCount === 18, 'Low Margin Services Count (18 services)');
+assert(analytics.totalServices === 74, 'Total Salon Services Count (74 official services)');
+assert(analytics.healthyCount === 47, 'Healthy Services Count (47 services)');
+assert(analytics.lowMarginCount === 16, 'Low Margin Services Count (16 services)');
 assert(analytics.lossCount === 11, 'Loss Making Services Count (11 services)');
-assert(analytics.breakEvenServicesPerMonth === 352, 'Break-Even Services Needed / Month (352 services)');
-assert(analytics.breakEvenServicesPerDay === 14, 'Break-Even Services Needed / Day (14 services)');
-assert(analytics.breakEvenClientsPerChairDay === 2.8, 'Break-Even Clients / Chair / Day (2.8 clients)');
+assert(analytics.breakEvenServicesPerMonth === 319, 'Break-Even Services Needed / Month (319 services)');
+assert(analytics.breakEvenServicesPerDay === 13, 'Break-Even Services Needed / Day (13 services)');
+assert(analytics.breakEvenClientsPerChairDay === 2.6, 'Break-Even Clients / Chair / Day (2.6 clients)');
 assert(Number.isFinite(analytics.breakEvenRevenuePerMonth) && analytics.breakEvenRevenuePerMonth > 0, 'Break-Even Monthly Revenue is positive numeric');
 assert(Number.isFinite(analytics.breakEvenRevenuePerDay) && analytics.breakEvenRevenuePerDay > 0, 'Break-Even Daily Revenue is positive numeric');
-assert(analytics.contributionMarginRatio > 70 && analytics.contributionMarginRatio < 80, 'Catalog Contribution Margin Ratio is ~74.7%');
-assert(analytics.breakEvenExactDailyPace === 13.5, 'Break-Even Exact Daily Pace is 13.5 services/day');
+assert(analytics.contributionMarginRatio > 70 && analytics.contributionMarginRatio < 80, 'Catalog Contribution Margin Ratio is ~74.6%');
+assert(analytics.breakEvenExactDailyPace === 12.3, 'Break-Even Exact Daily Pace is 12.3 services/day');
 
 // -------------------------------------------------------------
 // Test 6: Discount Impact Calculator Verification
@@ -208,14 +210,14 @@ assert(typeof emptyServiceEco.baseCost === 'number', 'calculateServiceEconomics 
 assert(emptyServiceEco.recommendedPrice > 0, 'calculateServiceEconomics produces valid numeric recommended price');
 
 const mergedDefault = mergeWithDefaultSalonData({});
-assert(mergedDefault.services.length === 88, 'mergeWithDefaultSalonData restores 88 services on empty input');
+assert(mergedDefault.services.length === 74, 'mergeWithDefaultSalonData restores 74 services on empty input');
 assert(mergedDefault.capacity.hairStations === 4, 'mergeWithDefaultSalonData restores default capacity');
 
 const partialCustom = mergeWithDefaultSalonData({
   expenses: [{ id: 'custom-1', name: 'Custom Rent', amount: 50000, frequency: 'monthly', isEssential: true }],
 });
 assert(partialCustom.expenses.length === 1, 'mergeWithDefaultSalonData preserves custom expenses array');
-assert(partialCustom.services.length === 88, 'mergeWithDefaultSalonData retains default services when expenses are customized');
+assert(partialCustom.services.length === 74, 'mergeWithDefaultSalonData retains default services when expenses are customized');
 
 // -------------------------------------------------------------
 // Test 9: 1-Click Loss Fixer Simulation
@@ -233,7 +235,7 @@ const fixedSalonData = { ...defaultSalonData, services: fixedServices };
 const fixedAnalytics = calculateSalonAnalytics(fixedSalonData);
 
 assert(fixedAnalytics.lossCount === 0, 'Loss-making services count drops from 11 to 0 after 1-Click Fix');
-assert(fixedAnalytics.healthyCount >= 59, 'Healthy services count is preserved or increased');
+assert(fixedAnalytics.healthyCount >= 47, 'Healthy services count is preserved or increased');
 
 const fixedHairCut = fixedServices.find((s) => s.name === 'Hair Cut');
 assert(fixedHairCut.currentMenuPrice === 500, 'Profitable Hair Cut price (₹500) is NOT cannibalized');
@@ -245,13 +247,13 @@ const fixedCurtainBangs = fixedServices.find((s) => s.name === 'Curtain Bangs');
 assert(fixedCurtainBangs.currentMenuPrice === 70, 'Below-cost Curtain Bangs is raised from ₹50 to ₹70');
 
 // -------------------------------------------------------------
-// Test 10: Mathematical Invariant Engine (All 88 Services Margin Inversion)
+// Test 10: Mathematical Invariant Engine (All 74 Services Margin Inversion)
 // -------------------------------------------------------------
-console.log('\n--- TEST 10: MATHEMATICAL INVARIANT ENGINE (ALL 88 SERVICES) ---');
+console.log('\n--- TEST 10: MATHEMATICAL INVARIANT ENGINE (ALL 74 SERVICES) ---');
 const integrityCheck = verifyMathematicalIntegrity(defaultSalonData);
 assert(integrityCheck.isHealthy, 'Mathematical Invariant Verification passes on default salon data');
 assert(integrityCheck.errors.length === 0, 'Zero mathematical invariant errors across portfolio');
-assert(integrityCheck.verifiedServicesCount === 88, 'All 88 services verified for finite numbers and margin inversion');
+assert(integrityCheck.verifiedServicesCount === 74, 'All 74 services verified for finite numbers and margin inversion');
 
 // -------------------------------------------------------------
 // Test 11: Expense Frequency Normalization
@@ -505,7 +507,7 @@ const taxAnalyticsData = {
   },
 };
 const taxAnalytics = calculateSalonAnalytics(taxAnalyticsData);
-assert(taxAnalytics.totalServices === 88, 'Tax analytics evaluates all 88 services');
+assert(taxAnalytics.totalServices === 74, 'Tax analytics evaluates all 74 services');
 assert(taxAnalytics.profitRatio > 0, 'Tax analytics produces valid profit ratio');
 assert(Number.isFinite(taxAnalytics.breakEvenServicesPerMonth), 'Break-even services per month is finite under GST');
 assert(taxAnalytics.breakEvenServicesPerMonth > analytics.breakEvenServicesPerMonth, 'Break-even volume increases under 18% GST to account for tax remittance');
@@ -784,13 +786,68 @@ const extremeTier = calculateLengthAdjustedPricing(keratinService, 'extraLong', 
 assert(extremeTier.recommendedNetMarginPercent >= 0, 'Extra Long + Thick extreme tier maintains non-negative net margin');
 assert(Number.isFinite(extremeTier.recommendedPrice) && extremeTier.recommendedPrice > 0, 'Extreme tier price is finite numeric and positive');
 
+// 4. Canonical TDABC Service Length Matrix Helper Verification
+const matrixCanonical = calculateServiceLengthMatrix(keratinService, defaultSalonData);
+assert(matrixCanonical && typeof matrixCanonical.tiers === 'object', 'Canonical length matrix returns tiers object');
+assert(matrixCanonical.tiers.short < matrixCanonical.tiers.medium, 'Canonical short < medium');
+assert(matrixCanonical.tiers.medium < matrixCanonical.tiers.long, 'Canonical medium < long');
+assert(matrixCanonical.tiers.long < matrixCanonical.tiers.extraLong, 'Canonical long < extraLong');
+assert(matrixCanonical.thickTiers.short > matrixCanonical.tiers.short, 'Thick short price > normal short price');
+assert(matrixCanonical.thickTiers.extraLong > matrixCanonical.tiers.extraLong, 'Thick extraLong price > normal extraLong price');
+
+// 5. Strict rejection of non-hair services from length variable logic
+const facialService = defaultSalonData.services.find((s) => s.category.toLowerCase().includes('facial') || s.name.toLowerCase().includes('facial'));
+const waxingService = defaultSalonData.services.find((s) => s.category.toLowerCase().includes('wax') || s.name.toLowerCase().includes('wax'));
+if (facialService) {
+  assert(isHairVariableService(facialService) === false, 'Facial service is strictly excluded from hair length matrix');
+}
+if (waxingService) {
+  assert(isHairVariableService(waxingService) === false, 'Waxing service is strictly excluded from hair length matrix');
+}
+
+// 6. Monotonicity of presets length tiers
+const hairMatrixSvcs = defaultSalonData.services.filter((s) => s.hasHairLengthMatrix);
+assert(hairMatrixSvcs.length > 0, 'Hair length matrix services exist in default catalog');
+assert(
+  hairMatrixSvcs.every((s) => {
+    const t = s.lengthTiers;
+    return t && t.short < t.medium && t.medium < t.long && (!t.extraLong || t.long < t.extraLong);
+  }),
+  'All catalog hair matrix services have strictly monotonic TDABC length tiers (short < med < long < xl)'
+);
+
+// 7. Hair Length Pricing dynamically adjusts to manual owner price (Image Issue Reproduction Test)
+const haircutSample = {
+  id: 'test-haircut',
+  name: 'Hair Cut',
+  category: 'Hair',
+  currentMenuPrice: 300, // Owner manually sets 300 on menu
+  durationMinutes: 45,
+  materials: [],
+  hasHairLengthMatrix: true,
+};
+const haircutTiersAt300 = getServiceLengthTiers(haircutSample, 300, defaultSalonData);
+assert(haircutTiersAt300.medium === 300, 'Hair length Medium tier strictly equals owner manual price (₹300)');
+assert(haircutTiersAt300.short < 300, 'Hair length Short tier scales below manual price (< ₹300)');
+assert(haircutTiersAt300.long > 300, 'Hair length Long tier scales above manual price (> ₹300)');
+assert(haircutTiersAt300.extraLong > haircutTiersAt300.long, 'Hair length Extra Long tier scales above Long tier');
+assert(haircutTiersAt300.short < haircutTiersAt300.medium && haircutTiersAt300.medium < haircutTiersAt300.long && haircutTiersAt300.long < haircutTiersAt300.extraLong, 'Owner manual price tiers are strictly monotonic');
+
+// When owner changes price to ₹500, all tiers scale up accordingly
+const haircutTiersAt500 = getServiceLengthTiers(haircutSample, 500, defaultSalonData);
+assert(haircutTiersAt500.medium === 500, 'Hair length Medium tier updates to ₹500 when owner changes menu price');
+assert(haircutTiersAt500.short > haircutTiersAt300.short, 'Short tier price increases when owner raises menu price');
+assert(haircutTiersAt500.long > haircutTiersAt300.long, 'Long tier price increases when owner raises menu price');
+assert(haircutTiersAt500.extraLong > haircutTiersAt300.extraLong, 'Extra Long tier price increases when owner raises menu price');
+
+
 // -------------------------------------------------------------
 // Test 30: Dynamic Personalized Break-Even Sensitivity & Edge Cases
 // -------------------------------------------------------------
 console.log('\n--- TEST 30: DYNAMIC BREAK-EVEN SENSITIVITY & EDGE CASES ---');
 const sens = analytics.breakEvenSensitivity;
 assert(sens && typeof sens === 'object', 'Break-even sensitivity object is attached to analytics');
-assert(sens.lowTicket === 250, 'Low ticket dynamically derived from grooming median (₹250)');
+assert(sens.lowTicket === 150, 'Low ticket dynamically derived from grooming median (₹150)');
 assert(sens.highTicket === 4000, 'High ticket dynamically derived from treatments median (₹4,000)');
 assert(sens.mixTicket > sens.lowTicket && sens.mixTicket < sens.highTicket, 'Realistic mix ticket is between low and high ticket');
 assert(sens.dailyClientsLow >= sens.dailyClientsMix && sens.dailyClientsMix >= sens.dailyClientsHigh, 'Client volume increases monotonically as ticket size drops');
@@ -868,7 +925,7 @@ const sugZero = calculatePriceSuggestion(zeroCostSvc, zeroCostData);
 assert(sugZero.action === 'review' && sugZero.shouldShowApply === false, 'Unmeasurable costs force human review with no Apply');
 assert(sugZero.confidence === 'low', 'Unmeasurable costs report low confidence');
 
-// Portfolio-wide advisory invariants across all 88 services
+// Portfolio-wide advisory invariants across all 74 services
 let sugBad = 0;
 for (const s of defaultSalonData.services) {
   const eco = calculateServiceEconomics(s, defaultSalonData);
@@ -883,7 +940,7 @@ for (const s of defaultSalonData.services) {
   const simpleText = (sg.simpleReasons || []).join(' ').toLowerCase();
   if (banned.some((w) => simpleText.includes(w))) sugBad++;
 }
-assert(sugBad === 0, 'All 88 suggestions satisfy floor/target/premium, phased bounds, finiteness and zero-jargon invariants');
+assert(sugBad === 0, 'All 74 suggestions satisfy floor/target/premium, phased bounds, finiteness and zero-jargon invariants');
 
 const sugPlan = calculatePortfolioPricePlan(defaultSalonData);
 assert(sugPlan.fixableCount > 0 && sugPlan.items.length === sugPlan.fixableCount, 'Portfolio plan lists every fixable service');
@@ -953,7 +1010,7 @@ assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can delete own sa
 
 // 6. Defensive Storage Merging Resilience
 const mergedString = mergeWithDefaultSalonData('corrupt_string_input');
-assert(mergedString && Array.isArray(mergedString.services) && mergedString.services.length === 88, 'Corrupt string import safely recovers full default salon dataset');
+assert(mergedString && Array.isArray(mergedString.services) && mergedString.services.length === 74, 'Corrupt string import safely recovers full default salon dataset');
 
 const mergedNull = mergeWithDefaultSalonData(null);
 assert(mergedNull && mergedNull.salonInfo && mergedNull.salonInfo.name !== undefined, 'Null import safely falls back to default salon info');

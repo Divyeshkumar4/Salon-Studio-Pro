@@ -29,8 +29,10 @@ import {
   calculateServiceEconomics,
   calculatePriceSuggestion,
   calculateLengthAdjustedPricing,
+  getServiceLengthTiers,
   HAIR_LENGTH_TIERS,
   isHairVariableService,
+  inferServiceGender,
 } from '../utils/pricingCalculations';
 import { sanitizeCsvCell } from '../utils/security';
 import SalonLogo from './SalonLogo';
@@ -46,6 +48,7 @@ export default function MenuCardTab({
   const curr = salonInfo.currency || '₹';
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'lengthRates' | 'audit'
+  const [menuGender, setMenuGender] = useState('all'); // 'all' | 'women' | 'men'
   // Ink-saver white is the print default: dark luxury looks premium on screen
   // but wastes ink and washes out on paper/PDF without background graphics.
   const [printTheme, setPrintTheme] = useState('light'); // 'dark' | 'light'
@@ -100,16 +103,32 @@ export default function MenuCardTab({
     return evaluatedServices.filter((s) => isHairVariableService(s));
   }, [evaluatedServices]);
 
+  // Filter services by gender for the customer card
+  const customerServices = useMemo(() => {
+    if (menuGender === 'all') return evaluatedServices;
+    return evaluatedServices.filter((s) => {
+      const g = s.gender || inferServiceGender(s);
+      return g === menuGender;
+    });
+  }, [evaluatedServices, menuGender]);
+
   // Group services by category for the customer card — 'General' fallback matches ServicesTab.
   const groupedCategories = useMemo(() => {
     const groups = {};
-    for (const item of evaluatedServices) {
+    for (const item of customerServices) {
       const cat = item.category || 'General';
       if (!groups[cat]) groups[cat] = [];
       groups[cat].push(item);
     }
     return groups;
-  }, [evaluatedServices]);
+  }, [customerServices]);
+
+  // Featured combo packages with client savings for customer card showcase
+  const featuredCombos = useMemo(() => {
+    return customerServices.filter(
+      (s) => s.isCombo || (Number(s.regularPrice) > Number(s.currentMenuPrice))
+    );
+  }, [customerServices]);
 
   // ---- Owner Audit: portfolio summary (pure derivations, no math re-implementation) ----
   const auditCategories = useMemo(() => {
@@ -300,6 +319,45 @@ export default function MenuCardTab({
             </button>
           </div>
 
+          {/* Client Rate Card Gender Segment Filter */}
+          {viewMode === 'customer' && (
+            <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Filter Rate Card by Client Gender">
+              <button
+                type="button"
+                onClick={() => setMenuGender('all')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
+                  menuGender === 'all'
+                    ? 'bg-gold-500 text-[#1a1408] shadow-md shadow-black/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                All Menu
+              </button>
+              <button
+                type="button"
+                onClick={() => setMenuGender('women')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
+                  menuGender === 'women'
+                    ? 'bg-rose-500 text-white shadow-md shadow-black/40'
+                    : 'text-slate-400 hover:text-rose-300'
+                }`}
+              >
+                👩 Women
+              </button>
+              <button
+                type="button"
+                onClick={() => setMenuGender('men')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-center min-h-[40px] cursor-pointer whitespace-nowrap ${
+                  menuGender === 'men'
+                    ? 'bg-blue-600 text-white shadow-md shadow-black/40'
+                    : 'text-slate-400 hover:text-blue-300'
+                }`}
+              >
+                👨 Men
+              </button>
+            </div>
+          )}
+
           {/* Print Theme Switcher (Dark vs Light) */}
           {(viewMode === 'customer' || viewMode === 'lengthRates') && (
             <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center shadow-inner" title="Select PDF print theme">
@@ -385,7 +443,7 @@ export default function MenuCardTab({
               <div className={`text-[11px] sm:text-xs font-semibold uppercase print-text-muted ${
                 printTheme === 'light' ? 'text-amber-700' : 'text-amber-300/90'
               }`} style={{ letterSpacing: '0.34em' }}>
-                Luxury Rate Card
+                {menuGender === 'women' ? "Women's Luxury Rate Card" : menuGender === 'men' ? "Men's Luxury Rate Card" : "Luxury Rate Card"}
               </div>
             </div>
 
@@ -406,6 +464,80 @@ export default function MenuCardTab({
               {salonInfo.stylistName || 'Paresh Sharma'} • Master Hair Dresser
             </p>
           </div>
+
+          {/* Featured Value Combos & Package Offers */}
+          {featuredCombos.length > 0 && (
+            <div className={`mt-6 mb-7 p-4 sm:p-5 rounded-2xl border relative z-10 print-service-item ${
+              printTheme === 'light'
+                ? 'bg-amber-500/[0.04] border-amber-800/20'
+                : 'bg-gold-500/[0.03] border-gold-500/20 shadow-inner'
+            }`}>
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08] print-border-light">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-amber-500 print:text-amber-700 font-bold text-sm">✨ Value Combos &amp; Special Packages</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 print:border-emerald-700 print:text-emerald-800">
+                    Bundle &amp; Save
+                  </span>
+                </div>
+                <span className={`text-[11px] italic ${printTheme === 'light' ? 'text-stone-500' : 'text-slate-400'}`}>
+                  Max client savings
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {featuredCombos.slice(0, 3).map((combo) => {
+                  const regPrice = Number(combo.regularPrice) || (combo.comboServiceIds?.length ? combo.comboServiceIds.reduce((sum, cid) => {
+                    const s = services.find((x) => x.id === cid);
+                    return sum + (Number(s?.currentMenuPrice) || 0);
+                  }, 0) : 0);
+                  const curPrice = Number(combo.currentMenuPrice) || 0;
+                  const discountAmt = Math.max(0, regPrice - curPrice);
+                  const discountPct = regPrice > 0 ? Math.round((discountAmt / regPrice) * 100) : 0;
+
+                  return (
+                    <div
+                      key={combo.id}
+                      className={`p-3 rounded-xl border flex flex-col justify-between ${
+                        printTheme === 'light'
+                          ? 'bg-white border-stone-200 shadow-sm'
+                          : 'bg-black/30 border-white/[0.06]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-1">
+                          <h4 className={`text-xs font-bold leading-tight ${printTheme === 'light' ? 'text-stone-900' : 'text-white'}`}>
+                            {combo.name}
+                          </h4>
+                          {discountAmt > 0 && (
+                            <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                              SAVE {curr}{discountAmt}
+                            </span>
+                          )}
+                        </div>
+                        {combo.description && (
+                          <p className={`text-[10px] mt-1 line-clamp-2 ${printTheme === 'light' ? 'text-stone-500' : 'text-slate-400'}`}>
+                            {combo.description}
+                          </p>
+                        )}
+                      </div>
+                      <div className="pt-2 mt-2 border-t border-white/[0.04] flex items-baseline justify-between">
+                        <span className="text-[10px] uppercase font-semibold text-slate-400">Bundle Offer</span>
+                        <div className="flex items-baseline gap-1.5 font-mono">
+                          {regPrice > curPrice && (
+                            <span className={`line-through text-[11px] ${printTheme === 'light' ? 'text-stone-400' : 'text-slate-500'}`}>
+                              {curr}{regPrice}
+                            </span>
+                          )}
+                          <span className={`text-sm font-black ${printTheme === 'light' ? 'text-emerald-800' : 'text-emerald-400'}`}>
+                            {curr}{curPrice}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Grouped Services Menu Flow */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-7 mt-7 relative z-10 print-menu-columns print:mt-4">
@@ -429,34 +561,78 @@ export default function MenuCardTab({
 
                 {/* Items in this Category */}
                 <div className="space-y-0">
-                  {items.map((service) => (
-                    <div
-                      key={service.id}
-                      className={`flex items-baseline justify-between gap-3 text-[13px] sm:text-sm py-[7px] print-service-item print-border-light border-b ${
-                        printTheme === 'light' ? 'border-stone-100' : 'border-white/[0.05]'
-                      }`}
-                    >
-                      <div className="pr-2 min-w-0">
-                        <span className={`font-medium print-text-dark ${
-                          printTheme === 'light' ? 'text-stone-800' : 'text-slate-200'
-                        }`}>
-                          {service.name}
-                        </span>
-                        {service.description && (
-                          <p className={`text-[11px] italic line-clamp-1 print-text-muted ${
-                            printTheme === 'light' ? 'text-stone-500' : 'text-slate-500'
-                          }`}>
-                            {service.description}
-                          </p>
-                        )}
+                  {items.map((service) => {
+                    const regPrice = Number(service.regularPrice) || (service.isCombo && service.comboServiceIds?.length ? service.comboServiceIds.reduce((sum, cid) => {
+                      const s = services.find((x) => x.id === cid);
+                      return sum + (Number(s?.currentMenuPrice) || 0);
+                    }, 0) : 0);
+                    const currentPrice = Number(service.currentMenuPrice) || 0;
+                    const hasDiscount = regPrice > currentPrice;
+                    const discountAmt = hasDiscount ? regPrice - currentPrice : 0;
+                    const discountPct = hasDiscount && regPrice > 0 ? Math.round((discountAmt / regPrice) * 100) : 0;
+                    const tiers = getServiceLengthTiers(service, null, salonData);
+
+                    return (
+                      <div
+                        key={service.id}
+                        className={`flex items-baseline justify-between gap-3 text-[13px] sm:text-sm py-[7px] print-service-item print-border-light border-b ${
+                          printTheme === 'light' ? 'border-stone-100' : 'border-white/[0.05]'
+                        }`}
+                      >
+                        <div className="pr-2 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`font-medium print-text-dark ${
+                              printTheme === 'light' ? 'text-stone-800' : 'text-slate-200'
+                            }`}>
+                              {service.name}{service.hasHairLengthMatrix ? '*' : ''}
+                            </span>
+                            {service.isCombo && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30 print:border-amber-600 print:text-amber-700">
+                                Value Combo
+                              </span>
+                            )}
+                            {hasDiscount && (
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 print:border-emerald-700 print:text-emerald-800 tracking-wider">
+                                SAVE {curr}{discountAmt} ({discountPct}% OFF)
+                              </span>
+                            )}
+                          </div>
+                          {service.description && (
+                            <p className={`text-[11px] italic line-clamp-1 print-text-muted ${
+                              printTheme === 'light' ? 'text-stone-500' : 'text-slate-500'
+                            }`}>
+                              {service.description}
+                            </p>
+                          )}
+                          {service.hasHairLengthMatrix && (
+                            <p className={`text-[10px] font-mono mt-0.5 ${
+                              printTheme === 'light' ? 'text-amber-800/90 font-semibold' : 'text-gold-300/90 font-medium'
+                            }`}>
+                              Short: {curr}{tiers?.short || currentPrice} • Med: {curr}{tiers?.medium} • Long: {curr}{tiers?.long} • XL: {curr}{tiers?.extraLong}
+                            </p>
+                          )}
+                        </div>
+                        <div className="shrink-0 text-right font-mono tabular-nums">
+                          {hasDiscount ? (
+                            <div className="flex items-baseline gap-1.5 justify-end">
+                              <span className={`line-through text-xs ${printTheme === 'light' ? 'text-stone-400' : 'text-slate-500'}`}>
+                                {curr}{regPrice}
+                              </span>
+                              <span className={`font-bold text-sm ${printTheme === 'light' ? 'text-emerald-800' : 'text-emerald-400'}`}>
+                                {curr}{currentPrice}{service.hasHairLengthMatrix ? '*' : ''}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className={`font-bold text-sm print-text-dark ${
+                              printTheme === 'light' ? 'text-stone-900' : 'text-white'
+                            }`}>
+                              {curr}{currentPrice}{service.hasHairLengthMatrix ? '*' : ''}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <div className={`shrink-0 font-bold tabular-nums text-sm print-text-dark ${
-                        printTheme === 'light' ? 'text-stone-900' : 'text-white'
-                      }`}>
-                        {curr}{service.currentMenuPrice}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -567,11 +743,17 @@ export default function MenuCardTab({
                   }`}
                 >
                   {lengthVariableServices.map((s) => {
-                    const shortPrice = calculateLengthAdjustedPricing(s, 'short', salonData, 'normal').recommendedPrice;
-                    const medPrice = calculateLengthAdjustedPricing(s, 'medium', salonData, 'normal').recommendedPrice;
-                    const longPrice = calculateLengthAdjustedPricing(s, 'long', salonData, 'normal').recommendedPrice;
-                    const xlPrice = calculateLengthAdjustedPricing(s, 'extraLong', salonData, 'normal').recommendedPrice;
-                    const thickPrice = calculateLengthAdjustedPricing(s, 'medium', salonData, 'thick').recommendedPrice;
+                    const shortEco = calculateLengthAdjustedPricing(s, 'short', salonData, 'normal');
+                    const medEco = calculateLengthAdjustedPricing(s, 'medium', salonData, 'normal');
+                    const longEco = calculateLengthAdjustedPricing(s, 'long', salonData, 'normal');
+                    const xlEco = calculateLengthAdjustedPricing(s, 'extraLong', salonData, 'normal');
+                    const thickEco = calculateLengthAdjustedPricing(s, 'medium', salonData, 'thick');
+
+                    const shortPrice = shortEco.tierMenuPrice || shortEco.recommendedPrice;
+                    const medPrice = medEco.tierMenuPrice || medEco.recommendedPrice;
+                    const longPrice = longEco.tierMenuPrice || longEco.recommendedPrice;
+                    const xlPrice = xlEco.tierMenuPrice || xlEco.recommendedPrice;
+                    const thickPrice = thickEco.tierMenuPrice || thickEco.recommendedPrice;
 
                     return (
                       <tr

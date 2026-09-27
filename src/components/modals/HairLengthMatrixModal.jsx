@@ -29,6 +29,7 @@ export default function HairLengthMatrixModal({
   salonData,
   onAddLengthVariantsToMenu,
   onUpdateServicePrice,
+  onUpdateServiceLengthTiers,
 }) {
   const { salonInfo = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
@@ -46,6 +47,7 @@ export default function HairLengthMatrixModal({
   const [activeLength, setActiveLength] = useState('medium');
   const [activeDensity, setActiveDensity] = useState('normal');
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const [appliedNotice, setAppliedNotice] = useState(false);
   const [createdNotice, setCreatedNotice] = useState(false);
   const [justCreatedIds, setJustCreatedIds] = useState([]);
   // All hooks must stay above the `if (!isOpen) return null` early return —
@@ -53,6 +55,7 @@ export default function HairLengthMatrixModal({
   const [isCreating, setIsCreating] = useState(false);
   const noticeTimeoutRef = React.useRef(null);
   const copiedTimeoutRef = React.useRef(null);
+  const appliedTimeoutRef = React.useRef(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -194,6 +197,25 @@ export default function HairLengthMatrixModal({
     }
   };
 
+  const handleApplyCalculatedRates = () => {
+    if (!activeService) return;
+    const lengthKeys = ['short', 'medium', 'long', 'extraLong'];
+    const newTiers = {};
+    lengthKeys.forEach((lKey) => {
+      const tierEco = calculateLengthAdjustedPricing(activeService, lKey, salonData, 'normal');
+      newTiers[lKey] = tierEco.recommendedPrice;
+    });
+    if (onUpdateServiceLengthTiers) {
+      onUpdateServiceLengthTiers(activeService.id, newTiers);
+    }
+    if (onUpdateServicePrice && newTiers.medium) {
+      onUpdateServicePrice(activeService.id, newTiers.medium);
+    }
+    setAppliedNotice(true);
+    if (appliedTimeoutRef.current) clearTimeout(appliedTimeoutRef.current);
+    appliedTimeoutRef.current = setTimeout(() => setAppliedNotice(false), 2500);
+  };
+
   return (
     <div
       role="dialog"
@@ -305,7 +327,18 @@ export default function HairLengthMatrixModal({
                   Calculated Quote for {activeService?.name}
                 </h4>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                {onUpdateServiceLengthTiers && (
+                  <button
+                    type="button"
+                    onClick={handleApplyCalculatedRates}
+                    className="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md min-h-[44px]"
+                    title="Apply these exact TDABC length rates to the service menu and rate card"
+                  >
+                    {appliedNotice ? <Check className="w-3.5 h-3.5 text-slate-950" /> : <Sparkles className="w-3.5 h-3.5 text-slate-950" />}
+                    <span>{appliedNotice ? 'Rates Applied to Service!' : 'Apply Rates to Service'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleCopyQuote}
@@ -440,6 +473,28 @@ export default function HairLengthMatrixModal({
                   <span className="text-2xl min-[380px]:text-3xl font-black font-mono text-white tabular-nums">
                     {curr}{activeQuoteEco.recommendedPrice}/-
                   </span>
+                </div>
+              </div>
+            )}
+
+            {/* Chemical Recipe Bowl Breakdown for Selected Length & Density */}
+            {activeQuoteEco && activeQuoteEco.materialsBreakdown && activeQuoteEco.materialsBreakdown.length > 0 && (
+              <div className="bg-[#0b0d13] p-3.5 rounded-xl border border-white/[0.06] space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-gold-300">
+                    <FlaskConical className="w-3.5 h-3.5" />
+                    <span>Chemical Recipe Bowl Dosage ({HAIR_LENGTH_TIERS[activeLength]?.shortLabel} • {HAIR_DENSITY_TIERS[activeDensity]?.shortLabel})</span>
+                  </span>
+                  <span className="font-mono text-slate-400">Total Recipe Cost: {curr}{activeQuoteEco.productCost.toFixed(0)}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs pt-0.5">
+                  {activeQuoteEco.materialsBreakdown.map((m, idx) => (
+                    <span key={idx} className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-200 font-mono text-[11px] flex items-center gap-1.5">
+                      <strong className="text-white font-sans">{m.name}</strong>
+                      <span className="text-gold-300 font-bold">{m.quantity.toFixed(1)} {m.unit || 'units'}</span>
+                      <span className="text-slate-400 text-[10px]">({curr}{m.totalCost.toFixed(0)})</span>
+                    </span>
+                  ))}
                 </div>
               </div>
             )}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultSalonData } from './data/defaultSalonData';
 import { loadSalonData, saveSalonData, mergeWithDefaultSalonData } from './utils/storage';
-import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity } from './utils/pricingCalculations';
+import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity, calculateServiceLengthMatrix, getServiceLengthTiers } from './utils/pricingCalculations';
 
 import Navbar from './components/Navbar';
 import OverviewTab from './components/OverviewTab';
@@ -27,6 +27,7 @@ import HowItWorksModal from './components/modals/HowItWorksModal';
 import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
+import MenuPresetsModal from './components/modals/MenuPresetsModal';
 import ShortcutsModal from './components/modals/ShortcutsModal';
 import { ToastProvider, useToast } from './components/Toast';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
@@ -95,6 +96,7 @@ function SalonStudioProApp() {
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [isMenuPresetsOpen, setIsMenuPresetsOpen] = useState(false);
 
   // Phase 1 shell: collapsible desktop sidebar + command palette (presentation only).
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -351,8 +353,40 @@ function SalonStudioProApp() {
       toastSuccess?.(`Updated price for ${name}: ${curr}${numeric.toLocaleString('en-IN')}`);
       return {
         ...prev,
+        services: prev.services.map((s) => {
+          if (s.id !== serviceId) return s;
+          const updated = { ...s, currentMenuPrice: numeric };
+          if (s.hasHairLengthMatrix) {
+            // Automatically adjust length tiers as per the price entered manually by owner
+            updated.lengthTiers = getServiceLengthTiers(s, numeric, prev);
+          }
+          return updated;
+        }),
+      };
+    });
+  }, [toastSuccess]);
+
+  const handleUpdateServiceLengthTiers = useCallback((serviceId, newTiers) => {
+    if (!serviceId || !newTiers) return;
+    setSalonData((prev) => {
+      const targetService = prev.services?.find((s) => s.id === serviceId);
+      const name = targetService?.name || 'Service';
+      toastSuccess?.(`Updated hair length matrix rates for ${name}`);
+      return {
+        ...prev,
         services: prev.services.map((s) =>
-          s.id === serviceId ? { ...s, currentMenuPrice: numeric } : s
+          s.id === serviceId
+            ? {
+                ...s,
+                hasHairLengthMatrix: true,
+                lengthTiers: {
+                  short: Number(newTiers.short) || 0,
+                  medium: Number(newTiers.medium) || 0,
+                  long: Number(newTiers.long) || 0,
+                  extraLong: Number(newTiers.extraLong) || 0,
+                },
+              }
+            : s
         ),
       };
     });
@@ -498,6 +532,61 @@ function SalonStudioProApp() {
     setHairLengthModalService(service);
     setIsHairLengthModalOpen(true);
   }, []);
+
+  const handleToggleHairLengthMatrix = useCallback((serviceId) => {
+    setSalonData((prev) => {
+      const updatedServices = prev.services.map((s) => {
+        if (s.id !== serviceId) return s;
+        const willEnable = !s.hasHairLengthMatrix;
+        let newTiers = s.lengthTiers;
+        if (willEnable) {
+          const matrixResult = calculateServiceLengthMatrix(s, prev);
+          newTiers = matrixResult.tiers;
+        }
+        return {
+          ...s,
+          hasHairLengthMatrix: willEnable,
+          lengthTiers: newTiers,
+        };
+      });
+      return { ...prev, services: updatedServices };
+    });
+  }, []);
+
+  const handleLoadMenuPreset = useCallback((preset) => {
+    if (!preset || !Array.isArray(preset.services)) return;
+    setSalonData((prev) => ({
+      ...prev,
+      services: preset.services,
+      salonInfo: {
+        ...prev.salonInfo,
+        activePresetId: preset.id,
+        activePresetTitle: preset.title,
+      },
+    }));
+    toastSuccess?.(`Loaded "${preset.title}" menu preset (${preset.services.length} services)`);
+    try {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#d4a853', '#e9c87e', '#3da371'],
+      });
+    } catch {}
+  }, [toastSuccess]);
+
+  const handleClearMenu = useCallback(() => {
+    setSalonData((prev) => ({
+      ...prev,
+      services: [],
+      salonInfo: {
+        ...prev.salonInfo,
+        activePresetId: 'blank-canvas',
+        activePresetTitle: 'Fresh Blank Menu',
+      },
+    }));
+    toastSuccess?.('Service menu cleared! Your catalog is now a fresh, blank canvas.');
+  }, [toastSuccess]);
 
   const handleAddLengthVariantsToMenu = useCallback((newVariants) => {
     if (!Array.isArray(newVariants) || newVariants.length === 0) return;
@@ -1571,6 +1660,9 @@ function SalonStudioProApp() {
               }}
               onDeleteService={handleDeleteService}
               initialHealthFilter={servicesHealthFilter}
+              onOpenMenuPresetsModal={() => setIsMenuPresetsOpen(true)}
+              onToggleHairLengthMatrix={handleToggleHairLengthMatrix}
+              onClearMenu={handleClearMenu}
             />
           )}
 
@@ -1623,6 +1715,8 @@ function SalonStudioProApp() {
             <BusinessToolsTab
               salonData={salonData}
               onApplyComboAsService={handleApplyComboAsService}
+              onUpdateServiceLengthTiers={handleUpdateServiceLengthTiers}
+              onUpdateServicePrice={handleUpdateServicePrice}
             />
           )}
 
@@ -1865,6 +1959,17 @@ function SalonStudioProApp() {
           salonData={salonData}
           onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
           onUpdateServicePrice={handleUpdateServicePrice}
+          onUpdateServiceLengthTiers={handleUpdateServiceLengthTiers}
+        />
+      )}
+
+      {isMenuPresetsOpen && (
+        <MenuPresetsModal
+          isOpen={isMenuPresetsOpen}
+          onClose={() => setIsMenuPresetsOpen(false)}
+          salonData={salonData}
+          onLoadPreset={handleLoadMenuPreset}
+          onClearMenu={handleClearMenu}
         />
       )}
 

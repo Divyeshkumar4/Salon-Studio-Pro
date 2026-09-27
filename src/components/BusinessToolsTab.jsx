@@ -10,10 +10,15 @@ import {
   ArrowRight,
   Search,
   Check,
+  FlaskConical,
+  Copy,
+  Clock,
+  Layers,
 } from 'lucide-react';
 import {
   calculateDiscountImpact,
   calculateLengthAdjustedPricing,
+  calculateServiceLengthMatrix,
   HAIR_LENGTH_TIERS,
   HAIR_DENSITY_TIERS,
   calculateServiceEconomics,
@@ -26,7 +31,12 @@ import {
 
 const COMBO_MAX_SERVICES = 4;
 
-export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
+export default function BusinessToolsTab({
+  salonData,
+  onApplyComboAsService,
+  onUpdateServiceLengthTiers,
+  onUpdateServicePrice,
+}) {
   const { salonInfo = {}, services: rawServices = [], capacity = {}, expenses = [], staff = [] } = salonData || {};
   // Corrupt imports / deletes can leave null holes in the array – one null
   // must never crash the whole strategy tab.
@@ -160,6 +170,47 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
       return null;
     }
   }, [selectedLengthService, selectedLengthKey, selectedDensityKey, salonData]);
+
+  const serviceMatrixSummary = useMemo(() => {
+    if (!selectedLengthService) return null;
+    try {
+      return calculateServiceLengthMatrix(selectedLengthService, salonData);
+    } catch {
+      return null;
+    }
+  }, [selectedLengthService, salonData]);
+
+  const [appliedRatesNotice, setAppliedRatesNotice] = useState(false);
+  const [copiedQuote, setCopiedQuote] = useState(false);
+
+  const handleApplyLengthRates = useCallback(() => {
+    if (!selectedLengthService || !serviceMatrixSummary?.tiers) return;
+    if (onUpdateServiceLengthTiers) {
+      onUpdateServiceLengthTiers(selectedLengthService.id, serviceMatrixSummary.tiers);
+    }
+    if (onUpdateServicePrice && serviceMatrixSummary.tiers.medium) {
+      onUpdateServicePrice(selectedLengthService.id, serviceMatrixSummary.tiers.medium);
+    }
+    setAppliedRatesNotice(true);
+    setTimeout(() => setAppliedRatesNotice(false), 2500);
+  }, [selectedLengthService, serviceMatrixSummary, onUpdateServiceLengthTiers, onUpdateServicePrice]);
+
+  const handleCopyQuote = useCallback(() => {
+    if (!lengthAdjustedResult) return;
+    const text = `💇 ${lengthAdjustedResult.serviceName}\n• Length: ${lengthAdjustedResult.lengthLabel}\n• Density: ${lengthAdjustedResult.densityLabel}\n• Estimated Duration: ${lengthAdjustedResult.durationMinutes} mins\n• Recommended Rate: ${curr}${lengthAdjustedResult.recommendedPrice}/-`;
+    try {
+      navigator.clipboard?.writeText(text).then(() => {
+        setCopiedQuote(true);
+        setTimeout(() => setCopiedQuote(false), 2000);
+      }).catch(() => {
+        setCopiedQuote(true);
+        setTimeout(() => setCopiedQuote(false), 2000);
+      });
+    } catch {
+      setCopiedQuote(true);
+      setTimeout(() => setCopiedQuote(false), 2000);
+    }
+  }, [lengthAdjustedResult, curr]);
 
   // --- SUBTOOL 3: COMBO & PACKAGE BUILDER STATE ---
   const [comboName, setComboName] = useState(() => readStored('salonprice_tools_combo_name', 'Glow & Style Makeover Combo'));
@@ -696,6 +747,82 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                   </span>
                 </div>
 
+                {/* Chemical Recipe Bowl Breakdown for Selected Length & Density */}
+                {lengthAdjustedResult.materialsBreakdown && lengthAdjustedResult.materialsBreakdown.length > 0 && (
+                  <div className="bg-[#141210] p-3 rounded-xl border border-slate-800 space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="flex items-center gap-1 text-gold-300">
+                        <FlaskConical className="w-3.5 h-3.5" />
+                        <span>Chemical Recipe Bowl Dosage</span>
+                      </span>
+                      <span className="font-mono text-slate-400">Recipe Total: {curr}{lengthAdjustedResult.productCost.toFixed(0)}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 text-xs pt-0.5">
+                      {lengthAdjustedResult.materialsBreakdown.map((m, idx) => (
+                        <span key={idx} className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 font-mono text-[11px] flex items-center gap-1">
+                          <strong className="text-white font-sans">{m.name}</strong>:
+                          <span className="text-gold-300 font-bold">{m.quantity.toFixed(1)} {m.unit || 'units'}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Full 4-Tier Matrix Rates at a Glance */}
+                {serviceMatrixSummary && (
+                  <div className="bg-[#141210] p-3 rounded-xl border border-slate-800 space-y-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                      Full 4-Tier Rates at a Glance ({selectedLengthService?.name})
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-xs">
+                      {Object.entries(serviceMatrixSummary.tiers).map(([k, price]) => (
+                        <div
+                          key={k}
+                          onClick={() => setSelectedLengthKey(k)}
+                          className={`p-2 rounded-lg border cursor-pointer transition ${
+                            selectedLengthKey === k
+                              ? 'bg-gold-500/15 border-gold-500/40 text-white'
+                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          <span className="text-[10px] uppercase font-bold block text-slate-400">
+                            {HAIR_LENGTH_TIERS[k]?.shortLabel}
+                          </span>
+                          <span className="font-mono font-bold text-sm text-white block mt-0.5">
+                            {curr}{price}
+                          </span>
+                          <span className="text-[9px] text-slate-500 block font-mono">
+                            Thick: {curr}{serviceMatrixSummary.thickTiers[k]}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  {onUpdateServiceLengthTiers && (
+                    <button
+                      type="button"
+                      onClick={handleApplyLengthRates}
+                      className="px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-slate-950 font-bold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer shadow-md shadow-black/30"
+                      title="Apply these exact TDABC length rates to the service menu and presets"
+                    >
+                      {appliedRatesNotice ? <Check className="w-3.5 h-3.5 text-slate-950" /> : <Sparkles className="w-3.5 h-3.5 text-slate-950" />}
+                      <span>{appliedRatesNotice ? 'Rates Applied to Service!' : 'Apply TDABC Rates to Service Menu'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyQuote}
+                    className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-xs rounded-xl transition border border-slate-800 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedQuote ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedQuote ? 'Copied to Clipboard!' : 'Copy Consultation Quote'}</span>
+                  </button>
+                </div>
+
                 <div className="pt-2 flex justify-between items-center">
                   <button
                     type="button"
@@ -948,8 +1075,11 @@ export default function BusinessToolsTab({ salonData, onApplyComboAsService }) {
                         currentMenuPrice: comboEconomics.discountedOfferPrice,
                         targetMarginPercent: Number(salonInfo.defaultTargetMargin ?? 35) || 35,
                         preferredStaffId: salonData.salonInfo?.defaultCostingStaffId || 'blended',
+                        isCombo: true,
+                        comboServiceIds: selectedComboServiceIds,
+                        comboDiscountPercent,
                         materials: comboEconomics.consolidatedMaterials || [],
-                        description: `Includes: ${comboEconomics.chosen.map((c) => c.serviceName).join(', ')}`,
+                        description: `Includes: ${comboEconomics.chosen.map((c) => c.serviceName).join(', ')} (Save ${curr}${Math.round((comboEconomics.regularCombinedPrice || 0) - (comboEconomics.discountedOfferPrice || 0))})`,
                       });
                     }}
                     className="w-full py-2.5 bg-gold-500 hover:bg-gold-400 text-[#1a1408] font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-black/40 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
