@@ -56,7 +56,6 @@ const ServiceCard = React.memo(function ServiceCard({
   onSelectServiceDetail,
   onEditService,
   onDeleteService,
-  onOpenHairLengthModal,
   onToggleHairLengthMatrix,
 }) {
   const { eco: rawEco, sug: preSug } = service || {};
@@ -102,7 +101,7 @@ const ServiceCard = React.memo(function ServiceCard({
 
   return (
     <div
-      className="surface-card rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between relative group optimize-card-render"
+      className="surface-card rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between relative group optimize-card-render h-auto self-start w-full min-w-0"
     >
       {/* Top Card Header */}
       <div>
@@ -175,7 +174,7 @@ const ServiceCard = React.memo(function ServiceCard({
         {/* Hair Length Matrix Strip with 1-click Toggle */}
         {service.hasHairLengthMatrix ? (
           <div className="p-2.5 rounded-xl bg-gold-500/10 border border-gold-500/25 my-2.5 text-xs space-y-1">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-gold-300 text-[11px]">
                 Hair Length Rates (*)
               </span>
@@ -183,7 +182,7 @@ const ServiceCard = React.memo(function ServiceCard({
                 <button
                   type="button"
                   onClick={() => onToggleHairLengthMatrix(service.id)}
-                  className="text-[10px] text-slate-400 hover:text-white underline cursor-pointer"
+                  className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer min-h-[32px] px-2 -mr-1 rounded-md"
                   title="Turn off hair length matrix"
                 >
                   Turn Off
@@ -210,12 +209,12 @@ const ServiceCard = React.memo(function ServiceCard({
             </div>
           </div>
         ) : onToggleHairLengthMatrix && isHairVariableService(service) ? (
-          <div className="flex items-center justify-between pt-1 my-1">
-            <span className="text-[10px] text-slate-400">Hair length flat rate</span>
+          <div className="flex items-center justify-between gap-2 pt-1 my-1">
+            <span className="text-[11px] text-slate-400">Hair length flat rate</span>
             <button
               type="button"
               onClick={() => onToggleHairLengthMatrix(service.id)}
-              className="text-[10px] text-gold-300 hover:text-gold-200 font-bold underline cursor-pointer"
+              className="text-[11px] text-gold-300 hover:text-gold-200 font-bold underline cursor-pointer min-h-[32px] px-2 -mr-1 rounded-md"
             >
               + Enable Length Matrix (*)
             </button>
@@ -357,35 +356,23 @@ const ServiceCard = React.memo(function ServiceCard({
           </p>
         )}
 
-        {/* Length & Thickness Rates Direct Launcher */}
-        {isVariable && onOpenHairLengthModal && (
-          <button
-            type="button"
-            onClick={() => onOpenHairLengthModal(service)}
-            className="w-full py-2 px-3 rounded-lg bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
-          >
-            <Scissors className="w-3.5 h-3.5 text-gold-300" />
-            <span>Hair Length & Density Rates (8 Tiers)</span>
-          </button>
-        )}
-
-        {/* Buttons — Inspect, Edit, Delete */}
+        {/* Buttons — Inspect, Edit, Delete (44px targets, always-labelled primary) */}
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => onSelectServiceDetail(service)}
-            className="flex-1 p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 flex items-center justify-center gap-1.5 text-xs font-semibold"
+            className="flex-1 p-2 min-h-[44px] rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
             title="Inspect chemical formula, stylist labor, and profit breakdown"
             aria-label={`Inspect ${service.name || 'service'}`}
           >
-            <ExternalLink className="w-4 h-4" />
-            <span className="hidden sm:inline">Inspect</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
+            <span>Inspect</span>
           </button>
 
           <button
             type="button"
             onClick={() => onEditService(service)}
-            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50"
+            className="p-2 min-h-[44px] min-w-[44px] rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700/50 flex items-center justify-center cursor-pointer"
             title="Edit service details and chemical formula"
             aria-label={`Edit ${service.name || 'service'}`}
           >
@@ -395,7 +382,7 @@ const ServiceCard = React.memo(function ServiceCard({
           <button
             type="button"
             onClick={() => onDeleteService(service.id, service.name)}
-            className="p-2 rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50"
+            className="p-2 min-h-[44px] min-w-[44px] rounded-xl bg-slate-800/90 hover:bg-rose-950 text-slate-400 hover:text-rose-400 transition border border-slate-700/50 flex items-center justify-center cursor-pointer"
             title="Remove service from catalog"
             aria-label={`Delete ${service.name || 'service'}`}
           >
@@ -614,7 +601,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onSelectServiceDetail(service)}
             title="Inspect complete chemical formula, stylist labor, and overhead breakdown"
             aria-label={`Inspect ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
+            className="p-2 rounded-lg bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] transition duration-150 min-h-[44px] min-w-[44px] flex items-center justify-center border border-white/[0.08] cursor-pointer"
           >
             <ExternalLink className="w-4 h-4" />
           </button>
@@ -624,7 +611,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onEditService(service)}
             title="Edit service details"
             aria-label={`Edit ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-white hover:bg-white/5 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-white/[0.08] md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
+            className="p-2 rounded-lg bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] transition duration-150 min-h-[44px] min-w-[44px] flex items-center justify-center border border-white/[0.08] cursor-pointer"
           >
             <Edit2 className="w-4 h-4" />
           </button>
@@ -634,7 +621,7 @@ const ServiceTableRow = React.memo(function ServiceTableRow({
             onClick={() => onDeleteService(service.id, service.name)}
             title="Remove service from catalog"
             aria-label={`Delete ${service.name || 'service'}`}
-            className="p-2 rounded-lg bg-transparent text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition duration-150 min-h-[40px] min-w-[40px] flex items-center justify-center border border-transparent hover:border-rose-500/20 md:opacity-60 md:group-hover:opacity-100 focus:opacity-100"
+            className="p-2 rounded-lg bg-white/[0.04] text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition duration-150 min-h-[44px] min-w-[44px] flex items-center justify-center border border-white/[0.08] hover:border-rose-500/25 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -725,12 +712,16 @@ export default function ServicesTab({
     return ['all', ...list];
   }, [allServices]);
 
-  // Dynamic service counts per category (Stripe Dashboard pattern)
+  // Dynamic service counts per category — aggregated by lower-cased key so
+  // "Hair" vs "hair" never split counts away from their shared pill/option.
   const categoryCounts = useMemo(() => {
     const counts = { all: allServices.length };
     for (const s of allServices) {
-      const cat = s?.category || 'General';
-      counts[cat] = (counts[cat] || 0) + 1;
+      const raw = s?.category || 'General';
+      const key = String(raw).toLowerCase();
+      counts[key] = (counts[key] || 0) + 1;
+      // Keep exact-case alias for backward compat with older callers.
+      counts[raw] = (counts[raw] || 0) + 1;
     }
     return counts;
   }, [allServices]);
@@ -851,6 +842,23 @@ export default function ServicesTab({
 
   const womenCount = evaluatedServices.filter((s) => (s.gender || inferServiceGender(s)) === 'women').length;
   const menCount = evaluatedServices.filter((s) => (s.gender || inferServiceGender(s)) === 'men').length;
+  const unisexCount = evaluatedServices.filter((s) => (s.gender || inferServiceGender(s)) === 'unisex').length;
+
+  // Compact filter model: one Reset clears all 5 dimensions; badge shows active count.
+  const activeFilterCount =
+    (searchTerm.trim() ? 1 : 0) +
+    (selectedCategory !== 'all' ? 1 : 0) +
+    (healthFilter !== 'all' ? 1 : 0) +
+    (genderFilter !== 'all' ? 1 : 0) +
+    (sortBy !== 'default' ? 1 : 0);
+  const hasActiveFilters = activeFilterCount > 0;
+  const resetAllFilters = () => {
+    setSearchTerm('');
+    setSelectedCategory('all');
+    setHealthFilter('all');
+    setGenderFilter('all');
+    setSortBy('default');
+  };
 
   const [displayLimit, setDisplayLimit] = useState(getInitialLimit);
 
@@ -995,96 +1003,53 @@ export default function ServicesTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto no-print">
-            {lossCount > 0 && lowMarginCount > 0 && onApplyAllBelowTargetPrices && (
+            {lossCount > 0 && lowMarginCount > 0 && onApplyAllBelowTargetPrices ? (
               <button
                 type="button"
                 onClick={onApplyAllBelowTargetPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
-                title="Update all below-target services to target-margin prices in one click"
+                className="flex-1 md:flex-initial px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[44px] active:scale-95 btn-dominant !text-sm cursor-pointer"
+                title="Update all below-target services to target-margin prices in one click — leaves healthy prices untouched"
               >
                 <Check className="w-4 h-4" />
                 <span>Fix All {lossCount + lowMarginCount} Underpriced</span>
               </button>
-            )}
-            {lossCount > 0 && onApplyAllRecommendedPrices && (
-              <button
-                type="button"
-                onClick={onApplyAllRecommendedPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95 btn-dominant !text-sm"
-                title="Update all loss-making services to recommended prices"
-              >
-                <Check className="w-4 h-4" />
-                <span>Fix {lossCount} Loss Services</span>
-              </button>
-            )}
+            ) : (
+              <>
+                {lossCount > 0 && onApplyAllRecommendedPrices && (
+                  <button
+                    type="button"
+                    onClick={onApplyAllRecommendedPrices}
+                    className="flex-1 md:flex-initial px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg shadow-md shadow-black/40 transition flex items-center justify-center gap-1.5 min-h-[44px] active:scale-95 btn-dominant !text-sm cursor-pointer"
+                    title="Update all loss-making services to recommended prices"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>Fix {lossCount} Loss Services</span>
+                  </button>
+                )}
 
-            {lowMarginCount > 0 && onApplyThinRecommendedPrices && (
-              <button
-                type="button"
-                onClick={onApplyThinRecommendedPrices}
-                className="flex-1 md:flex-initial px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold text-xs rounded-lg border border-amber-500/40 hover:border-amber-400/60 transition flex items-center justify-center gap-1.5 min-h-[38px] active:scale-95"
-                title="Update all narrow-margin services to target prices"
-              >
-                <Check className="w-4 h-4" />
-                <span>Calibrate {lowMarginCount} Narrow Services</span>
-              </button>
+                {lowMarginCount > 0 && onApplyThinRecommendedPrices && (
+                  <button
+                    type="button"
+                    onClick={onApplyThinRecommendedPrices}
+                    className="flex-1 md:flex-initial px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-200 font-semibold text-xs rounded-lg border border-amber-500/40 hover:border-amber-400/60 transition flex items-center justify-center gap-1.5 min-h-[44px] active:scale-95 cursor-pointer"
+                    title="Update all narrow-margin services to target prices"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>Calibrate {lowMarginCount} Narrow Services</span>
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
       )}
 
-      {/* Search & Filter Bar */}
+      {/* Search & Filter Bar — compact: 1 search row + gender + health, category as dropdown */}
       <div className="bg-[#11131c] border border-white/[0.08] p-4 rounded-xl space-y-3 no-print">
-        {/* Unisex Salon Gender Segment Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#0e1017] rounded-xl border border-white/[0.08] overflow-x-auto touch-scroll scrollbar-none" role="tablist" aria-label="Gender service segment">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={genderFilter === 'all'}
-            onClick={() => setGenderFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
-              genderFilter === 'all'
-                ? 'bg-gold-500 text-slate-950 shadow-sm'
-                : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>All Services ({allServices.length})</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={genderFilter === 'women'}
-            onClick={() => setGenderFilter('women')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
-              genderFilter === 'women'
-                ? 'bg-rose-500 text-white shadow-sm shadow-rose-950/40'
-                : 'text-slate-400 hover:text-rose-300 hover:bg-white/[0.04]'
-            }`}
-          >
-            <span>👩 Women ({womenCount})</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={genderFilter === 'men'}
-            onClick={() => setGenderFilter('men')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer min-h-[36px] ${
-              genderFilter === 'men'
-                ? 'bg-blue-600 text-white shadow-sm shadow-blue-950/40'
-                : 'text-slate-400 hover:text-blue-300 hover:bg-white/[0.04]'
-            }`}
-          >
-            <span>👨 Men ({menCount})</span>
-          </button>
-        </div>
-
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        {/* Row 1: search + category + sort + reset + result count */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
               placeholder="Search services, stylist, or category… (Press / to focus)"
@@ -1094,14 +1059,14 @@ export default function ServicesTab({
               enterKeyHint="search"
               inputMode="search"
               autoComplete="off"
-              className="w-full bg-[#0e1017] border border-white/[0.08] rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition min-h-[48px] sm:min-h-[44px]"
+              className="w-full bg-[#0e1017] border border-white/[0.08] rounded-lg pl-10 pr-10 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 transition min-h-[48px] lg:min-h-[44px]"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg"
                 title="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -1109,131 +1074,197 @@ export default function ServicesTab({
             )}
           </div>
 
-          {/* Health Status Quick Filters */}
-          <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 touch-scroll scrollbar-none -mx-1 px-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" role="group" aria-label="Filter services by profit health">
-            <button
-              type="button"
-              aria-pressed={healthFilter === 'all'}
-              onClick={() => setHealthFilter('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap border min-h-[36px] inline-flex items-center ${
-                healthFilter === 'all'
-                  ? 'bg-slate-800 text-white border-slate-700 shadow-sm'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-white border-white/[0.08] hover:border-slate-700'
-              }`}
-            >
-              All Services ({allServices.length})
-            </button>
-            <button
-              type="button"
-              aria-pressed={healthFilter === 'healthy'}
-              onClick={() => setHealthFilter('healthy')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
-                healthFilter === 'healthy'
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-black/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-white/[0.08]'
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Healthy ({healthyCount})</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={healthFilter === 'low-margin'}
-              onClick={() => setHealthFilter('low-margin')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
-                healthFilter === 'low-margin'
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-black/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-white/[0.08]'
-              }`}
-            >
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-              <span>Narrow Margins ({lowMarginCount})</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={healthFilter === 'loss'}
-              onClick={() => setHealthFilter('loss')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
-                healthFilter === 'loss'
-                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm shadow-rose-950/30'
-                  : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-white/[0.08]'
-              }`}
-            >
-              <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
-              <span>Below Cost ({lossCount})</span>
-            </button>
-            {unknownCount > 0 && (
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+              <label htmlFor="services-category" className="text-xs text-slate-400 font-medium whitespace-nowrap">Category:</label>
+              <select
+                id="services-category"
+                aria-label="Filter services by category"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="flex-1 sm:flex-initial sm:min-w-[160px] bg-slate-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px]"
+              >
+                {categories.map((cat) => {
+                  const count = cat === 'all' ? allServices.length : (categoryCounts[String(cat).toLowerCase()] || 0);
+                  return (
+                    <option key={cat} value={cat}>
+                      {cat === 'all' ? `All Categories (${count})` : `${cat} (${count})`}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+              <label htmlFor="services-sort" className="text-xs text-slate-400 font-medium whitespace-nowrap">Sort:</label>
+              <select
+                id="services-sort"
+                aria-label="Sort services"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="flex-1 sm:flex-initial sm:min-w-[170px] bg-slate-900 border border-white/[0.08] rounded-lg px-3 py-2 text-sm sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px]"
+              >
+                <option value="default">Menu Order</option>
+                <option value="diff-desc">Underpriced First</option>
+                <option value="margin-asc">Lowest Margin % First</option>
+                <option value="price-desc">Highest Price First</option>
+                <option value="duration-desc">Longest Duration First</option>
+              </select>
+            </div>
+
+            {hasActiveFilters && (
               <button
                 type="button"
-                aria-pressed={healthFilter === 'unknown'}
-                onClick={() => setHealthFilter(healthFilter === 'unknown' ? 'all' : 'unknown')}
-                title="Services with incomplete cost data that need review"
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[36px] ${
-                  healthFilter === 'unknown'
-                    ? 'bg-slate-500/20 text-slate-200 border-slate-500/50 shadow-sm'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-white/[0.08]'
-                }`}
+                onClick={resetAllFilters}
+                className="px-3.5 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 hover:text-white border border-white/[0.08] text-xs font-semibold transition min-h-[44px] cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
+                title="Clear search, category, health, gender and sort filters"
               >
-                <span>Needs Review ({unknownCount})</span>
+                <X className="w-3.5 h-3.5" />
+                <span>Reset{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
               </button>
             )}
           </div>
-
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 shrink-0">
-            <label htmlFor="services-sort" className="text-xs text-slate-400 hidden lg:inline font-medium">Sort By:</label>
-            <select
-              id="services-sort"
-              aria-label="Sort services"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-slate-900 border border-white/[0.08] rounded-lg px-3 py-2 text-base sm:text-xs font-medium text-slate-200 focus:outline-none focus:border-gold-500 cursor-pointer min-h-[44px] sm:min-h-0"
-            >
-              <option value="default">Menu Order (Default)</option>
-              <option value="diff-desc">Underpriced First</option>
-              <option value="margin-asc">Lowest Margin % First</option>
-              <option value="price-desc">Highest Menu Price First</option>
-              <option value="duration-desc">Longest Chair Duration First</option>
-            </select>
-          </div>
         </div>
 
-        {/* Category Pills */}
-        <div className="mobile-snap-row flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-scroll -mx-1 px-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]" role="group" aria-label="Filter services by category">
-          {categories.map((cat) => {
-            const count = cat === 'all' ? allServices.length : (categoryCounts[cat] || 0);
-            return (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={selectedCategory === cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all min-h-[36px] inline-flex items-center gap-1.5 ${
-                  selectedCategory === cat
-                    ? 'bg-gold-500 text-[#08090c] shadow-sm shadow-black/40'
-                    : 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/[0.08]'
-                }`}
-              >
-                <span>{cat === 'all' ? 'All Categories' : cat}</span>
-                <span
-                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    selectedCategory === cat
-                      ? 'bg-black/25 text-slate-950 font-black'
-                      : 'bg-white/[0.08] text-slate-400'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+        {/* Row 2: gender segment (now includes Unisex) + result count */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
+          <div className="flex items-center gap-1.5 p-1 bg-[#0e1017] rounded-xl border border-white/[0.08] overflow-x-auto touch-scroll scrollbar-none max-w-full" role="tablist" aria-label="Gender service segment">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={genderFilter === 'all'}
+              onClick={() => setGenderFilter('all')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer min-h-[40px] ${
+                genderFilter === 'all'
+                  ? 'bg-gold-500 text-slate-950 shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>All ({allServices.length})</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={genderFilter === 'women'}
+              onClick={() => setGenderFilter('women')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer min-h-[40px] ${
+                genderFilter === 'women'
+                  ? 'bg-rose-500 text-white shadow-sm shadow-rose-950/40'
+                  : 'text-slate-400 hover:text-rose-300 hover:bg-white/[0.04]'
+              }`}
+            >
+              <span>👩 Women ({womenCount})</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={genderFilter === 'men'}
+              onClick={() => setGenderFilter('men')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer min-h-[40px] ${
+                genderFilter === 'men'
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-950/40'
+                  : 'text-slate-400 hover:text-blue-300 hover:bg-white/[0.04]'
+              }`}
+            >
+              <span>👨 Men ({menCount})</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={genderFilter === 'unisex'}
+              onClick={() => setGenderFilter('unisex')}
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer min-h-[40px] ${
+                genderFilter === 'unisex'
+                  ? 'bg-purple-500 text-white shadow-sm shadow-purple-950/40'
+                  : 'text-slate-400 hover:text-purple-300 hover:bg-white/[0.04]'
+              }`}
+            >
+              <span>✨ Unisex ({unisexCount})</span>
+            </button>
+          </div>
+          <p aria-live="polite" className="text-xs text-slate-400 tabular-nums whitespace-nowrap px-1">
+            Showing <strong className="text-white">{filteredServices.length}</strong> of <strong className="text-white">{allServices.length}</strong> services
+          </p>
+        </div>
+
+        {/* Row 3: health status — single consistent tap model */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 touch-scroll scrollbar-none" role="group" aria-label="Filter services by profit health">
+          <button
+            type="button"
+            aria-pressed={healthFilter === 'all'}
+            onClick={() => setHealthFilter('all')}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap border min-h-[40px] inline-flex items-center cursor-pointer ${
+              healthFilter === 'all'
+                ? 'bg-slate-800 text-white border-slate-600 shadow-sm'
+                : 'bg-slate-900/60 text-slate-400 hover:text-white border-white/[0.08] hover:border-slate-700'
+            }`}
+          >
+            All Health ({allServices.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={healthFilter === 'healthy'}
+            onClick={() => setHealthFilter('healthy')}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[40px] cursor-pointer ${
+              healthFilter === 'healthy'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-black/30'
+                : 'bg-slate-900/60 text-slate-400 hover:text-emerald-300 border-white/[0.08]'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Healthy ({healthyCount})</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={healthFilter === 'low-margin'}
+            onClick={() => setHealthFilter('low-margin')}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[40px] cursor-pointer ${
+              healthFilter === 'low-margin'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-sm shadow-black/30'
+                : 'bg-slate-900/60 text-slate-400 hover:text-amber-300 border-white/[0.08]'
+            }`}
+          >
+            <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span>Narrow ({lowMarginCount})</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={healthFilter === 'loss'}
+            onClick={() => setHealthFilter('loss')}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[40px] cursor-pointer ${
+              healthFilter === 'loss'
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm shadow-rose-950/30'
+                : 'bg-slate-900/60 text-slate-400 hover:text-rose-300 border-white/[0.08]'
+            }`}
+          >
+            <AlertOctagon className="w-3.5 h-3.5 text-rose-400" />
+            <span>Below Cost ({lossCount})</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={healthFilter === 'unknown'}
+            onClick={() => setHealthFilter('unknown')}
+            title="Services with incomplete cost data that need review"
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 border min-h-[40px] cursor-pointer ${
+              healthFilter === 'unknown'
+                ? 'bg-slate-500/20 text-slate-100 border-slate-400/50 shadow-sm'
+                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border-white/[0.08]'
+            }`}
+          >
+            <Info className="w-3.5 h-3.5" />
+            <span>Needs Review ({unknownCount})</span>
+          </button>
         </div>
       </div>
 
       {/* ================= VIEW 1: FRIENDLY VISUAL CARDS VIEW (DEFAULT) ================= */}
       {viewMode === 'cards' && (
         <div className="space-y-6">
-          <div key="services-grid" className="mobile-service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div key="services-grid" className="mobile-service-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start [align-items:start] [grid-auto-rows:auto]">
             {filteredServices.length === 0 ? (
               <div className="col-span-full text-center px-4 py-16 surface-card rounded-xl">
                 {allServices.length === 0 ? (
@@ -1273,15 +1304,10 @@ export default function ServicesTab({
                     <p className="text-xs mt-1 text-neutral-400">Try adjusting your search query, searching by stylist name, or resetting active filters.</p>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSearchTerm('');
-                        setSelectedCategory('all');
-                        setHealthFilter('all');
-                        setSortBy('default');
-                      }}
-                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                      onClick={resetAllFilters}
+                      className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[44px] cursor-pointer"
                     >
-                      Reset All Filters
+                      Reset All Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                     </button>
                   </div>
                 )}
@@ -1297,7 +1323,6 @@ export default function ServicesTab({
                   onSelectServiceDetail={onSelectServiceDetail}
                   onEditService={onEditService}
                   onDeleteService={onDeleteService}
-                  onOpenHairLengthModal={onOpenHairLengthModal}
                   onToggleHairLengthMatrix={onToggleHairLengthMatrix}
                 />
               ))
@@ -1426,15 +1451,10 @@ export default function ServicesTab({
                           <p className="mt-1 text-xs text-neutral-400">Try adjusting your search query, searching by stylist name, or resetting active filters.</p>
                           <button
                             type="button"
-                            onClick={() => {
-                              setSearchTerm('');
-                              setSelectedCategory('all');
-                              setHealthFilter('all');
-                              setSortBy('default');
-                            }}
-                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[40px] cursor-pointer"
+                            onClick={resetAllFilters}
+                            className="mt-4 px-4 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-[#08090c] font-semibold text-xs transition duration-150 min-h-[44px] cursor-pointer"
                           >
-                            Reset All Filters
+                            Reset All Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                           </button>
                         </div>
                       )}
