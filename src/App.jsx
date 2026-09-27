@@ -273,9 +273,11 @@ function SalonStudioProApp() {
     };
   }, [currentUser?.id]);
 
-  // 4. Continuous Auto-Save to LocalStorage (Debounced 300ms to eliminate typing stutter on budget PCs)
+  // 4. Continuous Auto-Save to LocalStorage (debounced; longer on touch
+  // phones so typing a price or bill never stutters on iPhone/Android).
   const [storageFull, setStorageFull] = useState(false);
   useEffect(() => {
+    const isCoarsePointer = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const timer = setTimeout(() => {
       try {
         const serialized = JSON.stringify(salonData);
@@ -294,7 +296,7 @@ function SalonStudioProApp() {
         console.error('Local auto-save error:', err);
         setStorageFull(true);
       }
-    }, 300);
+    }, isCoarsePointer ? 1000 : 300);
 
     return () => clearTimeout(timer);
   }, [salonData]);
@@ -1561,7 +1563,7 @@ function SalonStudioProApp() {
   ]);
 
   return (
-    <div className="h-[100dvh] w-screen flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]">
+    <div className="h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]" style={{ height: '100dvh' }}>
       {/* Phase 1: Linear-style desktop sidebar (hidden on mobile) */}
       <Sidebar
         activeTab={activeTab}

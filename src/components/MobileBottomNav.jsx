@@ -37,7 +37,7 @@ export default function MobileBottomNav({
 
   // Minimum h-12 (48px) touch targets per tab.
   const baseBtn =
-    'flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-colors duration-150 min-h-[48px] h-12 cursor-pointer active:scale-95 select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-400';
+    'flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-colors duration-150 min-h-[52px] cursor-pointer active:scale-95 select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-400';
 
   // Micro-states — Active: gold-wash icon + crisp white 10px label + dot.
   // Inactive: neutral-400, 10px medium.
@@ -55,10 +55,10 @@ export default function MobileBottomNav({
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#09090b]/95 backdrop-blur-2xl border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b0c10] border-t border-white/[0.08] select-none no-print shadow-[0_-8px_30px_rgba(0,0,0,0.55)]"
       aria-label="Mobile Salon Navigation"
     >
-      <div className="max-w-md mx-auto px-2 pt-1 pb-1 flex items-stretch justify-around gap-1">
+      <div className="max-w-md mx-auto px-2 pt-1 flex items-stretch justify-around gap-1" style={{ paddingBottom: 'calc(4px + env(safe-area-inset-bottom, 0px))' }}>
         {/* 1. Overview / Home -> Dashboard */}
         <button
           type="button"

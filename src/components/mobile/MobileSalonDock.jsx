@@ -31,18 +31,16 @@ export default function MobileSalonDock({
   return (
     <div
       className={`md:hidden -mx-3 px-3 pt-2 no-print ${
-        needsAttention
-          ? 'sticky top-[calc(108px+env(safe-area-inset-top,0px))] z-20 pb-2 bg-gradient-to-b from-[#0c0a09] via-[#0c0a09]/95 to-transparent'
-          : 'relative z-0 pb-1 bg-transparent'
+        needsAttention ? 'relative z-0 pb-2' : 'relative z-0 pb-1 bg-transparent'
       }`}
     >
       <div
-        className={`rounded-2xl border shadow-lg backdrop-blur-xl ${
+        className={`rounded-2xl border shadow-lg ${
           needsFix
-            ? 'p-3 bg-rose-950/70 border-rose-500/40 shadow-black/40'
+            ? 'p-3 bg-rose-950/90 border-rose-500/40 shadow-black/40'
             : needsPolish
-              ? 'p-3 bg-amber-950/50 border-amber-500/30 shadow-black/30'
-              : 'p-2.5 bg-emerald-950/40 border-emerald-500/25 shadow-black/30'
+              ? 'p-3 bg-amber-950/80 border-amber-500/30 shadow-black/30'
+              : 'p-2.5 bg-emerald-950/70 border-emerald-500/25 shadow-black/30'
         }`}
       >
         <div className="flex items-center gap-3">
@@ -65,14 +63,14 @@ export default function MobileSalonDock({
 
           {/* Status copy — plain English, professional and clear */}
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-white leading-tight truncate">
+            <p className="text-[13px] font-bold text-white leading-snug break-words">
               {needsFix
                 ? `${lossCount} Below Cost — Action Needed`
                 : needsPolish
                   ? `${thinCount} Narrow Margins — Review`
                   : 'All Menu Prices Protect Profit'}
             </p>
-            <p className="text-[11px] text-slate-300 leading-tight mt-0.5 truncate">
+            <p className="text-[11px] text-slate-300 leading-snug mt-0.5 break-words">
               {needsFix
                 ? 'Current pricing does not cover delivery costs'
                 : needsPolish
