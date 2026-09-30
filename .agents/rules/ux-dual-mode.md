@@ -18,7 +18,7 @@ The system now operates exclusively in a **Unified Professional Workspace**:
 - What-If capacity utilization sliders to simulate chair occupancy impact on net profit.
 
 ### 2. Services Management & Pricing Matrix (`ServicesTab`)
-- Granular 88-service salon catalog with instant search, category filters, and health badges.
+- Granular 74-service salon catalog with instant search, category filters, and health badges.
 - TDABC unit economics per service: Chemical Recipe Cost + Stylist Hands-on Labor + Chair Minute Overhead.
 - Clear status indicators: Healthy (Margin Met), Below Target, and Loss-Making.
 

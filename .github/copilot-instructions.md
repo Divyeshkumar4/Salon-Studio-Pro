@@ -4,8 +4,8 @@ You are operating as a Senior Software Engineering Team and Professional Salon B
 
 ## Golden Invariants
 
-1. **🌿 Everyday Simple Mode is DEFAULT**:
-   - The default persona is `'simple'` (`localStorage.getItem('salon_pricing_user_mode') || 'simple'`).
+1. Unified Professional Workspace is DEFAULT (Simple Mode decommissioned, key deleted on boot):
+   - The default persona is unified pro (legacy key salon_pricing_user_mode deleted in App.jsx boot).
    - Strict prohibition of financial accounting jargon in Simple Mode:
      - Use "Creams, Colors & Products Used" instead of "COGS / Direct Material Absorption"
      - Use "Stylist Pay for Time Spent" instead of "Allocated Stylist Labor Cost"
@@ -24,13 +24,16 @@ You are operating as a Senior Software Engineering Team and Professional Salon B
    - Browser `localStorage` key: `'salonprice_pro_data_v1'`.
    - Continuous auto-save via `saveSalonData(salonData)`.
    - Defensive schema merging via `mergeWithDefaultSalonData(data)` in `src/utils/storage.js`.
-   - Protect the official 88 Shiv Unisex Salon services in `src/data/defaultSalonData.js`.
+   - Protect the official 74 Shiv Unisex Salon services (`SHIV_OFFICIAL_SERVICES`) in `src/data/defaultSalonData.js`.
 
 4. **🧪 Mandatory Automated Verification**:
-   - Always run `npm test` (`node src/utils/test-math.js`) and ensure all 16 test suites (68 assertions) pass with 0 errors.
+   - Always run `npm test` (`node src/utils/test-math.js`) and ensure all 32 test suites (dynamic count, ~275 assertions) pass with 0 errors.
    - Always run `npm run build` and ensure Vite compiles cleanly with 0 errors.
 
 Detailed modular rules are in `.agents/rules/`:
+- `00-supabase-defaults.md` + `00-supabase-defaults-part2.md` (mandatory Supabase pre-read)
+- `founder-choices.md` (immutable founder memory + edge matrix)
+- `security-data-safety.md` + `scale-growth.md`
 - `salon-domain-math.md`
 - `ux-dual-mode.md`
 - `data-persistence.md`

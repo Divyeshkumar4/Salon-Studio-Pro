@@ -3,7 +3,7 @@
 ## 1. Domain Context: Shiv Unisex Salon
 This application is the dedicated precision pricing and operational profitability engine for **Shiv Unisex Salon**, led by **Master Hair Dresser Paresh Sharma**.
 
-- **Official Service Catalog**: Exactly 88 pre-loaded salon services spanning:
+- **Official Service Catalog**: 74 pre-loaded services (`SHIV_OFFICIAL_SERVICES` in `src/data/menuPresets.js`, via `src/data/defaultSalonData.js`) spanning:
   - Hair Care, Cuts & Styling (Wash, Blow Dry, Ironing, Tongs, Steampod)
   - Color & Highlights (Root Touch-Up, Global Color, Pen Stick, Highlights)
   - Intensive Chemical Treatments (Kera-Smooth, Rebonding, Straightening, Botox, Blue Tox, Nano Plastia)

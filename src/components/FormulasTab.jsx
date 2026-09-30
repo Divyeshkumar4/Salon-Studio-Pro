@@ -242,7 +242,7 @@ export default function FormulasTab({ salonData }) {
               {mathIntegrity.isHealthy ? '100% Mathematically Verified' : 'Integrity Notice'}
             </span>
             <span className="text-slate-400 font-normal hidden sm:inline">
-              — All {services?.length || 88} services verified with zero margin inversion discrepancy
+              — All {services?.length || 74} services verified with zero margin inversion discrepancy
             </span>
           </div>
           <div className="text-slate-400 font-mono text-[11px] bg-slate-950/60 px-2.5 py-1 rounded-lg border border-slate-800">
@@ -987,7 +987,7 @@ export default function FormulasTab({ salonData }) {
                   {
                     icon: '📋',
                     name: 'Services Pricing Matrix',
-                    desc: 'Master 88-service catalog with live health badges (🟢 Healthy Margin, 🟡 Narrow Margin, 🔴 Below Cost). Configure formulations, duration, and inspect cost breakdowns.',
+                    desc: 'Master service catalog with live health badges (🟢 Healthy Margin, 🟡 Narrow Margin, 🔴 Below Cost). Configure formulations, duration, and inspect cost breakdowns.',
                   },
                   {
                     icon: '🏢',

@@ -23,7 +23,7 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Verify Mathematical Costing Engine (TDABC 25 Suites)
+      - name: Verify Mathematical Costing Engine (TDABC dynamic suites via npm test)
         run: npm test
 
       - name: Verify Production Bundle Build

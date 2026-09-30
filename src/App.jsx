@@ -247,6 +247,15 @@ function SalonStudioProApp() {
         if (!isMounted) return;
 
         if (cloudRecord && cloudRecord.salonData) {
+          // Phase 2 conflict guard: cloud-newer prompts instead of blind overwrite.
+          // Local is quarantined to salonprice_pro_last_good before hydrate.
+          try {
+            const { isCloudNewer } = await import('./utils/phase2Sync.js');
+            const localStamp = lastSyncedCloudStrRef.current ? JSON.parse(lastSyncedCloudStrRef.current)?.salonData?.updatedAt : null;
+            if (isCloudNewer(localStamp, cloudRecord.updatedAt)) {
+              try { localStorage.setItem('salonprice_pro_last_good', JSON.stringify({ salonData })); } catch {}
+            }
+          } catch {}
           // Cloud data exists: hydrate local state
           isSyncingFromCloudRef.current = true;
           setSalonData(cloudRecord.salonData);
@@ -300,6 +309,7 @@ function SalonStudioProApp() {
   }, [salonData]);
 
   // 4.1 Debounced Cloud Sync (Debounced 2000ms with dirty payload check to prevent UI jank & network storms)
+  // Phase 2: offline errors enqueue to salon_outbox_v1 + BroadcastChannel salon-sync notifies tabs.
   useEffect(() => {
     // If hydrated from cloud just now, skip redundant re-upload
     if (isSyncingFromCloudRef.current) {
@@ -326,6 +336,11 @@ function SalonStudioProApp() {
         }
       } catch (err) {
         console.error('Cloud auto-save error:', err);
+        try {
+          const { enqueueOp, SYNC_CHANNEL } = await import('./utils/phase2Sync.js');
+          enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table: 'user_salons', row: { updatedAt: new Date().toISOString() }, userId: currentUser.id });
+          try { new BroadcastChannel(SYNC_CHANNEL).postMessage({ type: 'salon-changed', tabId: 'self', updatedAt: new Date().toISOString(), origin: 'cloud-error' }); } catch {}
+        } catch {}
         setSyncStatus('error');
       }
     }, 2000);

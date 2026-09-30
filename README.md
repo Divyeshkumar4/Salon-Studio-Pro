@@ -51,7 +51,7 @@ npm run preview
 - Smart rounding options: Nearest ₹10, ₹50, ₹100, or psychological ending in .99.
 
 ### 5. Pre-Loaded with Shiv Unisex Salon Rate Card
-- Includes all **88 service variations** from the official Shiv Unisex Salon menu:
+- Includes all **74 service variations** (`SHIV_OFFICIAL_SERVICES`) from the official Shiv Unisex Salon menu:
   - Hair Cut, Curtain Bangs, Hair Wash (Short, Med, Long, Oily)
   - Straight Blow Dry (Without Wash & With Wash)
   - Ironing / In-Turn / Out-Turn (Without Wash & With Wash)

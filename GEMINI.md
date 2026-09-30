@@ -12,7 +12,7 @@
 - **Application Name**: SalonPrice Pro (Specialized Edition for Shiv Unisex Salon)
 - **Tech Stack**: React 19, Vite 8, Tailwind CSS v4, Lucide Icons, Canvas Confetti.
 - **Location**: `C:\Users\divye\Desktop\Salon Studio Pro`
-- **Core Domain**: High-precision salon unit economics based on the official 88-service salon menu.
+- **Core Domain**: High-precision salon unit economics based on the official 74-service salon menu (`SHIV_OFFICIAL_SERVICES`).
 - **Costing Methodology**: Time-Driven Activity-Based Costing (TDABC). Captures direct chemical recipes (g/ml), stylist labor cost per billable chair-minute, salon overhead per chair-minute (rent, electricity, disposables, maintenance), hair length multipliers, discount erosion math, and target profit margins.
 
 ---
@@ -36,7 +36,7 @@
 
 4. **🧪 Mandatory Automated Verification**:
    - Whenever you modify calculations, state, or components, you MUST execute:
-      1. `npm test` (verifies all 32 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, margin/markup inversion, cybersecurity/injection defense, and dynamic break-even mathematical test suites - 256 assertions)
+      1. `npm test` (verifies all 32 TDABC, defensive resilience, CVP, combo, tax margin protection, hair length hands-on scaling, margin/markup inversion, cybersecurity/injection defense, and dynamic break-even mathematical test suites - dynamic count, ~275 assertions)
      2. `npm run build` (verifies automated prebuild mathematical verification and zero JSX/bundling syntax regressions)
    - Never weaken, skip, or modify test assertions to mask a code defect.
    - Read full rules in [testing-verification.md](file:///c:/Users/divye/Desktop/Salon%20Studio%20Pro/.agents/rules/testing-verification.md).
@@ -73,9 +73,9 @@ Pricing For Salon/
 │   ├── code-style-safety.md     # React 19, Tailwind v4, dark luxury theme
 │   └── testing-verification.md  # Test suite rules & verification steps
 ├── src/
-│   ├── App.jsx                  # Master state, mode switching & modal registry
+│   ├── App.jsx                  # Master state, modal registry, cloud sync (no mode switching)
 │   ├── data/
-│   │   └── defaultSalonData.js  # Pre-loaded 88 Shiv Unisex Salon services
+│   │   └── defaultSalonData.js  # Pre-loaded 74 Shiv Unisex Salon services (SHIV_OFFICIAL_SERVICES)
 │   ├── utils/
 │   │   ├── pricingCalculations.js # Pure TDABC costing & margin engine
 │   │   ├── storage.js           # Defensive localStorage & JSON export/import
@@ -98,8 +98,8 @@ Pricing For Salon/
 
 ## 5. Verification Checklist for Every AI Action
 Before presenting completed work to the user:
-- [ ] Ran `npm test` and all 32 mathematical and defensive test suites (256 assertions) passed with 100% precision.
+- [ ] Ran `npm test` and all 32 mathematical and defensive test suites (dynamic count, ~275 assertions) passed with 100% precision.
 - [ ] Ran `npm run build` and Vite compiled clean production bundles with 0 errors.
 - [ ] Verified that the single unified workspace renders the Executive Dashboard (`OverviewTab`) cleanly.
 - [ ] Verified that `localStorage` auto-save remains unbroken.
-- [ ] Verified that none of the 88 Shiv Unisex Salon services were unintentionally removed or altered.
+- [ ] Verified that none of the 74 Shiv Unisex Salon services (`SHIV_OFFICIAL_SERVICES`) were unintentionally removed or altered.

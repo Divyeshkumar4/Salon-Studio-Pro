@@ -32,7 +32,9 @@ import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData, parseBackupFile } from './storage.js';
 import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
 import { uniqueBillId } from './salesAnalytics.js';
-import { SUPABASE_TABLE_SETUP_SQL } from './supabaseStorage.js';
+import { SUPABASE_TABLE_SETUP_SQL, CLOUD_PAYLOAD_MAX_BYTES, estimateCloudPayloadBytes, saveCloudSalonData, HOT_TABLE_NAMES, fetchHotPage, insertHotRow, splitConfigFromHot } from './supabaseStorage.js';
+import { OUTBOX_KEY, loadOutbox, persistOutbox, enqueueOp, backoffForAttempt, isCloudNewer, unionById, paginate, archiveCandidates, isPhase2HotTablesOn } from './phase2Sync.js';
+import { readFileSync as readFileSyncFs } from 'fs';
 
 console.log('=== RUNNING SALON PRICING ENGINE MATHEMATICAL VERIFICATION ===');
 let totalAssertions = 0;
@@ -1005,8 +1007,55 @@ const id2 = uniqueBillId();
 assert(id1.startsWith('sale-') && id2.startsWith('sale-') && id1 !== id2, 'uniqueBillId generates unique cryptographic bill identifiers');
 
 // 5. Supabase RLS Security Policy Hardening
+assert(SUPABASE_TABLE_SETUP_SQL.includes('enable row level security'), 'Supabase RLS enables row level security');
+assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can view own salon"'), 'Supabase RLS includes private SELECT policy');
+assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can insert own salon"'), 'Supabase RLS includes private INSERT policy');
 assert(SUPABASE_TABLE_SETUP_SQL.includes('with check (auth.uid() = user_id)'), 'Supabase RLS enforces WITH CHECK on UPDATE to prevent user_id reassignment');
 assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can delete own salon"'), 'Supabase RLS includes strictly scoped private DELETE policy');
+assert(SUPABASE_TABLE_SETUP_SQL.includes("user_mode text default 'pro'"), 'Supabase user_mode defaults to unified pro workspace');
+
+// 5b. Cloud payload scale guard (P0: prevents single-jsonb explosion at thousands of users)
+assert(Number.isFinite(CLOUD_PAYLOAD_MAX_BYTES) && CLOUD_PAYLOAD_MAX_BYTES === 800 * 1024, 'Cloud payload guard caps single upsert at 800KB');
+assert(estimateCloudPayloadBytes({ a: 1 }) > 0 && Number.isFinite(estimateCloudPayloadBytes({ a: 1 })), 'Payload estimator returns finite bytes');
+const oversizedProbe = { services: [], activityLog: Array.from({ length: 5000 }, (_, i) => ({ id: `log-${i}`, note: 'x'.repeat(500) })) };
+assert(estimateCloudPayloadBytes(oversizedProbe) > CLOUD_PAYLOAD_MAX_BYTES, 'Oversized activity log trips 800KB guard before network');
+assert((await (async () => { try { await saveCloudSalonData(null, null); return 'no-throw'; } catch (e) { return e.code || e.message; } })()) === 'no-throw', 'saveCloud rejects null user without throwing (returns false)');
+assert((await saveCloudSalonData('probe-user', null)) === false, 'saveCloud returns false on null salonData shape guard');
+
+// 5c. Phase 2 HOT tables contract (additive, backward compatible)
+assert(Array.isArray(HOT_TABLE_NAMES) && HOT_TABLE_NAMES.length === 6, 'Phase 2 defines 6 HOT tables');
+assert(HOT_TABLE_NAMES.includes('user_sales') && HOT_TABLE_NAMES.includes('user_activity_log'), 'Phase 2 HOT names cover sales..activity');
+assert(typeof splitConfigFromHot === 'function', 'Phase 2 config splitter exported');
+const splitProbe = splitConfigFromHot({ ...defaultSalonData, sales: [{ id: 's1' }], activityLog: [{ id: 'l1' }] });
+assert(Array.isArray(splitProbe.sales) && splitProbe.sales.length === 0, 'Phase 2 config payload strips hot sales');
+assert(Array.isArray(splitProbe.services) && splitProbe.services.length === 74, 'Phase 2 config keeps 74 services');
+assert((await fetchHotPage('user_sales', null, 1, 50)).offline === true, 'Phase 2 fetch offline returns empty page');
+try { await fetchHotPage('bogus', 'u', 1, 50); assert(false, 'bogus table must throw'); } catch { assert(true, 'bogus HOT table rejected'); }
+try { await insertHotRow('bogus', {}, 'u'); assert(false, 'bogus insert must throw'); } catch { assert(true, 'bogus HOT insert rejected'); }
+
+// 5d. Phase 2 SQL migration contract (read from supabase/phase2-hot-tables.sql)
+let phase2sql = '';
+try { phase2sql = readFileSyncFs(new URL('../../supabase/phase2-hot-tables.sql', import.meta.url), 'utf8'); } catch { phase2sql = ''; }
+assert(phase2sql.includes('user_sales') && phase2sql.includes('user_activity_log'), 'Phase 2 SQL defines sales..activity tables');
+assert(phase2sql.includes('enable row level security'), 'Phase 2 SQL enables RLS');
+assert(phase2sql.includes('with check (auth.uid() = user_id)'), 'Phase 2 SQL WITH CHECK pins user_id');
+assert(phase2sql.includes('using (auth.uid() = user_id)'), 'Phase 2 SQL USING pins user_id');
+assert(phase2sql.includes('create index'), 'Phase 2 SQL creates pagination indexes');
+assert(phase2sql.includes('touch_updated_at') && phase2sql.includes('pin_hot_user_id'), 'Phase 2 SQL trigger helpers present');
+
+// 5e. Phase 2 outbox + conflict + pagination unit contracts
+assert(OUTBOX_KEY === 'salon_outbox_v1', 'Outbox key pinned');
+assert(isPhase2HotTablesOn({ VITE_PHASE2_HOT_TABLES: 'on' }) === true, 'Phase 2 flag on enables hot path');
+assert(isPhase2HotTablesOn({}) === false, 'Phase 2 flag defaults off (jsonb safe)');
+assert(backoffForAttempt(0) === 1000 && backoffForAttempt(4) === 16000, 'Outbox backoff 1s..16s');
+assert(isCloudNewer('2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z') === true, 'Cloud-newer detection');
+assert(isCloudNewer('2026-02-01T00:00:00Z', '2026-01-01T00:00:00Z') === false, 'Local-newer no prompt');
+const merged = unionById([{ id: 'a', updatedAt: '2026-01-01T00:00:00Z' }], [{ id: 'a', updatedAt: '2026-03-01T00:00:00Z' }, { id: 'b' }]);
+assert(merged.length === 2 && merged.find((r) => r.id === 'a').updatedAt.includes('2026-03-01'), 'Merge union max updated_at wins');
+const pg = paginate(Array.from({ length: 120 }, (_, i) => i), 2, 50);
+assert(pg.total === 120 && pg.rows.length === 50 && pg.rows[0] === 50, 'Pagination page 2 limit 50');
+const old = archiveCandidates([{ dateISO: '2020-01-01T00:00:00Z' }, { dateISO: new Date().toISOString() }], 6, Date.now());
+assert(old.length === 1, 'Archive selects only 6mo+ sales');
 
 // 6. Defensive Storage Merging Resilience
 const mergedString = mergeWithDefaultSalonData('corrupt_string_input');

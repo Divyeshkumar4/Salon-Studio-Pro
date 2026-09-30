@@ -75,7 +75,7 @@ export default function BackupModal({
       if (ok) {
         setImportStatus({
           type: 'success',
-          msg: `Cloud backup successful! All ${salonData?.services?.length || 88} services, products, expenses, staff & settings are securely stored in the cloud.`,
+          msg: `Cloud backup successful! All ${salonData?.services?.length || 74} services, products, expenses, staff & settings are securely stored in the cloud.`,
         });
       } else {
         setImportStatus({
@@ -230,7 +230,7 @@ export default function BackupModal({
                   </h4>
                   <p className="text-xs text-slate-400 mt-0.5">
                     {currentUser
-                      ? `Connected to account: ${currentUser.email}. All ${salonData?.services?.length || 88} services, formulas, expenses & settings are securely synced.`
+                      ? `Connected to account: ${currentUser.email}. All ${salonData?.services?.length || 74} services, formulas, expenses & settings are securely synced.`
                       : 'Sign in to automatically sync your complete salon setup across phones, tablets, and laptops.'}
                   </p>
                 </div>
@@ -313,7 +313,7 @@ export default function BackupModal({
             <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                <span className="truncate">{salonData.services?.length || 88} Menu Services &amp; Recipes</span>
+                <span className="truncate">{salonData.services?.length || 74} Menu Services &amp; Recipes</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
@@ -346,7 +346,7 @@ export default function BackupModal({
                 <span>Export Offline JSON Backup (.json)</span>
               </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Download a permanent offline snapshot containing all {salonData.services?.length || 88} services, chemical recipes, product inventory, and overhead bills.
+                Download a permanent offline snapshot containing all {salonData.services?.length || 74} services, chemical recipes, product inventory, and overhead bills.
               </p>
             </div>
             <button
@@ -415,7 +415,7 @@ export default function BackupModal({
               <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 space-y-3 text-xs">
                 <div className="flex items-center gap-2 text-rose-300 font-bold">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Are you sure? This replaces all custom edits with the official 88 Shiv Unisex Salon master services and standard presets.</span>
+                  <span>Are you sure? This replaces all custom edits with the official Shiv Unisex Salon master services and standard presets.</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 justify-end pt-1">
                   <button

@@ -14,8 +14,8 @@
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, modern `@import "tailwindcss";` in `src/index.css`)
 - **Icons**: `lucide-react`
 - **Animation**: `canvas-confetti`
-- **Primary Persistence**: `localStorage` (`'salonprice_pro_data_v1'`) + JSON backup export/import
-- **Verification Suite**: `src/utils/test-math.js` (executable via `npm test`)
+- **Primary Persistence**: `localStorage` (`'salonprice_pro_data_v1'`) + JSON backup export/import + Supabase `user_salons` cloud sync (see `.agents/rules/00-supabase-defaults.md` — offline-first, RLS, 800KB guard)
+- **Verification Suite**: `src/utils/test-math.js` + `src/utils/test-properties.js` (via `npm test` — 32 suites + 1000-input fuzz)
 
 ---
 
@@ -55,8 +55,8 @@ npm run preview
 ### 3. Data Safety & Persistence
 - Continuous auto-save via `saveSalonData(salonData)` on every state change.
 - Never crash on missing schema fields; defensively merge with `defaultSalonData` via `mergeWithDefaultSalonData(data)`.
-- Pre-loaded with official 88 Shiv Unisex Salon services from `src/data/defaultSalonData.js`.
-- Reference: [.agents/rules/data-persistence.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/data-persistence.md)
+- Pre-loaded with official 74 Shiv Unisex Salon services from `src/data/defaultSalonData.js` (via `SHIV_OFFICIAL_SERVICES` in `src/data/menuPresets.js`).
+- Reference: [.agents/rules/data-persistence.md](./.agents/rules/data-persistence.md) + [.agents/rules/00-supabase-defaults.md](./.agents/rules/00-supabase-defaults.md) + [founder-choices](./.agents/rules/founder-choices.md) + [security](./.agents/rules/security-data-safety.md) + [scale](./.agents/rules/scale-growth.md)
 
 ### 4. Code Quality & Styling
 - Pure React 19 functional components with hooks (`useState`, `useCallback`, `useMemo`).
@@ -73,6 +73,6 @@ npm run preview
 
 ## 4. Verification Workflow for All Agents
 Whenever any code, calculation, or data structure is modified:
-1. Run `npm test` and ensure all 32 test suites (256 assertions) pass with 0 failures.
-2. Run `npm run build` and ensure Vite outputs a clean build.
+1. Run `npm test` and ensure all 32 test suites + 1000-input fuzz (dynamic count — see verdicts in `test-math.js` + `test-properties.js`) pass with 0 failures.
+2. Run `npm run build` (prebuild re-runs both suites) and ensure Vite outputs a clean build.
 3. Review changes against the modular rules in `.agents/rules/`.

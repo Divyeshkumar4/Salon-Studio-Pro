@@ -22,7 +22,7 @@ Both commands MUST complete with exit code `0` and zero warnings/errors.
 ---
 
 ## 3. Test Suite Anatomy (`src/utils/test-math.js`)
-The verification suite covers 29 critical financial and defensive test suites (188 explicit assertions):
+The verification suite covers 32 suites (assertion count is dynamic — see `node src/utils/test-math.js` final verdict, ~275):
 
 1. **Test 1: Overhead Rate Allocation**
    - Asserts monthly overhead expenses sum correctly (₹90,400 default baseline).
@@ -47,7 +47,7 @@ The verification suite covers 29 critical financial and defensive test suites (1
    - Verifies recommended price (₹3250), menu price (₹5000), and health status (`healthy`).
 
 5. **Test 5: Salon-Wide Portfolio KPI & Aggregate Health**
-   - Checks aggregate calculations across all 88 services.
+   - Checks aggregate calculations across all 74 services (see `test-math.js` Test 5 live values: healthy 47 / low 16 / loss 11, breakeven 319/mo 13/day).
    - Confirms counts for healthy (59), low-margin (18), and loss-making (11) services on default baseline.
    - Verifies monthly (352) and daily (14) breakeven service volume needed to cover fixed overheads and base salaries.
 
@@ -61,14 +61,14 @@ The verification suite covers 29 critical financial and defensive test suites (1
 
 8. **Test 8: Defensive Resilience & Partial Schema Safety**
    - Asserts `calculateSalonAnalytics({})` and `calculateServiceEconomics({}, {})` gracefully handle empty/partial data without throwing.
-   - Asserts `mergeWithDefaultSalonData({})` restores all 88 services and default capacity.
+   - Asserts `mergeWithDefaultSalonData({})` restores all 74 services and default capacity.
    - Asserts custom expenses are preserved without corrupting default service catalogs.
 
 9. **Test 9: 1-Click Loss Fixer Simulation**
    - Simulates raising below-cost services to recommended prices.
    - Asserts loss count drops from 11 to 0 without cannibalizing profitable services (Hair Cut at ₹500, Rebonding at ₹5000).
 
-10. **Test 10: Mathematical Invariant Engine (All 88 Services Margin Inversion)**
+10. **Test 10: Mathematical Invariant Engine (All 74 Services Margin Inversion)**
     - Verifies that `verifyMathematicalIntegrity(defaultSalonData)` executes with 0 errors.
     - Rigorously validates that every single service across all categories satisfies exact margin inversion equality:
       $$\left|\text{rawPrice} \times \left(1 - \frac{M\% + C\%}{100}\right) - \text{baseCost}\right| < 0.01$$

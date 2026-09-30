@@ -9,7 +9,7 @@ const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staf
 /**
  * Deep-clones JSON-serializable data without sharing references with
  * defaultSalonData. Uses structuredClone when available, JSON fallback otherwise.
- * This prevents one user's edits from ever mutating the canonical 88-service default.
+ * This prevents one user's edits from ever mutating the canonical service default.
  */
 export function deepCloneSalonValue(value, fallback) {
   try {

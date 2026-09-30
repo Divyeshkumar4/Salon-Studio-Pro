@@ -27,7 +27,7 @@ import {
 
 /**
  * CommandPalette — Linear & Raycast style global command center.
- * Instant search across workspaces, 88 salon services, margin filters & actions.
+ * Instant search across workspaces, full service catalog, margin filters & actions.
  * Keyboard-first navigation (ArrowUp/Down, Enter, Esc).
  */
 export default function CommandPalette({
@@ -68,7 +68,7 @@ export default function CommandPalette({
     );
   }, [actions, query]);
 
-  // 3. Filtered Services (Live search across 88 services!)
+  // 3. Filtered Services (Live search across catalog — count is dynamic via services.length)
   const filteredServices = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
@@ -94,7 +94,7 @@ export default function CommandPalette({
     const items = [
       { id: 'filter-loss', label: 'View All Below-Cost Services', hint: 'Jump to loss-making services in matrix', filter: 'loss' },
       { id: 'filter-low', label: 'View All Narrow Margin Services', hint: 'Jump to thin margin services in matrix', filter: 'low-margin' },
-      { id: 'filter-all', label: 'View Full Catalog (All 88 Services)', hint: 'Open unfiltered services matrix', filter: 'all' },
+      { id: 'filter-all', label: 'View Full Catalog (All Services)', hint: 'Open unfiltered services matrix', filter: 'all' },
     ];
     if (!q) return items.slice(0, 2);
     return items.filter((f) => f.label.toLowerCase().includes(q) || f.hint.toLowerCase().includes(q));
@@ -222,7 +222,7 @@ export default function CommandPalette({
               setQuery(e.target.value);
               setCursor(0);
             }}
-            placeholder="Search 88 services, tools, or run actions… (Type 'Keratin', 'Cut', 'Quote')"
+            placeholder="Search services, tools, or run actions… (Type 'Keratin', 'Cut', 'Quote')"
             aria-label="Search services, tools, and actions"
             className="flex-1 bg-transparent outline-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] font-medium min-h-[44px]"
             autoComplete="off"

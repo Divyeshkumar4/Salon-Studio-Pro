@@ -131,7 +131,7 @@ export default function Navbar({
     };
   }, [settingsMenuOpen]);
 
-  const verifiedServicesCount = integrity?.verifiedServicesCount || salonData?.services?.length || 88;
+  const verifiedServicesCount = integrity?.verifiedServicesCount || salonData?.services?.length || 74;
 
   return (
     <header

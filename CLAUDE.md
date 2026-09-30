@@ -1,7 +1,7 @@
 # CLAUDE.md - Instructions for Claude Code & Anthropic Agents
 
 ## Project Overview
-**SalonPrice Pro** is a high-precision salon pricing and profitability web application tailored for **Shiv Unisex Salon** (Master Hair Dresser Paresh Sharma), based on the official 88-service salon menu. It utilizes Time-Driven Activity-Based Costing (TDABC) to eliminate service losses and safeguard profit margins.
+**SalonPrice Pro** is a high-precision salon pricing and profitability web application tailored for **Shiv Unisex Salon** (Master Hair Dresser Paresh Sharma), based on the official 74-service salon menu (`SHIV_OFFICIAL_SERVICES`). It utilizes Time-Driven Activity-Based Costing (TDABC) to eliminate service losses and safeguard profit margins.
 
 ---
 
@@ -34,7 +34,7 @@
 - Browser `localStorage` is primary storage (`'salonprice_pro_data_v1'`).
 - Auto-save triggers on every state mutation via `saveSalonData(salonData)`.
 - Defensive loading merges saved data with `defaultSalonData` to prevent runtime crashes on schema extensions.
-- Protect the 88 default services in `src/data/defaultSalonData.js`.
+- Protect the 74 default services (`SHIV_OFFICIAL_SERVICES`) in `src/data/defaultSalonData.js`.
 
 ### 4. Tech Stack & Styling
 - React 19, Vite 8, Tailwind CSS v4, Lucide icons.
@@ -45,7 +45,7 @@
 
 ## Verification Protocol
 Before completing any task or chat turn:
-1. Execute `npm test` and verify that all 32 mathematical and defensive test suites (256 assertions) pass with 0 errors.
+1. Execute `npm test` and verify that all 32 mathematical and defensive test suites (dynamic count, ~275 assertions) pass with 0 errors.
 2. Execute `npm run build` and verify that Vite builds without syntax or packaging errors.
 
 ---

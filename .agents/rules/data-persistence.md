@@ -4,7 +4,7 @@
 The application is a client-first, serverless architecture where browser `localStorage` serves as the primary persistent database.
 
 - **Primary Storage Key**: `'salonprice_pro_data_v1'`
-- **User Mode Storage Key**: `'salon_pricing_user_mode'`
+- **Legacy User Mode Key (deleted on boot, never use)**: `'salon_pricing_user_mode'` removed in `App.jsx:49` — unified pro only.
 - **Continuous Auto-Save**: In `src/App.jsx`, whenever `salonData` changes, `useEffect` invokes `saveSalonData(salonData)` within milliseconds.
 - **Save Status Indicator**: The top `Navbar.jsx` displays a real-time auto-save indicator (*"Saved"* with timestamp) so salon staff know their changes are secure.
 
@@ -123,5 +123,5 @@ When reading from `localStorage` or restoring JSON backups in `src/utils/storage
   - Must reject corrupted or malformed files with clear user feedback.
 
 ### Rule 3: Factory Reset Protection
-- Resetting to defaults restores the official 88 Shiv Unisex Salon services from `defaultSalonData.js`.
+- Resetting to defaults restores the official 74 Shiv Unisex Salon services from `defaultSalonData.js` (via `SHIV_OFFICIAL_SERVICES`).
 - Always require user confirmation (`window.confirm`) prior to wiping customized user data.

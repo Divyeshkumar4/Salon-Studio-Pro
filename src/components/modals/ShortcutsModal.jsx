@@ -16,7 +16,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
     {
       title: 'Global & Command Velocity',
       items: [
-        { keys: ['⌘', 'K'], altKeys: ['Ctrl', 'K'], label: 'Open Command Palette', desc: 'Instant search across 88 services, tools & quick actions' },
+        { keys: ['⌘', 'K'], altKeys: ['Ctrl', 'K'], label: 'Open Command Palette', desc: 'Instant search across full catalog, tools & quick actions' },
         { keys: ['?'], label: 'Keyboard Shortcuts Cheatsheet', desc: 'Display this interactive guide' },
         { keys: ['Q'], label: 'Instant Chair-Side Quick Quote', desc: 'Toggle 10-second custom quotation calculator' },
         { keys: ['T'], label: 'Toggle Dark / Light Theme', desc: 'Switch between Obsidian Dark and Alabaster Snow' },
@@ -28,7 +28,7 @@ export default function ShortcutsModal({ isOpen, onClose }) {
       items: [
         { keys: ['1'], label: 'Executive Operations Dashboard', desc: 'Menu health ring, capacity simulator & break-even' },
         { keys: ['2'], label: 'Daily Business & POS Billing', desc: 'Real-time billing, appointments, and client CRM' },
-        { keys: ['3'], label: 'Services & Pricing Matrix', desc: '88-service TDABC cost breakdown & 1-click fixer' },
+        { keys: ['3'], label: 'Services & Pricing Matrix', desc: 'Full-catalog TDABC cost breakdown & 1-click fixer' },
         { keys: ['4'], label: 'Operating Expenses & Rent', desc: 'Overhead allocation per billable chair-minute' },
         { keys: ['5'], label: 'Stylist Payroll & Rates', desc: 'Staff compensation, tiered commissions, and hourly rates' },
         { keys: ['6'], label: 'Chemical & Product Inventory', desc: 'Chemical dispensing recipes & low-stock alerts' },

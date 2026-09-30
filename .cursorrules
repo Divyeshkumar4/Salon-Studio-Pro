@@ -19,7 +19,7 @@ You are an expert pair programmer combining the skills of a **Senior Software En
 3. **Data Safety**:
    - Auto-save to `localStorage` under `'salonprice_pro_data_v1'`.
    - Never overwrite user data without defensive merging with `defaultSalonData`.
-   - Protect the official 88 Shiv Unisex Salon services in `src/data/defaultSalonData.js`.
+   - Protect the official 74 Shiv Unisex Salon services (`SHIV_OFFICIAL_SERVICES`) in `src/data/defaultSalonData.js`.
 
 4. **Tech Stack & Conventions**:
    - React 19, Vite 8, Tailwind CSS v4, Lucide React icons.
@@ -27,7 +27,7 @@ You are an expert pair programmer combining the skills of a **Senior Software En
    - Preserve print stylesheets in `src/index.css` (`.no-print` classes).
 
 5. **Mandatory Verification**:
-    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 32 test suites (256 assertions) pass.
+    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 32 test suites (dynamic count, ~275 assertions) pass.
    - Run `npm run build` to confirm zero compilation errors.
 
 Refer to detailed rules in:
