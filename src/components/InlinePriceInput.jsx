@@ -123,7 +123,7 @@ export default function InlinePriceInput({
   const hintId = React.useId ? React.useId() : undefined;
   return (
     <div
-      className={`inline-flex items-center gap-1 bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
+      className={`inline-flex items-center gap-1 min-w-0 max-w-full bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
         isFocused
           ? 'border-gold-500 ring-2 ring-gold-500/30 shadow-black/40'
           : 'border-slate-700/80 hover:border-slate-600'
@@ -145,7 +145,7 @@ export default function InlinePriceInput({
         aria-label={ariaLabel}
         aria-invalid={hint ? 'true' : undefined}
         aria-describedby={hint && hintId ? hintId : undefined}
-        className={`w-16 sm:w-20 bg-transparent text-right font-black text-white text-base focus:outline-none font-mono min-h-[36px] ${inputClassName}`}
+        className={`w-[72px] sm:w-20 shrink-0 bg-transparent text-right font-black text-white text-base focus:outline-none font-mono min-h-[44px] ${inputClassName}`}
       />
       {hint && hintId && (
         <span id={hintId} role="status" className="sr-only">{hint}</span>
@@ -157,12 +157,9 @@ export default function InlinePriceInput({
           <button
             type="button"
             tabIndex={-1}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              commitChange();
-              inputRef.current?.blur();
-            }}
-            onTouchStart={(e) => {
+            onClick={(e) => {
+              // Click only (no touchstart+mousedown pair): touch browsers
+              // synthesize exactly one click, so the price commits once.
               e.preventDefault();
               commitChange();
               inputRef.current?.blur();
@@ -180,11 +177,7 @@ export default function InlinePriceInput({
           <button
             type="button"
             tabIndex={-1}
-            onMouseDown={(e) => {
-              e.preventDefault();
-              revertChange();
-            }}
-            onTouchStart={(e) => {
+            onClick={(e) => {
               e.preventDefault();
               revertChange();
             }}

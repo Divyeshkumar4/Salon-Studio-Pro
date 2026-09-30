@@ -254,9 +254,9 @@ export default function SmartPriceApply({
   );
 
   return (
-    <div className={`rounded-xl border px-3 py-2 ${containerTone}`}>
-      {/* Main row: price + action */}
-      <div className="flex items-center justify-between gap-2">
+    <div className={`rounded-xl border px-3 py-2 min-w-0 max-w-full ${containerTone}`}>
+      {/* Main row: price + action — wraps on 320px phones, never overflows */}
+      <div className="flex items-center justify-between gap-2 flex-wrap min-w-0">
         <div className="min-w-0 flex items-baseline gap-x-1.5 flex-wrap">
           {showPrice ? (
             <>
@@ -308,7 +308,7 @@ export default function SmartPriceApply({
                 onClick={() => onApply && onApply(target)}
                 title={applyTitle}
                 aria-label={`Apply suggested target price ${inr(target, curr)}`}
-                className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#08090c]'}`}
+                className={`smart-apply-btn px-3 py-2 min-h-[44px] rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-[0.97] max-w-full break-words ${isUrgent ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-gold-500 hover:bg-gold-400 text-[#08090c]'}`}
               >
                 <Check className="w-3.5 h-3.5" />
                 <span className="font-mono">{inr(target, curr)}</span>
@@ -319,7 +319,7 @@ export default function SmartPriceApply({
                   onClick={() => onApply && onApply(phased)}
                   title="Step-1 caps the single-step increase at 25% to protect client retention"
                   aria-label={`Apply gentler step-1 price ${inr(phased, curr)}`}
-                  className="smart-apply-btn px-2.5 py-2 min-h-[36px] rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/10 text-[11px] font-semibold transition cursor-pointer active:scale-[0.97] font-mono"
+                  className="smart-apply-btn px-2.5 py-2 min-h-[44px] rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/10 text-[11px] font-semibold transition cursor-pointer active:scale-[0.97] font-mono max-w-full break-words"
                 >
                   {inr(phased, curr)}
                 </button>

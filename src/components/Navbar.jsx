@@ -135,7 +135,8 @@ export default function Navbar({
 
   return (
     <header
-      className="shrink-0 z-30 pt-[env(safe-area-inset-top,0px)] bg-[var(--bg-overlay)] backdrop-blur-xl border-b border-[var(--border-subtle)] text-[var(--text-primary)] no-print transition-colors duration-200 w-full overflow-visible"
+      className="shrink-0 z-30 bg-[var(--bg-overlay)] border-b border-[var(--border-subtle)] text-[var(--text-primary)] no-print transition-colors duration-200 w-full max-w-full overflow-visible"
+      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       {/* Subtle professional top hairline */}
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />

@@ -111,11 +111,11 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
   };
 
   return (
-    <div className="no-print modal-pop bg-[#11131c] border border-white/[0.08] rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="no-print modal-pop bg-[#11131c] border border-white/[0.08] rounded-2xl p-4 sm:p-7 shadow-2xl space-y-5 sm:space-y-6 relative overflow-hidden min-w-0 max-w-full">
 
       {/* Header — quote only, never adds to menu */}
-      <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-white/[0.08] relative z-10">
-        <div className="flex items-center gap-3.5">
+      <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-white/[0.08] relative z-10 min-w-0">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <div className="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
             <Zap className="w-5 h-5 text-gold-400" />
           </div>
@@ -141,7 +141,7 @@ export default function QuickPriceEstimator({ salonData, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700/80 transition active:scale-95 cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center shrink-0"
+            className="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-700/80 transition active:scale-95 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
             title="Close Quick Quoter"
             aria-label="Close quote"
           >
