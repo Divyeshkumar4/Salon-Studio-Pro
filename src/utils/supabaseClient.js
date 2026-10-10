@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Project Supabase credentials with safe public defaults for Vercel builds without manual env variables
-const DEFAULT_SUPABASE_URL = 'https://hznqlunsbyopkgysbjro.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_CtszC8-OSYlpLhoHK5cC_A_Pm-_xRcA';
+const DEFAULT_SUPABASE_URL = 'https://dqmawlztbooqdcxosndl.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhAI';
 
 const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (typeof process !== 'undefined' && process.env ? process.env : {});
 const rawUrl = (env.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL);
