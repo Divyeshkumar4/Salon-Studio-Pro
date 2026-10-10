@@ -1,0 +1,17 @@
+name: Supabase Database Keep-Alive
+
+# Automatically pings Supabase every 3 days so the Free Tier project never auto-pauses
+on:
+  schedule:
+    - cron: '0 6 */3 * *' # Every 3 days at 06:00 UTC
+  workflow_dispatch:      # Allows manual one-click trigger from GitHub Actions
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Health Endpoint
+        run: |
+          curl -s -f -H "apikey: sb_publishable_CtszC8-OSYlpLhoHK5cC_A_Pm-_xRcA" \
+            "https://hznqlunsbyopkgysbjro.supabase.co/auth/v1/health" || true
+          echo "Supabase keep-alive ping dispatched successfully."
