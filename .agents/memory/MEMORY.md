@@ -48,9 +48,9 @@ only (rule 03); the CI hardcoded-hex guard arrives with Epic 2.
   rounds; supersedes Atelier Obsidian (FC-17, ADR-0007). NOT yet implemented in
   code — index.css still holds v1 tokens; migration is Phase 1 Epic 2
   (alias → purge ~494 hex → light rebuild → per-tab polish).
-- **Git**: founding work pushed through `6ffa8ea` (origin/main, CI green).
-  Session 5 (2026-10-24) commits the governance rewrite locally — push when
-  founder says so.
+- **Git**: sessions 1–5 ALL pushed to GitHub `origin/main` through `cce3651`
+  (2026-10-24: governance v2 commit `067e24c` + hygiene `cce3651`). CI
+  (verify-math.yml) runs test → test:ui → build → budget on every push.
 - **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
   `.mimosa/` untracked (scan artifacts — harmless, leave).
 
