@@ -76,8 +76,8 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     background-image:
-      radial-gradient(ellipse 90% 45% at 50% -10%, rgba(229, 184, 66, 0.08), transparent 75%),
-      radial-gradient(ellipse 60% 40% at 85% 20%, rgba(56, 189, 248, 0.03), transparent 60%) !important;
+      radial-gradient(ellipse 92% 40% at 50% -8%, rgba(229, 184, 66, 0.07), transparent 68%),
+      radial-gradient(ellipse 65% 45% at 50% 112%, rgba(229, 184, 66, 0.025), transparent 62%) !important;
     background-attachment: fixed;
     height: 100%;
     overflow: hidden;
@@ -128,31 +128,33 @@
   }
 }
 
-/* ── 1. GLOBAL ROOT: DARK MODE (DEFAULT - LINEAR OBSIDIAN) ── */
+/* ── 1. GLOBAL ROOT: DARK MODE (DEFAULT - ATELIER OBSIDIAN) ──
+     Depth ladder: canvas #07080c → card #0d0f16 → panel well (recessed)
+     → overlay. Elevation reads through shadow + light, not borders. */
 :root {
   color-scheme: dark;
-  --bg-canvas: #090a0f;
-  --bg-surface-1: #0e1017;
-  --bg-surface-2: #141722;
-  --bg-surface-3: #1b1f2e;
-  --bg-overlay: rgba(14, 16, 23, 0.94);
+  --bg-canvas: #07080c;
+  --bg-surface-1: #0d0f16;
+  --bg-surface-2: #12141d;
+  --bg-surface-3: #181b27;
+  --bg-overlay: rgba(11, 13, 19, 0.92);
 
-  --surface-canvas: #090a0f;
-  --surface-card: #0e1017;
-  --surface-card-hex: #0e1017;
-  --surface-overlay: rgba(14, 16, 23, 0.94);
-  --surface-overlay-hex: #0e1017;
+  --surface-canvas: #07080c;
+  --surface-card: #0d0f16;
+  --surface-card-hex: #0d0f16;
+  --surface-overlay: rgba(11, 13, 19, 0.92);
+  --surface-overlay-hex: #0d0f16;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
   --border-gold: rgba(229, 184, 66, 0.35);
 
   --text-primary: #ffffff;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
 
-  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-  --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.6);
+  --inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.055);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.65);
   --shadow-gold-glow: 0 0 25px -4px rgba(229, 184, 66, 0.28);
 
   --brand: #e5b842;
@@ -205,6 +207,30 @@
   --text-3: var(--text-muted);
   --radius-card: 14px;
   --radius-inner: 10px;
+
+  /* ── Design System additions (docs/DESIGN-SYSTEM.md §5) — additive tokens.
+     Theme-adaptive via color-mix off dynamic bases where relevant. ── */
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px color-mix(in srgb, var(--brand) 55%, transparent);
+  --touch-target: 44px;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --z-nav: 40;
+  --z-overlay: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --chart-1: var(--brand);
+  --chart-2: #38bdf8;
+  --chart-3: #34d399;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
 }
 
 /* ── 2. LIGHT MODE: STRIPE & LINEAR ALABASTER/SNOW LUXURY ── */
@@ -243,6 +269,36 @@ html.light, :root.light {
   --success: #047857;
   --warning: #b45309;
   --danger: #be123c;
+}
+
+/* ── Design System utilities (docs/DESIGN-SYSTEM.md §6; rule 03) ──
+   Additive, opt-in classes — never override existing component styles. */
+
+/* Money & KPI columns: digits align (finance-app table stakes). */
+.nums-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Keyboard accessibility ring for interactive elements (new components must carry it). */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Minimum touch target enforcement helper for compact controls (320px phones). */
+.touch-target {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+}
+
+/* Respect vestibular preferences — paired with token durations everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* iOS momentum touch scrolling */
@@ -318,21 +374,27 @@ input[inputmode="numeric"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom professional scrollbar */
+/* Custom professional scrollbar — slim, neutral, overlay-feel */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #08090c;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2d3342;
+  background: #242a3c;
   border-radius: 9999px;
-  border: 2px solid #08090c;
+  border: 3px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #e5b842;
+  background: #36405c;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Hide scrollbar utility */
@@ -670,19 +732,21 @@ h2.premium-serif,
   background: rgba(229, 184, 66, 0.35);
   color: #08090c;
 }
-/* ── Linear, Vercel & Apple Surface Cards ── */
+/* ── Atelier Surface Cards (Linear / Vercel / Apple) ──
+     Raised layer: top-lit gradient + crisp hairline + soft ambient shadow.
+     Hover tightens the hairline and adds one pixel of lift — nothing more. */
 .pro-card, .surface-card {
-  background: linear-gradient(180deg, rgba(18, 20, 29, 0.95) 0%, rgba(13, 15, 22, 0.98) 100%) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 14px !important;
-  box-shadow: var(--shadow-card), var(--inner-highlight) !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  background: linear-gradient(180deg, #12151e 0%, #0d0f16 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.65), var(--inner-highlight) !important;
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .pro-card:hover, .surface-card:hover {
-  border-color: var(--border-strong) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.75), 0 0 24px -2px rgba(229, 184, 66, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 44px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 html.light .pro-card,
@@ -699,9 +763,39 @@ html.light .surface-card:hover {
 }
 
 .pro-panel {
-  background: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-inner);
+  /* Recessed well inside raised cards — depth via inset shadow,
+     hairline border stays nearly invisible. */
+  background: linear-gradient(180deg, rgba(6, 8, 13, 0.5) 0%, rgba(10, 12, 18, 0.36) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.015);
+}
+/* Wells stay soft in daylight: faint inset, no dark halo */
+html.light .pro-panel {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* ── ATELIER SHELL — frosted top rail (Arc / Raycast) ──
+     The header floats over content: translucent canvas tint +
+     heavy backdrop blur + a champagne light seam at the top edge.
+     Phones keep a solid tint (blur disabled for scroll performance). */
+.app-topbar {
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.9) 0%, rgba(8, 9, 13, 0.84) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+html.light .app-topbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.88) 100%) !important;
+}
+@media (max-width: 767.98px) {
+  .app-topbar {
+    background: #0a0c11 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.light .app-topbar {
+    background: #f8fafc !important;
+  }
 }
 
 /* ── Phase 0 — Neutral shell primitives (opt-in, zero refactor of .pro-*) ── */
@@ -761,21 +855,23 @@ h1, h2, h3, .shell-heading {
 .pro-text-2 { color: var(--text-2); }
 .pro-text-3 { color: var(--text-3); }
 
-/* ── Apple & Linear Dominant CTA Buttons (Champagne Metallic Gold) ── */
+/* ── Apple & Linear Dominant CTA Buttons (Champagne Metallic Gold) ──
+     Metallic but disciplined: warm highlight → brand gold → deep base,
+     single crisp inner light line, soft grounded shadow. */
 .pro-btn-primary, .btn-dominant, .action-primary {
-  background: linear-gradient(180deg, #fef4d1 0%, #f4cd68 22%, #e5b842 68%, #ca961f 100%) !important;
-  color: #08090c !important;
+  background: linear-gradient(180deg, #f9e9b6 0%, #efc95d 42%, #dca92b 100%) !important;
+  color: #1d1403 !important;
   font-weight: 700 !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
   border-radius: 11px !important;
-  box-shadow: 0 4px 18px -2px rgba(229, 184, 66, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 16px -4px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
   cursor: pointer;
 }
 
 .pro-btn-primary:hover, .btn-dominant:hover, .action-primary:hover {
-  filter: brightness(1.05) !important;
-  box-shadow: 0 8px 28px -2px rgba(229, 184, 66, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  filter: brightness(1.045) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 22px -4px rgba(229, 184, 66, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -786,7 +882,7 @@ h1, h2, h3, .shell-heading {
 .pro-btn-secondary {
   background: rgba(255, 255, 255, 0.05) !important;
   color: var(--text-primary) !important;
-  border: 1px solid var(--border-subtle) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
   border-radius: 11px !important;
   box-shadow: var(--inner-highlight) !important;
   transition: all 0.15s ease !important;
@@ -795,7 +891,7 @@ h1, h2, h3, .shell-heading {
 
 .pro-btn-secondary:hover {
   background: rgba(255, 255, 255, 0.09) !important;
-  border-color: var(--border-strong) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -862,20 +958,22 @@ button.bg-emerald-700 *, a.bg-emerald-700 * {
   color: #ffffff !important;
 }
 
-/* ── Vercel & Linear Inputs & Form Controls ── */
+/* ── Vercel & Linear Inputs & Form Controls ──
+     Inputs are recessed wells: darker than the card, inset shadow,
+     hairline border that warms to champagne on focus. */
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):not([class*="bg-transparent"]), select, textarea {
-  background-color: #0b0d14 !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background-color: #0a0c12 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
   color: #f8fafc !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 input:focus, select:focus, textarea:focus {
   outline: none !important;
-  border-color: rgba(229, 184, 66, 0.65) !important;
-  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.18), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  border-color: rgba(229, 184, 66, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.15), inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
 }
 
 html.light input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.bg-transparent):not([class*="bg-transparent"]),
@@ -932,26 +1030,24 @@ input[type="range"] {
 
 /* ── Stripe Financial Jewel Semantics ── */
 .pro-badge-success {
-  background: rgba(16, 185, 129, 0.12) !important;
+  background: rgba(16, 185, 129, 0.11) !important;
   color: #34d399 !important;
-  border: 1px solid rgba(16, 185, 129, 0.28) !important;
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.26) !important;
 }
 .pro-badge-warning {
-  background: rgba(245, 158, 11, 0.12) !important;
+  background: rgba(245, 158, 11, 0.11) !important;
   color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.28) !important;
+  border: 1px solid rgba(245, 158, 11, 0.26) !important;
 }
 .pro-badge-danger {
-  background: rgba(244, 63, 94, 0.12) !important;
+  background: rgba(244, 63, 94, 0.11) !important;
   color: #fb7185 !important;
-  border: 1px solid rgba(244, 63, 94, 0.28) !important;
-  box-shadow: 0 0 12px rgba(251, 113, 133, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.26) !important;
 }
 .pro-badge-info {
-  background: rgba(229, 184, 66, 0.12) !important;
+  background: rgba(229, 184, 66, 0.11) !important;
   color: #fbedc5 !important;
-  border: 1px solid rgba(229, 184, 66, 0.30) !important;
+  border: 1px solid rgba(229, 184, 66, 0.28) !important;
 }
 
 html.light .pro-badge-success {
@@ -1023,10 +1119,10 @@ html.light .pro-badge-info {
 .action-ghost:active { transform: scale(0.97); }
 /* L1 — single money action per card/toolbar. Champagne gold = brand money action. */
 .action-primary {
-  background: linear-gradient(180deg, #fce49e 0%, #e5b842 50%, #cca031 100%) !important;
-  color: #08090c !important;
+  background: linear-gradient(180deg, #f9e9b6 0%, #e5b842 52%, #cd9d27 100%) !important;
+  color: #1d1403 !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 4px 16px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 5px 16px -4px rgba(229, 184, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.62) !important;
   padding: 10px 18px;
   font-size: 13px;
   min-height: 44px;
@@ -1119,8 +1215,8 @@ html.light .pro-badge-info {
   align-items: center;
   gap: 8px;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-3);
   margin: 0 0 10px 0;

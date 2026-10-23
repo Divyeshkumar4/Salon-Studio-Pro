@@ -135,11 +135,11 @@ export default function Navbar({
 
   return (
     <header
-      className="shrink-0 z-30 bg-[var(--bg-overlay)] border-b border-[var(--border-subtle)] text-[var(--text-primary)] no-print transition-colors duration-200 w-full max-w-full overflow-visible"
+      className="app-topbar shrink-0 z-30 border-b border-[var(--border-subtle)] text-[var(--text-primary)] no-print transition-colors duration-200 w-full max-w-full overflow-visible"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
-      {/* Subtle professional top hairline */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-500/40 to-transparent pointer-events-none" />
+      {/* Subtle professional top hairline — champagne light seam */}
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-gold-400/35 to-transparent pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[52px] md:h-14 gap-1.5 min-[380px]:gap-2 sm:gap-3 w-full flex-nowrap" style={{ minHeight: 'auto' }}>
@@ -305,8 +305,8 @@ export default function Navbar({
               type="button"
               onClick={onToggleEstimator}
               aria-expanded={isEstimatorOpen}
-              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2 xl:px-3 text-xs font-semibold rounded-lg shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/5"
-              style={{ border: '1px solid var(--border-subtle)', backgroundColor: isEstimatorOpen ? 'rgba(212,168,83,0.12)' : 'transparent' }}
+              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2.5 xl:px-3 text-xs font-semibold rounded-[10px] shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/[0.07]"
+              style={{ backgroundColor: isEstimatorOpen ? 'rgba(229,184,66,0.12)' : undefined, color: isEstimatorOpen ? '#f7db91' : undefined }}
               title="Instant Chair-Side Quote — Generate a profitable pricing estimate for custom styling in 10 seconds"
             >
               <Calculator className="w-3.5 h-3.5 shrink-0" />
@@ -318,8 +318,8 @@ export default function Navbar({
               type="button"
               onClick={() => setActiveTab('menucard')}
               aria-current={activeTab === 'menucard' ? 'page' : undefined}
-              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2 xl:px-3.5 text-xs font-semibold rounded-lg shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/5"
-              style={{ border: '1px solid var(--border-subtle)', backgroundColor: activeTab === 'menucard' ? 'rgba(255,255,255,0.08)' : 'transparent' }}
+              className="flex items-center gap-1.5 min-h-[36px] py-1.5 px-2.5 xl:px-3 text-xs font-semibold rounded-[10px] shrink-0 shell-transition text-neutral-300 hover:text-white hover:bg-white/[0.07]"
+              style={{ backgroundColor: activeTab === 'menucard' ? 'rgba(255,255,255,0.09)' : undefined, color: activeTab === 'menucard' ? '#ffffff' : undefined }}
               title="Client Rate Card — Elegant, printable service menu for reception and client consultation"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -330,7 +330,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-white dark:hover:text-white hover:bg-white/[0.08] dark:hover:bg-white/[0.08] border border-white/[0.08] shell-transition shrink-0 cursor-pointer active:scale-95"
+              className="flex items-center justify-center w-9 h-9 rounded-[10px] text-slate-400 hover:text-white hover:bg-white/[0.07] border border-white/[0.07] shell-transition shrink-0 cursor-pointer active:scale-95"
               aria-label="Toggle theme"
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode (Press T)`}
             >
@@ -345,7 +345,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onOpenShortcuts}
-                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.08] shell-transition shrink-0 cursor-pointer active:scale-95"
+                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-[10px] text-slate-400 hover:text-white hover:bg-white/[0.07] border border-white/[0.07] shell-transition shrink-0 cursor-pointer active:scale-95"
                 aria-label="Keyboard shortcuts"
                 title="Keyboard Shortcuts Cheatsheet (Press ?)"
               >
@@ -361,10 +361,10 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={() => setSettingsMenuOpen(!settingsMenuOpen)}
-                className={`flex items-center gap-1 px-2 xl:px-3 py-1.5 rounded-lg text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 whitespace-nowrap ${
+                className={`flex items-center gap-1 px-2 xl:px-3 py-1.5 rounded-[10px] text-xs font-semibold transition min-h-[36px] cursor-pointer border active:scale-95 whitespace-nowrap ${
                   settingsMenuOpen
-                    ? 'bg-slate-800 text-white border-gold-500/50'
-                    : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-slate-700'
+                    ? 'bg-white/[0.08] text-white border-white/[0.14]'
+                    : 'text-slate-200 border-white/[0.07] hover:bg-white/5 hover:border-white/[0.12]'
                 }`}
                 title="Salon settings, operating parameters & data backup"
                 aria-label="Open salon administration settings and tools"

@@ -1,20 +1,23 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultSalonData } from './data/defaultSalonData';
 import { loadSalonData, saveSalonData, mergeWithDefaultSalonData } from './utils/storage';
 import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity, calculateServiceLengthMatrix, getServiceLengthTiers } from './utils/pricingCalculations';
 
 import Navbar from './components/Navbar';
-import OverviewTab from './components/OverviewTab';
-import ServicesTab from './components/ServicesTab';
-import ExpensesTab from './components/ExpensesTab';
-import StaffTab from './components/StaffTab';
-import ProductsTab from './components/ProductsTab';
-import FormulasTab from './components/FormulasTab';
-import MenuCardTab from './components/MenuCardTab';
-import BusinessToolsTab from './components/BusinessToolsTab';
-import DailyBusinessTab from './components/DailyBusinessTab';
-import GrowTeamTab from './components/GrowTeamTab';
+// Tabs are code-split (ADR-0005): first paint ships only the shell; each tab
+// chunk loads on demand and caches. Guarded by src/utils/test-guards.js and
+// scripts/check-bundle-budget.js — do not revert to static imports.
+const OverviewTab = lazy(() => import('./components/OverviewTab'));
+const ServicesTab = lazy(() => import('./components/ServicesTab'));
+const ExpensesTab = lazy(() => import('./components/ExpensesTab'));
+const StaffTab = lazy(() => import('./components/StaffTab'));
+const ProductsTab = lazy(() => import('./components/ProductsTab'));
+const FormulasTab = lazy(() => import('./components/FormulasTab'));
+const MenuCardTab = lazy(() => import('./components/MenuCardTab'));
+const BusinessToolsTab = lazy(() => import('./components/BusinessToolsTab'));
+const DailyBusinessTab = lazy(() => import('./components/DailyBusinessTab'));
+const GrowTeamTab = lazy(() => import('./components/GrowTeamTab'));
 
 import ServiceDetailModal from './components/modals/ServiceDetailModal';
 import AddEditServiceModal from './components/modals/AddEditServiceModal';
@@ -38,6 +41,21 @@ import CommandPalette from './components/CommandPalette';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
 import { appendLog, nextBillNo } from './utils/opsExtended';
+
+// Skeleton shown while a code-split tab chunk loads (first visit per tab only;
+// cached afterwards). Calm and silent, matches the dark shell.
+function TabLoadFallback() {
+  return (
+    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Loading section">
+      <div className="h-24 rounded-2xl bg-slate-800/60" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="h-20 rounded-xl bg-slate-800/40 sm:col-span-2" />
+        <div className="h-20 rounded-xl bg-slate-800/40" />
+      </div>
+      <div className="h-64 rounded-2xl bg-slate-800/30" />
+    </div>
+  );
+}
 
 function SalonStudioProApp() {
   const { success: toastSuccess, info: toastInfo, warning: toastWarning } = useToast();
@@ -145,12 +163,11 @@ function SalonStudioProApp() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      toastInfo?.(`Switched to ${next === 'dark' ? 'Dark Obsidian' : 'Alabaster Snow'} theme`);
-      return next;
-    });
-  }, [toastInfo]);
+    // Toast lives OUTSIDE the state updater: StrictMode double-invokes
+    // updater functions, which duplicated this toast in development.
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    toastInfo?.(`Switched to ${theme === 'dark' ? 'Alabaster Snow' : 'Dark Obsidian'} theme`);
+  }, [toastInfo, theme]);
 
   // Sidebar selection reuses existing navigation primitives — unified routing.
   const handleSidebarSelect = useCallback((tabId) => {
@@ -1648,6 +1665,7 @@ function SalonStudioProApp() {
         )}
 
         <div key={activeTab} className="animate-fade-up" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
+          <Suspense fallback={<TabLoadFallback />}>
           {activeTab === 'overview' && (
             <OverviewTab
               salonData={salonData}
@@ -1790,17 +1808,18 @@ function SalonStudioProApp() {
               onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
             />
           )}
+          </Suspense>
         </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="shrink-0 border-t border-white/[0.06] py-5 pb-24 md:py-5 bg-[#0c0a09] text-slate-400 text-xs text-center no-print">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span className="font-medium text-slate-300">
+      <footer className="shrink-0 border-t border-[var(--border-subtle)] py-3.5 pb-24 md:pb-4 text-xs text-center no-print">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-1.5">
+          <span className="font-medium text-slate-500">
             Salon Studio Pro • {salonData.salonInfo.name} Edition
           </span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-slate-600">
             Pricing &amp; Profitability Workspace • Precision Unit Economics
           </span>
         </div>

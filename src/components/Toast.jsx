@@ -60,7 +60,7 @@ export function ToastProvider({ children }) {
       <aside
         aria-live="polite"
         aria-label="Notifications"
-        className="fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none no-print"
+        className="fixed bottom-24 md:bottom-10 right-3 sm:right-6 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-1.5rem)] pointer-events-none no-print"
       >
         {toasts.map((t) => {
           const isSuccess = t.type === 'success';

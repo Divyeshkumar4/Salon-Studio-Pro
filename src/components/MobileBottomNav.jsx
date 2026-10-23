@@ -39,19 +39,19 @@ export default function MobileBottomNav({
   const baseBtn =
     'flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1 px-0.5 rounded-2xl transition-colors duration-150 min-h-[52px] cursor-pointer active:scale-95 select-none touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-400';
 
-  // Micro-states — Active: gold-wash icon + crisp white 10px label + dot.
+  // Micro-states — Active: champagne-wash icon + crisp white 10px label + dot.
   // Inactive: neutral-400, 10px medium.
   const activeLabel = 'text-[10px] font-semibold text-white tracking-tight leading-none whitespace-nowrap';
   const inactiveLabel = 'text-[10px] font-medium text-neutral-400 tracking-tight leading-none whitespace-nowrap';
-  const activeDot = <span className="w-1 h-1 rounded-full mt-0.5 bg-amber-400" aria-hidden="true" />;
+  const activeDot = <span className="w-1 h-1 rounded-full mt-0.5 bg-gold-400" aria-hidden="true" />;
   const idleDot = <span className="w-1 h-1 mt-0.5 bg-transparent" aria-hidden="true" />;
 
   const destBtn = (isActive) =>
     isActive
-      ? 'text-white bg-amber-400/[0.10] ring-1 ring-amber-400/30'
+      ? 'text-white bg-gold-500/[0.12] ring-1 ring-gold-400/30'
       : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.05]';
 
-  const destIcon = (isActive) => (isActive ? 'text-amber-400' : 'text-neutral-400');
+  const destIcon = (isActive) => (isActive ? 'text-gold-300' : 'text-neutral-400');
 
   return (
     <nav
@@ -96,7 +96,7 @@ export default function MobileBottomNav({
           <span className="relative" aria-hidden="true">
             <Scissors className={`w-[22px] h-[22px] ${destIcon(isServicesActive)}`} />
             {lossCount > 0 && (
-              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#09090b] animate-pulse">
+              <span className="absolute -top-2 -right-3.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-[#0b0c10] animate-pulse-dot">
                 {lossCount > 99 ? '99+' : lossCount}
               </span>
             )}
@@ -105,23 +105,23 @@ export default function MobileBottomNav({
           {isServicesActive ? activeDot : idleDot}
         </button>
 
-        {/* 4. Quick Quote — overlay action, amber tint while open */}
+        {/* 4. Quick Quote — overlay action, champagne fill while open */}
         <button
           type="button"
           onClick={onToggleEstimator}
           className={`${baseBtn} ${
             isQuoteOpen
-              ? 'text-slate-950 font-semibold bg-amber-400 ring-1 ring-amber-300'
+              ? 'text-[#1d1403] font-semibold bg-gold-400 ring-1 ring-gold-300'
               : 'text-neutral-400 hover:text-neutral-200 hover:bg-white/[0.05]'
           }`}
           aria-label="Quick Price Quote (overlay)"
           aria-expanded={isQuoteOpen}
           aria-pressed={isQuoteOpen}
         >
-          <Sparkles className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-slate-950' : 'text-neutral-400'}`} aria-hidden="true" />
-          <span className={isQuoteOpen ? 'text-[10px] font-semibold text-slate-950 tracking-tight leading-none whitespace-nowrap' : inactiveLabel}>Quote</span>
+          <Sparkles className={`w-[22px] h-[22px] ${isQuoteOpen ? 'text-[#1d1403]' : 'text-neutral-400'}`} aria-hidden="true" />
+          <span className={isQuoteOpen ? 'text-[10px] font-semibold text-[#1d1403] tracking-tight leading-none whitespace-nowrap' : inactiveLabel}>Quote</span>
           {isQuoteOpen
-            ? <span className="w-1 h-1 rounded-full mt-0.5 bg-slate-950" aria-hidden="true" />
+            ? <span className="w-1 h-1 rounded-full mt-0.5 bg-[#1d1403]" aria-hidden="true" />
             : idleDot}
         </button>
 
