@@ -44,9 +44,11 @@ contract tests in the same PR. Design changes use tokens only (rule 03).
 - **Design**: **Atelier Obsidian** (dark) / Alabaster (light) canonical — tokens in
   `src/index.css` `:root`, law in [docs/DESIGN-SYSTEM.md](../../docs/DESIGN-SYSTEM.md).
   Token Phase A done; Phase B (component normalization) rides with Phase 1.
-- **Git**: ✅ Founding work committed locally on `main` (session 3, 2026-10-23) —
-  NOT pushed. Remote: github.com/Divyeshkumar4/Salon-Studio-Pro. Push only when
-  the founder asks (rule 02).
+- **Git**: ✅ ALL founding work **pushed to GitHub `origin/main`** (session 4,
+  2026-10-23, up to commit `c40357b` + memory updates). Repo:
+  github.com/Divyeshkumar4/Salon-Studio-Pro (private). CI (verify-math.yml) runs
+  on every push: test → test:ui → build → budget — all green locally on these
+  exact commits; founder can see run results in the repo's Actions tab.
 - **Repo hygiene**: clean — `.env` ignored (only `.env.example` tracked), `dist/`
   ignored, `.zcode/` ignored, dead `tailwind.config.js` + unused postcss deps
   removed (Tailwind v4 is CSS-first via `@theme` in index.css).
@@ -69,6 +71,17 @@ contract tests in the same PR. Design changes use tokens only (rule 03).
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-10-23 · Session 4 · Pushed to GitHub
+- **Tool**: ZCode (GLM) · **Human**: Founder
+- **Request**: "Save and push everything on the main."
+- **Changed**: nothing in app code — working tree was already clean; pushed the
+  two founding commits (`af73fdf` governance, `c40357b` app) to origin/main
+  (fast-forward, no conflicts) + this memory update. GitHub Actions now runs the
+  full gate suite on every push.
+- **Tests**: not applicable (no code changed); the pushed commits passed all
+  gates locally in session 3.
+- **Next**: OPEN ITEM 1 — Phase 1 kickoff via the launchpad above.
 
 ### 2026-10-23 · Session 3 · Workshop Clean & Arrange + Phase 0 Closed
 - **Tool**: ZCode (GLM) · **Human**: Founder
