@@ -74,8 +74,9 @@ npm run test:ui       # Component tests (Vitest)
 - **Offline-first reliability**: localStorage primary copy + Supabase cloud sync
   with outbox, retries, quarantine, and cross-tab sync. The app keeps working
   with zero network (that's a locked architectural promise).
-- **Design system**: "Atelier Obsidian" dark / "Alabaster" light — gold accent,
-  token-driven, top-5-app benchmark (docs/DESIGN-SYSTEM.md).
+- **Design system**: v2 "Graphite/Paper" (Linear-derived, ADR-0007) — indigo
+  accent, ink money numbers, token-driven, dark default + first-class light mode
+  (docs/DESIGN-SYSTEM.md).
 
 ## 📁 Where things live
 

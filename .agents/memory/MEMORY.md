@@ -10,67 +10,98 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**Phase 1 — "One Salon, Whole Team"** is the active roadmap phase. Before writing
-any code, read (in order):
-1. [ROADMAP Phase 1](../../docs/ROADMAP.md) — goal, epics, exit criteria.
-2. [ARCHITECTURE §4 (tenancy) + §5 (sync invariants)](../../docs/ARCHITECTURE.md).
-3. [ADR-0001 + ADR-0004](../../docs/adr/) and `supabase/phase2-hot-tables.sql`.
-4. `.agents/rules/01-architecture-scale.md` §Sync & multi-tenancy.
+**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008). Before
+writing any code, read (in order):
+1. [ROADMAP Phase 1](../../docs/ROADMAP.md) — epics + exit criteria.
+2. [EDGE-CASES.md "Known defects — Phase 1 burn-down"](EDGE-CASES.md) — the exact
+   P0/P1 list with file:line pointers. **Start with the two P0s** (two-tab sync
+   listener; login hydration overwrite + quarantine restore UI).
+3. [ADR-0007](../../docs/adr/0007-design-system-v2-linear.md) +
+   [DESIGN-SYSTEM.md v2](../../docs/DESIGN-SYSTEM.md) (Graphite/Paper, Linear).
+4. Bug→test-first law (ROADMAP Quality track): every fix merges with a
+   failing-test-first reproduction.
 
-**First epic**: tenancy model — `salons` + `salon_members (role)` tables, every
-row gets `salon_id`, RLS v2 via membership function (USING + WITH CHECK), idempotent
-additive migration from today's single-row `user_salons`. **Start with the sync
-conflict property suite (1,000+ scenarios) BEFORE any team UI ships** — it is the
-phase's risk gate.
-
-⚠️ **Supabase schema changes = risky actions**: explain the migration to the
-founder in plain language and get explicit approval before touching the live
-database (rule 02 §2). Dry-run on paper first; the founder's salon (Shiv Unisex)
-data is production data.
+⚠️ **Supabase schema changes remain risky actions** — Phase 2 (tenancy) needs
+founder approval first; Phase 1 touches NO schema. The founder's salon
+(Shiv Unisex) data is production data — never test migrations against it.
 
 **Guardrails while working**: `npm test` → `npm run build` → `npm run test:budget`
-(+ `npm run test:ui` for components) before ANY "done". New tables ship with RLS
-contract tests in the same PR. Design changes use tokens only (rule 03).
+(+ `npm run test:ui` for components) before ANY "done". Design changes: v2 tokens
+only (rule 03); the CI hardcoded-hex guard arrives with Epic 2.
 
 ---
 
 ## CURRENT STATE (update every session)
 
-- **Phase**: ROADMAP **Phase 1** active — Phase 0 "Bedrock" COMPLETE (2026-10-23).
-- **App health**: ✅ All gates green as of 2026-10-23 session 3 (math 32 suites/307
-  asserts · fuzz 4,041 · guards 23 · vitest 3 · build clean · budgets pass).
-- **Strategy**: locked in [VISION.md](../../VISION.md) — full suite with TDABC soul,
-  India+US dual-market, Supabase offline-first evolution. ADRs 0001–0006 accepted.
-- **Design**: **Atelier Obsidian** (dark) / Alabaster (light) canonical — tokens in
-  `src/index.css` `:root`, law in [docs/DESIGN-SYSTEM.md](../../docs/DESIGN-SYSTEM.md).
-  Token Phase A done; Phase B (component normalization) rides with Phase 1.
-- **Git**: ✅ ALL founding work **pushed to GitHub `origin/main`** (session 4,
-  2026-10-23, up to commit `c40357b` + memory updates). Repo:
-  github.com/Divyeshkumar4/Salon-Studio-Pro (private). CI (verify-math.yml) runs
-  on every push: test → test:ui → build → budget — all green locally on these
-  exact commits; founder can see run results in the repo's Actions tab.
-- **Repo hygiene**: clean — `.env` ignored (only `.env.example` tracked), `dist/`
-  ignored, `.zcode/` ignored, dead `tailwind.config.js` + unused postcss deps
-  removed (Tailwind v4 is CSS-first via `@theme` in index.css).
+- **Phase**: ROADMAP **v2 Phase 1 — Trust & Craft** active (2026-10-24,
+  ADR-0008). Phase 0 complete; old Phase 1 (tenancy) is now Phase 2.
+- **App health**: gates were green as of session 3/4 (math 32 suites/307 asserts ·
+  fuzz 4,041 · guards 23 · vitest 3 · build · budget) — BUT the 2026-10-24 audit
+  found 2 P0 data-loss defects + P1 money bugs (see EDGE-CASES burn-down). Code
+  unchanged since audit; gates presumed still green, re-run before next "done".
+- **Strategy**: locked in [VISION.md](../../VISION.md) + market playbook refresh
+  in [ROADMAP v2](../../docs/ROADMAP.md) (2026-10 research: category-of-one
+  profit positioning, India ₹999–1,999 flat, US $19–29 + Profit tier). ADRs
+  0001–0008 accepted.
+- **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink money
+  numbers, two-mode semantics) — founder-picked 2026-10-24 after two comparison
+  rounds; supersedes Atelier Obsidian (FC-17, ADR-0007). NOT yet implemented in
+  code — index.css still holds v1 tokens; migration is Phase 1 Epic 2
+  (alias → purge ~494 hex → light rebuild → per-tab polish).
+- **Git**: founding work pushed through `6ffa8ea` (origin/main, CI green).
+  Session 5 (2026-10-24) commits the governance rewrite locally — push when
+  founder says so.
+- **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
+  `.mimosa/` untracked (scan artifacts — harmless, leave).
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-1. **Phase 1 kickoff** — see NEXT SESSION block above (tenancy + roles + conflict
-   property suite). Supabase schema work needs founder approval first.
-2. **Design Phase B** (ride with Phase 1): normalize buttons/inputs/badges/tables
-   onto tokens across tabs — zero visual breakage, gates green.
-3. **Seam migration**: legacy direct imports of `utils/storage.js` &
-   `utils/phase2Sync.js` inside App.jsx/components → `src/services/dataAccess.js`
-   (opportunistic — when a file is touched anyway).
-4. **Big modals** (AddEditServiceModal 2,060 lines etc.) still statically imported —
-   lazy-load following the tabs pattern (ADR-0005) when next touched.
-5. **Deferred infra** (from Phase 0, by design): client telemetry hooks → Phase 3;
-   PWA service-worker app-shell → Phase 2/3.
-6. **Light mode**: token infrastructure exists; full audit pass pending (Design C).
+1. **Phase 1 Epic 1 — data-trust repairs** (the two P0s first; full list in
+   EDGE-CASES burn-down). Test-first law applies.
+2. **Phase 1 Epic 2 — Design System v2 implementation** (alias pass in
+   index.css can land day one; purge + light rebuild follow per DESIGN-SYSTEM §8).
+3. **Phase 1 Epic 3 — UX debt** (Fix-All preview+undo, service-modal staging,
+   visible list caps, Escape-everywhere, storage-full one-click).
+4. **Phase 1 Epic 4 — backend hygiene** (dataAccess seam migration, outbox
+   drain + payload, server `updated_at`).
+5. **Phase 2 (tenancy) design work** may proceed on paper during Phase 1
+   reviews — schema unchanged until founder approves.
+6. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4.
+7. **Market intel to keep alive**: Fresha free-tier collapse (early 2025),
+   Mangomint $120/loc model (Aug 2026) — recheck pricing quarterly at phase
+   reviews.
 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-10-24 · Session 5 · Expert Audit + Roadmap v2 + Design System v2
+- **Tool**: ZCode (GLM) · **Human**: Founder
+- **Request**: Act as a team of experts: find missing features, design/UI-UX/
+  backend problems, replace the hated color palette, list bugs/edge cases/
+  methodologies — and update the roadmap.
+- **Changed** (docs only, zero app code): ran a 4-expert audit (code audit +
+  QA bug hunt + market research + design research, parallel agents); founder
+  picked **Design System v2 "Graphite/Paper" (Linear-derived)** after two
+  visual showdown rounds + a verified semantic-color comparison; wrote
+  ADR-0007 (DS v2) + ADR-0008 (Roadmap v2 trust-first restructure — new
+  Phase 1 "Trust & Craft", old phases 1–5 → 2–6); rewrote ROADMAP.md (market
+  playbook, Phase 1 P0/P1 burn-down epics, suite phases with India
+  table-stakes order, quality methodology track); rewrote DESIGN-SYSTEM.md +
+  rule 03 + visual-hierarchy.md to v2; FC-17/FC-18 added (FC-10/FC-16
+  visual identity superseded); EDGE-CASES.md gained the Known-defects
+  burn-down; phase cross-refs updated in VISION/ARCHITECTURE/TESTING/README
+  (incl. honest fix of ARCHITECTURE §5's false "outbox works" claim).
+- **Audit headlines**: 2 P0 data-loss bugs (two-tab sync listener gone; login
+  hydration overwrites newer local data, quarantine unreadable); P1 money bugs
+  (clear-menu resurrects demo data; ≥95% margin+commission ⇒ 20× price via
+  Fix-All; package sales double-count profit); ~494 hardcoded hex + 412
+  light-override rules; no onboarding/roles/calendar-UI/booking-page/reminders;
+  market: nobody shows true per-service profit (category-of-one), Fresha free
+  tier dead, India ₹999–1,999 flat wedge.
+- **Tests**: not applicable (no code changed) — gates last proven green on
+  `6ffa8ea`; re-run before any next "done".
+- **Next**: OPEN ITEM 1 — Phase 1 Epic 1, two P0s first (test-first law).
 
 ### 2026-10-23 · Session 4 · Pushed to GitHub
 - **Tool**: ZCode (GLM) · **Human**: Founder

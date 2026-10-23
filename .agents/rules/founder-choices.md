@@ -29,6 +29,8 @@ Source files: defaultSalonData.js, menuPresets.js, pricingCalculations.js.
 | FC-14 | Destination | ~120k paying salons, ~$100M+ ARR (SaaS+payments) by 2030 → $1B+ company | VISION.md §9 |
 | FC-15 | Founder operating model | Founder is a vibe coder with low technical knowledge using multiple AI assistants; AI carries 100% of verification; plain-language communication; memory vault (.agents/memory/) mandatory | rule 02, MEMORY.md |
 | FC-16 | Design system | "Atelier Obsidian"/"Alabaster" is canonical — tokens only (no hardcoded hex), gold accent, icon+word status, 44px targets, tabular money figures | docs/DESIGN-SYSTEM.md, rule 03 |
+| FC-17 | Design system v2 (2026-10-24) | **Supersedes FC-10/FC-16 visual identity** (founder explicitly rejected v1 + 4 round-1 candidates): v2 "Graphite/Paper", Linear-derived — dark #08090a default, indigo brand #5e6ad2, ink money numbers, two-mode semantic family; dark default, light first-class | ADR-0007, docs/DESIGN-SYSTEM.md v2, rule 03 |
+| FC-18 | Roadmap v2 (2026-10-24) | Trust-before-team restructure: new Phase 1 "Trust & Craft" (P0/P1 bug eradication from 2026-10-24 audit + DS v2 migration) inserted before team features; old phases 1–5 renumbered to 2–6 (US entry now Phase 5, per FC-12's updated mapping) | ADR-0008, docs/ROADMAP.md v2 |
 
 ## Edge matrix (required behavior)
 - price 0/neg -> eco valid, health loss, never crash.

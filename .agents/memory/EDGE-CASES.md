@@ -60,6 +60,66 @@
   owners exist; also India-market cheap screens wash out hues.
 - **44px minimum touch targets** (320–430px phones) — never shrink for aesthetics.
 
+## Known defects — Phase 1 burn-down (2026-10-24 audit; fix order = ROADMAP Phase 1 Epic 1)
+
+**P0 — data loss (fix FIRST, test-first law applies):**
+- **Two-tab overwrite**: `salon-sync` BroadcastChannel posts (App.jsx) but NO tab
+  listens — two open tabs (founder habit!) silently clobber each other's edits on
+  the debounced whole-blob save. Restore listener + per-entity LWW merge.
+- **Login hydration data loss**: fresh page load ⇒ local stamp compare is always
+  null ⇒ cloud replaces newer local offline edits. Quarantine copy
+  (`salonprice_pro_last_good`) is written but NOTHING ever reads it (no restore UI).
+  Fix: real freshness compare + conflict prompt + Settings→Recover saved copy.
+
+**P1 — wrong money/data:**
+- `cloneArrayOrDefault` (storage.js) treats EMPTY arrays as missing ⇒ "Clear menu"
+  reload resurrects 74 demo services; deleting all staff resurrects demo staff and
+  silently changes blended labor rates. Empty ≠ missing.
+- JSON file import replaces everything instantly — no confirm, no snapshot
+  (cloud restore HAS the guard; file import doesn't).
+- Margin+commission ≥95% ⇒ engine divisor floor 0.05 ⇒ 20× cost "safe price"
+  silently applied by Fix-All; imported files bypass UI clamps entirely.
+- Package/membership SALES book full price as same-day profit AND redemptions
+  book full service profit ⇒ daily/monthly profit double-counted (Day Close, P&L).
+- In-flight debounced cloud saves can interleave — stale payload can land last
+  and regress the cloud copy (compounds the login P0).
+- Outbox ops are enqueued forever, never drained, and carry no payload; unbounded
+  growth toward localStorage quota during long offline sessions.
+
+**P2/P3 — UX correctness:**
+- UTC `toISOString().slice(0,7)` month keys are wrong 00:00–05:30 IST on the 1st
+  (GrowTeamTab attendance/purchases/P&L) — use `todayKey` from salesAnalytics.
+- Naked "F" keypress fires Fix-All repricing of every loss service (no confirm,
+  no undo).
+- Settings rounding option "No Rounding (exact paise)" actually rounds to whole
+  rupees (`case 'none': Math.round`) — label vs behavior mismatch (see FC-05).
+- `Date.now()`-based IDs (`client-`, `cm-`, `gc-`, `cp-`) can collide same-ms —
+  use `uniqueBillId` pattern (opsExtended).
+- Voiding a bill force-revives EXPIRED gift cards/packages (`status:'active'`
+  unconditionally, ignores `expiresISO`).
+- Cloud load path skips the `MAX_ARRAY_LENGTHS` caps that file import enforces.
+- Stock qty input has no upper bound (1e12 accepted).
+- `api.qrserver.com` (Day Close booking QR) leaks the salon name + fails offline
+  — generate QR locally.
+- BackupModal/Navbar `|| 74` fallbacks show "All 74 services synced" on an empty
+  menu.
+- Impure setState updaters (toasts/counters inside updaters) duplicate in
+  StrictMode dev double-invoke.
+- Dead `insertHotRow` spreads row keys as columns (id/created_at collision
+  landmine when hot tables are wired in Phase 4).
+
+**New landmines for future agents (permanent):**
+- Any "sync works" claim must name the listener test — the poster-only
+  BroadcastChannel regression is exactly how docs lie (ARCHITECTURE §5 was wrong
+  about this until 2026-10-24).
+- ~494 hardcoded hex literals + 412 `html.light` substring-override rules are
+  being purged in Phase 1 Epic 2 — do NOT add new ones; the CI hex guard will
+  fail you.
+- Confetti palettes (App.jsx) and `window.open` print-document HTML strings are
+  INVISIBLE to token refactors — they must be handled in the shared print
+  template migration.
+
+
 ## Testing & verification
 - **`npm test` now runs THREE scripts** (math + fuzz + guards). A failure in ANY
   suite blocks everything. Budget gate (`npm run test:budget`) runs after build.

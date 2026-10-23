@@ -139,13 +139,13 @@ premium multiples — that is the crossover that turns a good SaaS into a $1B co
 |---|---|---|
 | Entry product | Mobile-first suite, offline-tolerant, WhatsApp reminders | "Suite with a CFO" vs Zenoti cost / Fresha shallowness |
 | Price | ₹499–₹1,999/mo | $29–$199/mo |
-| Payments | UPI-first (Razorpay, later) | Stripe from Phase 4 |
+| Payments | UPI-first (Razorpay, later) | Stripe from Phase 5 |
 | Tax mode | GST-native (inclusive/exclusive) | Sales tax display, 1099-friendly exports |
 | Channel | WhatsApp + owner referral + distributor agents | SEO/content, stylist influencers, review sites |
 | Compliance | DPDP Act alignment | SOC 2-lite, Stripe PCI scope, state tax display |
 
 **Sequencing within dual-track**: India ships first every phase (design partner
-proximity, faster feedback loops); US entry is *gated* — Phase 4 — on payments
+proximity, faster feedback loops); US entry is *gated* — Phase 5 — on payments
 readiness + support hours + compliance checklist. One codebase: market flags only.
 
 ---
@@ -160,10 +160,10 @@ readiness + support hours + compliance checklist. One codebase: market flags onl
 3. **Offline-first reliability** (now, deepens) — in Indian power/data reality and US
    peak-hour rush alike, "it always works" is a moat competitors architecturally
    abandoned (cloud-first designs).
-4. **Benchmark network** (Phase 5) — anonymized cross-salon economics
+4. **Benchmark network** (Phase 6) — anonymized cross-salon economics
    ("your bridal markup is 20% under profitable peers in your city") create a
    data network effect nobody can cold-start.
-5. **Payments/fintech rails** (Phase 5) — once we see the P&L, we can price risk
+5. **Payments/fintech rails** (Phase 6) — once we see the P&L, we can price risk
    no bank can. Lending/marketplace follows the data, not the other way.
 
 ---
@@ -209,7 +209,7 @@ not hoped-for.
 | Incumbents copy the pricing engine | Medium | Moat is engine + accumulated benchmark data + switching costs, not engine alone; speed matters (Phases 1–3 fast) |
 | Supabase free-tier limits / cost curve | Medium | Graduation ladder with explicit triggers (ARCHITECTURE §8); revenue-gated upgrades |
 | Founder bandwidth + AI-pod execution | Medium | Ruthless phase scope; ADR discipline; verification gates make speed safe |
-| Offline-first sync edge cases at team scale | High | Sync engine gets property-based tests + chaos drills before any team feature ships (Phase 1 gate) |
+| Offline-first sync edge cases at team scale | High | Sync engine gets property-based tests + chaos drills before any team feature ships (Phase 2 gate) |
 
 ---
 

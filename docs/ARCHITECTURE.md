@@ -24,7 +24,7 @@ not a fallback — it is the primary architecture; the network is an optimizatio
 
 ---
 
-## 2. System shape (target, Phase 3)
+## 2. System shape (target, Phase 4)
 
 ```
 ┌────────────────────────── CDN (Vercel/Cloudflare edge) ─────────────────────────┐
@@ -46,7 +46,7 @@ not a fallback — it is the primary architecture; the network is an optimizatio
 │  - queue tables for async workers (reminders, rollups, reports)                 │
 └──────────────┬──────────────────────────────────────────────────────────────────┘
 ┌──────────────▼──────────────────────────────────────────────────────────────────┐
-│  Async workers (Phase 3+): reminders, nightly rollups, benchmark aggregation,   │
+│  Async workers (Phase 4+): reminders, nightly rollups, benchmark aggregation,  │
 │  report generation. NEVER in the request path.                                  │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -57,7 +57,7 @@ not a fallback — it is the primary architecture; the network is an optimizatio
   goes through an edge function. `service_role` never ships in client code
   ([security rules](../.agents/rules/security-data-safety.md)).
 - Analytics never run OLAP queries in a user-facing request path — rollups are
-  materialized nightly (Phase 3) and cached.
+  materialized nightly (Phase 4) and cached.
 
 ---
 
@@ -79,12 +79,12 @@ not a fallback — it is the primary architecture; the network is an optimizatio
   this is why we have 4,041 property assertions without a browser). Any new
   computation >10ms per keystroke belongs in a web worker or debounce +
   memo path (rule in [architecture rules](../.agents/rules/01-architecture-scale.md)).
-- **Phase 3 additions**: service worker for app-shell precache (PWA install),
+- **Phase 4 additions**: service worker for app-shell precache (PWA install),
   IndexedDB mirror of the outbox when localStorage quota is stressed.
 
 ---
 
-## 4. Multi-tenancy model (Phase 1)
+## 4. Multi-tenancy model (Phase 2)
 
 ```sql
 users            (Supabase auth)
@@ -107,17 +107,20 @@ salon_members    user_id, salon_id, role('owner'|'manager'|'stylist'|'receptioni
 
 ## 5. Sync protocol (evolution, not revolution)
 
-**Today (working)**: full-state jsonb upsert per user, debounced 2s, dirty-check by
-string compare; outbox with dedupe + 5 retries + 1–16s backoff; LWW by
-`updated_at` + `unionById` merge; quarantine (`salonprice_pro_last_good`) on
-corrupt state; BroadcastChannel cross-tab notify. The 800KB payload guard
-(`SUPABASE_PAYLOAD_TOO_LARGE`) triggers archival prompts.
+**Today (honest, post 2026-10-24 audit)**: full-state jsonb upsert per user,
+debounced 2s, dirty-check by string compare; 800KB payload guard
+(`SUPABASE_PAYLOAD_TOO_LARGE`) triggers archival prompts. **Known defects
+being repaired in ROADMAP Phase 1**: the outbox enqueues ops but nothing drains
+them (and ops carry no payload); the `salon-sync` BroadcastChannel posts but no
+tab listens (two tabs overwrite each other); `unionById` exists but is unwired;
+login hydration can replace newer local data with older cloud data; `updated_at`
+is client-clock-set. See EDGE-CASES.md "Known defects" + ROADMAP Phase 1 Epic 1/4.
 
-**Phase 1 (teams)**: per-entity merge — same LWW-per-entity semantics, but the
+**Phase 2 (teams)**: per-entity merge — same LWW-per-entity semantics, but the
 conflict surface is tested by a property suite (1,000+ randomized concurrent-edit
 scenarios) before any team invite ships.
 
-**Phase 3 (delta)**: entity-level op log — client sends changed entities with
+**Phase 4 (delta)**: entity-level op log — client sends changed entities with
 `(salon_id, entity, entity_id, updated_at, device_id, op_id)`; server idempotent
 upsert keyed on `op_id`; client pulls deltas via monotonic cursor. Payload per
 sync drops from O(state) to O(changes) — this is the change that makes 100k+
@@ -138,7 +141,7 @@ salons cheap.
 
 | Failure | User experience | Data risk |
 |---|---|---|
-| CDN/asset outage | Cached app (Phase 3 SW) or previously loaded tab keeps working | None |
+| CDN/asset outage | Cached app (Phase 4 SW) or previously loaded tab keeps working | None |
 | Sync API down | "Syncing paused — will retry" status; everything works locally | None (outbox) |
 | Sync API slow | Debounce lengthens; UI never blocks on network | None |
 | Auth outage | Logged-in session persists; new logins blocked with calm error | None |
@@ -157,10 +160,10 @@ salons cheap.
 - Input: `jsonParseSecure` + prototype-pollution sanitization on every parse
   boundary; import caps (20MB, per-collection array limits) — already in place,
   extended as entities grow.
-- Rate limits: per-tenant + per-key on edge functions and sync endpoints (Phase 3),
+- Rate limits: per-tenant + per-key on edge functions and sync endpoints (Phase 4),
   with client-respecting 429 contracts.
 - Compliance path: India DPDP alignment now; SOC 2-lite checklist public at US
-  launch (Phase 4); payments scope stays on Stripe/Razorpay rails (we never
+  launch (Phase 5); payments scope stays on Stripe/Razorpay rails (we never
   touch raw card data).
 
 ---
@@ -185,7 +188,7 @@ after its trigger fires twice in 30 days.
 
 ---
 
-## 9. Observability & SLOs (Phase 3)
+## 9. Observability & SLOs (Phase 4)
 
 - **SLOs**: app-shell availability 99.99% (CDN) · sync availability 99.9% ·
   p95 sync <300ms · cold TTI <2s on throttled 3G · data-loss incidents: zero,
@@ -201,4 +204,4 @@ after its trigger fires twice in 30 days.
 ## 10. Decision records
 
 Every deviation from this document requires an ADR in [docs/adr/](adr/) —
-template and index there. Current accepted ADRs: 0001–0006.
+template and index there. Current accepted ADRs: 0001–0008.
