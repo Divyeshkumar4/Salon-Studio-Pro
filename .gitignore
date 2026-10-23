@@ -29,3 +29,6 @@ Thumbs.db
 
 # AI session files (ZCode local config)
 .zcode/
+
+# AI security-scan artifacts (Mimosa local cache)
+.mimosa/
