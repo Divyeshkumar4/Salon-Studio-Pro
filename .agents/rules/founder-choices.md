@@ -13,12 +13,22 @@ Source files: defaultSalonData.js, menuPresets.js, pricingCalculations.js.
 | FC-07 | Capacity | 4 hair +2 wash +1 room, 26d x10h, 65pct | defaultSalonData.js:25-32 |
 | FC-08 | Catalog | 74 SHIV_OFFICIAL_SERVICES (docs saying 88 are STALE) | menuPresets.js:4, test-math.js:213 |
 | FC-09 | Workspace | Unified pro only, OverviewTab default, Fix-All-Loss kept | App.jsx:46-51,71 |
-| FC-10 | Theme | Dark luxury slate-950 rose accent, print no-print | index.css, code-style-safety.md |
+| FC-10 | Theme | Dark luxury "Atelier Obsidian" (canvas #07080c), GOLD brand accent #e5b842 (rose = loss semantics only, D-06 correction), Alabaster light mode; print no-print | index.css :root, docs/DESIGN-SYSTEM.md |
 
 ## Plain glossary for vibe-coders
 - Base Cost = What it costs you (products + stylist time + rent share).
 - Target Margin = Profit you keep. Breakeven = Bills to pay rent.
 - TDABC = Per-minute chair cost. Hands-on = stylist working, duration = chair blocked.
+
+## Strategic lock (2026-10-23 — immutable without founder sign-off + ADR)
+| ID | Choice | Value | Source |
+|----|--------|-------|--------|
+| FC-11 | Company strategy | Full management suite, fast — TDABC profit engine as the soul; every module feeds the profit engine | ADR-0002, VISION.md §4 |
+| FC-12 | Markets | India + US dual-track, ONE codebase (market flags); India ships first; US public entry gated at ROADMAP Phase 4 | ADR-0003, VISION.md §7 |
+| FC-13 | Architecture | Evolve Supabase offline-first along the capacity ladder (T1→T5); no big-bang backend rewrite; delta sync before scale tiers | ADR-0001, ADR-0004, docs/ARCHITECTURE.md §8 |
+| FC-14 | Destination | ~120k paying salons, ~$100M+ ARR (SaaS+payments) by 2030 → $1B+ company | VISION.md §9 |
+| FC-15 | Founder operating model | Founder is a vibe coder with low technical knowledge using multiple AI assistants; AI carries 100% of verification; plain-language communication; memory vault (.agents/memory/) mandatory | rule 02, MEMORY.md |
+| FC-16 | Design system | "Atelier Obsidian"/"Alabaster" is canonical — tokens only (no hardcoded hex), gold accent, icon+word status, 44px targets, tabular money figures | docs/DESIGN-SYSTEM.md, rule 03 |
 
 ## Edge matrix (required behavior)
 - price 0/neg -> eco valid, health loss, never crash.

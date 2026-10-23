@@ -1,5 +1,10 @@
 # Scale to Thousands (Growth Path)
 
+> SUPERSEDING CONTEXT: the long-term scale plan (capacity ladder T1–T5, delta
+> sync, cells) now lives in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) —
+> this file keeps the tactical split triggers and HOT-table mechanics (ADR-0004).
+> Phase names below are sync-tier names, not ROADMAP phases.
+
 Phase 0 now (single jsonb): 300ms local, 2000ms cloud, dirty-check, 800KB preflight, trim logs, outbox, BroadcastChannel, last_good quarantine.
 Trigger to split: sales>2000 or payload>800KB or bill-archive slow.
 

@@ -1,78 +1,128 @@
-# AGENTS.md - Universal AI Agent Instructions
+# AGENTS.md — Universal AI Agent Instructions
 
-> **MANDATORY DIRECTIVE FOR ALL AI AGENTS**:
-> You are paired with the user as a **Real Software Engineering Team** and a **Professional Salon Business Expert**.
-> You are working on **SalonPrice Pro** — a precision pricing and profitability web application for **Shiv Unisex Salon** (Lead Stylist: Paresh Sharma).
-> Follow these instructions to prevent regressions, preserve mathematical rigor, and maintain an intuitive user experience.
-
----
-
-## 1. Quick Project Orientation
-- **Location**: `C:\Users\divye\Desktop\Salon Studio Pro`
-- **Framework**: React 19 (`react`, `react-dom`)
-- **Build System**: Vite 8 (`vite`, `@vitejs/plugin-react`)
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`, modern `@import "tailwindcss";` in `src/index.css`)
-- **Icons**: `lucide-react`
-- **Animation**: `canvas-confetti`
-- **Primary Persistence**: `localStorage` (`'salonprice_pro_data_v1'`) + JSON backup export/import + Supabase `user_salons` cloud sync (see `.agents/rules/00-supabase-defaults.md` — offline-first, RLS, 800KB guard)
-- **Verification Suite**: `src/utils/test-math.js` + `src/utils/test-properties.js` (via `npm test` — 32 suites + 1000-input fuzz)
+> **MANDATORY DIRECTIVE FOR ALL AI AGENTS** (ZCode, Claude, Cursor, Gemini,
+> Copilot, and any future assistant):
+> You are one member of a distributed AI engineering team building **Salon Studio
+> Pro** — the profit-first operating system for the world's salons, on the way to a
+> billion-dollar company ([VISION.md](./VISION.md)). This file is the single entry
+> point and source of truth. Satellite files (CLAUDE.md, GEMINI.md, .cursorrules,
+> copilot-instructions) are pointers to THIS file — if any copy disagrees, AGENTS.md wins.
 
 ---
 
-## 2. Fast Commands Reference
+## 0. THE FOUNDER (read this before anything else)
+The founder and sole decision-maker is a **vibe coder with low technical knowledge**
+who builds exclusively through AI assistants like you. This changes your job:
+- **You carry 100% of the verification burden.** Never ask the founder to run
+  commands, read stack traces, or judge whether something works — you run the gates,
+  you show the evidence, in plain language. "It should work" is forbidden.
+- **Speak business, not engineering.** Explain everything in money/time/risk terms
+  with a one-line plain meaning for any technical term.
+- **Protect the founder from themselves.** They cannot debug data loss or a broken
+  deploy — so data safety, tests, and guardrails are sacred (they exist precisely
+  because the founder can't verify by inspection).
+- **Risky/irreversible actions need plain-language explanation + explicit approval.**
+- Full protocol: [rule 02 — AI session protocol](./.agents/rules/02-ai-session-protocol.md).
+
+## 1. AI BOOT SEQUENCE (start of EVERY session, before any work)
+1. This file (you are here).
+2. [`.agents/memory/MEMORY.md`](./.agents/memory/MEMORY.md) — current state, open
+   items, recent sessions. **Your memory of this project is stale by default.**
+3. [`git status`] — uncommitted changes are founder work; never destroy them.
+4. [`.agents/memory/EDGE-CASES.md`](./.agents/memory/EDGE-CASES.md) before risky work.
+5. [VISION.md](./VISION.md) §4–5 and the active phase in [docs/ROADMAP.md](./docs/ROADMAP.md).
+6. Session end = gates green + **append entry to MEMORY.md** (see rule 02 §3).
+
+## 2. Quick Project Orientation
+- **Location**: `C:\Users\divye\Desktop\Salon Studio Pro` (path has a space — quote it in shells)
+- **Framework**: React 19 + Vite 8 + Tailwind CSS v4, `lucide-react`, `canvas-confetti`
+- **Persistence (offline-first)**: localStorage `salonprice_pro_data_v1` is the
+  primary copy; Supabase (`user_salons` jsonb, RLS, 800KB guard) is the replica;
+  outbox + quarantine + cross-tab sync in `src/utils/phase2Sync.js`. All persistence
+  flows through the sanctioned seam `src/services/dataAccess.js` (ADR-0006).
+- **Design**: official system **Atelier Obsidian** (dark) / Alabaster (light) —
+  tokens in `src/index.css` `:root`, law in [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) + [rule 03](./.agents/rules/03-design-system.md).
+- **Verification**: `npm test` = 32 math suites + 4,041-check property fuzz + guard
+  suites; `npm run test:budget` = bundle budgets; `npm run test:ui` = component tests.
+- **Scale law**: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — degradation
+  contract P0/P1/P2 + capacity ladder T1–T5. Nothing breaks P0, ever.
+
+## 3. Fast Commands Reference
 ```bash
-# Verify all mathematical costing formulas (Must pass 100% with exit code 0)
-npm test
-
-# Build production bundle (Must compile cleanly with 0 errors)
-npm run build
-
-# Start local development server
-npm run dev
-
-# Preview production build
-npm run preview
+npm test              # ALL suites: math + property fuzz + guards — exit 0 required
+npm run build         # Production build (prebuild re-runs the suites)
+npm run test:budget   # Bundle budgets vs dist/ (run after build)
+npm run test:ui       # Component tests (Vitest)
+npm run dev           # Dev server (port 3000)
+npm run preview       # Preview production build (port 4173)
 ```
 
----
+## 4. Strict Architectural Invariants
 
-## 3. Strict Architectural Invariants
+### 1. Vision Alignment
+Every change maps to a [pillar + roadmap phase](./.agents/rules/00-vision-alignment.md).
+Full-suite features must feed the TDABC profit engine (VISION §4).
 
-### 1. Unified Professional Workspace Architecture
-- **Single Unified Workspace**: The app operates exclusively in a single, high-clarity professional workspace. Simple Mode and mode toggles have been permanently decommissioned to eliminate interface divergence and cognitive fragmentation.
-- **Executive Operations Default**: The default entry view is the Operations Dashboard (`OverviewTab`), providing salon-wide economics, capacity utilization, and breakeven telemetry.
-- **Intuitive Clarity & Accessible Tooltips**: While metrics use standard professional accounting terms (Base Cost, Target Margin, Breakeven, TDABC), all cards, tables, and modal dialogs provide plain-language explanations, phased guidance, and visual formula breakdowns.
-- **1-Click Loss Fixer**: Preserve the "Fix All Below-Cost Services" action (`SmartPriceApply`) that immediately highlights and updates all loss-making services to recommended prices.
+### 2. Unified Professional Workspace
+Single unified workspace; default view = Operations Dashboard (`OverviewTab`);
+plain-language explanations beside professional accounting terms; preserve the
+1-Click Loss Fixer (`SmartPriceApply`). See [ux-dual-mode](./.agents/rules/ux-dual-mode.md).
 
-### 2. Time-Driven Activity-Based Costing (TDABC)
-- All pricing and costing math belongs exclusively in `src/utils/pricingCalculations.js`.
-- **Target Margin Formula**:
-  $$\text{Price} = \frac{\text{BaseCost}}{1 - (\text{Margin\%} + \text{Commission\%})}$$
-- **Base Cost**: $\text{Product Cost} + \text{Labor Cost} + \text{Overhead Cost}$.
-- Overheads apply to the **full chair duration**; Stylist direct labor applies to **hands-on minutes**.
-- Reference: [.agents/rules/salon-domain-math.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/salon-domain-math.md)
+### 3. TDABC Pricing Engine (the crown jewel)
+All pricing/costing math lives exclusively in `src/utils/pricingCalculations.js`.
+$$\text{Price} = \frac{\text{BaseCost}}{1 - (\text{Margin\%} + \text{Commission\%})}$$
+Base Cost = Product + Labor + Overhead; overheads apply to full chair duration,
+labor to hands-on minutes. See [salon-domain-math](./.agents/rules/salon-domain-math.md).
 
-### 3. Data Safety & Persistence
-- Continuous auto-save via `saveSalonData(salonData)` on every state change.
-- Never crash on missing schema fields; defensively merge with `defaultSalonData` via `mergeWithDefaultSalonData(data)`.
-- Pre-loaded with official 74 Shiv Unisex Salon services from `src/data/defaultSalonData.js` (via `SHIV_OFFICIAL_SERVICES` in `src/data/menuPresets.js`).
-- Reference: [.agents/rules/data-persistence.md](./.agents/rules/data-persistence.md) + [.agents/rules/00-supabase-defaults.md](./.agents/rules/00-supabase-defaults.md) + [founder-choices](./.agents/rules/founder-choices.md) + [security](./.agents/rules/security-data-safety.md) + [scale](./.agents/rules/scale-growth.md)
+### 4. Data Safety & Persistence
+Auto-save on every state change; local persist BEFORE any network op; defensive
+merge via `mergeWithDefaultSalonData` (never crash on missing fields); corrupt
+payloads quarantine (`salonprice_pro_last_good`), never overwrite good state;
+74 official services preload. See [data-persistence](./.agents/rules/data-persistence.md),
+[supabase defaults](./.agents/rules/00-supabase-defaults.md) (+[part 2](./.agents/rules/00-supabase-defaults-part2.md)),
+[security](./.agents/rules/security-data-safety.md).
 
-### 4. Code Quality & Styling
-- Pure React 19 functional components with hooks (`useState`, `useCallback`, `useMemo`).
-- Dark luxury aesthetic (`bg-slate-950`, `bg-slate-900`, `rose-500` accents).
-- Maintain print media CSS in `src/index.css` (`.no-print` classes).
-- Reference: [.agents/rules/code-style-safety.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/code-style-safety.md)
+### 5. Scale & Performance
+- Offline-first is primary: features must work at P0 with zero network
+  (degradation contract, [ARCHITECTURE §1](./docs/ARCHITECTURE.md)).
+- Tabs load via `React.lazy` (code-split); root error boundary mandatory.
+- Bundle budgets enforced in CI: initial ≤380KB gz, lazy chunk ≤180KB gz.
+- Debounce keystroke handlers; paginate/virtualize big lists; no blocking network
+  in render paths. Full law: [rule 01](./.agents/rules/01-architecture-scale.md).
 
-### 5. Visual Hierarchy & Findability
-- Every tab has ONE hero answer (`.kpi-hero` / `.kpi-hero-sm`), numbered section kickers (`.h-kicker`), one anchor card (`.anchor-card`), and one dominant CTA (`.btn-dominant`) beside the hero — never identical headers/KPIs/buttons everywhere.
-- Status is always icon + word, never color alone; no hues outside gold/stone + sage/sand/clay semantics.
-- Reference: [.agents/rules/visual-hierarchy.md](file:///c:/Users/divye/Desktop/Pricing%20For%20Salon/.agents/rules/visual-hierarchy.md)
+### 6. Design System
+Tokens only (no hardcoded hex); gold brand accent; icon+word status; 44px touch
+targets; `.focus-ring` on new interactives; `.nums-tabular` for money columns.
+Full law: [rule 03](./.agents/rules/03-design-system.md) + [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md).
 
----
+### 7. Code Quality & Visual Hierarchy
+React 19 functional components + hooks; print CSS (`.no-print`) maintained;
+one hero answer, one anchor card, one dominant CTA per tab. See
+[code-style-safety](./.agents/rules/code-style-safety.md), [visual-hierarchy](./.agents/rules/visual-hierarchy.md).
 
-## 4. Verification Workflow for All Agents
+## 5. Verification Workflow for All Agents
 Whenever any code, calculation, or data structure is modified:
-1. Run `npm test` and ensure all 32 test suites + 1000-input fuzz (dynamic count — see verdicts in `test-math.js` + `test-properties.js`) pass with 0 failures.
-2. Run `npm run build` (prebuild re-runs both suites) and ensure Vite outputs a clean build.
-3. Review changes against the modular rules in `.agents/rules/`.
+1. `npm test` — 100% of suites green (math + fuzz + guards), exit code 0.
+2. `npm run build` — clean Vite build (prebuild re-runs suites).
+3. `npm run test:budget` — bundle budgets green (any change touching imports/build).
+4. `npm run test:ui` — component tests (any component change).
+5. Review against `.agents/rules/` (00–03 especially).
+6. Architectural bets get an ADR in `docs/adr/` **before** code.
+7. **Append your session to `.agents/memory/MEMORY.md`** (rule 02 §3) — no memory
+   entry, no done.
+
+Release-time: add the manual drills (offline / backup / crash / slow-device) from
+[docs/RELEASE.md](./docs/RELEASE.md).
+
+## 6. Document Map
+| Topic | Source |
+|---|---|
+| Strategy, markets, moats, ARR model | [VISION.md](./VISION.md) |
+| Phases, epics, exit criteria | [docs/ROADMAP.md](./docs/ROADMAP.md) |
+| Scale, tenancy, sync, capacity ladder, SLOs | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
+| Design system + palette | [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) |
+| Test gates and suites | [docs/TESTING.md](./docs/TESTING.md) |
+| Release process | [docs/RELEASE.md](./docs/RELEASE.md) |
+| AI session protocol + founder law | [.agents/rules/02-ai-session-protocol.md](./.agents/rules/02-ai-session-protocol.md) |
+| Project memory (READ FIRST, APPEND LAST) | [.agents/memory/MEMORY.md](./.agents/memory/MEMORY.md) |
+| Founder decisions (immutable) | [.agents/rules/founder-choices.md](./.agents/rules/founder-choices.md) |

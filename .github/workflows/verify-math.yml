@@ -1,4 +1,4 @@
-name: Mathematical Integrity & Build Verification
+name: Integrity, Build & Budget Verification
 
 on:
   push:
@@ -23,8 +23,14 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Verify Mathematical Costing Engine (TDABC dynamic suites via npm test)
+      - name: Verify Math Engine + Property Fuzz + Guard Suites (npm test)
         run: npm test
+
+      - name: Component Tests (Vitest)
+        run: npm run test:ui
 
       - name: Verify Production Bundle Build
         run: npm run build
+
+      - name: Enforce Bundle Budgets (ADR-0005)
+        run: npm run test:budget

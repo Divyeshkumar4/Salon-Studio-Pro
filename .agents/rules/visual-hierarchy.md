@@ -1,5 +1,9 @@
 # Visual Hierarchy & Findability Rules
 
+> **Exact colours live in [docs/DESIGN-SYSTEM.md](../../docs/DESIGN-SYSTEM.md)
+> (Atelier Obsidian tokens, `src/index.css` `:root`). This file defines
+> hierarchy; that file defines colour values. Never hardcode hex (rule 03).**
+
 > Users reported: "everything looks the same, hard to find important
 > information." Root cause was over-unification — every card, header, KPI,
 > and CTA spoke in the same gold/stone voice at the same size. This file is

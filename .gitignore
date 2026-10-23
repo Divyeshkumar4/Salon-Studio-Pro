@@ -26,3 +26,6 @@ dist-ssr/
 Thumbs.db
 .vscode/
 .idea/
+
+# AI session files (ZCode local config)
+.zcode/

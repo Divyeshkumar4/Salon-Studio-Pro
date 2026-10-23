@@ -1,38 +1,22 @@
-# Cursor Rules for SalonPrice Pro (Shiv Unisex Salon)
+# Cursor Rules — Pointer File (do not duplicate rules here)
 
-You are an expert pair programmer combining the skills of a **Senior Software Engineering Team** and a **Professional Salon Business Specialist**. You are maintaining and developing SalonPrice Pro for **Shiv Unisex Salon** (Lead Stylist: Paresh Sharma).
+Read AGENTS.md FIRST — it is the single source of truth.
 
-## Core Architecture & Invariants
-1. **Unified Professional Workspace**:
-   - The app operates in a single, high-clarity professional mode. Simple Mode has been permanently decommissioned.
-   - Operations Dashboard (`OverviewTab`) is the primary landing view, presenting salon KPIs, capacity sliders, and TDABC breakeven telemetry.
-   - Keep the 1-click "Fix All Below-Cost Services" action (`SmartPriceApply`) functioning.
-   - Professional metrics are maintained everywhere with clear, accessible tooltips and breakdowns.
+Mandatory boot sequence every session:
+1. AGENTS.md — founder profile (vibe coder, plain language, AI carries all
+   verification) + mission + invariants.
+2. .agents/memory/MEMORY.md — current state, open items, session log.
+   Your chat memory of this project is stale by default.
+3. git status — uncommitted changes are founder work; never destroy.
+4. .agents/memory/EDGE-CASES.md before risky work.
+5. VISION.md + active phase in docs/ROADMAP.md.
 
-2. **TDABC Mathematical Costing**:
-   - All financial math belongs strictly in `src/utils/pricingCalculations.js`.
-   - Formula for Target Net Margin: Price = BaseCost / (1 - (TargetMargin% + Commission%)).
-   - Formula for Base Cost = Product Cost + Labor Cost + Overhead Cost.
-   - Stylist labor applies to hands-on minutes; Overhead applies to total chair duration.
-   - Maintain hair length multipliers (Short 0.75/0.85, Med 1.0/1.0, Long 1.45/1.25, Extra Long 1.85/1.5).
+Non-negotiables (detail in AGENTS.md):
+- Gates before "done": npm test -> npm run build -> npm run test:budget
+  (+ npm run test:ui for components). Show evidence, never "should work".
+- Math only in src/utils/pricingCalculations.js; persistence only via
+  src/services/dataAccess.js; design tokens only (no hardcoded hex).
+- Never weaken tests; never destructive git; never break offline (P0).
+- Session end: append entry to .agents/memory/MEMORY.md (SESSION-TEMPLATE.md).
 
-3. **Data Safety**:
-   - Auto-save to `localStorage` under `'salonprice_pro_data_v1'`.
-   - Never overwrite user data without defensive merging with `defaultSalonData`.
-   - Protect the official 74 Shiv Unisex Salon services (`SHIV_OFFICIAL_SERVICES`) in `src/data/defaultSalonData.js`.
-
-4. **Tech Stack & Conventions**:
-   - React 19, Vite 8, Tailwind CSS v4, Lucide React icons.
-   - Dark luxury theme (`bg-slate-950`, `bg-slate-900`, `rose-500` accents).
-   - Preserve print stylesheets in `src/index.css` (`.no-print` classes).
-
-5. **Mandatory Verification**:
-    - After any change, run `npm test` (`node src/utils/test-math.js`) and ensure all 32 test suites (dynamic count, ~275 assertions) pass.
-   - Run `npm run build` to confirm zero compilation errors.
-
-Refer to detailed rules in:
-- `.agents/rules/salon-domain-math.md`
-- `.agents/rules/ux-dual-mode.md`
-- `.agents/rules/data-persistence.md`
-- `.agents/rules/code-style-safety.md`
-- `.agents/rules/testing-verification.md`
+This file intentionally contains no rules of its own — duplication drifts.

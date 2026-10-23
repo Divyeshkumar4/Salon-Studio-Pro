@@ -1,119 +1,93 @@
-# SalonPrice Pro - Salon Pricing & Profitability Engine
-### Specialized Edition for Shiv Unisex Salon (Lead Stylist: Paresh Sharma)
+# Salon Studio Pro — Start Here
 
-**SalonPrice Pro** is a high-precision, mathematically and functionally accurate web application built specifically for salon businesses. It implements **Time-Driven Activity-Based Costing (TDABC)** to calculate true break-even costs and suggest optimal client pricing that protects your profit margins.
-
----
-
-## 🚀 Getting Started
-
-### 1. Run Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### 2. Build for Production
-```bash
-npm run build
-```
-
-### 3. Preview Production Build
-```bash
-npm run preview
-```
+**The profit-first operating system for salons.** Built for Shiv Unisex Salon
+(Lead Stylist: Paresh Sharma) and every salon after it — TDABC pricing intelligence,
+daily billing, clients, team, and cloud sync that works even offline.
 
 ---
 
-## 🌟 Key Features & Industry Best Practices
+## 👋 Founder quickstart (you don't need to be technical)
 
-### 1. Salon Overheads Allocation (Time-Driven Activity-Based Costing)
-- Captures all salon expenses:
-  - **Premises**: Rent, Society charges, Maintenance.
-  - **Power & Heavy Utilities**: Electricity (Air conditioning, hair dryers, geysers), Water tankers, Wi-Fi.
-  - **Hygiene & Consumables**: Towel laundering, disposable capes, sheets, gloves, neck strips, sanitizers.
-  - **Operations & Marketing**: Salon POS/management software, Google/Instagram ads, hospitality (tea, coffee, biscuits).
-  - **Support Payroll**: Receptionist and helper wages.
-- Auto-allocates overheads across your active chairs/stations and operating hours to determine your exact **Salon Overhead Cost per Chair-Minute** (e.g., ₹1.78/min).
+This project is built and maintained by your **AI engineering team**. You talk,
+they build, the tests protect you. Three things to know:
 
-### 2. Stylist Labor Cost per Minute
-- Accounts for stylist monthly base salary, working days, daily hours, and **billable chair efficiency %** (accounting for gap time and cleaning between clients).
-- Incorporates revenue-based service commissions.
+1. **Your data is always safe.** Everything saves automatically to this device,
+   syncs to the cloud when you're signed in, and you can download a full backup
+   any time (top-right Backup button). Even if the app crashes, a recovery screen
+   lets you export your data.
+2. **The AI never says "done" without proof.** Rules in `AGENTS.md` force every AI
+   assistant to run the full test suite (`npm test`), the build, and the
+   performance budget before finishing — and to remember what happened in
+   `.agents/memory/MEMORY.md`, so the next AI (in any tool) picks up where the
+   last one stopped. Nothing gets forgotten.
+3. **Starting a chat with any AI tool?** Paste this:
 
-### 3. Raw Material & Chemical Recipe Costing (COGS)
-- Full inventory library: Hair colors, developers, bleach, keratin, botox, nano plastia, rebonding kits, facial kits (O3+, Lotus), waxes (Brazilian, Lipo, Cream), and threading spools.
-- Calculates exact cost per ml or gram used, with customizable wastage buffer percentages (3% - 8%).
+   > Read AGENTS.md and .agents/memory/MEMORY.md first, follow rule 02 (AI session
+   > protocol), then help me with: [your request]. Run all verification gates
+   > before finishing and write a session entry to memory.
 
-### 4. Mathematical Margin vs Markup Engine
-- **Target Net Margin Formula (Accounting Standard)**:
-  $$\text{Price} = \frac{\text{Direct Product} + \text{Labor Minutes} + \text{Overhead Minutes}}{1 - (\text{Desired Margin \%} + \text{Commission \%})}$$
-- Interactive toggle between **Gross Margin %** and **Markup %**.
-- Smart rounding options: Nearest ₹10, ₹50, ₹100, or psychological ending in .99.
+### Running the app
+- **On your computer**: double-click `start-app.bat`, or run `npm run dev` and open
+  http://localhost:3000
+- **Your salon data lives in the browser** — don't clear browser data without
+  exporting a backup first.
 
-### 5. Pre-Loaded with Shiv Unisex Salon Rate Card
-- Includes all **74 service variations** (`SHIV_OFFICIAL_SERVICES`) from the official Shiv Unisex Salon menu:
-  - Hair Cut, Curtain Bangs, Hair Wash (Short, Med, Long, Oily)
-  - Straight Blow Dry (Without Wash & With Wash)
-  - Ironing / In-Turn / Out-Turn (Without Wash & With Wash)
-  - Steampod / Tongs (Without Wash & With Wash)
-  - Hair Color (Root Touch-Up, Global Color, Highlight Pen Stick, Keratin Spa)
-  - Hair Spa (Classic Spa, Sealer, Pro-Longer, Absolute, Dandruff Treatment)
-  - Chemical Treatments (Kera-Smooth, Straightening, Rebonding, Pro Keratin, Blue Tox, Botox, Nano Plastia)
-  - Facials (O3+ Facial, O3+ Cleanup, Lotus Facial, Lotus Cleanup)
-  - D-Tan (Face, Face-Neck, Underarms, Arms, Legs, Back, Stomach, Full Body)
-  - Brazilian Peel-Off Wax
-  - Rica Lipo Wax
-  - Cream Wax
-  - Eyebrow, Upper Lip & Full Face Threading
-- **Real-Time Health Status Indicators**:
-  - 🟢 **Profitable / Healthy**: Generates desired net profit.
-  - 🟡 **Thin Margin**: Marginal profit below safety threshold.
-  - 🔴 **Selling at a Loss**: Identifies services where rent, electricity, products, and stylist time exceed the client bill!
-
-### 6. Zero Data Loss & Portability
-- **Continuous Local Auto-Save**: Every change is instantly written to your browser's `localStorage`.
-- **JSON Backup Export**: Download a timestamped `.json` file backup with one click.
-- **Restore & Reset**: Import backup files or restore original Shiv Unisex Salon defaults at any time.
-
-### 7. Menu Card & Private Cost Audit Generator
-- **Client Menu Card**: Elegant, dark-luxury printable menu ready for customer display or PDF export.
-- **Private Cost Audit Ledger**: Detailed breakdown with one-click **CSV Spreadsheet Export**.
+### Ground rules that protect you (details in AGENTS.md)
+- Never let an AI "make the tests pass" by changing the tests.
+- Never let an AI run destructive git commands (`reset --hard`, force push).
+- Ask for plain language any time: "explain that like I'm a salon owner."
 
 ---
 
-## 📁 Project Architecture
+## 🤖 For AI assistants (30-second orientation)
+
+You MUST read [AGENTS.md](AGENTS.md) (founder profile + invariants) and
+[.agents/memory/MEMORY.md](.agents/memory/MEMORY.md) (current state + session log)
+before working. Gates before done: `npm test` → `npm run build` →
+`npm run test:budget` (+ `npm run test:ui` for components). Session ends with a
+memory entry (rule 02). Key docs: [VISION](VISION.md) · [ROADMAP](docs/ROADMAP.md)
+· [ARCHITECTURE](docs/ARCHITECTURE.md) · [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md)
+· [TESTING](docs/TESTING.md) · [RELEASE](docs/RELEASE.md) · ADRs in [docs/adr/](docs/adr/).
+
+## 🚀 Commands
+
+```bash
+npm run dev           # Development server → http://localhost:3000
+npm test              # Math (32 suites) + property fuzz (4,041) + guard suites
+npm run build         # Production build (re-runs all suites first)
+npm run preview       # Preview the production build → http://localhost:4173
+npm run test:budget   # Bundle performance budgets (after build)
+npm run test:ui       # Component tests (Vitest)
+```
+
+## 🌟 What the app does
+
+- **TDABC pricing engine** (`src/utils/pricingCalculations.js`): true per-service
+  cost = products + stylist hands-on time + chair-overhead share, then
+  Price = BaseCost ÷ (1 − Margin% − Commission%) — protected by 32 test suites,
+  4,041 fuzz checks, and a guard suite. Preloaded with the official 74-service
+  Shiv Unisex Salon menu.
+- **Daily operations**: billing/POS, clients, appointments, memberships,
+  gift cards, attendance, purchases (DailyBusinessTab, GrowTeamTab).
+- **Profit telemetry**: Executive Dashboard, breakeven, utilization, 1-Click
+  Loss Fixer, price suggestions, combo/CVP planners.
+- **Offline-first reliability**: localStorage primary copy + Supabase cloud sync
+  with outbox, retries, quarantine, and cross-tab sync. The app keeps working
+  with zero network (that's a locked architectural promise).
+- **Design system**: "Atelier Obsidian" dark / "Alabaster" light — gold accent,
+  token-driven, top-5-app benchmark (docs/DESIGN-SYSTEM.md).
+
+## 📁 Where things live
 
 ```
-Pricing For Salon/
-├── index.html                   # Entry HTML with Google Fonts
-├── package.json                 # Dependencies & scripts
-├── vite.config.js               # Vite + React + Tailwind v4 config
-├── src/
-│   ├── main.jsx                 # React DOM mount point
-│   ├── App.jsx                  # Main application container
-│   ├── index.css                # Tailwind directives & print media styles
-│   ├── data/
-│   │   └── defaultSalonData.js  # Pre-loaded Shiv Unisex Salon menu & baselines
-│   ├── utils/
-│   │   ├── pricingCalculations.js # TDABC costing and margin math engine
-│   │   ├── storage.js           # LocalStorage auto-save & JSON export/import
-│   │   └── test-math.js         # Automated mathematical verification script
-│   └── components/
-│       ├── Navbar.jsx           # Top branding, auto-save pill, quick actions
-│       ├── TabNavigation.jsx    # Tab bar with badge indicators
-│       ├── OverviewTab.jsx      # Dashboard, breakeven analysis, what-if simulator
-│       ├── ServicesTab.jsx      # Core pricing table & inline price editor
-│       ├── ExpensesTab.jsx      # Salon overheads breakdown & category visualizer
-│       ├── StaffTab.jsx         # Stylist profiles & billable minute rates
-│       ├── ProductsTab.jsx      # Consumables library & ml/g unit costing
-│       ├── FormulasTab.jsx      # Mathematical proof & interactive margin calculator
-│       ├── MenuCardTab.jsx      # Customer rate card & CSV export
-│       └── modals/
-│           ├── ServiceDetailModal.jsx # Deep-dive cost anatomy & recipe breakdown
-│           ├── AddEditServiceModal.jsx # Service editor with recipe builder
-│           ├── AddEditProductModal.jsx # Consumable editor
-│           ├── AddEditExpenseModal.jsx # Expense editor
-│           ├── AddEditStaffModal.jsx   # Stylist editor
-│           ├── SettingsModal.jsx       # Salon capacity, hours, tax, rounding
-│           └── BackupModal.jsx         # Data export, import & reset
+AGENTS.md              # AI team rulebook (start here)
+VISION.md              # Company vision & strategy
+docs/                  # ROADMAP, ARCHITECTURE, TESTING, RELEASE, DESIGN-SYSTEM, adr/
+.agents/rules/         # Enforced engineering law (00–03 + domain rules)
+.agents/memory/        # AI shared memory: MEMORY, DECISIONS, EDGE-CASES
+src/utils/pricingCalculations.js  # The TDABC math engine (crown jewel)
+src/services/dataAccess.js        # The only sanctioned persistence import
+src/components/        # Tabs + modals (lazy-loaded, error-boundaried)
+scripts/check-bundle-budget.js    # Performance budget gate
+perf/k6/               # Load tests (scale-to-millions evidence)
 ```

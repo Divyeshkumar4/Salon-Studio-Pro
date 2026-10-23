@@ -9,15 +9,26 @@ Every AI assistant and software engineer MUST verify code changes against the au
 
 ## 2. Test Commands
 ```bash
-# 1. Run the mathematical verification suite
+# 1. Full verification: math suites + property fuzz + guard suites
+#    (runs test-math.js + test-properties.js + test-guards.js)
 npm test
-# (Equivalent to: node src/utils/test-math.js)
 
-# 2. Run the production build verification
+# 2. Production build verification (prebuild re-runs all suites)
 npm run build
+
+# 3. Bundle budget gate (after build; enforced in CI)
+npm run test:budget
 ```
 
-Both commands MUST complete with exit code `0` and zero warnings/errors.
+All commands MUST complete with exit code `0` and zero failures. Budgets and the
+full strategy live in [docs/TESTING.md](../../docs/TESTING.md).
+
+Beyond the 32 math suites and the property/fuzz layer, the guard suite
+(`src/utils/test-guards.js`) locks architecture contracts: the data-access seam
+exports the sanctioned API, tabs stay code-split (`React.lazy`), bundle budget
+config stays sane. Phase 1 adds the sync-conflict property suite (≥1,000 scenarios)
+and RLS contract tests — the merge engine earns the same fuzz rigor as the math
+engine because it is equally capable of destroying a business when wrong.
 
 ---
 
@@ -132,6 +143,12 @@ The verification suite covers 32 suites (assertion count is dynamic — see `nod
 2. **Deterministic Execution**: Tests must not rely on network access, browser DOM, or random state.
 3. **Continuous Execution**: Always run `npm test` and `npm run build` after touching:
    - `src/utils/pricingCalculations.js`
-   - `src/utils/storage.js`
+   - `src/utils/storage.js`, `src/services/dataAccess.js`, `src/utils/phase2Sync.js`, `src/utils/supabaseStorage.js`
    - `src/data/defaultSalonData.js`
    - Any modal or component modifying service prices or expenses.
+   - App.jsx or vite.config.js (also run `npm run test:budget` — code-splitting is guarded).
+4. **New data shape/table**: bump `schemaVersion` + extend `MAX_ARRAY_LENGTHS`
+   contract tests + RLS policies (USING + WITH CHECK) + RLS contract test in the
+   same change (see rule 01).
+5. **Math change**: new numbered suite in `test-math.js` in the same PR;
+   existing assertions are frozen — changing a meaning requires an ADR.
