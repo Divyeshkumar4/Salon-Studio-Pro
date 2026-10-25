@@ -139,6 +139,10 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
   chips exist); DOM/snapshot truth wins over image-model claims.
 - **Next**: OPEN ITEM 1 — T-103 (P0) stays top; then T-201 → T-501 launches
   Epic 5. Founder anytime: T-113 QR A/B/C choice.
+- **Push**: session-8 work pushed to origin/main at founder request
+  (`54830e4..aa0cd68`, 2026-10-25). **CI GREEN**: run `40200516396`
+  "Integrity, Build & Budget Verification" — success in 31s (gh note: use
+  full path `"/c/Program Files/GitHub CLI/gh.exe"` when PATH misses it).
 
 ### 2026-10-25 · Session 7 · First two task cards executed: T-101 + T-102 (data-trust P0/P1)
 - **Tool**: ZCode (GLM) · **Human**: Founder ("start working now" → top of board)
