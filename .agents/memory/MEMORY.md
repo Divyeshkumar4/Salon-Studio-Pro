@@ -61,6 +61,11 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
+> **WIP T-102** (2026-10-25, ZCode session 7): two-tab sync + per-entity LWW
+> merge in progress. Context: T-101 DONE this session (`481354c`) — board NEXT
+> UP had listed T-102 first, but T-102's recipe/stop conditions require T-101's
+> `test-sync.js` suite, so T-101 executed first (both full rule-04 cycles).
+
 1. **Execute Phase 1 via the TASK-BOARD** (rule 04): NEXT UP #1 = T-102 (P0
    two-tab sync), then T-101 → T-103 → T-104 … (full queue + statuses on the
    board). Bug list with file:line anchors: EDGE-CASES burn-down (cards
