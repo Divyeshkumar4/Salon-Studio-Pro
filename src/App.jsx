@@ -39,8 +39,19 @@ import MobileSalonDock from './components/mobile/MobileSalonDock';
 import Sidebar from './components/Sidebar';
 import CommandPalette from './components/CommandPalette';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
-import { loadCloudSalonData, saveCloudSalonData } from './services/dataAccess';
+import {
+  loadCloudSalonData,
+  saveCloudSalonData,
+  mergeRemoteSalonData,
+  jsonParseSecure,
+  SYNC_CHANNEL,
+  STORAGE_KEY,
+} from './services/dataAccess';
 import { appendLog, nextBillNo } from './utils/opsExtended';
+
+// Stable per-tab identity for cross-tab sync (T-102): lets every tab ignore
+// its own broadcast echoes. Generated once per page load, never persisted.
+const TAB_ID = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 // Skeleton shown while a code-split tab chunk loads (first visit per tab only;
 // cached afterwards). Calm and silent, matches the dark shell.
@@ -302,6 +313,36 @@ function SalonStudioProApp() {
   // 4. Continuous Auto-Save to LocalStorage (debounced; longer on touch
   // phones so typing a price or bill never stutters on iPhone/Android).
   const [storageFull, setStorageFull] = useState(false);
+
+  // Cross-tab sync plumbing (T-102), declared before the auto-save effect that
+  // broadcasts from it: refs for the channel, the last payload we received
+  // (echo guard) and the last we broadcast (dedupe), plus the debounced
+  // broadcaster itself.
+  const syncChannelRef = React.useRef(null);
+  const lastReceivedSyncStrRef = React.useRef(null);
+  const lastBroadcastStrRef = React.useRef(null);
+  const broadcastTimerRef = React.useRef(null);
+
+  const scheduleCrossTabBroadcast = useCallback((salonDataSnapshot, serialized) => {
+    if (typeof BroadcastChannel === 'undefined') return; // storage events still carry the save to other tabs
+    if (serialized === lastReceivedSyncStrRef.current) return; // never echo back what we just applied
+    if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+    broadcastTimerRef.current = setTimeout(() => {
+      broadcastTimerRef.current = null;
+      if (serialized === lastBroadcastStrRef.current) return; // dedupe
+      lastBroadcastStrRef.current = serialized;
+      try {
+        syncChannelRef.current?.postMessage({
+          type: 'salon-changed',
+          tabId: TAB_ID,
+          updatedAt: new Date().toISOString(),
+          origin: 'local-save',
+          salonData: salonDataSnapshot,
+        });
+      } catch {}
+    }, 400);
+  }, []);
+
   useEffect(() => {
     const isCoarsePointer = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     const timer = setTimeout(() => {
@@ -311,6 +352,7 @@ function SalonStudioProApp() {
           const ok = saveSalonData(salonData);
           if (ok) {
             lastSavedLocalStrRef.current = serialized;
+            scheduleCrossTabBroadcast(salonData, serialized);
             setLastSaved(Date.now());
             setStorageFull(false);
           } else {
@@ -325,7 +367,71 @@ function SalonStudioProApp() {
     }, isCoarsePointer ? 1000 : 300);
 
     return () => clearTimeout(timer);
-  }, [salonData]);
+  }, [salonData, scheduleCrossTabBroadcast]);
+
+  // 4.05 Cross-tab sync (T-102): broadcast every persisted local save
+  // (whole-blob transport, debounced) and merge every OTHER tab's save
+  // per-entity so two open tabs never overwrite each other's work.
+  // Loop guards: own-tab echoes ignored by TAB_ID; converged merges return the
+  // same state object so React skips the re-render (no re-save, no
+  // re-broadcast); a payload we just received is never echoed back out.
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const applyRemoteSalonData = (remoteSalonData, rawReceivedStr) => {
+      if (!remoteSalonData || typeof remoteSalonData !== 'object' || Array.isArray(remoteSalonData)) return;
+      if (rawReceivedStr) lastReceivedSyncStrRef.current = rawReceivedStr;
+      setSalonData((prev) => {
+        try {
+          const merged = mergeRemoteSalonData(prev, remoteSalonData);
+          return JSON.stringify(merged) === JSON.stringify(prev) ? prev : merged;
+        } catch {
+          return prev;
+        }
+      });
+    };
+
+    // Primary transport: BroadcastChannel listener (the audit defect was a tab
+    // that POSTED on cloud errors but never LISTENED).
+    let channel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(SYNC_CHANNEL);
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (!msg || msg.type !== 'salon-changed' || !msg.salonData) return; // cloud-error pings carry no payload
+          if (msg.tabId === TAB_ID) return; // our own echo — never apply it
+          applyRemoteSalonData(msg.salonData, JSON.stringify(msg.salonData));
+        };
+      }
+    } catch {}
+    syncChannelRef.current = channel;
+
+    // Fallback for browsers without BroadcastChannel (e.g. private modes):
+    // localStorage writes fire 'storage' in every OTHER tab — same whole blob.
+    const onStorage = (event) => {
+      if (event?.key !== STORAGE_KEY || !event.newValue) return;
+      const parsed = jsonParseSecure(event.newValue);
+      if (!parsed) return;
+      applyRemoteSalonData(parsed, event.newValue);
+    };
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      if (broadcastTimerRef.current) {
+        clearTimeout(broadcastTimerRef.current);
+        broadcastTimerRef.current = null;
+      }
+      try {
+        if (channel) {
+          channel.onmessage = null;
+          channel.close();
+        }
+      } catch {}
+      syncChannelRef.current = null;
+    };
+  }, []);
 
   // 4.1 Debounced Cloud Sync (Debounced 2000ms with dirty payload check to prevent UI jank & network storms)
   // Phase 2: offline errors enqueue to salon_outbox_v1 + BroadcastChannel salon-sync notifies tabs.

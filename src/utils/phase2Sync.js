@@ -129,6 +129,48 @@ export function createCloudSaveSequencer(performWrite) {
   };
 }
 
+// T-102 per-entity LWW merge for cross-tab sync (whole-blob transport).
+// Entity arrays merge via unionById (id-keyed, newest edit stamp wins, tie →
+// incoming side wins — the last tab to save owns the tie). invoiceSeq and
+// schemaVersion take the max (monotonic counters). Every other non-array field
+// adopts the incoming value only when it actually differs (last saver wins for
+// config objects; concurrent two-tab config edits are Phase 2 conflict-UX
+// work). Known limitation: an entity deleted in one tab reappears if another
+// tab still holds it (tombstones are Phase 2).
+// The result is built from the LOCAL object, so a tab's JSON key order never
+// changes across merges — converged states compare string-equal, which is what
+// kills re-save/re-broadcast loops. Pure: never mutates inputs; on any
+// internal error returns local unchanged.
+export function mergeRemoteSalonData(localData, remoteData) {
+  const localOk = localData && typeof localData === 'object' && !Array.isArray(localData);
+  const remoteOk = remoteData && typeof remoteData === 'object' && !Array.isArray(remoteData);
+  if (!localOk) return remoteOk ? remoteData : {};
+  if (!remoteOk) return localData;
+  try {
+    const merged = { ...localData };
+    for (const key of new Set([...Object.keys(localData), ...Object.keys(remoteData)])) {
+      const l = localData[key];
+      const r = remoteData[key];
+      if (key === 'invoiceSeq' || key === 'schemaVersion') {
+        merged[key] = Math.max(Number(l) || 0, Number(r) || 0);
+      } else if (Array.isArray(l) || Array.isArray(r)) {
+        merged[key] = unionById(Array.isArray(l) ? l : [], Array.isArray(r) ? r : []);
+      } else if (key === 'updatedAt') {
+        const lt = new Date(l || 0).getTime();
+        const rt = new Date(r || 0).getTime();
+        merged[key] = Number.isFinite(rt) && (!Number.isFinite(lt) || rt > lt) ? r : l;
+      } else if (r != null && JSON.stringify(r) !== JSON.stringify(l)) {
+        merged[key] = r;
+      }
+      // Remote missing the key (or carrying null/undefined) or an identical
+      // value → keep local.
+    }
+    return merged;
+  } catch {
+    return localData;
+  }
+}
+
 export function paginate(rows, page = 1, limit = 50) {
   const p = Math.max(1, Number(page) || 1);
   const l = Math.max(1, Math.min(200, Number(limit) || 50));

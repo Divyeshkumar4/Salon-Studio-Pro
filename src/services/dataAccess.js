@@ -22,6 +22,7 @@ export {
   exportToJsonFile,
   parseBackupFile,
   SALON_DATA_SCHEMA_VERSION,
+  STORAGE_KEY,
 } from '../utils/storage.js';
 
 // ── Cloud replica (Supabase) ─────────────────────────────────────────────────
@@ -51,6 +52,7 @@ export {
   isCloudNewer,
   unionById,
   createCloudSaveSequencer,
+  mergeRemoteSalonData,
   paginate,
   archiveCandidates,
 } from '../utils/phase2Sync.js';

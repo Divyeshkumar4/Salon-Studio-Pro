@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCloudSaveSequencer } from './phase2Sync.js';
+import * as phase2Sync from './phase2Sync.js';
 import { saveCloudSalonData } from './supabaseStorage.js';
 import * as dataAccess from '../services/dataAccess.js';
 
@@ -211,6 +212,173 @@ await check('S2.5 test-sync.js is wired into npm test and prebuild chains', () =
       `package.json "${script}" must run src/utils/test-sync.js`,
     );
   }
+});
+
+// ── Suite S3: cross-tab merge law (T-102) ─────────────────────────────────────
+console.log('\n── Sync Suite S3: per-entity LWW merge for two-tab sync (T-102) ──');
+
+const merge = () => {
+  const fn = phase2Sync.mergeRemoteSalonData;
+  assert.equal(typeof fn, 'function', 'phase2Sync.mergeRemoteSalonData must be exported (T-102 recipe step 2)');
+  return fn;
+};
+
+const ENTITY_KEYS = ['services', 'products', 'expenses', 'staff', 'sales', 'clients', 'appointments'];
+const ent = (key, i, stamp, marker) => ({ id: `${key}-${i}`, name: `${key} #${i}`, updatedAt: new Date(stamp).toISOString(), ...(marker ? { marker } : {}) });
+const byId = (arr, id) => (arr || []).find((e) => e && e.id === id);
+
+await check('S3.1 Different-entity edits converge with zero loss (tab A edits svc-0, tab B adds svc-new)', () => {
+  const mergeFn = merge();
+  const local = { services: [ent('services', 0, 2000, 'local-edit'), ent('services', 1, 1000)], invoiceSeq: 5 };
+  const remote = { services: [ent('services', 0, 1000), ent('services', 1, 1000), ent('services', 99, 1500, 'remote-new')], invoiceSeq: 5 };
+  const merged = mergeFn(local, remote);
+  assert.equal(merged.services.length, 3, 'union of both tabs’ entities must survive');
+  assert.equal(byId(merged.services, 'services-0')?.marker, 'local-edit', 'uncontested local edit must survive');
+  assert.equal(byId(merged.services, 'services-99')?.marker, 'remote-new', 'remote-only entity must be adopted');
+});
+
+await check('S3.2 Same entity edited in both tabs → newest edit stamp wins', () => {
+  const mergeFn = merge();
+  const local = { services: [ent('services', 0, 3000, 'local-newer')] };
+  const remote = { services: [ent('services', 0, 1000, 'remote-older')] };
+  assert.equal(byId(mergeFn(local, remote).services, 'services-0')?.marker, 'local-newer', 'newer local stamp wins');
+  const flipped = mergeFn({ services: [ent('services', 0, 1000, 'local-older')] }, { services: [ent('services', 0, 3000, 'remote-newer')] });
+  assert.equal(byId(flipped.services, 'services-0')?.marker, 'remote-newer', 'newer remote stamp wins');
+});
+
+await check('S3.3 Equal edit stamps with different content → incoming (remote/last-saved) version wins (documented LWW tie rule)', () => {
+  const mergeFn = merge();
+  const local = { services: [ent('services', 0, 2000, 'local')] };
+  const remote = { services: [ent('services', 0, 2000, 'remote')] };
+  assert.equal(byId(mergeFn(local, remote).services, 'services-0')?.marker, 'remote');
+});
+
+await check('S3.4 invoiceSeq merges as max (bill numbers are monotonic — never regress)', () => {
+  const mergeFn = merge();
+  assert.equal(mergeFn({ invoiceSeq: 42 }, { invoiceSeq: 7 }).invoiceSeq, 42);
+  assert.equal(mergeFn({ invoiceSeq: 7 }, { invoiceSeq: 42 }).invoiceSeq, 42);
+  assert.equal(mergeFn({ invoiceSeq: 7 }, {}).invoiceSeq, 7);
+});
+
+await check('S3.5 Non-array config (salonInfo/capacity): differing value adopts remote (last saver wins); equal value keeps local', () => {
+  const mergeFn = merge();
+  const local = { salonInfo: { name: 'Old Name' }, capacity: { chairs: 4 } };
+  const remote = { salonInfo: { name: 'New Name' }, capacity: { chairs: 4 } };
+  const merged = mergeFn(local, remote);
+  assert.equal(merged.salonInfo.name, 'New Name', 'changed config must adopt the incoming tab’s value');
+  assert.equal(merged.capacity, local.capacity, 'unchanged config keeps the local reference (no churn)');
+});
+
+await check('S3.6 Merge is pure (inputs never mutated) and defensive (malformed remote → local unchanged, never throws)', () => {
+  const mergeFn = merge();
+  const local = { services: [ent('services', 0, 1000)], salonInfo: { name: 'X' }, invoiceSeq: 3 };
+  const localSnapshot = JSON.stringify(local);
+  for (const badRemote of [null, undefined, 'string', 42, [], [{ id: 'x' }], { services: 'not-an-array', salonInfo: null }]) {
+    const out = mergeFn(local, badRemote);
+    assert.deepEqual(JSON.stringify(out), localSnapshot, `malformed remote ${JSON.stringify(badRemote)} must return local unchanged`);
+  }
+  assert.equal(JSON.stringify(local), localSnapshot, 'merge must never mutate its inputs');
+});
+
+await check('S3.7 Echo/relay convergence: re-applying the same remote payload is a no-op (kills broadcast loops)', () => {
+  const mergeFn = merge();
+  const local = { services: [ent('services', 0, 1000, 'local')], salonInfo: { name: 'A' }, invoiceSeq: 2 };
+  const remote = { services: [ent('services', 0, 3000, 'remote'), ent('services', 9, 2500)], salonInfo: { name: 'B' }, invoiceSeq: 8 };
+  const once = mergeFn(local, remote);
+  const twice = mergeFn(once, remote);
+  assert.equal(JSON.stringify(twice), JSON.stringify(once), 'merge must be idempotent against repeated delivery');
+  const stale = mergeFn(once, local);
+  const allIds = new Set([...local.services, ...remote.services].map((e) => e.id));
+  for (const id of allIds) assert.ok(byId(stale.services, id), `stale re-delivery must never lose entity ${id}`);
+});
+
+await check(`S3.8 Property: ${SCENARIOS} randomized two-tab edit scenarios — no entity ever lost, LWW by edit stamp holds`, () => {
+  const mergeFn = merge();
+  const rng = mulberry32(1337);
+  for (let n = 0; n < SCENARIOS; n++) {
+    const keys = ENTITY_KEYS.filter(() => rng() < 0.6);
+    if (keys.length === 0) keys.push('services');
+    const local = { invoiceSeq: 1 + Math.floor(rng() * 50), salonInfo: { name: `salon-${n}` } };
+    const remote = { invoiceSeq: 1 + Math.floor(rng() * 50), salonInfo: { name: `salon-${n}`, currency: rng() < 0.5 ? '₹' : '$' } };
+    const expect = {};
+    for (const key of keys) {
+      const baseCount = 1 + Math.floor(rng() * 4);
+      const base = Array.from({ length: baseCount }, (_, i) => ent(key, i, 1000 + Math.floor(rng() * 100)));
+      const localArr = base.map((e) => ({ ...e }));
+      const remoteArr = base.map((e) => ({ ...e }));
+      const contested = new Set();
+      for (let i = 0; i < baseCount; i++) {
+        const roll = rng();
+        if (roll < 0.25) { // local-only edit
+          localArr[i] = { ...localArr[i], updatedAt: new Date(2000 + Math.floor(rng() * 100)).toISOString(), marker: 'L' };
+        } else if (roll < 0.5) { // remote-only edit
+          remoteArr[i] = { ...remoteArr[i], updatedAt: new Date(2000 + Math.floor(rng() * 100)).toISOString(), marker: 'R' };
+        } else if (roll < 0.75) { // contested: both edit, random stamps
+          contested.add(i);
+          localArr[i] = { ...localArr[i], updatedAt: new Date(2000 + Math.floor(rng() * 100)).toISOString(), marker: 'L' };
+          remoteArr[i] = { ...remoteArr[i], updatedAt: new Date(2000 + Math.floor(rng() * 100)).toISOString(), marker: 'R' };
+        }
+      }
+      const lNew = Array.from({ length: Math.floor(rng() * 3) }, (_, j) => ent(key, 100 + j, 2100 + j, 'L-new'));
+      const rNew = Array.from({ length: Math.floor(rng() * 3) }, (_, j) => ent(key, 200 + j, 2200 + j, 'R-new'));
+      local[key] = [...localArr, ...lNew];
+      remote[key] = [...remoteArr, ...rNew];
+      expect[key] = { contested };
+    }
+    const localSnapshot = JSON.stringify(local);
+    const remoteSnapshot = JSON.stringify(remote);
+    const merged = mergeFn(local, remote);
+    assert.equal(JSON.stringify(local), localSnapshot, `scenario ${n}: local input mutated`);
+    assert.equal(JSON.stringify(remote), remoteSnapshot, `scenario ${n}: remote input mutated`);
+    assert.equal(merged.invoiceSeq, Math.max(local.invoiceSeq, remote.invoiceSeq), `scenario ${n}: invoiceSeq must be max`);
+    for (const key of keys) {
+      const seenIds = new Set(merged[key].filter(Boolean).map((e) => e.id));
+      for (const e of [...local[key], ...remote[key]]) {
+        assert.ok(seenIds.has(e.id), `scenario ${n}/${key}: entity ${e.id} LOST in merge`);
+      }
+      for (const i of expect[key].contested) {
+        const id = `${key}-${i}`;
+        const l = byId(local[key], id);
+        const r = byId(remote[key], id);
+        // Documented tie rule (S3.3): equal stamps → incoming/remote version wins.
+        const winner = new Date(r.updatedAt).getTime() >= new Date(l.updatedAt).getTime() ? r : l;
+        assert.deepEqual(byId(merged[key], id), winner, `scenario ${n}/${key}: contested ${id} must resolve to the newest stamp`);
+      }
+    }
+    assert.equal(JSON.stringify(mergeFn(merged, remote)), JSON.stringify(merged), `scenario ${n}: merge must be idempotent`);
+  }
+});
+
+// ── Suite S4: production wiring of the two-tab listener (T-102) ───────────────
+console.log('\n── Sync Suite S4: two-tab listener wiring in App (T-102) ──');
+
+await check('S4.1 Seam exports mergeRemoteSalonData + STORAGE_KEY (UI code must not import sync internals directly)', () => {
+  assert.equal(typeof dataAccess.mergeRemoteSalonData, 'function', 'dataAccess.mergeRemoteSalonData must be exported');
+  assert.equal(dataAccess.STORAGE_KEY, 'salonprice_pro_data_v1', 'dataAccess.STORAGE_KEY must pin the primary local key');
+});
+
+await check('S4.2 App.jsx LISTENS on BroadcastChannel(SYNC_CHANNEL) with an own-tab echo guard', () => {
+  const appSrc = readProject('src/App.jsx');
+  assert.ok(appSrc.includes('new BroadcastChannel(SYNC_CHANNEL)'), 'must subscribe to the pinned channel');
+  assert.ok(/onmessage\s*=/.test(appSrc), 'must attach an onmessage listener (the audit defect was: posts but never listens)');
+  assert.ok(/tabId === TAB_ID/.test(appSrc), 'must ignore messages whose tabId is our own (echo guard)');
+  assert.ok(/'salon-changed'/.test(appSrc), 'must filter to salon-changed messages');
+});
+
+await check('S4.3 App.jsx has the storage-event fallback for browsers without BroadcastChannel', () => {
+  const appSrc = readProject('src/App.jsx');
+  assert.ok(/addEventListener\('storage'/.test(appSrc), 'must add a storage event listener');
+  assert.ok(/event\?\.key !== STORAGE_KEY/.test(appSrc), 'must filter events to the primary salon data key');
+  assert.ok(appSrc.includes('jsonParseSecure'), 'foreign-tab blobs must go through the secure parse boundary');
+  assert.ok(!appSrc.includes("'salonprice_pro_data_v1'"), 'App must use the STORAGE_KEY export, not a hardcoded literal');
+});
+
+await check('S4.4 Merge → setState path and teardown exist; local saves are re-broadcast debounced', () => {
+  const appSrc = readProject('src/App.jsx');
+  assert.ok(appSrc.includes('mergeRemoteSalonData('), 'incoming payloads must flow through the merge function');
+  assert.ok(/removeEventListener\('storage'/.test(appSrc), 'storage listener must be torn down on unmount');
+  assert.ok(/channel\.close\(\)/.test(appSrc), 'BroadcastChannel must be closed on unmount');
+  assert.ok(/lastReceivedSyncStrRef/.test(appSrc) && /broadcastTimerRef/.test(appSrc), 'debounced broadcast + received-payload echo guard must exist');
 });
 
 // ── Verdict ───────────────────────────────────────────────────────────────────

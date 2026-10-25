@@ -1,7 +1,7 @@
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { jsonParseSecure, sanitizeObjectTree } from './security.js';
 
-const STORAGE_KEY = 'salonprice_pro_data_v1';
+export const STORAGE_KEY = 'salonprice_pro_data_v1';
 export const SALON_DATA_SCHEMA_VERSION = 3;
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024; // 20MB DoS guard for corrupt/huge imports
 const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
