@@ -111,6 +111,11 @@ Three rules make this coherent instead of suicidal:
 | **Grow Team** | Staff know their score; pay matches output | StaffTab + attendance → commissions, productivity scorecards, stylist app |
 | **Trust the System** | Works offline, syncs forever, never loses data | storage + sync engine → multi-device, roles, observability |
 
+**Navigation IA v2 (ADR-0010, 2026-10-25)**: the five pillars ARE the app's
+five destinations — **Today · Menu · Money · Clients · Team** — one name per
+destination in every surface; blueprint in
+[docs/REDESIGN-IA-V2.md](docs/REDESIGN-IA-V2.md).
+
 ---
 
 ## 6. Business Model

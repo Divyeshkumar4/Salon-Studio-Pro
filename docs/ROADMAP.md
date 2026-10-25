@@ -26,8 +26,10 @@ executed per [rule 04](../.agents/rules/04-task-execution.md):
   team can execute them literally (verified file anchors, ordered recipe,
   stop conditions, machine-checkable proof) — no architectural judgment needed.
 - **A phase is only worked once its cards exist.** Phase 1 is fully decomposed
-  (31 cards, T-101…T-404). Decomposing the next phase is the FIRST task of that
-  phase (template: [`docs/tasks/_TEMPLATE.md`](./tasks/_TEMPLATE.md)).
+  (43 cards, T-101…T-512: 13 data-trust, 8 design-v2, 6 UX-debt, 4
+  backend-hygiene, 12 redesign IA-v2 per ADR-0010). Decomposing the next phase
+  is the FIRST task of that phase (template:
+  [`docs/tasks/_TEMPLATE.md`](./tasks/_TEMPLATE.md)).
 - **Founder interface**: "do the next task from the task board" — one sentence,
   any AI tool, no technical briefing. Emergencies: [`PLAYBOOKS.md`](./PLAYBOOKS.md).
 - Card-level changes (status, recipe clarifications, new cards within an epic)
@@ -139,6 +141,21 @@ outbox drain with backoff + payload + dedupe (replaces the force-push
 reconnect); server-side `updated_at`; wire or formally deprecate the dead
 Phase-2 hot-table helpers until their phase.
 
+**Epic 5 — App Redesign IA v2 (ADR-0010; blueprint:
+[REDESIGN-IA-V2.md](REDESIGN-IA-V2.md); evidence:
+[AUDIT-2026-10-25-UIUX.md](AUDIT-2026-10-25-UIUX.md); cards T-501…T-512)**:
+the founder-mandated full redesign — the app's navigation collapses from
+10 tabs + a 9-section drawer into **five destinations (Today / Menu / Money /
+Clients / Team)** mapped to the VISION pillars, one name per destination in
+every surface, a money-hero landing cockpit, a staged service editor with
+live profit preview, ONE day close, ONE stock ledger, P&L as the Money home,
+a global pattern library (one confirm system, `.nums-tabular` money, 12px
+type floor), and a 390/768/1280 × dark/light QA gate per destination.
+Sequencing law (avoids paying twice per screen): data-trust P0/P1 cards stay
+first; T-201 alias now; **destination rebuilds (T-502…T-507) purge their own
+hex on v2 tokens**, T-202/203/204 sweep the residue; **T-205 + T-208 polish
+execute against the NEW screens only**; T-302/303 are absorbed by T-508.
+
 **Exit criteria (all mandatory)**
 - [ ] Audit P0/P1 list: 100% closed, each with a written-first regression test
   (bug list lives in EDGE-CASES.md "Known defects — Phase 1 burn-down")
@@ -149,6 +166,10 @@ Phase-2 hot-table helpers until their phase.
   phone in daylight AND at night
 - [ ] Import/restore and Fix-All flows: confirm + undo verified by drill
   (docs/RELEASE.md runbook updated)
+- [ ] IA v2 (ADR-0010): five destinations live with one naming scheme across
+  every surface; register P1 items (NAV-1…5, DASH-1, SVC-1/2, POS-1/3,
+  MON-1, TRU-1/6) closed; every destination ships 390/768/1280 × dark/light
+  screenshot proof
 - [ ] All existing gates stay green: `npm test` + `test:ui` + build + budget
 
 ---

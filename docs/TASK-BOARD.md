@@ -1,9 +1,9 @@
 # TASK BOARD — the single work queue (STATUS lives HERE only)
 
 > **Phase 1 "Trust & Craft" is active** (ROADMAP v2, ADR-0008). This board is
-> its full decomposition into 31 task cards (ADR-0009) — one card = one AI
-> session. Card files live in [`docs/tasks/`](./tasks/); how to execute them is
-> law in [rule 04](../.agents/rules/04-task-execution.md).
+> its full decomposition into 43 task cards (ADR-0009 + ADR-0010) — one card =
+> one AI session. Card files live in [`docs/tasks/`](./tasks/); how to execute
+> them is law in [rule 04](../.agents/rules/04-task-execution.md).
 
 ## 👋 Founder — you never need to brief technically
 
@@ -46,8 +46,10 @@ use [PLAYBOOKS.md](./PLAYBOOKS.md).
 | 9 | **T-111** bounds + labels | P1 polish-of-truth |
 | 10 | **T-112** fallback counts + purity | P2 |
 | 11 | **T-113** local QR | APPROVAL needed — ask the founder whenever convenient |
-| 12+ | Epic 2 chain: **T-201 → T-202 → T-203 → T-204 → T-205 → T-207 → T-206**, then T-208 ×10 instances | design v2 migration (T-202/203/204 may run in any order once T-201 lands) |
-| then | Epic 3: **T-301 → T-302 → T-303**; T-304, T-305, T-306 any order | UX debt |
+| 12+ | **T-201** token alias (safe anytime, do BEFORE any redesign work) | instant v2 reskin foundation |
+| 13+ | Epic 5 redesign chain: **T-501 shell → T-509 patterns with it; then T-502…T-507 destinations (any order after T-501); T-508 editor, T-510 QA per destination, T-511, T-512** | ADR-0010: five destinations; rebuilds purge their own hex |
+| then | Epic 2 residue: **T-202 → T-203 → T-204 → T-205 → T-206 → T-207**, then T-208 ×5 instances on the NEW destinations | design v2 — residue sweep after rebuilds; T-205/208 target new screens only (ADR-0010); T-302/303 absorbed by T-508 |
+| then | Epic 3: **T-301** anytime; T-304, T-305, T-306 any order (much is absorbed by Epic 5 — verify before starting) | UX debt |
 | then | Epic 4: **T-401** anytime it's convenient; **T-402, T-403** need T-101 (DONE); **T-404** free | backend hygiene |
 
 **Strong models** may interleave READY cards (e.g. T-201 while pondering T-108)
@@ -109,6 +111,37 @@ DailyBusiness ☐ · GrowTeam ☐ — flip to ✔ with commit hash when each lan
 | [T-402](./tasks/T-402-outbox-drain.md) | Outbox drain (backoff/payload/dedupe) | P1 | T-101 | L | READY |
 | [T-403](./tasks/T-403-server-updated-at.md) | Server-clock `updated_at` referee | P1 | T-101 | M | READY |
 | [T-404](./tasks/T-404-hot-table-helpers-truth.md) | Hot-table helpers: fix + park | P2 | — | S | READY |
+
+## Epic 5 — App Redesign IA v2 (ADR-0010; blueprint [REDESIGN-IA-V2](REDESIGN-IA-V2.md); register [AUDIT-2026-10-25-UIUX](AUDIT-2026-10-25-UIUX.md))
+
+> Founder-mandated 2026-10-25. Every card: rebuild on v2 tokens (purge this
+> screen's hex), pattern-library components only, `.nums-tabular` money,
+> device/theme screenshot proof (T-510 gate). Card files to be created from
+> the template with the register's file:line anchors before first execution.
+
+| Card | Title | Pri | Depends | Size | STATUS |
+|------|-------|-----|---------|------|--------|
+| [T-501](./tasks/T-501-nav-shell-v2.md) | Navigation shell v2: five destinations, one naming law, account menu, route redirects, single mobile nav | **P1** | T-201 | L | READY |
+| [T-502](./tasks/T-502-today-destination.md) | Today destination: money-hero cockpit + POS 3-tap bill + one Day Close + reports | **P1** | T-501 | L | READY |
+| [T-503](./tasks/T-503-menu-destination.md) | Menu destination: services table v2 (loss sort, row-level safe price) + Tools + Share | **P1** | T-501 | L | READY |
+| [T-504](./tasks/T-504-money-destination.md) | Money destination: P&L home + expenses + ONE stock ledger (merge ×3) + armed factory reset | **P1** | T-501 | M | READY |
+| [T-505](./tasks/T-505-clients-destination.md) | Clients destination: CRM + client 360 + prepaid/loyalty with SOLD ledgers + liability card | **P1** | T-501 | L | READY |
+| [T-506](./tasks/T-506-team-destination.md) | Team destination: productivity-per-rupee scorecards + attendance + payouts | P2 | T-501 | M | READY |
+| [T-507](./tasks/T-507-global-overlays-v2.md) | Global overlays v2: Quick Quote overlay (quote→bill), palette v2, shortcuts re-doc | P2 | T-501 | S | READY |
+| [T-508](./tasks/T-508-staged-service-editor.md) | Staged service editor (Identity→Timing→Cost→Price, live profit footer) — absorbs T-302/303 | **P1** | T-501 | L | READY |
+| [T-509](./tasks/T-509-pattern-library.md) | Pattern library: one confirm system, buttons/inputs/empty states, 12px type floor, tabular money, Esc/stacking law | **P1** | T-501 | M | READY |
+| [T-510](./tasks/T-510-device-theme-qa-gate.md) | Device/theme QA gate: 390/768/1280 × dark/light per destination (repeatable proof card) | **P1** | T-502…T-506 | S×5 | READY — instances below |
+| [T-511](./tasks/T-511-truth-in-copy.md) | Truth-in-copy pass: kill Supabase leak, "zero data loss", "encrypted", Multi-Device protocol copy, P&L zero framing, ₹0 payout states | P2 | — | S | READY |
+| [T-512](./tasks/T-512-engine-math-seam.md) | Route ALL billing math through pricingCalculations.js (kill component drift: DailyBusinessTab:348/384/397 et al.) | **P1** | — | M | READY |
+
+**T-510 instances** (one per destination, flipped ✔ with matrix link when each
+lands): Today ☐ · Menu ☐ · Money ☐ · Clients ☐ · Team ☐.
+
+**Sequencing law (ADR-0010)**: T-103…T-113 stay first (trust before beauty);
+T-201 before all Epic 5; destination rebuilds purge their own hex so
+T-202/203/204 become residue sweeps; **T-205 + T-208 run only after their
+target destination lands**; T-302/303 retire when T-508 is DONE (flip to
+SUPERSEDED here with hash).
 
 ---
 

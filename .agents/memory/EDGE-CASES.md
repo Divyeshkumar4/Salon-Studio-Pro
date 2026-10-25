@@ -138,6 +138,33 @@
   INVISIBLE to token refactors — they must be handled in the shared print
   template migration.
 
+**Session-8 audit additions (2026-10-25 — full register with file:line:
+[docs/AUDIT-2026-10-25-UIUX.md](../../docs/AUDIT-2026-10-25-UIUX.md); fix
+homes = Epic 5 cards T-501…T-512 per ADR-0010):**
+- **P1 MON-1 (→T-512)**: ~240 `Math.*` money ops in components; discount/GST/
+  commission RE-IMPLEMENTED in DailyBusinessTab (348/384/397) instead of the
+  engine — violates invariant #3; any new billing math MUST call
+  `pricingCalculations.js`, never hand-roll.
+- **P1 TRU-1 (→T-511/T-504)**: BackupModal "Reset to Master Catalog" is a
+  whole-catalog destructive replace sitting unguarded next to import/export —
+  needs type-to-confirm + auto-snapshot before anything else touches Backup.
+- **P2 TRU-5**: BusinessToolsTab writes 12 `salonprice_tools_*` localStorage
+  keys OUTSIDE the data blob — device-local, never synced/backed up, bypasses
+  the seam. Don't add more ad-hoc keys; migrate these into the blob or
+  sessionStorage during T-503.
+- **UTC month/date keys are in 9 sites, not 3** (extends the T-110 item):
+  GrowTeamTab 173/198/334, MenuCardTab:399, salesAnalytics:12, opsExtended
+  285/288 (+2 harmless filename/log). T-110's card must sweep ALL of them.
+- **`Date.now()` IDs at 10 App.jsx sites** (client/mem/cm/gc/cpn/po/pack/cp)
+  — T-110 sweep list captured in the register.
+- **`.nums-tabular` law has ZERO adoption** (26 files use `font-mono`) —
+  every new/rebuilt screen uses the class from T-509 onward.
+- **Naming drift is systemic**: 4+ schemes for the same destination
+  (Sidebar vs MobileBottomNav vs palette vs H1s) — any new surface must use
+  the five IA-v2 names ONLY (ADR-0010), never invent another synonym.
+- **0 console errors** across the full 2026-10-25 walkthrough — that's the
+  bar; a redesign session that introduces one is a regression, not a wash.
+
 
 ## Testing & verification
 - **`npm test` now runs FOUR scripts** (math + fuzz + guards + **sync**). A
