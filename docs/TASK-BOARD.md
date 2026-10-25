@@ -35,19 +35,18 @@ use [PLAYBOOKS.md](./PLAYBOOKS.md).
 
 | # | Task | Why it's next |
 |---|------|---------------|
-| 1 | **T-102** two-tab sync | P0 data loss, no dependencies — the single scariest live bug |
-| 2 | **T-103** login hydration | P0 data loss (T-101 DONE — unblocked) |
-| 3 | **T-104** quarantine restore UI | P0 companion — makes the safety net reachable |
-| 4 | **T-105** empty ≠ missing | P1 wrong-data, small, high trust value |
-| 5 | **T-106** file-import safety | P1 data loss guard |
-| 6 | **T-107** ≥95% engine guard | P1 money bug |
-| 7 | **T-108** prepaid engine | P1 money bug (biggest math work — start early) |
-| 8 | **T-109** prepaid reports | needs T-108 |
-| 9 | **T-110** IDs + month keys | P1 data correctness |
-| 10 | **T-111** bounds + labels | P1 polish-of-truth |
-| 11 | **T-112** fallback counts + purity | P2 |
-| 12 | **T-113** local QR | APPROVAL needed — ask the founder whenever convenient |
-| 13+ | Epic 2 chain: **T-201 → T-202 → T-203 → T-204 → T-205 → T-207 → T-206**, then T-208 ×10 instances | design v2 migration (T-202/203/204 may run in any order once T-201 lands) |
+| 1 | **T-103** login hydration | P0 data loss (T-101 DONE — unblocked) |
+| 2 | **T-104** quarantine restore UI | P0 companion — makes the safety net reachable |
+| 3 | **T-105** empty ≠ missing | P1 wrong-data, small, high trust value |
+| 4 | **T-106** file-import safety | P1 data loss guard |
+| 5 | **T-107** ≥95% engine guard | P1 money bug |
+| 6 | **T-108** prepaid engine | P1 money bug (biggest math work — start early) |
+| 7 | **T-109** prepaid reports | needs T-108 |
+| 8 | **T-110** IDs + month keys | P1 data correctness |
+| 9 | **T-111** bounds + labels | P1 polish-of-truth |
+| 10 | **T-112** fallback counts + purity | P2 |
+| 11 | **T-113** local QR | APPROVAL needed — ask the founder whenever convenient |
+| 12+ | Epic 2 chain: **T-201 → T-202 → T-203 → T-204 → T-205 → T-207 → T-206**, then T-208 ×10 instances | design v2 migration (T-202/203/204 may run in any order once T-201 lands) |
 | then | Epic 3: **T-301 → T-302 → T-303**; T-304, T-305, T-306 any order | UX debt |
 | then | Epic 4: **T-401** anytime it's convenient; **T-402, T-403** need T-101 (DONE); **T-404** free | backend hygiene |
 
@@ -61,7 +60,7 @@ with full cycle per card; **small models**: strictly one card, top of this list.
 | Card | Title | Pri | Depends | Size | STATUS |
 |------|-------|-----|---------|------|--------|
 | [T-101](./tasks/T-101-sequence-cloud-saves.md) | Sequence cloud saves (single-flight) | P1 | — | M | **DONE** (2026-10-25 · `481354c`) |
-| [T-102](./tasks/T-102-restore-two-tab-sync.md) | Restore two-tab sync + LWW merge | **P0** | — | L | READY |
+| [T-102](./tasks/T-102-restore-two-tab-sync.md) | Restore two-tab sync + LWW merge | **P0** | — | L | **DONE** (2026-10-25 · `f4691be`) |
 | [T-103](./tasks/T-103-login-hydration-freshness.md) | Login freshness compare + conflict prompt | **P0** | T-101 | L | READY |
 | [T-104](./tasks/T-104-quarantine-restore-ui.md) | Settings → Recover saved copy | **P0** | — | M | READY |
 | [T-105](./tasks/T-105-empty-is-not-missing.md) | Empty ≠ missing (demo resurrection) | P1 | — | S | READY |

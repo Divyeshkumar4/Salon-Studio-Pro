@@ -75,9 +75,13 @@
 ## Known defects — Phase 1 burn-down (2026-10-24 audit; fix order = ROADMAP Phase 1 Epic 1)
 
 **P0 — data loss (fix FIRST, test-first law applies):**
-- **Two-tab overwrite**: `salon-sync` BroadcastChannel posts (App.jsx) but NO tab
-  listens — two open tabs (founder habit!) silently clobber each other's edits on
-  the debounced whole-blob save. Restore listener + per-entity LWW merge.
+- ~~**Two-tab overwrite**~~ **FIXED 2026-10-25 (`f4691be`, T-102)**: listener +
+  per-entity LWW merge restored; proven live in a two-tab browser drill (both
+  directions, no reload, 0 idle DOM mutations, 0 console errors). Remaining
+  known limitations (Phase 2 territory, by design per card T-102): an entity
+  DELETED in one tab reappears if another tab still holds it (no tombstones);
+  two tabs editing the same CONFIG object (salonInfo/capacity) concurrently →
+  last saver wins the whole object.
 - **Login hydration data loss**: fresh page load ⇒ local stamp compare is always
   null ⇒ cloud replaces newer local offline edits. Quarantine copy
   (`salonprice_pro_last_good`) is written but NOTHING ever reads it (no restore UI).
@@ -93,8 +97,11 @@
   silently applied by Fix-All; imported files bypass UI clamps entirely.
 - Package/membership SALES book full price as same-day profit AND redemptions
   book full service profit ⇒ daily/monthly profit double-counted (Day Close, P&L).
-- In-flight debounced cloud saves can interleave — stale payload can land last
-  and regress the cloud copy (compounds the login P0).
+- ~~In-flight debounced cloud saves can interleave — stale payload can land last
+  and regress the cloud copy~~ **FIXED 2026-10-25 (`481354c`, T-101)**:
+  coalescing single-flight sequencer (`createCloudSaveSequencer`) — only the
+  newest payload is ever written; property suite pins 150 randomized
+  interleavings (see `src/utils/test-sync.js` S1).
 - Outbox ops are enqueued forever, never drained, and carry no payload; unbounded
   growth toward localStorage quota during long offline sessions.
 
@@ -133,8 +140,21 @@
 
 
 ## Testing & verification
-- **`npm test` now runs THREE scripts** (math + fuzz + guards). A failure in ANY
-  suite blocks everything. Budget gate (`npm run test:budget`) runs after build.
+- **`npm test` now runs FOUR scripts** (math + fuzz + guards + **sync**). A
+  failure in ANY suite blocks everything. Budget gate (`npm run test:budget`)
+  runs after build.
+- **Browser smoke catches what ALL node gates miss** (2026-10-25, T-102): bare
+  `useRef` used in App.jsx without being in the React import list passed
+  `npm test` (suites never render App), passed `vite build` (no undefined-global
+  check), and only the browser drill exposed it via the ErrorBoundary. Any
+  App.jsx wiring change NEEDS a real browser load, not just green node gates.
+- **IAB browser automation quirk (ZCode in-app browser)**: Playwright
+  `fill()`/`press()` on controlled React inputs do NOT reach React's event
+  delegation there — the DOM shows the typed text while React state never
+  changes (dangerous false-positive "edit"). `el.click()` via evaluate DOES
+  work with React. For input flows, prefer click-driven UI paths, or dispatch
+  focus → native-setter+input → wait for re-render → blur as SEPARATE async
+  steps (a synchronous blur commits the STALE closure value).
 - **Never claim "done" without gates green in THIS session's output** — a previous
   session's green doesn't count after you changed anything.
 - **Guard suite may fail on legit architecture changes** (e.g., renaming a tab

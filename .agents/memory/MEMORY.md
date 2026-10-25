@@ -10,11 +10,13 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008), now
-**fully decomposed into 31 task cards** (ADR-0009). Working with the board:
+**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008),
+decomposed into **31 task cards** (ADR-0009). **Two P0/P1 data-trust bugs are
+now FIXED (session 7): T-101 single-flight cloud saves + T-102 two-tab sync.**
+Working with the board:
 1. No specific founder request? **Do the top READY task from
-   [TASK-BOARD](../../docs/TASK-BOARD.md) NEXT UP** — that's **T-102 (two-tab
-   sync, P0)**. Read the card file fully first; follow
+   [TASK-BOARD](../../docs/TASK-BOARD.md) NEXT UP** — that's **T-103 (login
+   hydration, P0 — unblocked by T-101)**. Read the card file fully first; follow
    [rule 04](../../.agents/rules/04-task-execution.md) (pre-flight, one card,
    gates + receipts, commit `[T-NNN]`, flip board status, append memory).
 2. Emergency request ("data gone" / "app broken" / "tests failing") →
@@ -38,38 +40,36 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 ## CURRENT STATE (update every session)
 
 - **Phase**: ROADMAP **v2 Phase 1 — Trust & Craft** active (2026-10-24,
-  ADR-0008), **decomposed 2026-10-25 into 31 task cards** (ADR-0009, FC-19) on
+  ADR-0008), decomposed 2026-10-25 into 31 task cards (ADR-0009, FC-19) on
   [TASK-BOARD](../../docs/TASK-BOARD.md) — execution law = rule 04. Phase 0
-  complete; old Phase 1 (tenancy) is Phase 2.
-- **App health**: ALL gates green THIS session (2026-10-25): math 32 suites/307
-  asserts · fuzz 4,041/4,041 · **guards 27/27 (incl. new G7)** · build 1.19s ·
-  budget PASS (entry 99.3/200KB gz, initial 224/380KB, 11 lazy chunks max
-  16.2KB) · vitest 3/3. NOTE: session 5 had left guards RED (G6 asserted v1
-  design markers after the v2 doc rewrite) — fixed this session; trap recorded.
-  The 2026-10-24 audit defects are still OPEN — tracked as cards T-101…T-113.
+  complete; old Phase 1 (tenancy) is Phase 2. **Execution started session 7:
+  T-101 + T-102 DONE (first two data-trust repairs).**
+- **App health**: ALL gates green THIS session (2026-10-25, session 7): math 32
+  suites/307 asserts · fuzz 4,041/4,041 · guards 27/27 · **NEW sync suite
+  24/24** (S1 sequencing + S2 wiring + S3 merge law + S4 listener wiring; wired
+  into `npm test` + `prebuild`) · build 1.22s · budget PASS (entry 100/200KB,
+  initial 225/380KB gz, 11 lazy chunks max 16.2KB) · vitest 3/3 · **two-tab
+  browser drill passed live** (both directions, no reload, 0 idle DOM mutations,
+  0 console errors). Remaining audit defects: cards T-103…T-113.
 - **Strategy**: locked in [VISION.md](../../VISION.md) + market playbook in
   [ROADMAP v2](../../docs/ROADMAP.md) (category-of-one profit positioning,
   India ₹999–1,999 flat, US $19–29 + Profit tier). ADRs 0001–0009 accepted.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink
   money numbers — FC-17, ADR-0007). NOT yet in code: index.css still v1 tokens;
   migration = cards T-201…T-208 (alias pass is day-one safe).
-- **Git**: sessions 1–6 ALL pushed to GitHub `origin/main` through `1cafa36`
-  (2026-10-25 founder push request: governance `5ec9a0d` + memory `1cafa36`).
-  CI (verify-math.yml) runs test → test:ui → build → budget on every push.
+- **Git**: sessions 1–6 pushed to GitHub `origin/main` through `fd090bf`;
+  session 7 commits (`481354c` T-101, `b44d7ef` board, `f4691be` T-102, + docs)
+  are LOCAL — founder decides when to push. CI (verify-math.yml) runs test →
+  test:ui → build → budget on every push.
 - **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
   `.mimosa/` untracked (scan artifacts — harmless, leave).
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-> **WIP T-102** (2026-10-25, ZCode session 7): two-tab sync + per-entity LWW
-> merge in progress. Context: T-101 DONE this session (`481354c`) — board NEXT
-> UP had listed T-102 first, but T-102's recipe/stop conditions require T-101's
-> `test-sync.js` suite, so T-101 executed first (both full rule-04 cycles).
-
-1. **Execute Phase 1 via the TASK-BOARD** (rule 04): NEXT UP #1 = T-102 (P0
-   two-tab sync), then T-101 → T-103 → T-104 … (full queue + statuses on the
-   board). Bug list with file:line anchors: EDGE-CASES burn-down (cards
-   reference it).
+1. **Execute Phase 1 via the TASK-BOARD** (rule 04): NEXT UP #1 = **T-103 (P0
+   login hydration, unblocked by T-101)**, then T-104 → T-105 → … (full queue +
+   statuses on the board). Bug list with file:line anchors: EDGE-CASES burn-down
+   (cards reference it; T-101/T-102 items marked FIXED there).
 2. **Founder approval wanted (anytime)**: T-113 local-QR A/B/C choice.
 3. **Founder product question queued (via T-111)**: true "exact paise" rounding
    vs honest relabel — default is relabel.
@@ -84,6 +84,56 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-10-25 · Session 7 · First two task cards executed: T-101 + T-102 (data-trust P0/P1)
+- **Tool**: ZCode (GLM) · **Human**: Founder ("start working now" → top of board)
+- **Request**: no specific task → rule 04 §1.3: top READY card from NEXT UP.
+  **Ordering note**: board listed T-102 first, but T-102's recipe/stop
+  conditions require T-101's `src/utils/test-sync.js` suite to exist, so T-101
+  executed first (rule 04 §0 large-model chaining, both cards got FULL cycles).
+- **Changed (T-101 · `481354c`)**: created the **sync property suite**
+  `src/utils/test-sync.js` (node, no network — fake async cloud store with
+  delayable/reorderable writes) wired into `npm test` + `prebuild`;
+  **`createCloudSaveSequencer`** in phase2Sync (coalescing single-flight: only
+  the newest whole-blob payload is ever written, performWrite never concurrent,
+  superseded saves resolve ok without writing, errors reject only their caller);
+  `saveCloudSalonData` routed through it with a sequence check before the
+  upsert; App.jsx cloud imports moved to the dataAccess seam.
+- **Changed (T-102 · `f4691be`)**: **`mergeRemoteSalonData`** in phase2Sync
+  (pure per-entity LWW: arrays union-by-id newest-stamp-wins via the previously
+  dead `unionById`, invoiceSeq/schemaVersion take max, config adopts incoming
+  only when different, built from the local object so key order stays stable =
+  loop-safe); App.jsx **listens** on `BroadcastChannel(SYNC_CHANNEL)` (TAB_ID
+  echo guard) + `storage`-event fallback through `jsonParseSecure`, merges
+  incoming → setState (converged merges return the same object → React bails →
+  no re-save/broadcast loop), re-broadcasts local saves debounced 400ms, full
+  teardown; `STORAGE_KEY` exported from storage.js via seam (no hardcoded key
+  in UI). Suite grew to **24 checks** (S3 merge law incl. 150 randomized
+  scenarios, S4 wiring pins).
+- **Tests (this session's output)**: RED first (missing export → exit 1; S3/S4
+  12 failures). Then `npm test` exit 0 — math "ALL 32 SUITES (307 ASSERTIONS)"
+  · fuzz "PASSED property/fuzz 4041/4041" · guards "27 passed, 0 failed" · sync
+  "24 passed, 0 failed"; `npm run build` "✓ built in 1.22s"; `npm run
+  test:budget` "✅ BUNDLE BUDGETS PASS" (entry 100/200KB, initial 225/380KB, 11
+  lazy, largest 16.2KB); `npm run test:ui` 3/3.
+- **Browser drill (T-102 Prove-it #6, IAB two tabs, live, NO reloads)**:
+  tab1 "Fix All 27 Underpriced" → tab2 chip live-updated "Below Cost (11)"→"(0)";
+  tab2 finalized ₹500 Hair Cut bill → tab1 register live-updated "0"→"1 bills
+  finalized · ₹500"; **0 DOM mutations in 2.5s idle (no loop)**; error trap
+  caught **0 errors**; both tabs' localStorage agreed. Deviation (honest):
+  service-price edit was driven via the Fix-All click path because IAB
+  automation can't drive controlled React text inputs (fill/press never reach
+  React event delegation there — trap recorded).
+- **Traps found** (EDGE-CASES updated): (1) bare `useRef` without import passed
+  ALL node gates + build — only the browser drill's ErrorBoundary caught it;
+  App.jsx wiring changes REQUIRE a browser load. (2) IAB fill()/press() on
+  controlled inputs = silent false-positive edits; el.click() works. (3) Merge
+  null-guard bug (remote `null` overwriting local config) was caught by my own
+  S3.6 before shipping. (4) Two-tab merge known limitations (deletions
+  resurrect until tombstones; concurrent config-object edits = last saver wins)
+  — Phase 2 by design, recorded.
+- **Next**: OPEN ITEM 1 — T-103 (login hydration P0, now unblocked). Founder
+  anytime: T-113 QR A/B/C choice. Session 7 commits are LOCAL (not pushed).
 
 ### 2026-10-25 · Session 6 · Executable Task System (weak-model roadmap + edge-case-proof AI framework)
 - **Tool**: ZCode (GLM) · **Human**: Founder
