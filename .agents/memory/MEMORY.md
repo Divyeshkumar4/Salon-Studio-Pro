@@ -53,10 +53,9 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink
   money numbers — FC-17, ADR-0007). NOT yet in code: index.css still v1 tokens;
   migration = cards T-201…T-208 (alias pass is day-one safe).
-- **Git**: sessions 1–5 pushed through `cce3651` + memory `d1fb15f`; session 6
-  (governance: task system + rule 04 + playbooks + guard G7) committed locally
-  2026-10-25 — push is the founder's call. CI (verify-math.yml) runs test →
-  test:ui → build → budget on every push.
+- **Git**: sessions 1–6 ALL pushed to GitHub `origin/main` through `1cafa36`
+  (2026-10-25 founder push request: governance `5ec9a0d` + memory `1cafa36`).
+  CI (verify-math.yml) runs test → test:ui → build → budget on every push.
 - **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
   `.mimosa/` untracked (scan artifacts — harmless, leave).
 
