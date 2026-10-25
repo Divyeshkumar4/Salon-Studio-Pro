@@ -155,7 +155,12 @@
   work with React. For input flows, prefer click-driven UI paths, or dispatch
   focus → native-setter+input → wait for re-render → blur as SEPARATE async
   steps (a synchronous blur commits the STALE closure value).
-- **Never claim "done" without gates green in THIS session's output** — a previous
-  session's green doesn't count after you changed anything.
+- **Local gates green ≠ CI green — CHECK CI AFTER EVERY PUSH** (2026-10-25):
+  CI had failed on EVERY push since 2026-10-23 without anyone noticing; local
+  Node 24 ran the same suites green while CI's Node 20 crashed vitest 5's
+  workers at startup. Fixed by pinning the workflow to Node 24 (`484fc53`).
+  **GitHub CLI is installed + authed** — after any push run
+  `"C:\Program Files\GitHub CLI\gh.exe" run list --limit 1` (PATH resolves `gh`
+  in new shells) and paste the conclusion in the session memory.
 - **Guard suite may fail on legit architecture changes** (e.g., renaming a tab
   component): update guards deliberately IN THE SAME CHANGE, never delete them.

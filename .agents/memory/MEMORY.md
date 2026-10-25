@@ -131,7 +131,13 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
   null-guard bug (remote `null` overwriting local config) was caught by my own
   S3.6 before shipping. (4) Two-tab merge known limitations (deletions
   resurrect until tombstones; concurrent config-object edits = last saver wins)
-  — Phase 2 by design, recorded.
+  — Phase 2 by design, recorded. (5) **CI had been silently RED on every push
+  since 2026-10-23** (vitest 5 workers crash on the workflow's Node 20 —
+  undici startup TypeError; local Node 24 always green, so nobody noticed).
+  Fixed same session: `484fc53` pins CI to Node 24; first green run
+  `40194981280`. **GitHub CLI installed + authed (Divyeshkumar4)** — post-push
+  `gh run list` is now part of the session protocol (gh.exe: "C:\Program
+  Files\GitHub CLI\gh.exe"; PATH picks it up in new shells).
 - **Next**: OPEN ITEM 1 — T-103 (login hydration P0, now unblocked). Founder
   anytime: T-113 QR A/B/C choice. Session 7 work pushed to origin/main
   (`ed0f0f3`) at founder request.
