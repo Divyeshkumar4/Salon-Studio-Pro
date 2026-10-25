@@ -57,9 +57,9 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink
   money numbers — FC-17, ADR-0007). NOT yet in code: index.css still v1 tokens;
   migration = cards T-201…T-208 (alias pass is day-one safe).
-- **Git**: sessions 1–6 pushed to GitHub `origin/main` through `fd090bf`;
-  session 7 commits (`481354c` T-101, `b44d7ef` board, `f4691be` T-102, + docs)
-  are LOCAL — founder decides when to push. CI (verify-math.yml) runs test →
+- **Git**: sessions 1–7 ALL pushed to GitHub `origin/main` through `ed0f0f3`
+  (2026-10-25 founder push request: T-101 `481354c`/`b44d7ef` + T-102
+  `f4691be`/`ed0f0f3` + this memory note). CI (verify-math.yml) runs test →
   test:ui → build → budget on every push.
 - **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
   `.mimosa/` untracked (scan artifacts — harmless, leave).
@@ -133,7 +133,8 @@ Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
   resurrect until tombstones; concurrent config-object edits = last saver wins)
   — Phase 2 by design, recorded.
 - **Next**: OPEN ITEM 1 — T-103 (login hydration P0, now unblocked). Founder
-  anytime: T-113 QR A/B/C choice. Session 7 commits are LOCAL (not pushed).
+  anytime: T-113 QR A/B/C choice. Session 7 work pushed to origin/main
+  (`ed0f0f3`) at founder request.
 
 ### 2026-10-25 · Session 6 · Executable Task System (weak-model roadmap + edge-case-proof AI framework)
 - **Tool**: ZCode (GLM) · **Human**: Founder
