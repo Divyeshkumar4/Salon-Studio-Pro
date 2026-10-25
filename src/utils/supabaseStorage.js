@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
 import { mergeWithDefaultSalonData } from './storage.js';
+import { createCloudSaveSequencer } from './phase2Sync.js';
 
 export const SUPABASE_TABLE_SETUP_SQL = `-- Run this in your Supabase SQL Editor (supabase.com -> SQL Editor):
 
@@ -87,8 +88,10 @@ export async function loadCloudSalonData(userId) {
 /**
  * Upserts complete salon data to Supabase for the current authenticated user.
  * Explicitly serializes 100% of settings, capacity, expenses, staff, products, and services.
+ * Single-flight sequenced (T-101): only the newest payload is ever written; an
+ * older save can never land after a newer one (see createCloudSaveSequencer).
  */
-export async function saveCloudSalonData(userId, salonData, userMode = 'pro') {
+async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) {
   if (!isSupabaseConfigured || !supabase || !userId) {
     return false;
   }
@@ -142,6 +145,10 @@ export async function saveCloudSalonData(userId, salonData, userMode = 'pro') {
       throw err;
     }
 
+    // T-101 sequence check: a newer whole-blob save queued while this one was
+    // preparing — the newer flight carries this data, so never write stale.
+    if (isSuperseded()) return true;
+
     const { error } = await supabase
       .from('user_salons')
       .upsert(payload, { onConflict: 'user_id' });
@@ -156,6 +163,12 @@ export async function saveCloudSalonData(userId, salonData, userMode = 'pro') {
     console.error('Cloud save exception:', err);
     throw err;
   }
+}
+
+const cloudSaveQueue = createCloudSaveSequencer(performCloudWrite);
+
+export function saveCloudSalonData(userId, salonData, userMode = 'pro') {
+  return cloudSaveQueue.save({ userId, salonData, userMode });
 }
 
 export const HOT_TABLE_NAMES = ['user_sales', 'user_appointments', 'user_clients', 'user_purchases', 'user_attendance', 'user_activity_log'];

@@ -39,7 +39,7 @@ import MobileSalonDock from './components/mobile/MobileSalonDock';
 import Sidebar from './components/Sidebar';
 import CommandPalette from './components/CommandPalette';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
-import { loadCloudSalonData, saveCloudSalonData } from './utils/supabaseStorage';
+import { loadCloudSalonData, saveCloudSalonData } from './services/dataAccess';
 import { appendLog, nextBillNo } from './utils/opsExtended';
 
 // Skeleton shown while a code-split tab chunk loads (first visit per tab only;

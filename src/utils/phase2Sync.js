@@ -79,6 +79,56 @@ export function unionById(localRows, cloudRows) {
   return [...map.values()];
 }
 
+// T-101 single-flight cloud-save sequencer: a coalescing queue in which only
+// the NEWEST whole-blob payload is ever written. Contracts pinned by
+// src/utils/test-sync.js (S1): performWrite is never called concurrently, an
+// older write can never land after a newer one, superseded saves resolve ok
+// without writing (the newer whole-blob payload contains their data), and a
+// failing write rejects only its own caller while the queue keeps draining.
+export function createCloudSaveSequencer(performWrite) {
+  if (typeof performWrite !== 'function') {
+    throw new TypeError('createCloudSaveSequencer: performWrite must be a function');
+  }
+  let ticket = 0; // monotonic sequence referee — the last call is the newest payload
+  let active = null; // job whose performWrite is in flight
+  let pending = null; // single waiting slot: only the newest waiting job survives
+
+  function drain() {
+    if (active) return;
+    const job = pending;
+    if (!job) return;
+    pending = null;
+    active = job;
+    (async () => {
+      try {
+        const isSuperseded = () => job.ticket !== ticket;
+        job.resolve(Boolean(await performWrite(job.args, isSuperseded)));
+      } catch (err) {
+        job.reject(err);
+      } finally {
+        active = null;
+        drain();
+      }
+    })();
+  }
+
+  return {
+    save(args) {
+      ticket += 1;
+      const job = { ticket, args };
+      return new Promise((resolve, reject) => {
+        job.resolve = resolve;
+        job.reject = reject;
+        // Whole-blob transport: any older WAITING job is fully contained in
+        // this payload, so it settles ok without ever hitting the network.
+        if (pending) pending.resolve(true);
+        pending = job;
+        drain();
+      });
+    },
+  };
+}
+
 export function paginate(rows, page = 1, limit = 50) {
   const p = Math.max(1, Number(page) || 1);
   const l = Math.max(1, Math.min(200, Number(limit) || 50));
