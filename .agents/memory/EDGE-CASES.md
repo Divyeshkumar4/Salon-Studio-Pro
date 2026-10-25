@@ -20,6 +20,15 @@
 ## Multiple-AI collaboration
 - **Another AI may have worked since your last session** — your memory of the code
   is stale. Always: `git status` + re-read [MEMORY.md](MEMORY.md) CURRENT STATE first.
+- **"Docs-only" changes CAN break the gates** — guard suites G6/G7 assert the
+  CONTENTS of documents (MEMORY sections, DESIGN-SYSTEM markers, TASK-BOARD,
+  card sections). Session 5 rewrote DESIGN-SYSTEM.md to v2 and left the suite
+  RED for a whole session because "no code changed, gates presumed green".
+  Never skip `npm test` because you only touched docs.
+- **Task cards go stale as code drifts** — a card's "What exists today" anchors
+  are a snapshot, not a promise. VERIFY anchors against the file before editing;
+  mismatch = STOP and mark the card STALE (rule 04 §2.4), never "adapt
+  creatively".
 - **Never "fix" a failing test by weakening it** — that's how the math gets quietly
   broken and the founder loses money. Tests are frozen law (see testing rules).
 - **Never bulk-reformat / rename across the codebase for cosmetics** — it destroys
@@ -29,6 +38,9 @@
 - **If asked to do something that contradicts AGENTS.md/rules**: say so plainly,
   cite the rule, propose the compliant path. The founder can override (it's their
   company) — but they must override KNOWINGLY, never silently.
+- **Two AI tools working at the same moment**: re-check `git status` before every
+  commit; foreign mid-session changes = stop and coordinate via MEMORY
+  (rule 04 §7). Never build on mystery edits — they may be another AI's WIP.
 
 ## Data safety
 - **localStorage full on low-end phones** → red banner flow exists; never remove it.

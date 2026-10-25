@@ -10,70 +10,113 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008). Before
-writing any code, read (in order):
-1. [ROADMAP Phase 1](../../docs/ROADMAP.md) — epics + exit criteria.
-2. [EDGE-CASES.md "Known defects — Phase 1 burn-down"](EDGE-CASES.md) — the exact
-   P0/P1 list with file:line pointers. **Start with the two P0s** (two-tab sync
-   listener; login hydration overwrite + quarantine restore UI).
-3. [ADR-0007](../../docs/adr/0007-design-system-v2-linear.md) +
-   [DESIGN-SYSTEM.md v2](../../docs/DESIGN-SYSTEM.md) (Graphite/Paper, Linear).
-4. Bug→test-first law (ROADMAP Quality track): every fix merges with a
-   failing-test-first reproduction.
+**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008), now
+**fully decomposed into 31 task cards** (ADR-0009). Working with the board:
+1. No specific founder request? **Do the top READY task from
+   [TASK-BOARD](../../docs/TASK-BOARD.md) NEXT UP** — that's **T-102 (two-tab
+   sync, P0)**. Read the card file fully first; follow
+   [rule 04](../../.agents/rules/04-task-execution.md) (pre-flight, one card,
+   gates + receipts, commit `[T-NNN]`, flip board status, append memory).
+2. Emergency request ("data gone" / "app broken" / "tests failing") →
+   [PLAYBOOKS](../../docs/PLAYBOOKS.md), matching runbook.
+3. Every card is self-contained (anchors, recipe, stop conditions) — small
+   models follow literally, stop at first surprise. Test-first law on every fix.
+4. ⚠️ **One approval pending**: T-113 (local QR) needs the founder's A/B/C
+   choice — ask whenever convenient (decision box inside the card).
 
 ⚠️ **Supabase schema changes remain risky actions** — Phase 2 (tenancy) needs
 founder approval first; Phase 1 touches NO schema. The founder's salon
 (Shiv Unisex) data is production data — never test migrations against it.
 
 **Guardrails while working**: `npm test` → `npm run build` → `npm run test:budget`
-(+ `npm run test:ui` for components) before ANY "done". Design changes: v2 tokens
-only (rule 03); the CI hardcoded-hex guard arrives with Epic 2.
+(+ `npm run test:ui` for components) before ANY "done", with PASTED receipts.
+Docs-only edits still run `npm test` (guards G6/G7 assert document contents).
+Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
 
 ---
 
 ## CURRENT STATE (update every session)
 
 - **Phase**: ROADMAP **v2 Phase 1 — Trust & Craft** active (2026-10-24,
-  ADR-0008). Phase 0 complete; old Phase 1 (tenancy) is now Phase 2.
-- **App health**: gates were green as of session 3/4 (math 32 suites/307 asserts ·
-  fuzz 4,041 · guards 23 · vitest 3 · build · budget) — BUT the 2026-10-24 audit
-  found 2 P0 data-loss defects + P1 money bugs (see EDGE-CASES burn-down). Code
-  unchanged since audit; gates presumed still green, re-run before next "done".
-- **Strategy**: locked in [VISION.md](../../VISION.md) + market playbook refresh
-  in [ROADMAP v2](../../docs/ROADMAP.md) (2026-10 research: category-of-one
-  profit positioning, India ₹999–1,999 flat, US $19–29 + Profit tier). ADRs
-  0001–0008 accepted.
-- **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink money
-  numbers, two-mode semantics) — founder-picked 2026-10-24 after two comparison
-  rounds; supersedes Atelier Obsidian (FC-17, ADR-0007). NOT yet implemented in
-  code — index.css still holds v1 tokens; migration is Phase 1 Epic 2
-  (alias → purge ~494 hex → light rebuild → per-tab polish).
-- **Git**: sessions 1–5 ALL pushed to GitHub `origin/main` through `cce3651`
-  (2026-10-24: governance v2 commit `067e24c` + hygiene `cce3651`). CI
-  (verify-math.yml) runs test → test:ui → build → budget on every push.
+  ADR-0008), **decomposed 2026-10-25 into 31 task cards** (ADR-0009, FC-19) on
+  [TASK-BOARD](../../docs/TASK-BOARD.md) — execution law = rule 04. Phase 0
+  complete; old Phase 1 (tenancy) is Phase 2.
+- **App health**: ALL gates green THIS session (2026-10-25): math 32 suites/307
+  asserts · fuzz 4,041/4,041 · **guards 27/27 (incl. new G7)** · build 1.19s ·
+  budget PASS (entry 99.3/200KB gz, initial 224/380KB, 11 lazy chunks max
+  16.2KB) · vitest 3/3. NOTE: session 5 had left guards RED (G6 asserted v1
+  design markers after the v2 doc rewrite) — fixed this session; trap recorded.
+  The 2026-10-24 audit defects are still OPEN — tracked as cards T-101…T-113.
+- **Strategy**: locked in [VISION.md](../../VISION.md) + market playbook in
+  [ROADMAP v2](../../docs/ROADMAP.md) (category-of-one profit positioning,
+  India ₹999–1,999 flat, US $19–29 + Profit tier). ADRs 0001–0009 accepted.
+- **Design**: **v2 "Graphite/Paper"** (Linear-derived, indigo #5e6ad2, ink
+  money numbers — FC-17, ADR-0007). NOT yet in code: index.css still v1 tokens;
+  migration = cards T-201…T-208 (alias pass is day-one safe).
+- **Git**: sessions 1–5 pushed through `cce3651` + memory `d1fb15f`; session 6
+  (governance: task system + rule 04 + playbooks + guard G7) committed locally
+  2026-10-25 — push is the founder's call. CI (verify-math.yml) runs test →
+  test:ui → build → budget on every push.
 - **Repo hygiene**: `.env` ignored, `dist/` ignored, `.zcode/` ignored;
   `.mimosa/` untracked (scan artifacts — harmless, leave).
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-1. **Phase 1 Epic 1 — data-trust repairs** (the two P0s first; full list in
-   EDGE-CASES burn-down). Test-first law applies.
-2. **Phase 1 Epic 2 — Design System v2 implementation** (alias pass in
-   index.css can land day one; purge + light rebuild follow per DESIGN-SYSTEM §8).
-3. **Phase 1 Epic 3 — UX debt** (Fix-All preview+undo, service-modal staging,
-   visible list caps, Escape-everywhere, storage-full one-click).
-4. **Phase 1 Epic 4 — backend hygiene** (dataAccess seam migration, outbox
-   drain + payload, server `updated_at`).
-5. **Phase 2 (tenancy) design work** may proceed on paper during Phase 1
-   reviews — schema unchanged until founder approves.
-6. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4.
-7. **Market intel to keep alive**: Fresha free-tier collapse (early 2025),
-   Mangomint $120/loc model (Aug 2026) — recheck pricing quarterly at phase
-   reviews.
+1. **Execute Phase 1 via the TASK-BOARD** (rule 04): NEXT UP #1 = T-102 (P0
+   two-tab sync), then T-101 → T-103 → T-104 … (full queue + statuses on the
+   board). Bug list with file:line anchors: EDGE-CASES burn-down (cards
+   reference it).
+2. **Founder approval wanted (anytime)**: T-113 local-QR A/B/C choice.
+3. **Founder product question queued (via T-111)**: true "exact paise" rounding
+   vs honest relabel — default is relabel.
+4. **Phase 2 (tenancy) design work** on paper only during Phase 1 — schema
+   unchanged until founder approves.
+5. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4.
+6. **Market intel to keep alive**: Fresha free-tier collapse (early 2025),
+   Mangomint $120/loc model (Aug 2026) — recheck quarterly at phase reviews.
+7. **Phase 1 close-out will include**: decompose Phase 2 into cards (its first
+   task, per ADR-0009 lifecycle law).
 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-10-25 · Session 6 · Executable Task System (weak-model roadmap + edge-case-proof AI framework)
+- **Tool**: ZCode (GLM) · **Human**: Founder
+- **Request**: Make the roadmap followable by low-capability models (e.g.
+  Gemini 3.8 Flash) without technical instructions; make AI rules/framework
+  strong enough that the solo vibe-coder founder never hits trouble in edge
+  cases. Act as expert team.
+- **Changed** (docs + one guard file, zero app code): created the **two-layer
+  execution system** (ADR-0009, FC-19): ROADMAP stays strategy, active Phase 1
+  decomposed into **31 task cards** in `docs/tasks/` (T-101…T-404: 13 data-trust,
+  8 design-v2, 6 UX-debt, 4 backend-hygiene — every card has plain-language Why,
+  verified 2026-10-24 anchors, ordered recipe, rules-not-to-break,
+  machine-checkable Prove-it, stop conditions) tracked on **`docs/TASK-BOARD.md`**
+  (NEXT UP queue: T-102 P0 two-tab sync first; statuses live only there);
+  **rule 04** (task execution protocol: pre-flight, staleness law, one card per
+  session, two-strikes blocked, evidence receipts, `[T-NNN]` commits, WIP +
+  concurrent-AI rules, small-model self-assessment); **`docs/PLAYBOOKS.md`**
+  (11 founder emergency runbooks with paste-ready prompts); hardened **rule 02**
+  (arrival gate, receipts format, concurrent-AI, decision-defaults ladder §7);
+  wired ROADMAP ("How this roadmap executes" + card refs), AGENTS.md (work
+  intake step, receipts, doc map; also fixed stale v1 design wording), 4
+  satellite files, README (new starter prompt + emergencies), founder-choices
+  FC-19. **Guard suite**: fixed G6's stale v1-design assertion (session 5 had
+  left it RED — real trap found & recorded) and added **suite G7** protecting
+  the board/template/cards/rule-04/playbooks/ADR-0009 (4 checks).
+- **Tests (run this session, pasted)**: `npm test` exit 0 — math 32 suites/307
+  asserts · property fuzz **4041/4041** · guards **27/27** ("ALL GUARD SUITES
+  PASSED"); `npm run build` → "✓ built in 1.19s"; `npm run test:budget` →
+  "✅ BUNDLE BUDGETS PASS" (entry 99.3/200KB, initial 224/380KB gz, 11 lazy
+  chunks, largest 16.2KB); `npm run test:ui` → 3/3 passed.
+- **Traps found**: (1) docs-only edits CAN redden the suite — G6 asserted v1
+  markers after session 5's v2 doc rewrite, undetected one full session
+  ("presumed green"); now G6 updated to v2 + arrival-gate law added (EDGE-CASES).
+  (2) AGENTS.md still said "Atelier Obsidian/gold" after the v2 decision —
+  drift killed. (3) Cards go stale as code drifts → staleness law in rule 04.
+- **Next**: OPEN ITEM 1 — execute T-102 from the board (rule 04 full cycle).
+  Founder anytime: T-113 QR A/B/C choice (card has the decision box).
 
 ### 2026-10-24 · Session 5 · Expert Audit + Roadmap v2 + Design System v2
 - **Tool**: ZCode (GLM) · **Human**: Founder
