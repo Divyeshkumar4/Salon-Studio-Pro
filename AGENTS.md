@@ -31,7 +31,12 @@ who builds exclusively through AI assistants like you. This changes your job:
 3. [`git status`] — uncommitted changes are founder work; never destroy them.
 4. [`.agents/memory/EDGE-CASES.md`](./.agents/memory/EDGE-CASES.md) before risky work.
 5. [VISION.md](./VISION.md) §4–5 and the active phase in [docs/ROADMAP.md](./docs/ROADMAP.md).
-6. Session end = gates green + **append entry to MEMORY.md** (see rule 02 §3).
+6. **Work intake**: founder gave no specific task → do the top READY task on
+   [docs/TASK-BOARD.md](./docs/TASK-BOARD.md) — one card = one session, per
+   [rule 04](./.agents/rules/04-task-execution.md). Emergency ("data gone", "app
+   broken", "tests failing") → [docs/PLAYBOOKS.md](./docs/PLAYBOOKS.md).
+7. Session end = gates green (pasted receipts) + **append entry to MEMORY.md**
+   (rule 02 §3).
 
 ## 2. Quick Project Orientation
 - **Location**: `C:\Users\divye\Desktop\Salon Studio Pro` (path has a space — quote it in shells)
@@ -40,8 +45,11 @@ who builds exclusively through AI assistants like you. This changes your job:
   primary copy; Supabase (`user_salons` jsonb, RLS, 800KB guard) is the replica;
   outbox + quarantine + cross-tab sync in `src/utils/phase2Sync.js`. All persistence
   flows through the sanctioned seam `src/services/dataAccess.js` (ADR-0006).
-- **Design**: official system **Atelier Obsidian** (dark) / Alabaster (light) —
-  tokens in `src/index.css` `:root`, law in [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) + [rule 03](./.agents/rules/03-design-system.md).
+- **Design**: official system **v2 "Graphite" (dark) / "Paper" (light)**,
+  Linear-derived (ADR-0007, FC-17) — tokens in `src/index.css` `:root`, law in
+  [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) + [rule 03](./.agents/rules/03-design-system.md).
+  (v1 "Atelier Obsidian" is superseded; `index.css` still holds v1 values until
+  the T-201 alias pass — the spec, not the current CSS, is the truth.)
 - **Verification**: `npm test` = 32 math suites + 4,041-check property fuzz + guard
   suites; `npm run test:budget` = bundle budgets; `npm run test:ui` = component tests.
 - **Scale law**: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — degradation
@@ -91,8 +99,9 @@ payloads quarantine (`salonprice_pro_last_good`), never overwrite good state;
   in render paths. Full law: [rule 01](./.agents/rules/01-architecture-scale.md).
 
 ### 6. Design System
-Tokens only (no hardcoded hex); gold brand accent; icon+word status; 44px touch
-targets; `.focus-ring` on new interactives; `.nums-tabular` for money columns.
+Tokens only (no hardcoded hex); indigo brand accent for actions only (v2,
+ADR-0007); money numbers in ink; icon+word status; 44px touch targets;
+`.focus-ring` on new interactives; `.nums-tabular` for money columns.
 Full law: [rule 03](./.agents/rules/03-design-system.md) + [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md).
 
 ### 7. Code Quality & Visual Hierarchy
@@ -106,10 +115,14 @@ Whenever any code, calculation, or data structure is modified:
 2. `npm run build` — clean Vite build (prebuild re-runs suites).
 3. `npm run test:budget` — bundle budgets green (any change touching imports/build).
 4. `npm run test:ui` — component tests (any component change).
-5. Review against `.agents/rules/` (00–03 especially).
-6. Architectural bets get an ADR in `docs/adr/` **before** code.
-7. **Append your session to `.agents/memory/MEMORY.md`** (rule 02 §3) — no memory
-   entry, no done.
+5. **Paste receipts** — each gate's verdict lines go in your final message and
+   MEMORY entry. "Green" without pasted output is not evidence (rule 02 §2).
+6. Review against `.agents/rules/` (00–04 especially; task work = rule 04).
+7. Architectural bets get an ADR in `docs/adr/` **before** code.
+8. **Append your session to `.agents/memory/MEMORY.md`** (rule 02 §3) — no memory
+   entry, no done. Task-card work also updates the board (rule 04 §3).
+9. Docs-only changes still run `npm test` — guards G6/G7 assert document
+   contents, so a "just docs" edit can redden the suite.
 
 Release-time: add the manual drills (offline / backup / crash / slow-device) from
 [docs/RELEASE.md](./docs/RELEASE.md).
@@ -119,10 +132,13 @@ Release-time: add the manual drills (offline / backup / crash / slow-device) fro
 |---|---|
 | Strategy, markets, moats, ARR model | [VISION.md](./VISION.md) |
 | Phases, epics, exit criteria | [docs/ROADMAP.md](./docs/ROADMAP.md) |
+| **Work queue: what to build next, one card per session** | [docs/TASK-BOARD.md](./docs/TASK-BOARD.md) + [rule 04](./.agents/rules/04-task-execution.md) |
+| **Founder emergencies ("data gone", "app broken")** | [docs/PLAYBOOKS.md](./docs/PLAYBOOKS.md) |
 | Scale, tenancy, sync, capacity ladder, SLOs | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
 | Design system + palette | [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) |
 | Test gates and suites | [docs/TESTING.md](./docs/TESTING.md) |
 | Release process | [docs/RELEASE.md](./docs/RELEASE.md) |
 | AI session protocol + founder law | [.agents/rules/02-ai-session-protocol.md](./.agents/rules/02-ai-session-protocol.md) |
+| Task execution law (cards, receipts, stop conditions) | [.agents/rules/04-task-execution.md](./.agents/rules/04-task-execution.md) |
 | Project memory (READ FIRST, APPEND LAST) | [.agents/memory/MEMORY.md](./.agents/memory/MEMORY.md) |
 | Founder decisions (immutable) | [.agents/rules/founder-choices.md](./.agents/rules/founder-choices.md) |

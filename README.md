@@ -20,11 +20,22 @@ they build, the tests protect you. Three things to know:
    performance budget before finishing — and to remember what happened in
    `.agents/memory/MEMORY.md`, so the next AI (in any tool) picks up where the
    last one stopped. Nothing gets forgotten.
-3. **Starting a chat with any AI tool?** Paste this:
+3. **Starting a chat with any AI tool?** Paste this — it works for ANY model,
+   big or small:
 
-   > Read AGENTS.md and .agents/memory/MEMORY.md first, follow rule 02 (AI session
-   > protocol), then help me with: [your request]. Run all verification gates
-   > before finishing and write a session entry to memory.
+   > Read AGENTS.md and .agents/memory/MEMORY.md first, follow rule 02 (AI
+   > session protocol) and rule 04 (task execution), then help me with: [your
+   > request]. Run all verification gates, paste the proof, update the task
+   > board + memory, and commit.
+
+   No specific request? Just say: **"Do the next task from docs/TASK-BOARD.md."**
+   The board holds ready-made, step-by-step work orders (ADR-0009) — any AI can
+   pick one up and finish it safely with proof.
+
+4. **Something looks broken or lost?** Open
+   [docs/PLAYBOOKS.md](docs/PLAYBOOKS.md) — plain-language emergency guides
+   ("my data is gone", "the app won't open", "an AI says tests are failing")
+   with the exact sentence to paste into any AI tool.
 
 ### Running the app
 - **On your computer**: double-click `start-app.bat`, or run `npm run dev` and open
@@ -83,8 +94,9 @@ npm run test:ui       # Component tests (Vitest)
 ```
 AGENTS.md              # AI team rulebook (start here)
 VISION.md              # Company vision & strategy
-docs/                  # ROADMAP, ARCHITECTURE, TESTING, RELEASE, DESIGN-SYSTEM, adr/
-.agents/rules/         # Enforced engineering law (00–03 + domain rules)
+docs/                  # ROADMAP, TASK-BOARD, PLAYBOOKS, ARCHITECTURE, TESTING,
+                       # RELEASE, DESIGN-SYSTEM, adr/, tasks/ (work-order cards)
+.agents/rules/         # Enforced engineering law (00–04 + domain rules)
 .agents/memory/        # AI shared memory: MEMORY, DECISIONS, EDGE-CASES
 src/utils/pricingCalculations.js  # The TDABC math engine (crown jewel)
 src/services/dataAccess.js        # The only sanctioned persistence import

@@ -10,7 +10,7 @@
  * docs/TESTING.md.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -177,10 +177,51 @@ check('Design tokens present in index.css: focus ring, touch target, chart ramp'
   assert.ok(css.includes('.focus-ring'), 'missing .focus-ring utility');
   assert.ok(css.includes('prefers-reduced-motion'), 'missing reduced-motion respect');
 });
-check('DESIGN-SYSTEM.md is canonical palette source (gold #e5b842, Atelier Obsidian)', () => {
+check('DESIGN-SYSTEM.md is canonical palette source (v2 Graphite/Paper, indigo #5e6ad2 — ADR-0007)', () => {
+  // Deliberately updated with ADR-0007 (DS v2) in the same change as the v2 doc
+  // rewrite — the old check asserted v1 gold/Atelier Obsidian and went red
+  // between sessions 5 and 6 because a docs-only edit CAN break guards.
   const ds = readProject('docs/DESIGN-SYSTEM.md');
-  assert.ok(ds.includes('#e5b842'), 'brand gold missing');
-  assert.ok(/Atelier Obsidian/i.test(ds), 'theme name missing');
+  assert.ok(ds.includes('#5e6ad2'), 'brand indigo missing');
+  assert.ok(/Graphite/i.test(ds), 'v2 dark theme name missing');
+  assert.ok(/Paper/i.test(ds), 'v2 light theme name missing');
+  assert.ok(/Supersedes v1/i.test(ds), 'v1 supersession note missing');
+});
+
+// ── Suite G7: Execution System Integrity (rule 04, ADR-0009) ─────────────────
+console.log('\n── Guard Suite G7: Execution System (rule 04, ADR-0009) ──');
+
+const taskFiles = readdirSync(`${root}/docs/tasks`).filter(f => /^T-\d{3}-/.test(f));
+
+check('TASK-BOARD exists with NEXT UP queue, statuses, and lifecycle law', () => {
+  const board = readProject('docs/TASK-BOARD.md');
+  assert.ok(board.includes('## ▶ NEXT UP'), 'missing NEXT UP queue');
+  assert.ok(/READY/.test(board) && /BLOCKED/.test(board) && /DONE/.test(board), 'missing status legend');
+  assert.ok(board.includes('Card lifecycle'), 'missing lifecycle law');
+});
+check('Rule 04, PLAYBOOKS, card template, and ADR-0009 exist', () => {
+  assert.ok(readProject('.agents/rules/04-task-execution.md').includes('TASK-BOARD'), 'rule 04 missing/broken');
+  const pb = readProject('docs/PLAYBOOKS.md');
+  assert.ok((pb.match(/^## /gm) || []).length >= 8, 'PLAYBOOKS must keep ≥8 runbooks');
+  assert.ok(readProject('docs/tasks/_TEMPLATE.md').includes('## Prove it'), 'card template missing/broken');
+  assert.ok(readProject('docs/adr/0009-executable-task-system.md').length > 500, 'ADR-0009 missing');
+});
+check('Every task card carries the mandatory sections (Why / Prove it / Stop conditions)', () => {
+  assert.ok(taskFiles.length >= 25, `expected ≥25 cards in docs/tasks/, found ${taskFiles.length}`);
+  for (const f of taskFiles) {
+    const src = readFileSync(`${root}/docs/tasks/${f}`, 'utf8');
+    assert.ok(src.includes('## Why'), `${f}: missing ## Why`);
+    assert.ok(src.includes('## Prove it'), `${f}: missing ## Prove it`);
+    assert.ok(src.includes('## Stop conditions'), `${f}: missing ## Stop conditions`);
+  }
+});
+check('Every card ID referenced on the board resolves to a card file (no dangling work orders)', () => {
+  const board = readProject('docs/TASK-BOARD.md');
+  const ids = new Set([...board.matchAll(/\bT-\d{3}\b/g)].map(m => m[0]));
+  assert.ok(ids.size >= 25, `board references only ${ids.size} card IDs`);
+  for (const id of ids) {
+    assert.ok(taskFiles.some(f => f.startsWith(`${id}-`)), `${id} referenced on board but no card file exists`);
+  }
 });
 
 // ── Verdict ──────────────────────────────────────────────────────────────────

@@ -5,7 +5,8 @@ Read AGENTS.md at the repository root FIRST — it is the single source of truth
 
 Quick essentials (detail in AGENTS.md):
 - Founder is a vibe coder: plain language, AI carries 100% of verification.
-- Boot: AGENTS.md → .agents/memory/MEMORY.md → git status → EDGE-CASES.md → VISION/ROADMAP.
+- Boot: AGENTS.md → .agents/memory/MEMORY.md → git status → EDGE-CASES.md → VISION/ROADMAP
+  → docs/TASK-BOARD.md (work intake, rule 04; emergencies: docs/PLAYBOOKS.md).
 - Gates before "done": npm test → npm run build → npm run test:budget (+ test:ui).
 - Math only in src/utils/pricingCalculations.js; persistence only via
   src/services/dataAccess.js; design tokens only (no hardcoded hex).

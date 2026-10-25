@@ -10,6 +10,8 @@
 3. `git status` — uncommitted changes are founder work; never destroy.
 4. [`.agents/memory/EDGE-CASES.md`](./.agents/memory/EDGE-CASES.md) before risky work.
 5. [VISION.md](./VISION.md) + active phase in [docs/ROADMAP.md](./docs/ROADMAP.md).
+6. Work intake: no specific task → top READY card on [docs/TASK-BOARD.md](./docs/TASK-BOARD.md)
+   (rule 04, one card = one session). Emergency → [docs/PLAYBOOKS.md](./docs/PLAYBOOKS.md).
 
 ## The non-negotiables (full detail in AGENTS.md)
 - Gates before "done": `npm test` → `npm run build` → `npm run test:budget`

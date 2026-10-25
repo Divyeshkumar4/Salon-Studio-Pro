@@ -13,6 +13,27 @@
 bet, Shiv Unisex Salon = salon-zero design partner (every feature dogfooded there
 before public release), India ships first every phase, US entry gated at Phase 5.
 
+---
+
+## How this roadmap executes (AI task system — ADR-0009)
+
+This file is the **WHAT and WHEN contract** (phases, epics, exit criteria,
+change control). The **HOW** is decomposed into **task cards** — one file per
+task in [`docs/tasks/`](./tasks/), status-tracked on the [`TASK-BOARD`](./TASK-BOARD.md),
+executed per [rule 04](../.agents/rules/04-task-execution.md):
+
+- **One card = one AI session.** Cards are written so the smallest model on the
+  team can execute them literally (verified file anchors, ordered recipe,
+  stop conditions, machine-checkable proof) — no architectural judgment needed.
+- **A phase is only worked once its cards exist.** Phase 1 is fully decomposed
+  (31 cards, T-101…T-404). Decomposing the next phase is the FIRST task of that
+  phase (template: [`docs/tasks/_TEMPLATE.md`](./tasks/_TEMPLATE.md)).
+- **Founder interface**: "do the next task from the task board" — one sentence,
+  any AI tool, no technical briefing. Emergencies: [`PLAYBOOKS.md`](./PLAYBOOKS.md).
+- Card-level changes (status, recipe clarifications, new cards within an epic)
+  are AI-editable with evidence (rule 04). Epic/phase/scope changes still
+  require an ADR + founder sign-off (change control below).
+
 **Market playbook refresh (2026-10 research, feeds Phases 3+):**
 - **Positioning (category-of-one):** "the only salon software that knows what you
   actually earn per service." No competitor — Fresha, Mangomint, Zenoti,
@@ -51,7 +72,8 @@ data-access seam, guard suite, governance docs.)*
 > amplifies every defect across a whole salon's staff.
 
 **Epic 1 — Data-trust repairs (P0/P1, in priority order; every fix ships with a
-regression test written FIRST — see Quality track):**
+regression test written FIRST — see Quality track). Fully decomposed into cards
+T-101…T-113 on the [TASK-BOARD](TASK-BOARD.md) — items below map 1:1 to cards:**
 1. **Two-tab sync is dead** — `salon-sync` BroadcastChannel posts but no tab
    listens; two open tabs (a documented founder habit) silently overwrite each
    other. Restore listener + last-write-wins per-entity merge + `storage` event
@@ -89,14 +111,14 @@ regression test written FIRST — see Quality track):**
    1e12; `api.qrserver.com` leaks salon name + fails offline (generate QR
    locally); save-flight `updated_at` must come from the server clock, not client.
 
-**Epic 2 — Design System v2 "Graphite/Paper" (ADR-0007)**: alias tokens → purge
+**Epic 2 — Design System v2 "Graphite/Paper" (ADR-0007; cards T-201…T-208)**: alias tokens → purge
 ~494 hardcoded hex across 29 files → rebuild light mode as a true dual-token
 system (kill the 412 `html.light` override rules) → per-tab polish with QA
 screenshots → CI guard: new hardcoded hex in JSX fails. Money numbers become ink;
 indigo `#5e6ad2` for actions only; verified two-mode semantic family (spec:
 [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)).
 
-**Epic 3 — UX flow debt**:
+**Epic 3 — UX flow debt** (cards T-301…T-306):
 - **Undo for destructive/bulk actions**: bulk price fixes (Fix-All) get a
   preview-diff confirm + one-Click Undo toast (10s); delete/void get undo where
   feasible; retire the naked "F" hotkey arm.
@@ -111,7 +133,7 @@ indigo `#5e6ad2` for actions only; verified two-mode semantic family (spec:
 - **Storage-full recovery**: one-click "free space" (archive old bills) from the
   red banner itself.
 
-**Epic 4 — Backend hygiene (groundwork for Phase 2)**: complete the
+**Epic 4 — Backend hygiene (groundwork for Phase 2; cards T-401…T-404)**: complete the
 `dataAccess.js` seam migration (App.jsx still imports storage directly);
 outbox drain with backoff + payload + dedupe (replaces the force-push
 reconnect); server-side `updated_at`; wire or formally deprecate the dead
@@ -319,3 +341,8 @@ Roadmap changes require: (1) a written ADR, (2) founder sign-off, (3) an update 
 this file and [VISION.md](../VISION.md) cross-links in the same commit. The roadmap
 is a contract with the team, not a wishlist. v2 was approved by the founder on
 2026-10-24 (ADR-0007 + ADR-0008).
+
+Task-level execution is governed by [ADR-0009](./adr/0009-executable-task-system.md):
+card status/recipes evolve on the [TASK-BOARD](TASK-BOARD.md) with gate evidence;
+epic/phase/scope changes still follow the ADR path above. Guard suite G7 keeps the
+task system intact in CI.
