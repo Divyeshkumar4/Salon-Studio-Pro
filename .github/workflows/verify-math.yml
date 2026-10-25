@@ -17,7 +17,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Node 24: vitest 5's bundled undici crashes at worker startup on
+          # Node 20 (decompress.js "Cannot read properties of undefined
+          # (reading 'bind')") — CI was silently red on test:ui since vitest
+          # landed. Keep this >= the version local dev uses.
+          node-version: 24
           cache: 'npm'
 
       - name: Install Dependencies
