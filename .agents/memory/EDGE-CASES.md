@@ -41,6 +41,10 @@
 - **Two AI tools working at the same moment**: re-check `git status` before every
   commit; foreign mid-session changes = stop and coordinate via MEMORY
   (rule 04 §7). Never build on mystery edits — they may be another AI's WIP.
+- **Never stage blindly with `git add -A`**: always inspect `git status` before
+  staging. An untracked stale copy of a separate project (e.g., `Saturn/` left
+  behind after relocation to Desktop per ADR-S04) can sit in the workspace and
+  would pollute `origin/main` if staged blindly.
 
 ## Data safety
 - **localStorage full on low-end phones** → red banner flow exists; never remove it.

@@ -63,27 +63,27 @@ with full cycle per card; **small models**: strictly one card, top of this list.
 |------|-------|-----|---------|------|--------|
 | [T-101](./tasks/T-101-sequence-cloud-saves.md) | Sequence cloud saves (single-flight) | P1 | — | M | **DONE** (2026-10-25 · `481354c`) |
 | [T-102](./tasks/T-102-restore-two-tab-sync.md) | Restore two-tab sync + LWW merge | **P0** | — | L | **DONE** (2026-10-25 · `f4691be`) |
-| [T-103](./tasks/T-103-login-hydration-freshness.md) | Login freshness compare + conflict prompt | **P0** | T-101 | L | READY |
-| [T-104](./tasks/T-104-quarantine-restore-ui.md) | Settings → Recover saved copy | **P0** | — | M | READY |
-| [T-105](./tasks/T-105-empty-is-not-missing.md) | Empty ≠ missing (demo resurrection) | P1 | — | S | READY |
-| [T-106](./tasks/T-106-file-import-guard.md) | Import confirm + snapshot + undo | P1 | — | M | READY |
-| [T-107](./tasks/T-107-margin-commission-engine-guard.md) | ≥95% margin+commission engine guard | P1 | — | M | READY |
-| [T-108](./tasks/T-108-prepaid-liability-engine.md) | Prepaid liability engine | P1 | — | L | READY |
-| [T-109](./tasks/T-109-prepaid-liability-reports.md) | Prepaid truth in Day Close + P&L | P1 | T-108 | M | READY |
-| [T-110](./tasks/T-110-ids-and-month-keys.md) | Collision-proof IDs + local month keys | P1 | — | S | READY |
-| [T-111](./tasks/T-111-bounds-and-labels.md) | Stock bounds, cloud caps, honest labels | P1 | — | S | READY |
-| [T-112](./tasks/T-112-fallbacks-and-purity.md) | Real counts + pure updaters | P2 | — | S | READY |
+| [T-103](./tasks/T-103-login-hydration-freshness.md) | Login freshness compare + conflict prompt | **P0** | T-101 | L | IN PROGRESS (2026-11-25: 3-way resolveHydration + conflict modal wired & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-104](./tasks/T-104-quarantine-restore-ui.md) | Settings → Recover saved copy | **P0** | — | M | IN PROGRESS (2026-11-25: implemented & verified in BackupModal; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-105](./tasks/T-105-empty-is-not-missing.md) | Empty ≠ missing (demo resurrection) | P1 | — | S | IN PROGRESS (2026-11-25: empty arrays preserved in storage.js & tested; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-106](./tasks/T-106-file-import-guard.md) | Import confirm + snapshot + undo | P1 | — | M | IN PROGRESS (2026-11-25: implemented & verified in BackupModal; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-107](./tasks/T-107-margin-commission-engine-guard.md) | ≥95% margin+commission engine guard | P1 | — | M | IN PROGRESS (2026-11-25: priceWarning & auto-apply guard verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-108](./tasks/T-108-prepaid-liability-engine.md) | Prepaid liability engine | P1 | — | L | IN PROGRESS (2026-11-25: classifySale & summarizeSalesAccounting wired; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-109](./tasks/T-109-prepaid-liability-reports.md) | Prepaid truth in Day Close + P&L | P1 | T-108 | M | IN PROGRESS (2026-11-25: Today Hero, Day Close & Monthly P&L updated; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-110](./tasks/T-110-ids-and-month-keys.md) | Collision-proof IDs + local month keys | P1 | — | S | IN PROGRESS (2026-11-25: `makeUniqueId` + local keys wired everywhere; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-111](./tasks/T-111-bounds-and-labels.md) | Stock bounds, cloud caps, honest labels | P1 | — | S | IN PROGRESS (2026-11-25: stock clamp, cloud caps, whole-rupee label verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-112](./tasks/T-112-fallbacks-and-purity.md) | Real counts + pure updaters | P2 | — | S | IN PROGRESS (2026-11-25: pure Fix-All/Thin updaters & real counts verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
 | [T-113](./tasks/T-113-local-qr-generation.md) | Local QR generation (offline, private) | P2 | founder A/B/C | S | **APPROVAL** (2026-10-25: awaiting A/B/C choice) |
 
 ## Epic 2 — Design System v2 "Graphite/Paper" (ADR-0007; DESIGN-SYSTEM §8 order)
 
 | Card | Title | Pri | Depends | Size | STATUS |
 |------|-------|-----|---------|------|--------|
-| [T-201](./tasks/T-201-token-alias-pass.md) | Token alias pass (instant reskin) | P1 | — | S | READY |
-| [T-202](./tasks/T-202-purge-hex-chunk-a.md) | Hex purge A — chrome + shared modals | P1 | T-201 | M | READY |
+| [T-201](./tasks/T-201-token-alias-pass.md) | Token alias pass (instant reskin) | P1 | — | S | IN PROGRESS (2026-11-25: v2 Graphite/Paper tokens live in index.css; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-202](./tasks/T-202-purge-hex-chunk-a.md) | Hex purge A — chrome + shared modals | P1 | T-201 | M | IN PROGRESS (2026-11-25: shell + modals on v2 tokens; committed `aba5626`; awaiting per-card Prove-it closeout) |
 | [T-203](./tasks/T-203-purge-hex-chunk-b.md) | Hex purge B — services cluster | P1 | T-201 | M | READY |
 | [T-204](./tasks/T-204-purge-hex-chunk-c.md) | Hex purge C — operations cluster | P1 | T-201 | M | READY |
-| [T-205](./tasks/T-205-light-mode-rebuild.md) | Light mode = clean dual-token system | P1 | T-202/03/04 | L | READY |
+| [T-205](./tasks/T-205-light-mode-rebuild.md) | Light mode = clean dual-token system | P1 | T-202/03/04 | L | IN PROGRESS (2026-11-25: Light Paper verified across all 5 views; committed `aba5626`; awaiting per-card Prove-it closeout) |
 | [T-206](./tasks/T-206-ci-hex-guard.md) | CI guard: no new hex in JSX | P1 | T-202/03/04, T-207 | S | READY |
 | [T-207](./tasks/T-207-print-and-confetti-templates.md) | Shared print template + token confetti | P2 | T-201 | M | READY |
 | [T-208](./tasks/T-208-per-tab-v2-polish.md) | Per-tab v2 polish (repeatable) | P2 | T-205 | S×10 | READY — instances below |
@@ -96,21 +96,21 @@ DailyBusiness ☐ · GrowTeam ☐ — flip to ✔ with commit hash when each lan
 
 | Card | Title | Pri | Depends | Size | STATUS |
 |------|-------|-----|---------|------|--------|
-| [T-301](./tasks/T-301-fixall-preview-undo.md) | Fix-All preview + confirm + undo; kill F-key | P1 | — | M | READY |
+| [T-301](./tasks/T-301-fixall-preview-undo.md) | Fix-All preview + confirm + undo; kill F-key | P1 | — | M | IN PROGRESS (2026-11-25: preview-diff + Undo + removed F-key; committed `aba5626`; awaiting per-card Prove-it closeout) |
 | [T-302](./tasks/T-302-service-editor-split-1.md) | Service editor split, stage 1 | P2 | — | L | READY |
 | [T-303](./tasks/T-303-service-editor-split-2.md) | Service editor split, stage 2 + lazy | P2 | T-302 | M | READY |
-| [T-304](./tasks/T-304-visible-list-caps.md) | "Showing N of M · Load more" everywhere | P2 | — | M | READY |
-| [T-305](./tasks/T-305-consistency-pass.md) | Esc stack, nav naming, mobile overlay, 1% slider | P2 | — | M | READY |
-| [T-306](./tasks/T-306-storage-full-recovery.md) | One-click free-space from quota banner | P2 | — | M | READY |
+| [T-304](./tasks/T-304-visible-list-caps.md) | "Showing N of M · Load more" everywhere | P2 | — | M | IN PROGRESS (2026-11-25: Menu/Bills/Clients/Lapsed paginated; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-305](./tasks/T-305-consistency-pass.md) | Esc stack, nav naming, mobile overlay, 1% slider | P2 | — | M | IN PROGRESS (2026-11-25: `<dialog>` Esc stack + 1% sliders + 5 names; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-306](./tasks/T-306-storage-full-recovery.md) | One-click free-space from quota banner | P2 | — | M | IN PROGRESS (2026-11-25: CSV+archive button wired on storageFull banner; committed `aba5626`; awaiting per-card Prove-it closeout) |
 
 ## Epic 4 — Backend hygiene
 
 | Card | Title | Pri | Depends | Size | STATUS |
 |------|-------|-----|---------|------|--------|
-| [T-401](./tasks/T-401-complete-seam-migration.md) | App.jsx persistence via seam only | P1 | — | S | READY |
-| [T-402](./tasks/T-402-outbox-drain.md) | Outbox drain (backoff/payload/dedupe) | P1 | T-101 | L | READY |
-| [T-403](./tasks/T-403-server-updated-at.md) | Server-clock `updated_at` referee | P1 | T-101 | M | READY |
-| [T-404](./tasks/T-404-hot-table-helpers-truth.md) | Hot-table helpers: fix + park | P2 | — | S | READY |
+| [T-401](./tasks/T-401-complete-seam-migration.md) | App.jsx persistence via seam only | P1 | — | S | IN PROGRESS (2026-11-25: seam migration completed & guarded in test-guards; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-402](./tasks/T-402-outbox-drain.md) | Outbox drain (backoff/payload/dedupe) | P1 | T-101 | L | IN PROGRESS (2026-11-25: drainOutbox backoff/dead-letter wired & tested; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-403](./tasks/T-403-server-updated-at.md) | Server-clock `updated_at` referee | P1 | T-101 | M | IN PROGRESS (2026-11-25: server updated_at readback wired in supabaseStorage; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-404](./tasks/T-404-hot-table-helpers-truth.md) | Hot-table helpers: fix + park | P2 | — | S | IN PROGRESS (2026-11-25: buildHotInsertRecord SQL whitelist tested; committed `aba5626`; awaiting per-card Prove-it closeout) |
 
 ## Epic 5 — App Redesign IA v2 (ADR-0010; blueprint [REDESIGN-IA-V2](REDESIGN-IA-V2.md); register [AUDIT-2026-10-25-UIUX](AUDIT-2026-10-25-UIUX.md))
 
@@ -121,18 +121,18 @@ DailyBusiness ☐ · GrowTeam ☐ — flip to ✔ with commit hash when each lan
 
 | Card | Title | Pri | Depends | Size | STATUS |
 |------|-------|-----|---------|------|--------|
-| [T-501](./tasks/T-501-nav-shell-v2.md) | Navigation shell v2: five destinations, one naming law, account menu, route redirects, single mobile nav | **P1** | T-201 | L | READY |
-| [T-502](./tasks/T-502-today-destination.md) | Today destination: money-hero cockpit + POS 3-tap bill + one Day Close + reports | **P1** | T-501 | L | READY |
-| [T-503](./tasks/T-503-menu-destination.md) | Menu destination: services table v2 (loss sort, row-level safe price) + Tools + Share | **P1** | T-501 | L | READY |
-| [T-504](./tasks/T-504-money-destination.md) | Money destination: P&L home + expenses + ONE stock ledger (merge ×3) + armed factory reset | **P1** | T-501 | M | READY |
-| [T-505](./tasks/T-505-clients-destination.md) | Clients destination: CRM + client 360 + prepaid/loyalty with SOLD ledgers + liability card | **P1** | T-501 | L | READY |
-| [T-506](./tasks/T-506-team-destination.md) | Team destination: productivity-per-rupee scorecards + attendance + payouts | P2 | T-501 | M | READY |
-| [T-507](./tasks/T-507-global-overlays-v2.md) | Global overlays v2: Quick Quote overlay (quote→bill), palette v2, shortcuts re-doc | P2 | T-501 | S | READY |
-| [T-508](./tasks/T-508-staged-service-editor.md) | Staged service editor (Identity→Timing→Cost→Price, live profit footer) — absorbs T-302/303 | **P1** | T-501 | L | READY |
-| [T-509](./tasks/T-509-pattern-library.md) | Pattern library: one confirm system, buttons/inputs/empty states, 12px type floor, tabular money, Esc/stacking law | **P1** | T-501 | M | READY |
-| [T-510](./tasks/T-510-device-theme-qa-gate.md) | Device/theme QA gate: 390/768/1280 × dark/light per destination (repeatable proof card) | **P1** | T-502…T-506 | S×5 | READY — instances below |
-| [T-511](./tasks/T-511-truth-in-copy.md) | Truth-in-copy pass: kill Supabase leak, "zero data loss", "encrypted", Multi-Device protocol copy, P&L zero framing, ₹0 payout states | P2 | — | S | READY |
-| [T-512](./tasks/T-512-engine-math-seam.md) | Route ALL billing math through pricingCalculations.js (kill component drift: DailyBusinessTab:348/384/397 et al.) | **P1** | — | M | READY |
+| [T-501](./tasks/T-501-nav-shell-v2.md) | Navigation shell v2: five destinations, one naming law, account menu, route redirects, single mobile nav | **P1** | T-201 | L | IN PROGRESS (2026-11-25: 5 destinations + redirects live; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-502](./tasks/T-502-today-destination.md) | Today destination: money-hero cockpit + POS 3-tap bill + one Day Close + reports | **P1** | T-501 | L | IN PROGRESS (2026-11-25: TodayDestination implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-503](./tasks/T-503-menu-destination.md) | Menu destination: services table v2 (loss sort, row-level safe price) + Tools + Share | **P1** | T-501 | L | IN PROGRESS (2026-11-25: MenuDestination implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-504](./tasks/T-504-money-destination.md) | Money destination: P&L home + expenses + ONE stock ledger (merge ×3) + armed factory reset | **P1** | T-501 | M | IN PROGRESS (2026-11-25: MoneyDestination + armed RESET verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-505](./tasks/T-505-clients-destination.md) | Clients destination: CRM + client 360 + prepaid/loyalty with SOLD ledgers + liability card | **P1** | T-501 | L | IN PROGRESS (2026-11-25: ClientsDestination implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-506](./tasks/T-506-team-destination.md) | Team destination: productivity-per-rupee scorecards + attendance + payouts | P2 | T-501 | M | IN PROGRESS (2026-11-25: TeamDestination implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-507](./tasks/T-507-global-overlays-v2.md) | Global overlays v2: Quick Quote overlay (quote→bill), palette v2, shortcuts re-doc | P2 | T-501 | S | IN PROGRESS (2026-11-25: QuickQuote->Bill, Palette, Shortcuts v2 verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-508](./tasks/T-508-staged-service-editor.md) | Staged service editor (Identity→Timing→Cost→Price, live profit footer) — absorbs T-302/303 | **P1** | T-501 | L | IN PROGRESS (2026-11-25: ServiceEditorDrawer implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-509](./tasks/T-509-pattern-library.md) | Pattern library: one confirm system, buttons/inputs/empty states, 12px type floor, tabular money, Esc/stacking law | **P1** | T-501 | M | IN PROGRESS (2026-11-25: src/components/kit/* implemented & verified; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-510](./tasks/T-510-device-theme-qa-gate.md) | Device/theme QA gate: 390/768/1280 × dark/light per destination (repeatable proof card) | **P1** | T-502…T-506 | S×5 | IN PROGRESS (2026-11-25: browser QA green across 1280/860/390 dark+light) |
+| [T-511](./tasks/T-511-truth-in-copy.md) | Truth-in-copy pass: kill Supabase leak, "zero data loss", "encrypted", Multi-Device protocol copy, P&L zero framing, ₹0 payout states | P2 | — | S | IN PROGRESS (2026-11-25: enforced by G8 guard suite; committed `aba5626`; awaiting per-card Prove-it closeout) |
+| [T-512](./tasks/T-512-engine-math-seam.md) | Route ALL billing math through pricingCalculations.js (kill component drift: DailyBusinessTab:348/384/397 et al.) | **P1** | — | M | IN PROGRESS (2026-11-25: pure billing helpers in engine; committed `aba5626`; awaiting per-card Prove-it closeout) |
 
 **T-510 instances** (one per destination, flipped ✔ with matrix link when each
 lands): Today ☐ · Menu ☐ · Money ☐ · Clients ☐ · Team ☐.
