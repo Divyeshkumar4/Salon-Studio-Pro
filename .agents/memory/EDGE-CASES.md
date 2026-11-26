@@ -158,3 +158,12 @@
   in new shells) and paste the conclusion in the session memory.
 - **Guard suite may fail on legit architecture changes** (e.g., renaming a tab
   component): update guards deliberately IN THE SAME CHANGE, never delete them.
+- **HTML5 `min="0.1"` + `step="0.5"` blocks integers (`1`, `2`) on native submit**
+  (2026-11-26): valid HTML5 steps start from `min` (`0.1, 0.6, 1.1...`), so setting
+  `step="0.5"` with `min="0.1"` causes Chrome/browser form validation to reject `1`
+  and `2`. Always use `step="any"` on decimal inputs whose `min` isn't a clean
+  multiple of `step` (e.g. `loyaltyRupeePerPoint`, commission/salary decimals).
+- **`handleSaveSettings` must functional-merge nested objects (`salonInfo`, `capacity`)**
+  (2026-11-26): passing partial `{ salonInfo: { loyaltyEnabled } }` must merge inside
+  `setSalonData((prev) => ...)` against `prev.salonInfo` so rapid back-to-back saves in
+  one React tick cannot clobber each other with stale closure props.

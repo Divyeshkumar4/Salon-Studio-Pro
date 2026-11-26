@@ -39,6 +39,11 @@ export default function SettingsModal({
     salonInfo.taxRatePercent !== undefined && Number(salonInfo.taxRatePercent) > 0 ? salonInfo.taxRatePercent : 18
   );
   const [taxInclusive, setTaxInclusive] = useState(salonInfo.taxInclusive !== false);
+  const [loyaltyEnabled, setLoyaltyEnabled] = useState(salonInfo.loyaltyEnabled !== false);
+  const [loyaltyPointsPerRs, setLoyaltyPointsPerRs] = useState(salonInfo.loyaltyPointsPerRs ?? 100);
+  const [loyaltyRupeePerPoint, setLoyaltyRupeePerPoint] = useState(salonInfo.loyaltyRupeePerPoint ?? 1);
+  const [loyaltyMaxRedeemPercent, setLoyaltyMaxRedeemPercent] = useState(salonInfo.loyaltyMaxRedeemPercent ?? 20);
+  const [loyaltyMinPoints, setLoyaltyMinPoints] = useState(salonInfo.loyaltyMinPoints ?? 0);
 
   const [hairStations, setHairStations] = useState(capacity?.hairStations !== undefined ? capacity.hairStations : 4);
   const [washStations, setWashStations] = useState(capacity?.washStations !== undefined ? capacity.washStations : 2);
@@ -77,6 +82,11 @@ export default function SettingsModal({
         : 18
     );
     setTaxInclusive(salonInfo.taxInclusive !== false);
+    setLoyaltyEnabled(salonInfo.loyaltyEnabled !== false);
+    setLoyaltyPointsPerRs(salonInfo.loyaltyPointsPerRs ?? 100);
+    setLoyaltyRupeePerPoint(salonInfo.loyaltyRupeePerPoint ?? 1);
+    setLoyaltyMaxRedeemPercent(salonInfo.loyaltyMaxRedeemPercent ?? 20);
+    setLoyaltyMinPoints(salonInfo.loyaltyMinPoints ?? 0);
     setHairStations(capacity?.hairStations !== undefined ? capacity.hairStations : 4);
     setWashStations(capacity?.washStations !== undefined ? capacity.washStations : 2);
     setTreatmentRooms(capacity?.treatmentRooms !== undefined ? capacity.treatmentRooms : 1);
@@ -120,6 +130,32 @@ export default function SettingsModal({
       setSection('pricing');
       return;
     }
+    if (loyaltyEnabled) {
+      const lp = Number(loyaltyPointsPerRs);
+      const rv = Number(loyaltyRupeePerPoint);
+      const mr = Number(loyaltyMaxRedeemPercent);
+      const mp = Number(loyaltyMinPoints);
+      if (!Number.isFinite(lp) || lp < 1 || lp > 10000) {
+        setFormError('Loyalty spend per point must be between 1 and 10,000.');
+        setSection('loyalty');
+        return;
+      }
+      if (!Number.isFinite(rv) || rv < 0.1 || rv > 1000) {
+        setFormError('Loyalty point value must be between 0.1 and 1,000.');
+        setSection('loyalty');
+        return;
+      }
+      if (!Number.isFinite(mr) || mr < 1 || mr > 100) {
+        setFormError('Max bill % redeemable via loyalty must be between 1% and 100%.');
+        setSection('loyalty');
+        return;
+      }
+      if (!Number.isFinite(mp) || mp < 0 || mp > 100000) {
+        setFormError('Minimum points to redeem must be 0 or higher.');
+        setSection('loyalty');
+        return;
+      }
+    }
     const days = Number(workingDaysPerMonth);
     if (!Number.isFinite(days) || days < 1 || days > 31) {
       setFormError('Working days must be between 1 and 31 per month.');
@@ -160,6 +196,11 @@ export default function SettingsModal({
         gstEnabled: Boolean(gstEnabled),
         taxRatePercent: gstEnabled ? Math.max(0, Math.min(50, Number(taxRatePercent) || 0)) : 0,
         taxInclusive: gstEnabled ? taxInclusive : true,
+        loyaltyEnabled: Boolean(loyaltyEnabled),
+        loyaltyPointsPerRs: Math.max(1, Math.min(10000, Number(loyaltyPointsPerRs) || 100)),
+        loyaltyRupeePerPoint: Math.max(0.1, Math.min(1000, Number(loyaltyRupeePerPoint) || 1)),
+        loyaltyMaxRedeemPercent: Math.max(1, Math.min(100, Number(loyaltyMaxRedeemPercent) || 20)),
+        loyaltyMinPoints: Math.max(0, Math.min(100000, Math.floor(Number(loyaltyMinPoints) || 0))),
       },
       applyStaffToAllServices: applyStaffToAllServices ? defaultCostingStaffId : undefined,
       capacity: {
@@ -204,18 +245,20 @@ export default function SettingsModal({
       }
     >
       <div className="space-y-5">
-        {/* Clean section switcher */}
-        <div className="grid grid-cols-3 p-1 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]">
+        {/* Clean single-purpose section switcher */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]" role="group" aria-label="Salon settings sections">
           {[
             { id: 'identity', label: 'Salon Identity' },
             { id: 'pricing', label: 'Pricing & Tax' },
+            { id: 'loyalty', label: 'Loyalty' },
             { id: 'capacity', label: 'Chairs & Hours' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
+              aria-pressed={section === tab.id}
               onClick={() => setSection(tab.id)}
-              className={`min-h-[38px] px-2 text-xs font-medium rounded-md cursor-pointer transition-colors ${
+              className={`min-h-[40px] px-2 text-xs font-medium rounded-md cursor-pointer transition-colors ${
                 section === tab.id
                   ? 'bg-[var(--bg-surface-1)] text-[var(--text-primary)] border border-[var(--border-strong)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -514,6 +557,104 @@ export default function SettingsModal({
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {section === 'loyalty' && (
+            <div className="pro-panel p-4 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      Loyalty points program
+                    </span>
+                    <StatusBadge
+                      tone={loyaltyEnabled ? 'healthy' : 'neutral'}
+                      label={loyaltyEnabled ? 'On' : 'Off'}
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Reward repeat clients with points on paid bills. Switch off anytime to pause earning and redemption.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={loyaltyEnabled}
+                  aria-label="Toggle Loyalty points"
+                  onClick={() => setLoyaltyEnabled((v) => !v)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-ring ${
+                    loyaltyEnabled ? 'bg-[var(--brand)]' : 'bg-[var(--bg-surface-3)]'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 rounded-full bg-[var(--text-on-brand)] transition-transform ${
+                      loyaltyEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {loyaltyEnabled && (
+                <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <TextInput
+                      label={`Spend ${currency} per 1 point earned`}
+                      prefix={currency}
+                      type="number"
+                      min="1"
+                      max="10000"
+                      value={loyaltyPointsPerRs}
+                      onChange={(e) => setLoyaltyPointsPerRs(e.target.value)}
+                      hint="Example: 100 gives 1 pt per 100 spent"
+                    />
+                    <TextInput
+                      label={`Value per 1 point (${currency})`}
+                      prefix={currency}
+                      type="number"
+                      min="0.1"
+                      max="1000"
+                      step="any"
+                      value={loyaltyRupeePerPoint}
+                      onChange={(e) => setLoyaltyRupeePerPoint(e.target.value)}
+                      hint="Discount credit for each point redeemed"
+                    />
+                    <TextInput
+                      label="Max % of bill payable by points"
+                      suffix="%"
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={loyaltyMaxRedeemPercent}
+                      onChange={(e) => setLoyaltyMaxRedeemPercent(e.target.value)}
+                    />
+                    <TextInput
+                      label="Min points needed to redeem"
+                      type="number"
+                      min="0"
+                      max="100000"
+                      value={loyaltyMinPoints}
+                      onChange={(e) => setLoyaltyMinPoints(e.target.value)}
+                      hint="0 lets clients redeem anytime"
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Preview: On a {currency}1,000 paid bill, client earns{' '}
+                    <span className="font-semibold text-[var(--text-primary)] nums-tabular">
+                      {Math.floor(1000 / Math.max(1, Number(loyaltyPointsPerRs) || 100))} pts
+                    </span>{' '}
+                    (worth{' '}
+                    <span className="font-semibold text-[var(--text-primary)] nums-tabular">
+                      {currency}
+                      {Math.round(
+                        Math.floor(1000 / Math.max(1, Number(loyaltyPointsPerRs) || 100)) *
+                          (Number(loyaltyRupeePerPoint) || 1)
+                      )}
+                    </span>{' '}
+                    off next visit, capped at {loyaltyMaxRedeemPercent}% per bill)
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

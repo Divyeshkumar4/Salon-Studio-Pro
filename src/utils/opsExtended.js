@@ -2,6 +2,17 @@
 // Loyalty policy (single source): 1 point per Rs.100, 1 point = Rs.1, redeem max 20% of bill.
 export const LOYALTY = Object.freeze({ pointsPerRs: 100, rupeePerPoint: 1, maxRedeemPercent: 20 });
 
+export function getLoyaltyConfig(salonInfo = {}) {
+  const info = salonInfo || {};
+  return {
+    enabled: info.loyaltyEnabled !== false,
+    pointsPerRs: Math.max(1, Math.min(10000, toNum(info.loyaltyPointsPerRs, LOYALTY.pointsPerRs))),
+    rupeePerPoint: Math.max(0.1, Math.min(1000, toNum(info.loyaltyRupeePerPoint, LOYALTY.rupeePerPoint))),
+    maxRedeemPercent: Math.max(0, Math.min(100, toNum(info.loyaltyMaxRedeemPercent, LOYALTY.maxRedeemPercent))),
+    minPoints: Math.max(0, Math.min(100000, Math.floor(toNum(info.loyaltyMinPoints, 0)))),
+  };
+}
+
 export function toNum(v, fb = 0) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fb;
@@ -45,8 +56,9 @@ export function activeMembershipFor(clientMemberships, client) {
   const nowDay = localDayKey(new Date());
   const cands = listOf({ clientMemberships }, 'clientMemberships').filter((m) => {
     if ((m?.status || 'active') !== 'active') return false;
-    const samePhone = phone && normalizePhoneKey(m?.phone) === phone && phone.length >= 7;
-    const sameName = !phone && (m?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
+    const recPhone = normalizePhoneKey(m?.phone);
+    const samePhone = phone && recPhone === phone && phone.length >= 7;
+    const sameName = (!phone || !recPhone) && (m?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
     if (!samePhone && !sameName) return false;
     try {
       if (m?.endsISO && localDayKey(new Date(m.endsISO)) < nowDay) return false;
@@ -138,13 +150,19 @@ export function giftBalance(g) {
 }
 
 // ── Loyalty ──
-export function loyaltyEarnedFor(amount) {
-  return Math.floor(Math.max(0, toNum(amount, 0)) / LOYALTY.pointsPerRs);
+export function loyaltyEarnedFor(amount, salonInfo = null) {
+  const cfg = getLoyaltyConfig(salonInfo);
+  if (!cfg.enabled) return 0;
+  return Math.floor(Math.max(0, toNum(amount, 0)) / cfg.pointsPerRs);
 }
 
-export function maxLoyaltyRedeemRs(total, points) {
-  const cap = Math.floor(Math.max(0, toNum(total, 0)) * (LOYALTY.maxRedeemPercent / 100));
-  return Math.max(0, Math.min(Math.floor(toNum(points, 0) * LOYALTY.rupeePerPoint), cap));
+export function maxLoyaltyRedeemRs(total, points, salonInfo = null) {
+  const cfg = getLoyaltyConfig(salonInfo);
+  if (!cfg.enabled) return 0;
+  const pts = Math.max(0, Math.floor(toNum(points, 0)));
+  if (pts < cfg.minPoints || pts <= 0) return 0;
+  const cap = Math.floor(Math.max(0, toNum(total, 0)) * (cfg.maxRedeemPercent / 100));
+  return Math.max(0, Math.min(Math.floor(pts * cfg.rupeePerPoint), cap));
 }
 
 export function normalizePhoneKey(phone) {
@@ -155,19 +173,52 @@ export function normalizePhoneKey(phone) {
   return d;
 }
 
-export function matchClient(clients, name, phone) {
+export function matchClient(clients, name, phone, preferredClientId = null) {
   const p = normalizePhoneKey(phone);
   const n = String(name || '').trim().toLowerCase();
   const arr = Array.isArray(clients) ? clients : [];
+  if (preferredClientId) {
+    const byId = arr.find((c) => c?.id === preferredClientId);
+    if (byId) return byId;
+  }
   if (p.length >= 7) {
-    const hit = arr.find((c) => normalizePhoneKey(c?.phone) === p);
-    if (hit) return hit;
+    const matches = arr.filter((c) => normalizePhoneKey(c?.phone) === p);
+    if (matches.length > 1 && n && n !== 'walk-in') {
+      const exactName = matches.find((c) => (c?.name || '').trim().toLowerCase() === n);
+      if (exactName) return exactName;
+    }
+    if (matches.length > 0) return matches[0];
   }
   if (n && n !== 'walk-in') {
     const hit = arr.find((c) => (c?.name || '').trim().toLowerCase() === n && !String(c?.phone || '').replace(/\D/g, ''));
     if (hit) return hit;
   }
   return null;
+}
+
+export function loyaltyPointsUsedForRs(rupees, pointsAvailable, salonInfo = null) {
+  const cfg = getLoyaltyConfig(salonInfo);
+  const avail = Math.max(0, Math.floor(toNum(pointsAvailable, 0)));
+  const r = Math.max(0, toNum(rupees, 0));
+  if (r <= 0 || avail <= 0) return 0;
+  return Math.min(avail, Math.ceil(r / cfg.rupeePerPoint));
+}
+
+export function findClientConflict(clients, name, phone, selectedClientId = null) {
+  const arr = Array.isArray(clients) ? clients : [];
+  const p = normalizePhoneKey(phone);
+  const nl = String(name || '').trim().toLowerCase();
+  if (p.length < 7) return null;
+  const phoneMatches = arr.filter((c) => normalizePhoneKey(c?.phone) === p);
+  if (phoneMatches.length === 0) return null;
+  if (selectedClientId) {
+    const sel = phoneMatches.find((c) => c?.id === selectedClientId);
+    if (sel && (!nl || (sel.name || '').trim().toLowerCase() === nl)) return null;
+  }
+  if (!nl || nl === 'walk-in') return null;
+  const exactSame = phoneMatches.find((c) => (c?.name || '').trim().toLowerCase() === nl);
+  if (exactSame) return null;
+  return phoneMatches[0];
 }
 
 // ── Prepaid packages (client-locked wallets with bonus value + expiry) ──
@@ -179,8 +230,9 @@ export function activePackagesFor(clientPackages, client) {
     .filter((p) => {
       if ((p?.status || 'active') !== 'active') return false;
       if (toNum(p?.balance, 0) <= 0) return false;
-      const samePhone = phone && normalizePhoneKey(p?.phone) === phone && phone.length >= 7;
-      const sameName = !phone && (p?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
+      const recPhone = normalizePhoneKey(p?.phone);
+      const samePhone = phone && recPhone === phone && phone.length >= 7;
+      const sameName = (!phone || !recPhone) && (p?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
       if (!samePhone && !sameName) return false;
       try {
         // Day-granular like gifts/coupons: a pack valid "till today" works all day IST.
@@ -246,7 +298,7 @@ export function monthPurchases(purchases, mKey) {
 // disclose them (net of any gift card or prepaid package applied) cleanly.
 export function pendingTotalFor(sales) {
   return (Array.isArray(sales) ? sales : [])
-    .filter((s) => String(s?.paymentMode || '').toLowerCase() === 'pending')
+    .filter((s) => s?.voided !== true && s?.kind !== 'void' && String(s?.paymentMode || '').toLowerCase() === 'pending')
     .reduce((sum, s) => {
       const total = Math.max(0, toNum(s?.total, 0));
       const gift = Math.max(0, Math.min(total, toNum(s?.giftAmount, 0)));
@@ -272,7 +324,10 @@ export function gstEstimateFor(sales, taxRate, taxInclusive) {
   const r = Math.max(0, toNum(taxRate, 0));
   if (r <= 0) return 0;
   let tax = 0;
-  for (const s of Array.isArray(sales) ? sales : []) tax += billTaxAmount(s, r, taxInclusive);
+  for (const s of Array.isArray(sales) ? sales : []) {
+    if (s?.voided === true || s?.kind === 'void') continue;
+    tax += billTaxAmount(s, r, taxInclusive);
+  }
   return Math.round(tax);
 }
 
@@ -299,6 +354,19 @@ export function monthKey(dateISO) {
   }
 }
 
+export function attendanceStatusForDate(attendance, staffId, dateKey) {
+  if (!staffId || staffId === 'blended' || !dateKey) return null;
+  const rec = (Array.isArray(attendance) ? attendance : []).find(
+    (a) => a?.staffId === staffId && String(a?.dateISO || '').slice(0, 10) === dateKey
+  );
+  return rec?.status || null;
+}
+
+export function isStaffUnavailableOnDate(attendance, staffId, dateKey) {
+  const st = attendanceStatusForDate(attendance, staffId, dateKey);
+  return st === 'leave' || st === 'absent';
+}
+
 export function attendanceSummary(attendance, staffList, mKey) {
   const rows = (Array.isArray(staffList) ? staffList : []).map((st) => {
     const marks = (Array.isArray(attendance) ? attendance : []).filter(
@@ -319,18 +387,38 @@ export function attendanceSummary(attendance, staffList, mKey) {
 export function commissionDueFor(sales, staffId, staffList, mKey) {
   const st = (Array.isArray(staffList) ? staffList : []).find((x) => x?.id === staffId);
   const pct = Math.max(0, Math.min(100, toNum(st?.commissionPercent, 0)));
-  if (pct <= 0) return { revenue: 0, due: 0, pct, bills: 0 };
+  let dueExact = 0;
+  const staffRateFallback = pct;
   let revenue = 0, bills = 0;
   for (const s of Array.isArray(sales) ? sales : []) {
-    if (s?.staffId !== staffId) continue;
+    if (s?.voided === true || s?.kind === 'void') continue;
+    const sKind = String(s?.kind || '').toLowerCase();
+    const sItems = Array.isArray(s?.items) ? s.items : [];
+    const allPrepaidItems = sItems.length > 0 && sItems.every((it) => {
+      const sid = String(it?.serviceId || '');
+      return sid.startsWith('mem-') || sid.startsWith('package-') || sid.startsWith('gift-') || String(it?.kind || '').toLowerCase() === 'prepaid';
+    });
+    if (sKind === 'prepaid-sale' || sKind === 'membership-sale' || sKind === 'package-sale' || sKind === 'gift-card-sale' || allPrepaidItems) continue;
+    const hasSplits = Array.isArray(s?.staffSplits) && s.staffSplits.length > 0;
+    const spEntry = hasSplits ? s.staffSplits.find((sp) => sp?.staffId === staffId) : null;
+    if (hasSplits ? !spEntry : s?.staffId !== staffId) continue;
     const mk = typeof s?.localDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s.localDate)
       ? s.localDate.slice(0, 7)
       : String(s?.dateISO || '').slice(0, 7);
     if (mk !== mKey) continue;
-    revenue += toNum(s?.total, 0);
+    if (spEntry) {
+      revenue += Math.max(0, toNum(spEntry.revenueShare, 0));
+      dueExact += Math.max(0, toNum(spEntry.commissionAmount, 0));
+    } else {
+      const rev = Number.isFinite(Number(s?.taxAmount)) && Number(s.taxAmount) >= 0
+        ? Math.max(0, toNum(s?.total, 0) - toNum(s.taxAmount, 0))
+        : Math.max(0, toNum(s?.total, 0));
+      revenue += rev;
+      dueExact += rev * (staffRateFallback / 100);
+    }
     bills++;
   }
-  return { revenue, bills, pct, due: Math.round(revenue * (pct / 100)) };
+  return { revenue: Math.round(revenue), bills, pct, due: Math.round(dueExact) };
 }
 
 export function salaryForMonth(staffMember, payableDays, workingDaysPerMonth) {
@@ -357,6 +445,46 @@ export function purchasesForDate(purchases, dateKey) {
 
 export function purchasesTotal(purchases) {
   return listOf({ purchases }, 'purchases').reduce((s, p) => s + toNum(p?.totalCost, 0), 0);
+}
+
+export function payoutsForMonth(payouts, mKey) {
+  return (Array.isArray(payouts) ? payouts : []).filter((p) => {
+    const pm = String(p?.monthKey || p?.localDate || p?.dateISO || '').slice(0, 7);
+    return pm === mKey;
+  });
+}
+
+export function payoutSummaryFor(payouts, staffId, mKey, totalEarned = 0) {
+  const records = payoutsForMonth(payouts, mKey)
+    .filter((p) => p?.staffId === staffId)
+    .sort((a, b) => String(b?.dateISO || '').localeCompare(String(a?.dateISO || '')));
+  const paidAmount = records.reduce((sum, p) => sum + Math.max(0, toNum(p?.amount, 0)), 0);
+  const earned = Math.max(0, toNum(totalEarned, 0));
+  const balanceDue = Math.max(0, Math.round(earned - paidAmount));
+  const overpaid = Math.max(0, Math.round(paidAmount - earned));
+  let status = 'unpaid';
+  if (earned <= 0 && paidAmount <= 0) status = 'zero';
+  else if (overpaid > 0) status = 'overpaid';
+  else if (balanceDue === 0 && paidAmount > 0) status = 'paid';
+  else if (paidAmount > 0 && balanceDue > 0) status = 'partial';
+  return { earned, paidAmount, balanceDue, overpaid, status, records };
+}
+
+export function cashPurchaseTotalForDate(purchases, dateKey) {
+  return purchasesForDate(purchases, dateKey)
+    .filter((p) => String(p?.paymentMode || 'Cash').toLowerCase() === 'cash')
+    .reduce((s, p) => s + Math.max(0, toNum(p?.totalCost, 0)), 0);
+}
+
+export function cashPayoutTotalForDate(payouts, dateKey) {
+  return (Array.isArray(payouts) ? payouts : [])
+    .filter((p) => {
+      const d = typeof p?.localDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(p.localDate)
+        ? p.localDate.slice(0, 10)
+        : String(p?.dateISO || '').slice(0, 10);
+      return d === dateKey && String(p?.paymentMode || '').toLowerCase() === 'cash';
+    })
+    .reduce((s, p) => s + Math.max(0, toNum(p?.amount, 0)), 0);
 }
 
 import { sanitizeCsvCell, escapeHtml } from './security.js';

@@ -36,8 +36,23 @@ import {
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData, parseBackupFile, clampStockQty, sanitizeAndCapSalonData } from './storage.js';
 import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
-import { uniqueBillId, sumSales, getPaymentSplit } from './salesAnalytics.js';
-import { pendingTotalFor } from './opsExtended.js';
+import { uniqueBillId, sumSales, getPaymentSplit, getStaffLeaderboard } from './salesAnalytics.js';
+import {
+  pendingTotalFor,
+  getLoyaltyConfig,
+  loyaltyEarnedFor,
+  maxLoyaltyRedeemRs,
+  loyaltyPointsUsedForRs,
+  normalizePhoneKey,
+  findClientConflict,
+  activeMembershipFor,
+  attendanceStatusForDate,
+  isStaffUnavailableOnDate,
+  commissionDueFor,
+  payoutSummaryFor,
+  cashPurchaseTotalForDate,
+  cashPayoutTotalForDate,
+} from './opsExtended.js';
 import { SUPABASE_TABLE_SETUP_SQL, CLOUD_PAYLOAD_MAX_BYTES, estimateCloudPayloadBytes, saveCloudSalonData, HOT_TABLE_NAMES, fetchHotPage, insertHotRow, splitConfigFromHot, buildHotInsertRecord } from './supabaseStorage.js';
 import { OUTBOX_KEY, loadOutbox, persistOutbox, enqueueOp, backoffForAttempt, isCloudNewer, unionById, paginate, archiveCandidates, isPhase2HotTablesOn } from './phase2Sync.js';
 import { readFileSync as readFileSyncFs } from 'fs';
@@ -1160,6 +1175,142 @@ const hugeCloud = sanitizeAndCapSalonData({ coupons: Array.from({ length: 1200 }
 assert(hugeCloud.salonData.coupons.length === 1000 && hugeCloud.truncated.some((w) => w.key === 'coupons'), 'sanitizeAndCapSalonData caps oversized remote lists and flags warnings');
 
 // -------------------------------------------------------------
+// TEST 34: FOUNDER AUDIT EDGE CASES — BREAK-EVEN ₹, SPLITS, LOYALTY, ATTENDANCE & PAYOUTS
+// -------------------------------------------------------------
+console.log('\n--- TEST 34: FOUNDER AUDIT EDGE CASES ---');
+
+// 34.1 Currency Break-Even & Unachievable Loss-Menu Detection (Issue #5)
+assert(sens.isAchievableMix === true && Number.isFinite(sens.dailyRevenueMix) && sens.dailyRevenueMix > 0, 'Break-even returns positive currency revenue target on healthy catalog');
+assert(sens.cmrMix > 0 && sens.cmrMix <= 1, 'Contribution margin ratio stays within (0, 1]');
+const zeroFixedBE = calculateBreakEvenSensitivity(defaultSalonData, { totalFixedMonthlyCommitment: 0, dailyFixedCommitment: 0 });
+assert(zeroFixedBE.dailyRevenueMix === 0 && zeroFixedBE.isAchievableMix === true, 'Zero fixed overheads requires ₹0 break-even revenue');
+const losingMenuSalon = {
+  ...defaultSalonData,
+  services: [
+    { id: 'loss-a', name: 'Loss Service A', category: 'General', currentMenuPrice: 100, durationMinutes: 60, materials: [{ productId: 'prod-1', quantity: 500 }] },
+    { id: 'loss-b', name: 'Loss Service B', category: 'Treatments', currentMenuPrice: 150, durationMinutes: 60, materials: [{ productId: 'prod-1', quantity: 600 }] },
+  ],
+};
+const losingMenuAnalytics = calculateSalonAnalytics(losingMenuSalon);
+const losingMenuBE = calculateBreakEvenSensitivity(losingMenuSalon, losingMenuAnalytics);
+assert(losingMenuBE.isAchievableMix === false && losingMenuBE.dailyRevenueMix === null, 'Negative-CM catalog flags currency break-even as unreachable (null instead of bogus client count)');
+
+// 34.2 Team Split & Per-Service Commission Attribution (Issue #6)
+const splitStA = { id: 'sp-a', name: 'Asha', monthlyBaseSalary: 15000, commissionPercent: 10, workingDaysPerMonth: 26, workingHoursPerDay: 9, billableEfficiencyPercent: 65 };
+const splitStB = { id: 'sp-b', name: 'Bina', monthlyBaseSalary: 15000, commissionPercent: 30, workingDaysPerMonth: 26, workingHoursPerDay: 9, billableEfficiencyPercent: 65 };
+const splitSalon = { ...defaultSalonData, staff: [splitStA, splitStB] };
+const zeroMatSvc = { id: 'z-1', name: 'Split Cut', durationMinutes: 30, currentMenuPrice: 2000, materials: [] };
+const teamSplitRes = splitStylistCommission(
+  [{ svc: zeroMatSvc, qty: 1, unitPrice: 2000 }],
+  2000,
+  2000,
+  0,
+  splitSalon,
+  'blended',
+  { staffIds: ['sp-a', 'sp-b'], percents: { 'sp-a': 60, 'sp-b': 40 } }
+);
+assert(teamSplitRes.staffSplits.length === 2, 'Team Split generates commission entries for both stylists');
+assert(Math.round(teamSplitRes.commissionSum) === 360, 'Team Split computes weighted 60%@10% + 40%@30% = ₹360 commission');
+const aEntry = teamSplitRes.staffSplits.find((x) => x.staffId === 'sp-a');
+const bEntry = teamSplitRes.staffSplits.find((x) => x.staffId === 'sp-b');
+assert(aEntry?.revenueShare === 1200 && aEntry?.commissionAmount === 120, 'Stylist A receives 60% rev (₹1,200) and ₹120 comm');
+assert(bEntry?.revenueShare === 800 && bEntry?.commissionAmount === 240, 'Stylist B receives 40% rev (₹800) and ₹240 comm');
+
+// Per-item mixed stylists on a single bill
+const perItemRes = splitStylistCommission(
+  [
+    { svc: { id: 'i1', name: 'Cut', durationMinutes: 30, materials: [] }, qty: 1, unitPrice: 1000, staffId: 'sp-a' },
+    { svc: { id: 'i2', name: 'Spa', durationMinutes: 30, materials: [] }, qty: 1, unitPrice: 1000, staffId: 'sp-b' },
+  ],
+  2000,
+  2000,
+  0,
+  splitSalon,
+  'sp-a'
+);
+assert(Math.round(perItemRes.commissionSum) === 400, 'Per-item stylists credit ₹100 + ₹300 = ₹400 accurately');
+const monthStamp = '2026-10';
+const ledgerSales = [
+  { id: 's-team', localDate: '2026-10-05', kind: 'service', total: 2000, profit: 1100, staffId: 'blended', staffSplits: teamSplitRes.staffSplits },
+  { id: 's-void', localDate: '2026-10-05', kind: 'void', voided: true, total: 9999, profit: 0, staffId: 'sp-a' },
+  { id: 's-prep', localDate: '2026-10-05', kind: 'prepaid-sale', total: 5000, profit: 0, staffId: 'sp-b' },
+];
+assert(commissionDueFor(ledgerSales, 'sp-a', splitSalon.staff, monthStamp).due === 120, 'commissionDueFor credits split & excludes voided bills');
+assert(commissionDueFor(ledgerSales, 'sp-b', splitSalon.staff, monthStamp).due === 240, 'commissionDueFor credits split & excludes prepaid deposits');
+const lb = getStaffLeaderboard(ledgerSales, splitSalon.staff);
+assert(lb.find((x) => x.staffId === 'sp-a')?.revenue === 1200 && lb.find((x) => x.staffId === 'sp-b')?.revenue === 800, 'getStaffLeaderboard distributes Team Split bill revenue across both stylists');
+
+// 34.3 Configurable Loyalty Program On/Off + Custom Point Value (Issue #3)
+const loyOff = { loyaltyEnabled: false, loyaltyPointsPerRs: 100, loyaltyRupeePerPoint: 2, loyaltyMaxRedeemPercent: 25 };
+assert(loyaltyEarnedFor(2000, loyOff) === 0 && maxLoyaltyRedeemRs(2000, 100, loyOff) === 0, 'Loyalty off earns 0 and allows ₹0 redeem');
+const loyRich = { loyaltyEnabled: true, loyaltyPointsPerRs: 50, loyaltyRupeePerPoint: 2, loyaltyMaxRedeemPercent: 25, loyaltyMinPoints: 10 };
+assert(loyaltyEarnedFor(500, loyRich) === 10, 'Custom ₹50/pt rate earns 10 pts on ₹500');
+assert(maxLoyaltyRedeemRs(500, 5, loyRich) === 0, 'Minimum points threshold (10) blocks redeeming 5 pts');
+assert(maxLoyaltyRedeemRs(500, 100, loyRich) === 125, '100 pts * ₹2 (₹200) capped at 25% of ₹500 (₹125)');
+assert(loyaltyPointsUsedForRs(120, 100, loyRich) === 60, 'Redeeming ₹120 at ₹2/pt deducts 60 points (not 120 pts)');
+
+// 34.4 Attendance Blocking + Normalized Client Phone Conflict + Legacy Membership Match (Issues #1 & #4)
+const attLog = [
+  { staffId: 'sp-a', dateISO: '2026-10-12', status: 'leave' },
+  { staffId: 'sp-b', dateISO: '2026-10-12', status: 'half' },
+];
+assert(attendanceStatusForDate(attLog, 'sp-a', '2026-10-12') === 'leave' && isStaffUnavailableOnDate(attLog, 'sp-a', '2026-10-12') === true, 'Stylist on Leave is blocked on that date');
+assert(isStaffUnavailableOnDate(attLog, 'sp-b', '2026-10-12') === false && isStaffUnavailableOnDate(attLog, 'sp-a', '2026-10-13') === false, 'Half-day & other-date staff remain available');
+assert(normalizePhoneKey('+91 98765-43210') === '9876543210', 'Normalized 10-digit phone merges country code variants');
+const crmClients = [{ id: 'c-1', name: 'Priya Sharma', phone: '9876543210', points: 40 }];
+assert(findClientConflict(crmClients, 'Ananya Verma', '+91 98765 43210')?.id === 'c-1', 'Phone conflict detected when entering different name with existing normalized phone');
+assert(findClientConflict(crmClients, 'Priya Sharma', '9876543210') === null, 'Exact matching client name + phone produces no conflict');
+const phoneLessMem = [{ id: 'm-1', clientName: 'Priya Sharma', phone: '', discountPercent: 15, status: 'active' }];
+assert(activeMembershipFor(phoneLessMem, { name: 'Priya Sharma', phone: '9876543210' })?.id === 'm-1', 'Membership without phone still matches when phone is entered later');
+
+// 34.5 Payroll Settlement Status & Pending / Cash Drawer Separation (Issue #2)
+const samplePayouts = [
+  { id: 'p1', staffId: 'sp-a', monthKey: '2026-10', amount: 4000, paymentMode: 'Cash', localDate: '2026-10-10' },
+  { id: 'p2', staffId: 'sp-a', monthKey: '2026-10', amount: 6000, paymentMode: 'UPI', localDate: '2026-10-15' },
+];
+assert(payoutSummaryFor(samplePayouts.slice(0, 1), 'sp-a', '2026-10', 10000).status === 'partial', 'Partial payout reports Partial status & ₹6,000 remaining');
+assert(payoutSummaryFor(samplePayouts, 'sp-a', '2026-10', 10000).status === 'paid' && payoutSummaryFor(samplePayouts, 'sp-a', '2026-10', 10000).balanceDue === 0, 'Full payout settles balance to Paid');
+assert(cashPayoutTotalForDate(samplePayouts, '2026-10-10') === 4000 && cashPayoutTotalForDate(samplePayouts, '2026-10-15') === 0, 'Day Close counts Cash staff payouts only, excluding UPI transfers');
+const mixedPurchases = [
+  { id: 'po1', localDate: '2026-10-10', totalCost: 500, paymentMode: 'Cash' },
+  { id: 'po2', localDate: '2026-10-10', totalCost: 3000, paymentMode: 'UPI / Bank' },
+  { id: 'po3', localDate: '2026-10-10', totalCost: 2000, paymentMode: 'Credit' },
+];
+assert(cashPurchaseTotalForDate(mixedPurchases, '2026-10-10') === 500, 'Day Close excludes UPI/Bank and Credit supplier purchases from physical cash drawer');
+const pendingAcct = summarizeSalesAccounting([
+  { id: 's-p1', kind: 'service', total: 1000, giftAmount: 400, packageRedeemed: 0, paymentMode: 'Pending', profit: 300 },
+  { id: 's-p2', kind: 'service', total: 500, paymentMode: 'Cash', profit: 200 },
+]);
+assert(pendingAcct.cashCollected === 900 && pendingAcct.pendingAmount === 600 && pendingAcct.serviceRevenue === 1500, 'Accounting excludes unpaid Pending balance (₹600) from cashCollected while keeping ₹400 gift + ₹500 cash');
+
+// 34.6 Live Salon Pulse Keep Rate (Today bills) & Catalog Slice Sensitivity
+const baseSens34 = calculateBreakEvenSensitivity(defaultSalonData, calculateSalonAnalytics(defaultSalonData));
+const raisedCommSalon34 = {
+  ...defaultSalonData,
+  staff: defaultSalonData.staff.map((st) => ({ ...st, commissionPercent: (Number(st.commissionPercent) || 0) + 15 })),
+};
+const raisedCommSens34 = calculateBreakEvenSensitivity(raisedCommSalon34, calculateSalonAnalytics(raisedCommSalon34));
+assert(raisedCommSens34.cmrMix < baseSens34.cmrMix, 'Catalog sensitivity cmrMix responds immediately when staff commissions increase');
+
+const legacySaleToday34 = {
+  id: 's-keep-1',
+  kind: 'service',
+  total: 1000,
+  subtotal: 1000,
+  commissionAmount: 200,
+  productCost: 150,
+  profit: 500,
+  paymentMode: 'UPI',
+};
+const liveKeepAcct34 = summarizeSalesAccounting([legacySaleToday34], defaultSalonData);
+assert(Math.abs(liveKeepAcct34.serviceKeepRatio - 0.65) < 0.001, 'Today keep ratio after products (₹150) and commission (₹200) on ₹1000 equals 65%');
+const withPrepaid34 = summarizeSalesAccounting([
+  legacySaleToday34,
+  { id: 's-pre-1', kind: 'prepaid-sale', total: 2000, paymentMode: 'UPI', profit: 0 },
+], defaultSalonData);
+assert(Math.abs(withPrepaid34.serviceKeepRatio - 0.65) < 0.001, 'Prepaid wallet deposit sales do not distort service keep ratio');
+
+// -------------------------------------------------------------
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -1167,6 +1318,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 32 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 33 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

@@ -115,7 +115,24 @@ export function getPaymentSplit(sales) {
 export function getStaffLeaderboard(sales, staffList = []) {
   const map = {};
   for (const s of Array.isArray(sales) ? sales : []) {
-    if (classifySale(s) === 'void') continue;
+    const saleKind = classifySale(s);
+    if (saleKind === 'void' || saleKind === 'prepaid-sale') continue;
+    if (Array.isArray(s?.staffSplits) && s.staffSplits.length > 0) {
+      const totalBillRev = toFinite(s?.total, 0);
+      const billProfit = recognizedProfitForSale(s);
+      const sumShareRev = s.staffSplits.reduce((acc, sp) => acc + Math.max(0, toFinite(sp?.revenueShare, 0)), 0);
+      for (const sp of s.staffSplits) {
+        const sid = sp?.staffId || 'blended';
+        const w = sumShareRev > 0
+          ? Math.max(0, toFinite(sp?.revenueShare, 0)) / sumShareRev
+          : Math.max(0, toFinite(sp?.sharePercent, 0)) / 100;
+        if (!map[sid]) map[sid] = { staffId: sid, revenue: 0, profit: 0, bills: 0 };
+        map[sid].revenue += totalBillRev * w;
+        map[sid].profit += billProfit * w;
+        map[sid].bills += 1;
+      }
+      continue;
+    }
     const id = s?.staffId || 'blended';
     if (!map[id]) map[id] = { staffId: id, revenue: 0, profit: 0, bills: 0 };
     map[id].revenue += toFinite(s?.total, 0);
@@ -128,7 +145,7 @@ export function getStaffLeaderboard(sales, staffList = []) {
     return st?.name || 'Former staff';
   };
   return Object.values(map)
-    .map((r) => ({ ...r, name: nameOf(r.staffId) }))
+    .map((r) => ({ ...r, revenue: Math.round(r.revenue), profit: Math.round(r.profit), name: nameOf(r.staffId) }))
     .sort((a, b) => b.revenue - a.revenue);
 }
 
@@ -161,7 +178,16 @@ export function getLapsedClients(salonData, daysThreshold = 30, refDate = new Da
           daysSince = Math.floor((now.getTime() - last.getTime()) / 86400000);
         }
       } catch {}
-      return { ...c, daysSince };
+      let lastVisitDate = '';
+      if (daysSince < 9999) {
+        try {
+          const ld = new Date(c?.lastVisitISO || c?.lastVisit || 0);
+          if (!Number.isNaN(ld.getTime())) {
+            lastVisitDate = `${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, '0')}-${String(ld.getDate()).padStart(2, '0')}`;
+          }
+        } catch {}
+      }
+      return { ...c, daysSince, lastVisitDate };
     })
     .filter((c) => (c?.visits || 0) > 0 && c.daysSince >= daysThreshold)
     .sort((a, b) => b.daysSince - a.daysSince);
@@ -195,7 +221,11 @@ export function buildBillText({ salonName, sale, salonInfo }) {
   if (info.gstin) lines.push(`GSTIN: ${info.gstin}`);
   lines.push(`Invoice No: ${sale?.billNo || sale?.id || ''} | Date: ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
   if (sale?.clientName) lines.push(`Client: ${sale.clientName}${sale?.clientPhone ? ` (${sale.clientPhone})` : ''}`);
-  if (sale?.staffName) lines.push(`Attending Stylist: ${sale.staffName}`);
+  if (Array.isArray(sale?.staffSplits) && sale.staffSplits.length > 1) {
+    lines.push(`Attending Stylists (Split): ${sale.staffSplits.map((sp) => `${sp.staffName} (${Math.round(toFinite(sp.sharePercent, 0))}%)`).join(', ')}`);
+  } else if (sale?.staffName) {
+    lines.push(`Attending Stylist: ${sale.staffName}`);
+  }
   lines.push('------------------------------');
   for (const it of Array.isArray(sale?.items) ? sale.items : []) {
     const qty = toFinite(it?.qty, 1) || 1;
@@ -214,7 +244,10 @@ export function buildBillText({ salonName, sale, salonInfo }) {
       ? `Statutory GST Added (Extra): ₹${Math.round(toFinite(sale.taxAmount, 0))}`
       : `Statutory GST Included: ₹${Math.round(toFinite(sale.taxAmount, 0))}`);
   }
-  lines.push(`Total Amount Paid: ₹${Math.round(toFinite(sale?.total, 0))} via ${sale?.paymentMode || 'Cash'}`);
+  const isPendingBill = String(sale?.paymentMode || '').toLowerCase() === 'pending';
+  lines.push(isPendingBill
+    ? `Bill Total (Pending / Due): ₹${Math.round(toFinite(sale?.total, 0))}`
+    : `Total Amount Paid: ₹${Math.round(toFinite(sale?.total, 0))} via ${sale?.paymentMode || 'Cash'}`);
   if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Rewards Earned Today: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} Points`);
   lines.push('Thank you for choosing Shiv Unisex Salon! We look forward to welcoming you again.');
   return lines.join('\n');

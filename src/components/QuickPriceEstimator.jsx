@@ -32,7 +32,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
   const [estMinutes, setEstMinutes] = useState(45);
   const [estProductCost, setEstProductCost] = useState(80);
   const [estStaffId, setEstStaffId] = useState(salonInfo.defaultCostingStaffId || 'blended');
-  const [estProfitLevel, setEstProfitLevel] = useState(35);
+  const [estProfitLevel, setEstProfitLevel] = useState(salonInfo.defaultTargetMargin ?? 35);
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
@@ -227,7 +227,18 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
               <FlaskConical className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Products used</span>
             </span>
-            <MoneyText value={safeProductCost} currency={curr} className="text-xs font-semibold" />
+            <div className="flex items-center gap-1.5">
+              <span className="text-[var(--text-muted)]">{curr}</span>
+              <input
+                aria-label="Products cost direct"
+                type="number"
+                min="0"
+                max="50000"
+                value={safeProductCost}
+                onChange={(e) => setEstProductCost(Math.max(0, Number(e.target.value) || 0))}
+                className="w-20 min-h-[28px] px-1.5 text-right text-xs font-semibold rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] text-[var(--text-primary)] nums-tabular"
+              />
+            </div>
           </div>
           <input
             aria-label="Products cost"
@@ -341,7 +352,8 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
               onClick={() =>
                 onConvertToBill({
                   name: estLabel || `Custom Quote (${safeMinutes}m)`,
-                  unitPrice: Math.round(clientDisplayPrice),
+                  unitPrice: Math.round(recommendedPrice),
+                  gstAddedExtra: taxRate > 0 && !isTaxInclusive,
                   staffId: estStaffId,
                   durationMinutes: safeMinutes,
                   productCost: safeProductCost,

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { UserCheck, CalendarCheck, Plus, Download, Printer } from 'lucide-react';
+import { UserCheck, CalendarCheck, Plus, Download, Printer, Wallet, History } from 'lucide-react';
 import {
   calculateStaffLaborRate,
   calculateBlendedSalonLaborRate,
@@ -9,12 +9,13 @@ import {
   attendanceSummary,
   commissionDueFor,
   salaryForMonth,
+  payoutSummaryFor,
   toCSV,
   downloadCSV,
   escapeHtml,
 } from '../../utils/opsExtended';
 import { openPrintDocument } from '../../utils/printTemplate';
-import { Button, MoneyText, EmptyState } from '../kit';
+import { Button, MoneyText, EmptyState, StatusBadge, ModalDialog, TextInput, SelectInput } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
@@ -37,6 +38,8 @@ export default function TeamDestination({
   onEditStaff,
   onDeleteStaff,
   onMarkAttendance,
+  onSavePayout,
+  onDeletePayout,
 }) {
   const { error: toastError, success: toastSuccess } = useToast();
   const salonInfo = salonData?.salonInfo || {};
@@ -48,6 +51,10 @@ export default function TeamDestination({
     () => (Array.isArray(salonData?.attendance) ? salonData.attendance : []),
     [salonData?.attendance]
   );
+  const payouts = useMemo(
+    () => (Array.isArray(salonData?.payouts) ? salonData.payouts : []),
+    [salonData?.payouts]
+  );
 
   const [sub, setSub] = useState(initialSubTab || 'scorecards');
   useEffect(() => {
@@ -56,6 +63,12 @@ export default function TeamDestination({
   // Local calendar date & month
   const [attDate, setAttDate] = useState(() => todayKey());
   const [payMonth, setPayMonth] = useState(() => todayKey().slice(0, 7));
+  const [payoutModalRow, setPayoutModalRow] = useState(null);
+  const [payoutAmt, setPayoutAmt] = useState('');
+  const [payoutMode, setPayoutMode] = useState('UPI');
+  const [payoutDate, setPayoutDate] = useState(() => todayKey());
+  const [payoutNote, setPayoutNote] = useState('');
+  const [historyRowId, setHistoryRowId] = useState('');
 
   const blended = useMemo(
     () => calculateBlendedSalonLaborRate(staff, capacity),
@@ -90,9 +103,54 @@ export default function TeamDestination({
       const proratedSalary = salaryForMonth(st, row.payableDays, workingDays);
       const comm = commissionDueFor(sales, st.id, staff, payMonth);
       const totalPayable = proratedSalary + comm.due;
-      return { ...row, workingDays, proratedSalary, comm, totalPayable };
+      const payout = payoutSummaryFor(payouts, st.id, payMonth, totalPayable);
+      return { ...row, workingDays, proratedSalary, comm, totalPayable, payout };
     });
-  }, [attRows, capacity?.workingDaysPerMonth, sales, staff, payMonth]);
+  }, [attRows, capacity?.workingDaysPerMonth, sales, staff, payMonth, payouts]);
+
+  const payrollTotals = useMemo(
+    () =>
+      payrollRows.reduce(
+        (acc, r) => ({
+          earned: acc.earned + r.totalPayable,
+          paid: acc.paid + r.payout.paidAmount,
+          balance: acc.balance + r.payout.balanceDue,
+        }),
+        { earned: 0, paid: 0, balance: 0 }
+      ),
+    [payrollRows]
+  );
+
+  const openPayoutModal = (r) => {
+    setPayoutModalRow(r);
+    setPayoutAmt(String(Math.max(0, r.payout?.balanceDue ?? r.totalPayable)));
+    setPayoutMode('UPI');
+    setPayoutDate(todayKey());
+    setPayoutNote('');
+  };
+
+  const handleConfirmPayout = (e) => {
+    e.preventDefault();
+    if (!payoutModalRow || !onSavePayout) return;
+    const amt = Math.round(Number(payoutAmt) || 0);
+    if (amt <= 0) {
+      toastError('Enter a payout amount greater than zero.');
+      return;
+    }
+    const cleanDate = payoutDate || todayKey();
+    onSavePayout({
+      staffId: payoutModalRow.staff.id,
+      staffName: payoutModalRow.staff.name,
+      monthKey: payMonth,
+      amount: amt,
+      paymentMode: payoutMode,
+      localDate: cleanDate,
+      dateISO: new Date(`${cleanDate}T12:00:00`).toISOString(),
+      note: payoutNote.trim(),
+    });
+    toastSuccess(`Recorded ${curr}${amt.toLocaleString('en-IN')} payout for ${payoutModalRow.staff.name}.`);
+    setPayoutModalRow(null);
+  };
 
   const handleExportPayroll = () => {
     const rows = payrollRows.map((r) => [
@@ -105,6 +163,9 @@ export default function TeamDestination({
       r.proratedSalary,
       r.comm.due,
       r.totalPayable,
+      r.payout.paidAmount,
+      r.payout.balanceDue,
+      r.payout.status,
     ]);
     const ok = downloadCSV(
       `payroll_${payMonth}.csv`,
@@ -118,6 +179,9 @@ export default function TeamDestination({
         'BasePayDue',
         'CommissionDue',
         'TotalPayable',
+        'PaidAmount',
+        'BalanceDue',
+        'PayoutStatus',
       ])
     );
     if (!ok) {
@@ -138,7 +202,9 @@ export default function TeamDestination({
       `<table>` +
       `<tr><td>Payable days (${r.payableDays} of ${r.workingDays})</td><td class="r">${escapeHtml(curr)}${r.proratedSalary}</td></tr>` +
       `<tr><td>Commission (${r.comm.pct}% on ${escapeHtml(curr)}${Math.round(r.comm.revenue)})</td><td class="r">${escapeHtml(curr)}${r.comm.due}</td></tr>` +
-      `<tr><td><strong>Total payout</strong></td><td class="r"><strong>${escapeHtml(curr)}${r.totalPayable}</strong></td></tr>` +
+      `<tr><td>Total earned</td><td class="r">${escapeHtml(curr)}${r.totalPayable}</td></tr>` +
+      `<tr><td>Already paid</td><td class="r">${escapeHtml(curr)}${r.payout?.paidAmount || 0}</td></tr>` +
+      `<tr><td><strong>Balance due (${escapeHtml(String(r.payout?.status || 'unpaid').toUpperCase())})</strong></td><td class="r"><strong>${escapeHtml(curr)}${r.payout?.balanceDue ?? r.totalPayable}</strong></td></tr>` +
       `</table>`;
     const opened = openPrintDocument({
       title: `Payslip — ${r.staff.name}`,
@@ -282,13 +348,28 @@ export default function TeamDestination({
                   Tap Present, Half, Leave, or Absent to compute prorated pay accurately.
                 </p>
               </div>
-              <input
-                type="date"
-                aria-label="Attendance date"
-                value={attDate}
-                onChange={(e) => setAttDate(e.target.value)}
-                className="min-h-[40px] px-3 rounded-lg text-sm"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                {staff.length > 0 && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      onMarkAttendance?.(
+                        staff.map((st) => ({ staffId: st.id, dateISO: attDate, status: 'present' }))
+                      )
+                    }
+                  >
+                    Mark all present
+                  </Button>
+                )}
+                <input
+                  type="date"
+                  aria-label="Attendance date"
+                  value={attDate}
+                  onChange={(e) => setAttDate(e.target.value)}
+                  className="min-h-[40px] px-3 rounded-lg text-sm"
+                />
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -309,7 +390,11 @@ export default function TeamDestination({
                           key={s.id}
                           type="button"
                           onClick={() =>
-                            onMarkAttendance?.({ staffId: st.id, dateISO: attDate, status: s.id })
+                            onMarkAttendance?.({
+                              staffId: st.id,
+                              dateISO: attDate,
+                              status: current === s.id ? 'clear' : s.id,
+                            })
                           }
                           className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer ${
                             current === s.id
@@ -330,9 +415,16 @@ export default function TeamDestination({
           {/* Monthly Payout Table */}
           <div className="pro-card overflow-hidden">
             <div className="px-4 py-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                Monthly payout register
-              </h2>
+              <div>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  Monthly payout register
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Earned: <MoneyText value={payrollTotals.earned} currency={curr} className="font-semibold" /> · Paid:{' '}
+                  <MoneyText value={payrollTotals.paid} currency={curr} className="font-semibold" /> · Balance due:{' '}
+                  <MoneyText value={payrollTotals.balance} currency={curr} tone={payrollTotals.balance > 0 ? 'warning' : 'ink'} className="font-semibold" />
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <input
                   type="month"
@@ -352,56 +444,215 @@ export default function TeamDestination({
                 <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Stylist</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Days worked</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Days</th>
                     <th scope="col" className="px-4 py-3 font-medium">Prorated pay</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Commission due</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Total payout</th>
-                    <th scope="col" className="px-4 py-3 font-medium text-right">Payslip</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Commission</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Earned</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Paid</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Balance / Status</th>
+                    <th scope="col" className="px-4 py-3 font-medium text-right">Settlement</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {payrollRows.map((r) => (
-                    <tr key={r.staff.id} className="hover:bg-[var(--bg-surface-2)]">
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-[var(--text-primary)] text-sm">{r.staff.name}</div>
-                        <div className="text-[var(--text-muted)]">{r.staff.role}</div>
-                      </td>
-                      <td className="px-4 py-3 nums-tabular text-[var(--text-secondary)]">
-                        {r.payableDays} / {r.workingDays}
-                      </td>
-                      <td className="px-4 py-3">
-                        <MoneyText value={r.proratedSalary} currency={curr} />
-                      </td>
-                      <td className="px-4 py-3">
-                        <MoneyText value={r.comm.due} currency={curr} />
-                      </td>
-                      <td className="px-4 py-3 font-semibold">
-                        <MoneyText value={r.totalPayable} currency={curr} />
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          disabled={r.totalPayable <= 0}
-                          title={
-                            r.totalPayable <= 0
-                              ? 'Mark attendance or record sales first'
-                              : 'Print payslip'
-                          }
-                          onClick={() => handlePrintSlip(r)}
-                        >
-                          <Printer className="w-3.5 h-3.5" />
-                          <span>{r.totalPayable <= 0 ? 'No pay due' : 'Print Slip'}</span>
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
+                  {payrollRows.map((r) => {
+                    const pStatus = r.payout.status;
+                    const badgeTone =
+                      pStatus === 'paid'
+                        ? 'healthy'
+                        : pStatus === 'partial' || pStatus === 'overpaid'
+                        ? 'low'
+                        : pStatus === 'unpaid'
+                        ? 'neutral'
+                        : 'neutral';
+                    const badgeLabel =
+                      pStatus === 'paid'
+                        ? 'Paid'
+                        : pStatus === 'partial'
+                        ? 'Partial'
+                        : pStatus === 'overpaid'
+                        ? 'Advance'
+                        : pStatus === 'zero'
+                        ? 'No pay due'
+                        : 'Unpaid';
+                    return (
+                      <tr key={r.staff.id} className="hover:bg-[var(--bg-surface-2)]">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[var(--text-primary)] text-sm">{r.staff.name}</div>
+                          <div className="text-[var(--text-muted)]">{r.staff.role}</div>
+                        </td>
+                        <td className="px-4 py-3 nums-tabular text-[var(--text-secondary)]">
+                          {r.payableDays} / {r.workingDays}
+                        </td>
+                        <td className="px-4 py-3">
+                          <MoneyText value={r.proratedSalary} currency={curr} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <MoneyText value={r.comm.due} currency={curr} />
+                        </td>
+                        <td className="px-4 py-3 font-semibold">
+                          <MoneyText value={r.totalPayable} currency={curr} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <MoneyText value={r.payout.paidAmount} currency={curr} />
+                        </td>
+                        <td className="px-4 py-3 space-y-1">
+                          <div>
+                            <StatusBadge tone={badgeTone} label={badgeLabel} />
+                          </div>
+                          {r.payout.balanceDue > 0 && (
+                            <div className="text-[11px] text-[var(--text-secondary)] nums-tabular">
+                              Due: {curr}{r.payout.balanceDue.toLocaleString('en-IN')}
+                            </div>
+                          )}
+                          {r.payout.overpaid > 0 && (
+                            <div className="text-[11px] text-[var(--warning)] nums-tabular">
+                              +{curr}{r.payout.overpaid.toLocaleString('en-IN')} advance
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                            {onSavePayout && r.totalPayable > 0 && r.payout.balanceDue > 0 && (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => openPayoutModal(r)}
+                              >
+                                <Wallet className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                                <span>Mark Paid</span>
+                              </Button>
+                            )}
+                            {r.payout.records.length > 0 && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setHistoryRowId(historyRowId === r.staff.id ? '' : r.staff.id)}
+                              >
+                                <History className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                                <span>{r.payout.records.length} paid</span>
+                              </Button>
+                            )}
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              disabled={r.totalPayable <= 0}
+                              title={
+                                r.totalPayable <= 0
+                                  ? 'Mark attendance or record sales first'
+                                  : 'Print payslip'
+                              }
+                              onClick={() => handlePrintSlip(r)}
+                            >
+                              <Printer className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                              <span>Slip</span>
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+            {historyRowId && (() => {
+              const targetRow = payrollRows.find((r) => r.staff.id === historyRowId);
+              if (!targetRow || targetRow.payout.records.length === 0) return null;
+              return (
+                <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      Payout history for {targetRow.staff.name} ({payMonth})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryRowId('')}
+                      className="text-[var(--brand-text)] hover:underline cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {targetRow.payout.records.map((rec) => (
+                      <div key={rec.id} className="pro-panel p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="font-semibold text-[var(--text-primary)] nums-tabular">
+                            {curr}{Math.round(toFinite(rec.amount, 0)).toLocaleString('en-IN')}
+                          </span>{' '}
+                          <span className="text-[var(--text-secondary)]">
+                            via {rec.paymentMode || 'UPI'} on {rec.localDate || String(rec.dateISO || '').slice(0, 10)}
+                          </span>
+                          {rec.note && <span className="text-[var(--text-muted)]"> · {rec.note}</span>}
+                        </div>
+                        {onDeletePayout && (
+                          <ConfirmDeleteButton
+                            onConfirm={() => onDeletePayout(rec.id)}
+                            label="Undo payout"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
+
+      <ModalDialog
+        isOpen={Boolean(payoutModalRow)}
+        onClose={() => setPayoutModalRow(null)}
+        title={`Pay ${payoutModalRow?.staff?.name || 'Stylist'}`}
+        subtitle={`Month ${payMonth} · Balance remaining: ${curr}${(payoutModalRow?.payout?.balanceDue ?? 0).toLocaleString('en-IN')}`}
+        icon={Wallet}
+        size="sm"
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <Button variant="secondary" onClick={() => setPayoutModalRow(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="payout-settle-form" variant="primary">
+              Confirm Payment
+            </Button>
+          </div>
+        }
+      >
+        <form id="payout-settle-form" onSubmit={handleConfirmPayout} className="space-y-3.5">
+          <TextInput
+            label={`Amount to pay (${curr})`}
+            prefix={curr}
+            type="number"
+            min="1"
+            required
+            value={payoutAmt}
+            onChange={(e) => setPayoutAmt(e.target.value)}
+            hint="Pay full remaining balance or enter a partial installment / advance."
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <SelectInput
+              label="Payment mode"
+              value={payoutMode}
+              onChange={(e) => setPayoutMode(e.target.value)}
+            >
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash (drawer)</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </SelectInput>
+            <TextInput
+              label="Payment date"
+              type="date"
+              value={payoutDate}
+              onChange={(e) => setPayoutDate(e.target.value)}
+            />
+          </div>
+          <TextInput
+            label="Note (optional)"
+            value={payoutNote}
+            onChange={(e) => setPayoutNote(e.target.value)}
+            placeholder="e.g. Oct salary + commission"
+          />
+        </form>
+      </ModalDialog>
     </div>
   );
 }

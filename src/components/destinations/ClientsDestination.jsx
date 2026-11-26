@@ -9,6 +9,8 @@ import {
   Search,
   MessageCircle,
   Check,
+  Sparkles,
+  UserPlus,
 } from 'lucide-react';
 import {
   getClientList,
@@ -30,6 +32,8 @@ import {
   makeCode,
   makeUniqueId,
   computeBillTax,
+  getLoyaltyConfig,
+  normalizePhoneKey,
   toNum,
 } from '../../utils/opsExtended';
 import { getEffectiveTaxRate } from '../../utils/pricingCalculations';
@@ -51,6 +55,7 @@ const SUBTABS = [
   { id: 'packages', label: 'Packages', Icon: Wallet },
   { id: 'gifts', label: 'Gift Cards', Icon: Gift },
   { id: 'coupons', label: 'Coupons', Icon: Ticket },
+  { id: 'loyalty', label: 'Loyalty', Icon: Sparkles },
   { id: 'followups', label: 'Follow-ups', Icon: BellRing },
 ];
 
@@ -76,6 +81,7 @@ export default function ClientsDestination({
   onSellPackage,
   onDeleteClientPackage,
   onUpdateSalePayment,
+  onSaveSettings,
 }) {
   const { error: toastError, success: toastSuccess } = useToast();
   const salonInfo = salonData?.salonInfo || {};
@@ -113,7 +119,26 @@ export default function ClientsDestination({
   const [search, setSearch] = useState('');
   const [visibleClients, setVisibleClients] = useState(PAGE_SIZE);
   const [selectedClient, setSelectedClient] = useState(null);
+  const [clientNameDraft, setClientNameDraft] = useState('');
+  const [clientPhoneDraft, setClientPhoneDraft] = useState('');
   const [clientNoteDraft, setClientNoteDraft] = useState('');
+  const [clientAllowSharedPhone, setClientAllowSharedPhone] = useState(false);
+
+  const lCfgInit = getLoyaltyConfig(salonInfo);
+  const [loyEnabled, setLoyEnabled] = useState(lCfgInit.enabled);
+  const [loyPerRs, setLoyPerRs] = useState(lCfgInit.pointsPerRs);
+  const [loyRsPerPt, setLoyRsPerPt] = useState(lCfgInit.rupeePerPoint);
+  const [loyMaxPct, setLoyMaxPct] = useState(lCfgInit.maxRedeemPercent);
+  const [loyMinPts, setLoyMinPts] = useState(lCfgInit.minPoints);
+
+  useEffect(() => {
+    const cfg = getLoyaltyConfig(salonInfo);
+    setLoyEnabled(cfg.enabled);
+    setLoyPerRs(cfg.pointsPerRs);
+    setLoyRsPerPt(cfg.rupeePerPoint);
+    setLoyMaxPct(cfg.maxRedeemPercent);
+    setLoyMinPts(cfg.minPoints);
+  }, [salonInfo]);
 
   // Form states for Memberships / Packages / Gifts / Coupons
   const [mPlanName, setMPlanName] = useState('');
@@ -123,6 +148,7 @@ export default function ClientsDestination({
   const [sellMemPlanId, setSellMemPlanId] = useState(() => membershipPlans[0]?.id || '');
   const [sellMemClient, setSellMemClient] = useState('');
   const [sellMemPhone, setSellMemPhone] = useState('');
+  const [sellMemPayMode, setSellMemPayMode] = useState('UPI');
 
   const [pName, setPName] = useState('');
   const [pPrice, setPPrice] = useState(5000);
@@ -131,6 +157,7 @@ export default function ClientsDestination({
   const [sellPackId, setSellPackId] = useState(() => packagePlans[0]?.id || '');
   const [sellPackClient, setSellPackClient] = useState('');
   const [sellPackPhone, setSellPackPhone] = useState('');
+  const [sellPackPayMode, setSellPackPayMode] = useState('UPI');
 
   useEffect(() => {
     if (!membershipPlans.some((p) => p.id === sellMemPlanId)) {
@@ -148,6 +175,9 @@ export default function ClientsDestination({
   const [giftPhone, setGiftPhone] = useState('');
   const [giftAmt, setGiftAmt] = useState(1000);
   const [giftDays, setGiftDays] = useState(365);
+  const [giftPayMode, setGiftPayMode] = useState('UPI');
+  const [giftComplimentary, setGiftComplimentary] = useState(false);
+  const [collectModeByBill, setCollectModeByBill] = useState({});
 
   const [cpnCode, setCpnCode] = useState('');
   const [cpnPercent, setCpnPercent] = useState(15);
@@ -168,7 +198,7 @@ export default function ClientsDestination({
   const duplicateClientGroups = useMemo(() => {
     const byPhone = new Map();
     for (const c of clientDirectory) {
-      const p = String(c?.phone || '').replace(/\D/g, '').slice(-10);
+      const p = normalizePhoneKey(c?.phone);
       if (p.length < 7) continue;
       if (!byPhone.has(p)) byPhone.set(p, []);
       byPhone.get(p).push(c);
@@ -186,7 +216,7 @@ export default function ClientsDestination({
     () =>
       [...sales]
         .reverse()
-        .filter((s) => String(s?.paymentMode || '').toLowerCase() === 'pending'),
+        .filter((s) => s?.voided !== true && s?.kind !== 'void' && String(s?.paymentMode || '').toLowerCase() === 'pending'),
     [sales]
   );
   const pendingTotal = useMemo(() => pendingTotalFor(sales), [sales]);
@@ -236,8 +266,9 @@ export default function ClientsDestination({
       return;
     }
     const now = new Date();
+    const memId = makeUniqueId('cm');
     onAssignMembership?.({
-      id: makeUniqueId('cm'),
+      id: memId,
       clientName: sellMemClient.trim(),
       phone: sellMemPhone.trim(),
       planId: plan.id,
@@ -248,22 +279,28 @@ export default function ClientsDestination({
       endsISO: membershipEndsISO(now.toISOString(), plan.validityDays),
       status: 'active',
     });
-    const recordedBill = toNum(plan.price, 0) > 0 && onCreateSale;
+    const basePrice = Math.round(toNum(plan.price, 0));
+    const memTax = computeBillTax(basePrice, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
+    const memBilledTotal = salonInfo.taxInclusive !== false ? basePrice : basePrice + memTax;
+    const recordedBill = memBilledTotal > 0 && onCreateSale;
     if (recordedBill) {
       onCreateSale({
         id: makeUniqueId('bill'),
         kind: 'prepaid-sale',
+        linkedPrepaidType: 'membership',
+        linkedPrepaidId: memId,
         dateISO: now.toISOString(),
         localDate: todayKey(now),
         clientName: sellMemClient.trim(),
         clientPhone: sellMemPhone.trim(),
-        items: [{ serviceId: `mem-${plan.id}`, kind: 'prepaid', name: `Membership: ${plan.name}`, price: toNum(plan.price, 0), qty: 1 }],
-        subtotal: toNum(plan.price, 0),
+        items: [{ serviceId: `mem-${plan.id}`, kind: 'prepaid', name: `Membership: ${plan.name}`, price: basePrice, qty: 1 }],
+        subtotal: basePrice,
         discountPercent: 0,
-        total: toNum(plan.price, 0),
-        taxAmount: computeBillTax(toNum(plan.price, 0), getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive),
+        total: memBilledTotal,
+        taxAmount: memTax,
+        taxInclusive: salonInfo.taxInclusive !== false,
         profit: 0,
-        paymentMode: 'UPI',
+        paymentMode: sellMemPayMode || 'UPI',
         staffId: 'blended',
         staffName: 'Team',
       }, { silentToast: true });
@@ -306,22 +343,30 @@ export default function ClientsDestination({
       return;
     }
     const now = new Date();
+    const cpId = makeCode('cp');
+    const packWorth = toNum(plan.value, plan.price);
     onSellPackage?.({
-      id: makeCode('cp'),
+      id: cpId,
       clientName: sellPackClient.trim(),
       phone: sellPackPhone.trim(),
       planId: plan.id,
       name: plan.name,
       paid: toNum(plan.price, 0),
-      balance: toNum(plan.value, plan.price),
+      initialValue: packWorth,
+      balance: packWorth,
       startsISO: now.toISOString(),
       endsISO: membershipEndsISO(now.toISOString(), plan.validityDays),
       status: 'active',
     });
+    const basePackPrice = Math.round(toNum(plan.price, 0));
+    const packTax = computeBillTax(basePackPrice, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
+    const packBilledTotal = salonInfo.taxInclusive !== false ? basePackPrice : basePackPrice + packTax;
     if (onCreateSale) {
       onCreateSale({
         id: makeUniqueId('bill'),
         kind: 'prepaid-sale',
+        linkedPrepaidType: 'package',
+        linkedPrepaidId: cpId,
         dateISO: now.toISOString(),
         localDate: todayKey(now),
         clientName: sellPackClient.trim(),
@@ -330,17 +375,18 @@ export default function ClientsDestination({
           {
             serviceId: `package-${plan.id}`,
             kind: 'prepaid',
-            name: `Package: ${plan.name} (worth ${curr}${toNum(plan.value, plan.price)})`,
-            price: toNum(plan.price, 0),
+            name: `Package: ${plan.name} (worth ${curr}${packWorth})`,
+            price: basePackPrice,
             qty: 1,
           },
         ],
-        subtotal: Math.round(toNum(plan.price, 0)),
+        subtotal: basePackPrice,
         discountPercent: 0,
-        total: Math.round(toNum(plan.price, 0)),
-        taxAmount: computeBillTax(Math.round(toNum(plan.price, 0)), getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive),
+        total: packBilledTotal,
+        taxAmount: packTax,
+        taxInclusive: salonInfo.taxInclusive !== false,
         profit: 0,
-        paymentMode: 'UPI',
+        paymentMode: sellPackPayMode || 'UPI',
         staffId: 'blended',
         staffName: 'Team',
       }, { silentToast: true });
@@ -360,8 +406,9 @@ export default function ClientsDestination({
     if (!onIssueGiftCard) return;
     const now = new Date();
     const code = makeCode('GIFT');
+    const gcId = makeUniqueId('gc');
     onIssueGiftCard({
-      id: makeUniqueId('gc'),
+      id: gcId,
       code,
       issuedTo: giftTo.trim(),
       phone: giftPhone.trim(),
@@ -370,9 +417,34 @@ export default function ClientsDestination({
       issuedISO: now.toISOString(),
       expiresISO: giftExpiryISO(now, giftDays),
     });
+    if (!giftComplimentary && onCreateSale) {
+      const gTax = computeBillTax(amt, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
+      const gTotal = salonInfo.taxInclusive !== false ? amt : amt + gTax;
+      onCreateSale({
+        id: makeUniqueId('bill'),
+        kind: 'prepaid-sale',
+        linkedPrepaidType: 'giftCard',
+        linkedPrepaidId: gcId,
+        dateISO: now.toISOString(),
+        localDate: todayKey(now),
+        clientName: giftTo.trim(),
+        clientPhone: giftPhone.trim(),
+        items: [{ serviceId: `gift-${gcId}`, kind: 'prepaid', name: `Gift Card ${code}`, price: amt, qty: 1 }],
+        subtotal: amt,
+        discountPercent: 0,
+        total: gTotal,
+        taxAmount: gTax,
+        taxInclusive: salonInfo.taxInclusive !== false,
+        profit: 0,
+        paymentMode: giftPayMode || 'UPI',
+        staffId: 'blended',
+        staffName: 'Team',
+      }, { silentToast: true });
+    }
     setGiftTo('');
     setGiftPhone('');
-    toastSuccess(`Gift card ${code} issued.`);
+    setGiftComplimentary(false);
+    toastSuccess(`Gift card ${code} issued${!giftComplimentary && onCreateSale ? ' & sale recorded.' : '.'}`);
   };
 
   const handleAddCoupon = (e) => {
@@ -482,9 +554,27 @@ export default function ClientsDestination({
                 className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
               />
             </div>
-            <span className="text-xs text-[var(--text-secondary)]">
-              Showing {Math.min(visibleClients, filteredClients.length)} of {filteredClients.length} clients
-            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs text-[var(--text-secondary)]">
+                Showing {Math.min(visibleClients, filteredClients.length)} of {filteredClients.length} clients
+              </span>
+              {onSaveClient && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedClient({ id: '', name: '', phone: '', notes: '', points: 0, visits: 0, totalSpend: 0, _isNew: true });
+                    setClientNameDraft('');
+                    setClientPhoneDraft('');
+                    setClientNoteDraft('');
+                    setClientAllowSharedPhone(false);
+                  }}
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Add Client</span>
+                </Button>
+              )}
+            </div>
           </div>
 
           {filteredClients.length === 0 ? (
@@ -526,7 +616,7 @@ export default function ClientsDestination({
                           {Math.round(toFinite(c.points, 0))} pts
                         </td>
                         <td className="px-4 py-3 text-[var(--text-muted)]">
-                          {c.lastVisitDate || '—'}
+                          {c.lastVisitDate || (c.lastVisitISO ? localDayKey(new Date(c.lastVisitISO)) : '') || '—'}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1.5">
@@ -535,10 +625,13 @@ export default function ClientsDestination({
                               size="sm"
                               onClick={() => {
                                 setSelectedClient(c);
+                                setClientNameDraft(c.name || '');
+                                setClientPhoneDraft(c.phone || '');
                                 setClientNoteDraft(c.notes || '');
+                                setClientAllowSharedPhone(false);
                               }}
                             >
-                              View &amp; Notes
+                              Edit / View
                             </Button>
                             {onDeleteClient && c.id && (
                               <ConfirmDeleteButton
@@ -613,9 +706,14 @@ export default function ClientsDestination({
                 <option key={p.id} value={p.id}>{p.name} ({p.discountPercent}% off)</option>
               ))}
             </SelectInput>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <TextInput label="Client name" required value={sellMemClient} onChange={(e) => setSellMemClient(e.target.value)} />
               <TextInput label="Phone" type="tel" value={sellMemPhone} onChange={(e) => setSellMemPhone(e.target.value)} />
+              <SelectInput label="Payment mode" value={sellMemPayMode} onChange={(e) => setSellMemPayMode(e.target.value)}>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+              </SelectInput>
             </div>
             <Button type="submit" variant="primary" size="sm" disabled={membershipPlans.length === 0}>
               Activate Membership
@@ -681,9 +779,14 @@ export default function ClientsDestination({
                 <option key={p.id} value={p.id}>{p.name} ({curr}{p.price} → {curr}{p.value})</option>
               ))}
             </SelectInput>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <TextInput label="Client name" required value={sellPackClient} onChange={(e) => setSellPackClient(e.target.value)} />
               <TextInput label="Phone" type="tel" value={sellPackPhone} onChange={(e) => setSellPackPhone(e.target.value)} />
+              <SelectInput label="Payment mode" value={sellPackPayMode} onChange={(e) => setSellPackPayMode(e.target.value)}>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+              </SelectInput>
             </div>
             <Button type="submit" variant="primary" size="sm" disabled={packagePlans.length === 0}>Sell Prepaid Package</Button>
             {packagePlans.length === 0 && (
@@ -719,6 +822,21 @@ export default function ClientsDestination({
             <div className="grid grid-cols-2 gap-2.5">
               <TextInput label="Gift value" prefix={curr} type="number" min="50" value={giftAmt} onChange={(e) => setGiftAmt(e.target.value)} />
               <TextInput label="Expiry days" type="number" min="30" value={giftDays} onChange={(e) => setGiftDays(e.target.value)} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+              <SelectInput label="Payment mode" value={giftPayMode} onChange={(e) => setGiftPayMode(e.target.value)} disabled={giftComplimentary}>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+              </SelectInput>
+              <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] min-h-[42px] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={giftComplimentary}
+                  onChange={(e) => setGiftComplimentary(e.target.checked)}
+                />
+                <span>Complimentary promo voucher (₹0 collected)</span>
+              </label>
             </div>
             <Button type="submit" variant="primary" className="w-full">Generate Gift Card</Button>
           </form>
@@ -782,6 +900,130 @@ export default function ClientsDestination({
         </div>
       )}
 
+      {/* 5.5 LOYALTY SETTINGS (Issue #3) */}
+      {sub === 'loyalty' && (
+        <div className="pro-card p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  Loyalty points program
+                </h2>
+                <StatusBadge
+                  tone={loyEnabled ? 'healthy' : 'neutral'}
+                  label={loyEnabled ? 'On' : 'Off'}
+                />
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Switch loyalty points On or Off and configure how much clients earn per visit and how much each point is worth.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={loyEnabled}
+              aria-label="Enable Loyalty Points Program"
+              onClick={() => {
+                const next = !(salonInfo.loyaltyEnabled !== false);
+                setLoyEnabled(next);
+                onSaveSettings?.({
+                  salonInfo: {
+                    loyaltyEnabled: next,
+                  },
+                });
+                toastSuccess(next ? 'Loyalty points enabled.' : 'Loyalty points turned off.');
+              }}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-ring ${
+                loyEnabled ? 'bg-[var(--brand)]' : 'bg-[var(--bg-surface-3)]'
+              }`}
+            >
+              <span
+                className={`inline-block h-5 w-5 rounded-full bg-[var(--text-on-brand)] transition-transform ${
+                  loyEnabled ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          {loyEnabled && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!onSaveSettings) return;
+                onSaveSettings({
+                  salonInfo: {
+                    ...salonInfo,
+                    loyaltyEnabled: Boolean(loyEnabled),
+                    loyaltyPointsPerRs: Math.max(1, Math.min(10000, Number(loyPerRs) || 100)),
+                    loyaltyRupeePerPoint: Math.max(0.1, Math.min(1000, Number(loyRsPerPt) || 1)),
+                    loyaltyMaxRedeemPercent: Math.max(1, Math.min(100, Number(loyMaxPct) || 20)),
+                    loyaltyMinPoints: Math.max(0, Math.min(100000, Math.floor(Number(loyMinPts) || 0))),
+                  },
+                });
+                toastSuccess('Loyalty point rules saved.');
+              }}
+              className="pt-3 border-t border-[var(--border-subtle)] space-y-4"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <TextInput
+                  label={`Spend ${curr} for 1 point`}
+                  prefix={curr}
+                  type="number"
+                  min="1"
+                  max="10000"
+                  value={loyPerRs}
+                  onChange={(e) => setLoyPerRs(e.target.value)}
+                />
+                <TextInput
+                  label={`1 point value (${curr})`}
+                  prefix={curr}
+                  type="number"
+                  min="0.1"
+                  max="1000"
+                  step="any"
+                  value={loyRsPerPt}
+                  onChange={(e) => setLoyRsPerPt(e.target.value)}
+                />
+                <TextInput
+                  label="Max bill % redeemable"
+                  suffix="%"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value={loyMaxPct}
+                  onChange={(e) => setLoyMaxPct(e.target.value)}
+                />
+                <TextInput
+                  label="Min points to redeem"
+                  type="number"
+                  min="0"
+                  max="100000"
+                  value={loyMinPts}
+                  onChange={(e) => setLoyMinPts(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Preview: {curr}1,000 paid bill earns{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    {Math.floor(1000 / Math.max(1, Number(loyPerRs) || 100))} pts
+                  </strong>{' '}
+                  (worth{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    {curr}
+                    {Math.round(Math.floor(1000 / Math.max(1, Number(loyPerRs) || 100)) * (Number(loyRsPerPt) || 1))}
+                  </strong>
+                  , max {loyMaxPct}% off any bill).
+                </p>
+                <Button type="submit" variant="primary" size="sm">
+                  Save Loyalty Rules
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+
       {/* 6. FOLLOW-UPS */}
       {sub === 'followups' && (
         <div className="space-y-5">
@@ -791,20 +1033,49 @@ export default function ClientsDestination({
                 Pending dues ({pendingBills.length} bills · <MoneyText value={pendingTotal} currency={curr} />)
               </h2>
               <div className="space-y-2">
-                {pendingBills.map((b) => (
-                  <div key={b.id} className="pro-panel p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div>
-                      <strong className="text-[var(--text-primary)]">{b.clientName || 'Walk-in'}</strong> · {saleDateKey(b)}
+                {pendingBills.map((b) => {
+                  const tot = Math.max(0, toNum(b?.total, 0));
+                  const g = Math.max(0, Math.min(tot, toNum(b?.giftAmount, 0)));
+                  const p = Math.max(0, Math.min(tot - g, toNum(b?.packageRedeemed, 0)));
+                  const netOwed = Math.max(0, tot - g - p);
+                  const chosenMode = collectModeByBill[b.id] || 'UPI';
+                  return (
+                    <div key={b.id} className="pro-panel p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div>
+                        <strong className="text-[var(--text-primary)]">{b.clientName || 'Walk-in'}</strong> · {saleDateKey(b)}
+                        {(g > 0 || p > 0) && (
+                          <span className="text-[var(--text-muted)] ml-1.5">
+                            (Bill {curr}{Math.round(tot)} − prepaid {curr}{Math.round(g + p)})
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <MoneyText value={netOwed} currency={curr} className="font-semibold" />
+                        <select
+                          aria-label="Collection mode"
+                          value={chosenMode}
+                          onChange={(e) => setCollectModeByBill((prev) => ({ ...prev, [b.id]: e.target.value }))}
+                          className="min-h-[34px] px-2 rounded text-xs"
+                        >
+                          <option value="UPI">UPI</option>
+                          <option value="Cash">Cash</option>
+                          <option value="Card">Card</option>
+                        </select>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            onUpdateSalePayment?.(b.id, chosenMode);
+                            toastSuccess(`Marked ${b.clientName || 'bill'} paid via ${chosenMode}.`);
+                          }}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Mark Paid</span>
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <MoneyText value={b.total} currency={curr} className="font-semibold" />
-                      <Button variant="secondary" size="sm" onClick={() => onUpdateSalePayment?.(b.id, 'UPI')}>
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Mark Paid</span>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -883,12 +1154,12 @@ export default function ClientsDestination({
         </div>
       )}
 
-      {/* Client 360 Note Modal */}
+      {/* Client 360 Note & Edit Modal */}
       <ModalDialog
         isOpen={Boolean(selectedClient)}
         onClose={() => setSelectedClient(null)}
-        title={selectedClient?.name || 'Client profile'}
-        subtitle={selectedClient?.phone || 'Walk-in record'}
+        title={selectedClient?._isNew ? 'Add client profile' : clientNameDraft || selectedClient?.name || 'Client profile'}
+        subtitle={clientPhoneDraft || selectedClient?.phone || 'Walk-in record'}
         icon={Users}
         size="sm"
         footer={
@@ -897,41 +1168,83 @@ export default function ClientsDestination({
             <Button
               variant="primary"
               onClick={() => {
+                const cleanName = clientNameDraft.trim();
+                if (!cleanName) {
+                  toastError('Enter a client name.');
+                  return;
+                }
                 if (selectedClient && onSaveClient) {
                   onSaveClient({
                     id: selectedClient.id || makeUniqueId('client'),
-                    name: selectedClient.name,
-                    phone: selectedClient.phone,
+                    name: cleanName,
+                    phone: clientPhoneDraft.trim(),
                     notes: clientNoteDraft,
                     points: selectedClient.points || 0,
+                    visits: selectedClient.visits || 0,
+                    totalSpend: selectedClient.totalSpend || 0,
+                    totalProfit: selectedClient.totalProfit || 0,
+                    ...(selectedClient.lastVisitISO ? { lastVisitISO: selectedClient.lastVisitISO } : {}),
+                    allowSharedPhone: clientAllowSharedPhone,
                   });
                 }
                 setSelectedClient(null);
-                toastSuccess('Client notes updated.');
+                toastSuccess(selectedClient?._isNew ? 'Client added.' : 'Client profile updated.');
               }}
             >
-              Save Notes
+              {selectedClient?._isNew ? 'Add Client' : 'Save Profile'}
             </Button>
           </div>
         }
       >
         <div className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3 pro-panel p-3">
-            <div>
-              <div className="text-[var(--text-muted)]">Visits</div>
-              <div className="text-sm font-semibold text-[var(--text-primary)]">{selectedClient?.visits || 0}</div>
+          {!selectedClient?._isNew && (
+            <div className="grid grid-cols-3 gap-2.5 pro-panel p-3">
+              <div>
+                <div className="text-[var(--text-muted)]">Visits</div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">{selectedClient?.visits || 0}</div>
+              </div>
+              <div>
+                <div className="text-[var(--text-muted)]">Lifetime spend</div>
+                <MoneyText value={selectedClient?.totalSpend || 0} currency={curr} className="text-sm font-semibold" />
+              </div>
+              <div>
+                <div className="text-[var(--text-muted)]">Points</div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">{Math.round(toFinite(selectedClient?.points, 0))} pts</div>
+              </div>
             </div>
-            <div>
-              <div className="text-[var(--text-muted)]">Lifetime spend</div>
-              <MoneyText value={selectedClient?.totalSpend || 0} currency={curr} className="text-sm font-semibold" />
-            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <TextInput
+              label="Client name"
+              required
+              value={clientNameDraft}
+              onChange={(e) => setClientNameDraft(e.target.value)}
+              placeholder="Full name"
+            />
+            <TextInput
+              label="Phone"
+              type="tel"
+              value={clientPhoneDraft}
+              onChange={(e) => setClientPhoneDraft(e.target.value)}
+              placeholder="10-digit mobile"
+            />
           </div>
+          {selectedClient?._isNew && (
+            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={clientAllowSharedPhone}
+                onChange={(e) => setClientAllowSharedPhone(e.target.checked)}
+              />
+              <span>Keep separate profile even if phone is shared with a family member</span>
+            </label>
+          )}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-[var(--text-secondary)]">
               Hair color formula / preferences
             </label>
             <textarea
-              rows={4}
+              rows={3}
               value={clientNoteDraft}
               onChange={(e) => setClientNoteDraft(e.target.value)}
               placeholder="e.g. Igora 5-0 + 6% dev 45g, allergic to strong fragrance"

@@ -20,6 +20,11 @@ export const defaultSalonData = {
     defaultTargetMargin: 35, // 35% net profit margin target
     defaultCostingStaffId: "blended", // 'blended' (Salon Team Average - Default) or specific staff ID
     activePresetId: DEFAULT_PRESET_ID, // Currently active menu catalog preset
+    loyaltyEnabled: true, // Master on/off toggle for salon loyalty points
+    loyaltyPointsPerRs: 100, // Spend ₹X to earn 1 point (default ₹100 = 1 pt)
+    loyaltyRupeePerPoint: 1, // Point value in currency (default 1 pt = ₹1)
+    loyaltyMaxRedeemPercent: 20, // Maximum % of bill payable via loyalty points
+    loyaltyMinPoints: 0, // Minimum points balance required before redeeming
   },
 
   capacity: {
@@ -343,6 +348,7 @@ export const defaultSalonData = {
     { id: "cpn-festive15", code: "FESTIVE15", percent: 15, minBill: 1500, active: true, description: "Festive upsell: works on combos above Rs.1500." },
   ],
   attendance: [],
+  payouts: [],
   purchases: [],
   packagePlans: [
     { id: "pack-glow5000", name: "Glow Wallet 5000", price: 5000, value: 6000, validityDays: 180, description: "Pay Rs.5000, get Rs.6000 service value. Locked to buyer." },

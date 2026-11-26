@@ -5,7 +5,7 @@ export const STORAGE_KEY = 'salonprice_pro_data_v1';
 export const SALON_DATA_SCHEMA_VERSION = 3;
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024; // 20MB DoS guard for corrupt/huge imports
 export const MAX_STOCK_QTY = 1000000;
-export const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
+export const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, payouts: 10000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
 
 /**
  * Bounds physical inventory stock quantities to [0, MAX_STOCK_QTY] (T-111).
@@ -139,6 +139,7 @@ export function mergeWithDefaultSalonData(data) {
     giftCards: cleanObjectArray(source.giftCards),
     coupons: Array.isArray(source.coupons) ? cleanObjectArray(source.coupons) : deepCloneSalonValue(defaultSalonData.coupons, []),
     attendance: cleanObjectArray(source.attendance),
+    payouts: cleanObjectArray(source.payouts),
     purchases: cleanObjectArray(source.purchases),
     packagePlans: Array.isArray(source.packagePlans) ? cleanObjectArray(source.packagePlans) : deepCloneSalonValue(defaultSalonData.packagePlans, []),
     clientPackages: cleanObjectArray(source.clientPackages),
@@ -197,6 +198,7 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
     giftCards: Array.isArray(data.giftCards) ? data.giftCards : [],
     coupons: Array.isArray(data.coupons) ? data.coupons : [],
     attendance: Array.isArray(data.attendance) ? data.attendance : [],
+    payouts: Array.isArray(data.payouts) ? data.payouts : [],
     purchases: Array.isArray(data.purchases) ? data.purchases : [],
     packagePlans: Array.isArray(data.packagePlans) ? data.packagePlans : [],
     clientPackages: Array.isArray(data.clientPackages) ? data.clientPackages : [],
@@ -251,7 +253,7 @@ export function parseBackupFile(file) {
           throw new Error('Invalid backup file format: missing salon database entities.');
         }
         // Shape + DoS guards: present arrays must actually be arrays within sane bounds.
-        for (const key of ['services', 'products', 'expenses', 'staff', 'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships', 'giftCards', 'coupons', 'attendance', 'purchases', 'packagePlans', 'clientPackages', 'activityLog']) {
+        for (const key of ['services', 'products', 'expenses', 'staff', 'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships', 'giftCards', 'coupons', 'attendance', 'payouts', 'purchases', 'packagePlans', 'clientPackages', 'activityLog']) {
           if (candidate[key] !== undefined) {
             if (!Array.isArray(candidate[key])) {
               throw new Error(`Invalid backup file format: '${key}' must be an array.`);

@@ -80,6 +80,7 @@ export default function ServiceEditorDrawer({
   const [isCombo, setIsCombo] = useState(false);
   const [comboServiceIds, setComboServiceIds] = useState([]);
   const [comboDiscountPercent, setComboDiscountPercent] = useState(15);
+  const [drawerComboSearch, setDrawerComboSearch] = useState('');
 
   const [localAddedProducts, setLocalAddedProducts] = useState([]);
   const [invProductId, setInvProductId] = useState('');
@@ -313,8 +314,12 @@ export default function ServiceEditorDrawer({
       setFormError('Enter a name for the new backbar product.');
       return;
     }
-    if (!Number.isFinite(pSize) || pSize <= 0 || !Number.isFinite(qty) || qty <= 0) {
-      setFormError('Pack size and quantity used must both be greater than zero.');
+    if (!Number.isFinite(pSize) || pSize <= 0 || pSize > 100000 || !Number.isFinite(qty) || qty <= 0 || qty > 10000) {
+      setFormError('Pack size (1–1,00,000) and quantity used (1–10,000) must be positive.');
+      return;
+    }
+    if (!Number.isFinite(pCost) || pCost < 0 || pCost > 500000) {
+      setFormError('Pack cost must stay between 0 and 5,00,000.');
       return;
     }
     setFormError('');
@@ -400,7 +405,12 @@ export default function ServiceEditorDrawer({
         ? {
             lengthTiers: {
               short: Math.max(0, Number(lengthTiers?.short) || fallbackSubmittedTiers?.short || Math.round(priceNum * 0.82)),
-              medium: Math.max(0, Number(lengthTiers?.medium) || fallbackSubmittedTiers?.medium || Math.round(priceNum)),
+              medium: Math.max(
+                0,
+                serviceToEdit?.currentMenuPrice !== Math.round(priceNum)
+                  ? Math.round(priceNum)
+                  : Number(lengthTiers?.medium) || fallbackSubmittedTiers?.medium || Math.round(priceNum)
+              ),
               long: Math.max(0, Number(lengthTiers?.long) || fallbackSubmittedTiers?.long || Math.round(priceNum * 1.22)),
               extraLong: Math.max(0, Number(lengthTiers?.extraLong) || fallbackSubmittedTiers?.extraLong || Math.round(priceNum * 1.5)),
             },
@@ -620,10 +630,15 @@ export default function ServiceEditorDrawer({
                       value={comboDiscountPercent}
                       onChange={(e) => setComboDiscountPercent(Number(e.target.value) || 0)}
                     />
+                    <TextInput
+                      label="Filter services for bundle"
+                      value={drawerComboSearch}
+                      onChange={(e) => setDrawerComboSearch(e.target.value)}
+                      placeholder="Search all 74 services..."
+                    />
                     <div className="max-h-36 overflow-y-auto space-y-1">
                       {(services || [])
-                        .filter((s) => s.id !== serviceToEdit?.id)
-                        .slice(0, 25)
+                        .filter((s) => s.id !== serviceToEdit?.id && (!drawerComboSearch.trim() || `${s.name} ${s.category}`.toLowerCase().includes(drawerComboSearch.trim().toLowerCase())))
                         .map((s) => {
                           const checked = comboServiceIds.includes(s.id);
                           return (

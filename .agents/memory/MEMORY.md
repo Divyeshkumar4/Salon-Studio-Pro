@@ -10,15 +10,17 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**ROADMAP v2 · Phase 0 & Phase 1 ("Trust & Craft") are engineered, verified, and closed (`2026-11-26`, Session 16)** — all 40 active cards are `DONE`, `T-302`/`T-303` are `SUPERSEDED` by `T-508`, and `T-113` was `DEFERRED` per founder **Option C** (`api.qrserver.com` removed with legacy `GrowTeamTab.jsx`).
-1. **Only manual Phase 1 gate remaining:** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
-2. **Next build phase = Phase 2 ("One Salon, Whole Team"):** first task is decomposing Phase 2 epics into cards ([template](../../docs/tasks/_TEMPLATE.md)) and drafting the multi-user Supabase schema + RLS policies **on paper for founder approval** before any SQL runs (`Shiv Unisex` protection).
-3. ⚠️ **Parallel track "Saturn" (`ADR-S04`)**: standalone kit/app on Desktop (`Desktop/Saturn`, `Desktop/saturn-app`). The stale untracked `Saturn/` copy inside this repo was permanently removed in Session 16 with explicit founder approval.
-4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
+**Phase 2 ("One Salon, Whole Team") kickoff prep is COMPLETE (`2026-11-26`, Session 17)** — founder approved `ADR-0011` (`1A, 2A, 3A, 4A`), draft additive schema (`supabase/phase2-tenancy.sql`, unexecuted), and `T-601`–`T-611` task cards on `docs/TASK-BOARD.md`.
+1. **Top build task (`READY`): [`T-602`](../../docs/tasks/T-602-sync-v2-tombstones-and-1000-scenario-gate.md)** — Sync Engine v2 Risk Gate (deletion tombstones, field-level config merge, and ≥1,000-scenario conflict property suite in `src/utils/test-sync.js`). **Must ship BEFORE any team UI.**
+2. **Parallel `READY` task: [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard.
+3. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
+4. **Session 17 working-tree state:** `ADR-0011`, `supabase/phase2-tenancy.sql`, `docs/tasks/T-601`…`T-611`, `TASK-BOARD.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DECISIONS.md`, and `MEMORY.md` are uncommitted in the local working tree ready for founder commit/push whenever desired.
+5. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
 
-⚠️ **Supabase schema changes remain risky actions** — Phase 2 (tenancy) needs
-founder approval first; Phase 0/1 touched NO schema. The founder's salon
-(Shiv Unisex) data is production data — never test migrations against it.
+⚠️ **Supabase schema changes remain on paper ONLY** — `supabase/phase2-tenancy.sql`
+must NOT be run against live production (`Shiv Unisex` in `user_salons`) until
+`T-603` contract tests pass, a fresh JSON backup is saved, and `T-611` staging
+dry-run succeeds.
 
 **Guardrails while working**: `npm test` → `npm run build` → `npm run test:budget`
 (+ `npm run test:ui` for components) before ANY "done", with PASTED receipts.
@@ -29,20 +31,55 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 
 ## CURRENT STATE (update every session)
 
-- **Phase**: ROADMAP **v2 Phase 0 COMPLETE (`2026-10-23`) · Phase 1 "Trust & Craft" CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 next**. [TASK-BOARD](../../docs/TASK-BOARD.md): `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)` · `0 READY` · `0 IN PROGRESS`.
-- **App health**: ALL gates green THIS session (`2026-11-26`, session 16) — `npm test` (`32 suites / 325 assertions` math · `4441/4441` fuzz · `37/37` guards G1–G9 · `32/32` sync incl. 150 two-tab + 120 login-hydration + 120 outbox storm) + `npm run test:ui` (`2 files / 25/25 passed`) + `npm run build` (`597ms`) + `npm run test:budget` (`entry 76.2/200KB`, `initial 200/380KB`, `total 255/900KB`, `9 lazy chunks max 13.5KB`) + live `http://localhost:4173/` browser QA (`30/30` destination × viewport × theme PASS, `0` console errors, `0` horizontal overflow).
+- **Phase**: ROADMAP **v2 Phase 1 CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 "One Salon, Whole Team" ACTIVE (`T-601`–`T-611`)**. [TASK-BOARD](../../docs/TASK-BOARD.md): Phase 2 = `1 DONE (T-601)` · `2 READY (T-602, T-603)` · `8 BLOCKED on deps (T-604…T-611)` | Phase 1 = `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)`.
+- **App health**: ALL gates green THIS session (`2026-11-26`, session 18) — multi-persona QA audit resolved all founder-reported issues, Session 18b Unslop/layout fixes & live Today Salon Pulse keep-rate tracking (`33` math suites / `356` assertions, `6240/6240` property checks, `37` guards, `32` sync checks, `34` Vitest UI tests, Vite build & bundle budgets green).
+- **Working-tree state**: Session 17 Phase 2 prep docs/SQL + Session 18 audit hardening live cleanly in local working tree (uncommitted); last push to `origin/main` is `5a9da31`.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, `#5e6ad2` indigo action accent, `--text-on-brand: #ffffff`, ink `.nums-tabular` money numbers — FC-17, ADR-0007) live across `index.html`, `src/index.css` (1 `.light` root block), `src/design/tokens.js`, `src/utils/printTemplate.js`, `src/components/kit/*`, shared modals, `MenuCardTab`, and all 5 v2 destinations (`Today / Menu / Money / Clients / Team`, ADR-0010). `0` hardcoded hex/rgba in `src/components/**/*.jsx` enforced by `G9`.
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-1. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — only manual checkbox left in Phase 1.
-2. **Phase 2 kickoff (on paper first)**: decompose Phase 2 epics into `docs/tasks/` cards and draft multi-user `salons` / `salon_members` SQL + RLS contract for explicit founder approval before any database migration.
-3. **Commit/push status**: Session 16 closeout pushed to `origin/main` (`615b6fa`, CI run `45814423374` green).
-4. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C deferred).
+1. **`T-602` (P0 Sync Engine v2 Risk Gate — READY)**: build deletion tombstones, field-level config merge, and ≥1,000-scenario conflict fuzz in `src/utils/test-sync.js` BEFORE any Phase 2 team UI.
+2. **`T-603` (P0 SQL & Cost-Split Guard — READY)**: contract-test `supabase/phase2-tenancy.sql` RLS + implement `partitionSalonPayloadForTeam` secret-cost redaction guard.
+3. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — remaining Phase 1 manual check running in parallel per `1A`.
+4. **Commit/push status**: Session 17 Phase 2 kickoff docs (`ADR-0011`, `supabase/phase2-tenancy.sql`, `T-601`–`T-611`, board/roadmap/memory updates) live in local working tree (uncommitted); last push to `origin/main` is `5a9da31` (CI `45814423374` green).
+5. **Deferred infra**: Supabase Pro tier upgrade before public team invites (`ROADMAP.md` Phase 2 guardrail); HOT tables delta sync & PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C).
 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-11-26 · Session 18 · Multi-Persona QA Audit & Full Edge-Case Hardening (All 6 Founder Issues + Deep Bugs)
+- **Tool**: Antigravity · **Human**: Founder ("act as different user persona and experts and test the app rigrously and find each and every edge cases and solve them" + 6 listed POS/Payroll/Loyalty/Break-even issues)
+- **Changed**:
+  - **Issue #1 (Stylists on Leave / Absent blocked everywhere)**: added `attendanceStatusForDate` & `isStaffUnavailableOnDate` in `src/utils/opsExtended.js`; `TodayDestination.jsx` excludes/disables Leave & Absent stylists on New Bill, per-item stylist pickers, Team Split chips, Appointments (booked-date check), and Reports bill reassignment; all-leave day blocks billing cleanly with inline alert; `TeamDestination.jsx` added `Mark all present` + click-to-clear.
+  - **Issue #2 (Staff Payroll Settlement / Mark Paid)**: added `payouts` array (`MAX_ARRAY_LENGTHS`, backup parse/export, Supabase sync/split, LWW fingerprint) in `defaultSalonData.js`, `storage.js`, `supabaseStorage.js`, `phase2Sync.js`; added `payoutSummaryFor` / `payoutsForMonth` / `cashPayoutTotalForDate` in `opsExtended.js` and `handleSavePayout` / `handleDeletePayout` in `App.jsx`; upgraded `TeamDestination.jsx` Monthly Payout Register with `Earned / Paid / Balance / Status` badges (`Paid` / `Partial` / `Unpaid` / `Advance`), `"Mark Paid"` modal (full or custom installment + UPI/Cash/Bank mode + note), per-stylist `"History / Undo payout"`, and updated payroll CSV & payslips.
+  - **Issue #3 (Loyalty Program On/Off Switch & Value Config)**: added `loyaltyEnabled`, `loyaltyPointsPerRs`, `loyaltyRupeePerPoint`, `loyaltyMaxRedeemPercent`, `loyaltyMinPoints` to `defaultSalonData.salonInfo`; added `getLoyaltyConfig` / `loyaltyEarnedFor` / `maxLoyaltyRedeemRs` / `loyaltyPointsUsedForRs` in `opsExtended.js`; placed Loyalty in its own dedicated single tab (`Loyalty`) inside `SettingsModal.jsx` (4 clean tabs: Identity / Pricing & Tax / Loyalty / Chairs & Hours) and synced with `ClientsDestination.jsx` ("Loyalty" sub-tab); fixed `App.jsx` so redemption deducts/restores integer points (`loyaltyPointsUsed`) instead of Rupees, excludes Pending/Gift/Package portions from earn, awards deferred loyalty points when a Pending bill is paid, and safely merges partial `salonInfo` updates.
+  - **Issue #4 (Existing Client Lookup & Phone-Name Conflict Resolution)**: `TodayDestination.jsx` now displays searchable saved-client suggestions + `"Pick existing client"` browser on New Bill & Appointments; normalized 10-digit `normalizePhoneKey` & `findClientConflict` in `opsExtended.js` + `App.jsx` catch a mismatched name on an existing phone number and prompt 3 explicit choices (`Use existing`, `Rename profile`, or `Bill as separate person` for shared family phones); fixed phone-less membership/package matching when a phone is supplied later; added `lastVisitDate` fallback in `getLapsedClients`, `"Add Client"`, and editable Name/Phone in `ClientsDestination.jsx`.
+  - **Issue #5 (Daily Break-Even in Currency ₹ — Single Target)**: upgraded `calculateBreakEvenSensitivity` in `src/utils/pricingCalculations.js` with unclamped CVP ratios, `isAchievable*`, and `dailyRevenue*` (returning `null` on losing negative-contribution menus); removed the 4 scenario pill options (`Salon Mix`, `Menu Average`, `Everyday Cuts`, `Chemical & Treatments`) from `TodayDestination.jsx` hero bar so it renders one calm currency break-even progress readout (`₹earned / ₹target`).
+  - **Issue #6 (Team Split & Per-Service Commissions)**: upgraded `splitStylistCommission` (`pricingCalculations.js`), `commissionDueFor` (`opsExtended.js`), `getStaffLeaderboard` (`salesAnalytics.js`), `buildBillText`, `App.jsx`, and `TodayDestination.jsx` to support bill-level multi-stylist Team Split (`staffSplits` with % shares and exact rounding reconciliation) AND per-service-item stylist attribution + hair-length variant scaling (with inventory deduction scaled to match).
+  - **Session 18b UX, Navigation & Unslop Fixes**: shortened Studio menu descriptions in `Navbar.jsx` (`"Keys 1–5, search & theme"`) so Keyboard Shortcuts stays cleanly on 1 line with zero orphan `T`; relocated `Monthly profit goal planner` OUT of `MenuDestination` into its rightful financial home (`MoneyDestination` → `Profit Planner` tab + `planner` route in `navigation/destinations.js` and `CommandPalette`); fixed data-loss bug where editing product price in `AddEditProductModal.jsx` + `App.jsx` wiped `stockQty` / `reorderLevel`; applied all 9 Unslop passes (4px grid, vertical `<select>` alignment, calm copy with zero trailing periods/exclamation marks, tabular figures, semantic tokens) across updated UI.
+  - **Today Salon Pulse Live Keep-Rate Fix**: updated `summarizeSalesAccounting`, `splitStylistCommission`, and `calculateBreakEvenSensitivity` (`src/utils/pricingCalculations.js`), `src/App.jsx`, and `src/components/destinations/TodayDestination.jsx` so `Today's salon pulse` computes live daily keep rate after products & commissions across today's service bills (and menu slice keep ratios respond smoothly to price, product, and staff commission edits instead of freezing at ~75%).
+  - **Tests Added**: `Test 34` (`test-math.js`), fuzz checks (`test-properties.js`), Founder Audit + Session 18b + `AddEditProductModal` + Live Pulse Keep-Rate DOM tests (`UiKitAndDestinations.test.jsx`), plus live browser verification on `http://localhost:4173/` (`0` console errors across Graphite Dark & Paper Light).
+- **Verification**:
+  - `npm test`: `ALL 33 SUITES (356 ASSERTIONS) COMPLETED WITH 100% PRECISION!` · `PASSED property/fuzz 6240/6240` · `🛡️ GUARD VERDICT: 37 passed, 0 failed` · `🛡️ SYNC VERDICT: 32 passed, 0 failed` (exit 0)
+  - `npm run test:ui`: `Test Files  2 passed (2)` · `Tests  34 passed (34)` (exit 0)
+  - `npm run build`: `✓ 1944 modules transformed.` · `✓ built in 551ms` (exit 0)
+  - `npm run test:budget`: `entry (app)    : 81.3KB  / 200KB` · `vendor (eager) : 124KB` · `initial total  : 205KB  / 380KB` · `all JS total   : 268KB  / 900KB` · `lazy chunks    : 10 (largest: TodayDestination-DGZzOINU.js 14.0KB / 180KB)` · `✅ BUNDLE BUDGETS PASS` (exit 0)
+
+### 2026-11-26 · Session 17 · Phase 2 Kickoff Prep: ADR-0011, Draft Tenancy SQL/RLS & T-601–T-611 Cards
+- **Tool**: Antigravity · **Human**: Founder ("I want you to read all the docs and prepare to start Phase 2" → "Go with recommended")
+- **Request**: Read all project documentation, check baseline readiness, and prepare the Phase 2 ("One Salon, Whole Team") architecture, schema-on-paper, and task-card decomposition per founder-approved options (`1A, 2A, 3A, 4A`).
+- **Changed**:
+  - **Decisions locked (`docs/adr/0011-phase2-tenancy-cost-split-sync-v2.md`, `DECISIONS.md` `D-14`)**: parallel start alongside founder's physical-phone check (`1A`); staff email invite onboarding via Supabase Auth (`2A`); hybrid bill numbering — temporary `OFF-xxxx` offline auto-upgraded to atomic server `INV-NNNN` on sync (`3A`); role-safe data split (`salon_team_state` vs `salon_private_economics` + `get_my_stylist_summary`) so stylists/receptionists physically receive zero cost/salary/expense fields (`4A`).
+  - **Draft SQL schema on paper (`supabase/phase2-tenancy.sql`, unexecuted)**: defined additive `salons`, `salon_members`, `salon_invites`, `salon_team_state`, `salon_private_economics`, `salon_bill_allocations`, `SECURITY DEFINER` membership helpers, RLS (`USING` + `WITH CHECK` on every table), `allocate_salon_bill_no`, `get_my_stylist_summary`, `accept_salon_invite`, and non-destructive `migrate_user_salon_to_team()` leaving `user_salons` intact.
+  - **Decomposed Phase 2 (`docs/tasks/T-601`–`T-611`, `docs/TASK-BOARD.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`)**: created 11 self-contained task cards with verified code anchors (`T-601` DONE local working tree; `T-602` Sync Risk Gate & `T-603` SQL/Cost-Split Guard `READY`; `T-604`–`T-611` dependency-ordered). Zero app runtime files or live Supabase tables modified.
+- **Tests (run THIS session after final edit)**:
+  - `npm test`: `ALL 32 SUITES (325 ASSERTIONS) COMPLETED WITH 100% PRECISION!` · `PASSED property/fuzz 4441/4441` · `🛡️ GUARD VERDICT: 37 passed, 0 failed` · `🛡️ SYNC VERDICT: 32 passed, 0 failed` (exit 0)
+  - `npm run test:ui`: `Test Files  2 passed (2)` · `Tests  25 passed (25)` (exit 0)
+  - `npm run build`: `✓ 1944 modules transformed.` · `✓ built in 610ms`
+  - `npm run test:budget`: `entry (app): 76.2KB / 200KB` · `vendor (eager): 124KB` · `initial total: 200KB / 380KB` · `all JS total: 255KB / 900KB` · `lazy chunks: 9 (largest: MenuCardTab-BYpvLrnT.js 13.5KB / 180KB)` · `✅ BUNDLE BUDGETS PASS`
+- **Next**: Pick up OPEN ITEM 1 (**`T-602`** — deletion tombstones & 1,000-scenario sync conflict suite) or OPEN ITEM 2 (**`T-603`** — SQL & cost-split payload guard), and commit Session 17 Phase 2 prep files when founder requests.
+- **Traps found**: (1) Current `user_salons` single-JSONB blob mixes public menu prices with private `expenses`/`monthlyBaseSalary`/`packCost`/`profit` — must split at Postgres RLS boundary before staff login ships (`ADR-0011`); (2) Guard `G7` checks every `\bT-\d{3}\b` ID in `TASK-BOARD.md` against `docs/tasks/T-NNN-*.md` — never mention a future Phase 2 card ID on the board before its card file exists; (3) `supabase/phase2-hot-tables.sql` (`user_sales`, etc.) is Phase 4 delta sync (`T-404`), separate from Phase 2 tenancy (`salons`/`salon_members`).
 
 ### 2026-11-26 · Session 16 · Phase 0 & Phase 1 Cross-Verification, Gap Closure, Legacy Cleanup & Closeout
 - **Tool**: Antigravity · **Human**: Founder ("1. Option C, 2. Remove it. Yes start closing out Phase 1. Must cross verify Phase 1 and Phase 0 done perfectly without anything left and without any bugs and errors." + "Commit and Push")

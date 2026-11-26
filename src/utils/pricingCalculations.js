@@ -977,9 +977,18 @@ export function calculateBreakEvenSensitivity(salonData = {}, analytics = {}) {
   let highCM = 2450;
   let highName = 'Chemical & Treatments';
 
-  const catalogAvgPrice = toFiniteNumber(analytics?.avgCurrentPrice, 750);
+  const rawAvgPriceCalc = validEconomics.length > 0
+    ? validEconomics.reduce((acc, s) => acc + toFiniteNumber(s?.currentMenuPrice, 0), 0) / validEconomics.length
+    : 750;
+  const catalogAvgPrice = analytics?.avgCurrentPrice !== undefined ? toFiniteNumber(analytics.avgCurrentPrice, rawAvgPriceCalc) : rawAvgPriceCalc;
   const avgTkt = Math.round(catalogAvgPrice > 0 ? catalogAvgPrice : 750);
-  const catalogAvgCM = toFiniteNumber(analytics?.avgContributionMargin, avgTkt * 0.75);
+  const rawAvgCMCalc = validEconomics.length > 0
+    ? validEconomics.reduce((acc, s) => {
+        const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+        return acc + (toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0)));
+      }, 0) / validEconomics.length
+    : avgTkt * 0.75;
+  const catalogAvgCM = analytics?.avgContributionMargin !== undefined ? toFiniteNumber(analytics.avgContributionMargin, rawAvgCMCalc) : rawAvgCMCalc;
   const cmAvg = Math.round(catalogAvgCM > 0 ? catalogAvgCM : avgTkt * 0.75);
 
   if (validEconomics.length > 0) {
@@ -1065,6 +1074,73 @@ export function calculateBreakEvenSensitivity(salonData = {}, analytics = {}) {
     }
   }
 
+  // Unclamped contribution margin & Currency Break-Even (CVP: Fixed / CMR)
+  const rawCMOf = (s) => {
+    const netRev = s.currentNetRevenue !== undefined ? s.currentNetRevenue : s.currentMenuPrice;
+    return toFiniteNumber(netRev, 0) - (toFiniteNumber(s.productCost, 0) + toFiniteNumber(s.currentCommissionAmt, 0));
+  };
+  let rawLowCM = lowCM;
+  let rawHighCM = highCM;
+  const rawAvgCM = Math.round(rawAvgCMCalc);
+  let slicePriceLow = lowTicket;
+  let slicePriceHigh = highTicket;
+  let sliceCmLow = rawLowCM;
+  let sliceCmHigh = rawHighCM;
+  if (validEconomics.length > 0) {
+    const sortedByPriceRaw = [...validEconomics].sort(
+      (a, b) => toFiniteNumber(a.currentMenuPrice, 0) - toFiniteNumber(b.currentMenuPrice, 0)
+    );
+    const groomingRaw = validEconomics.filter((s) => {
+      const cat = String(s.category || '').toLowerCase();
+      const name = String(s.serviceName || s.name || '').toLowerCase();
+      if (/treatments|color|colour|facial|bridal|spa/i.test(cat)) return false;
+      if (toFiniteNumber(s.currentMenuPrice, 0) >= 1500) return false;
+      return /hair|cut|beard|shav|wash|thread|blow dry|groom|barber|trim/i.test(cat + ' ' + name);
+    });
+    const highRaw = validEconomics.filter((s) => {
+      const cat = String(s.category || '').toLowerCase();
+      const name = String(s.serviceName || s.name || '').toLowerCase();
+      if (cat === 'treatments') return true;
+      if (/keratin|botox|nanoplastia|rebonding|smoothening|straightening|bridal/i.test(name)) return true;
+      return toFiniteNumber(s.currentMenuPrice, 0) >= 2000;
+    });
+    const lowRawSlice = groomingRaw.length > 0 ? groomingRaw : sortedByPriceRaw.slice(0, Math.max(1, Math.ceil(sortedByPriceRaw.length * 0.4)));
+    const highRawSlice = highRaw.length > 0 ? highRaw : sortedByPriceRaw.slice(Math.floor(sortedByPriceRaw.length * 0.6));
+    rawLowCM = Math.round(lowRawSlice.reduce((a, s) => a + rawCMOf(s), 0) / Math.max(1, lowRawSlice.length));
+    rawHighCM = Math.round(highRawSlice.reduce((a, s) => a + rawCMOf(s), 0) / Math.max(1, highRawSlice.length));
+
+    const avgPriceLow = lowRawSlice.reduce((a, s) => a + toFiniteNumber(s.currentMenuPrice, 0), 0) / Math.max(1, lowRawSlice.length);
+    const avgPriceHigh = highRawSlice.reduce((a, s) => a + toFiniteNumber(s.currentMenuPrice, 0), 0) / Math.max(1, highRawSlice.length);
+    const avgCmLowExact = lowRawSlice.reduce((a, s) => a + rawCMOf(s), 0) / Math.max(1, lowRawSlice.length);
+    const avgCmHighExact = highRawSlice.reduce((a, s) => a + rawCMOf(s), 0) / Math.max(1, highRawSlice.length);
+
+    slicePriceLow = avgPriceLow > 0 ? avgPriceLow : lowTicket;
+    slicePriceHigh = avgPriceHigh > 0 ? avgPriceHigh : highTicket;
+    sliceCmLow = avgCmLowExact;
+    sliceCmHigh = avgCmHighExact;
+  }
+  const mixRawCmExact = sliceCmLow * 0.65 + rawAvgCMCalc * 0.25 + sliceCmHigh * 0.10;
+  const rawMixCM = Math.round(mixRawCmExact);
+  const cmrOf = (rawCm, ticket) => (ticket > 0 && rawCm > 0 ? Number((rawCm / ticket).toFixed(4)) : 0);
+  const mixAvgPrice = slicePriceLow * 0.65 + rawAvgPriceCalc * 0.25 + slicePriceHigh * 0.10;
+  const cmrLow = cmrOf(sliceCmLow, slicePriceLow);
+  const cmrMix = cmrOf(mixRawCmExact, mixAvgPrice);
+  const cmrAvg = cmrOf(rawAvgCMCalc, rawAvgPriceCalc);
+  const cmrHigh = cmrOf(sliceCmHigh, slicePriceHigh);
+  const isAchievableLow = dailyTotalFixed === 0 || rawLowCM > 0;
+  const isAchievableMix = dailyTotalFixed === 0 || mixRawCmExact > 0;
+  const isAchievableAvg = dailyTotalFixed === 0 || rawAvgCM > 0;
+  const isAchievableHigh = dailyTotalFixed === 0 || rawHighCM > 0;
+  const revFor = (rawCm, ticket) => {
+    if (dailyTotalFixed <= 0) return 0;
+    if (rawCm <= 0 || ticket <= 0) return null;
+    return Math.ceil((dailyTotalFixed * ticket) / rawCm);
+  };
+  const dailyRevenueLow = revFor(sliceCmLow, slicePriceLow);
+  const dailyRevenueMix = revFor(mixRawCmExact, mixAvgPrice);
+  const dailyRevenueAvg = revFor(rawAvgCMCalc, rawAvgPriceCalc);
+  const dailyRevenueHigh = revFor(sliceCmHigh, slicePriceHigh);
+
   const safeCMLow = Math.max(1, lowCM);
   const safeCMAvg = Math.max(1, cmAvg);
   const safeCMHigh = Math.max(1, highCM);
@@ -1109,6 +1185,22 @@ export function calculateBreakEvenSensitivity(salonData = {}, analytics = {}) {
     perChairAvg,
     perChairHigh,
     chairCapacityPercent,
+    rawLowCM,
+    rawMixCM,
+    rawAvgCM,
+    rawHighCM,
+    cmrLow,
+    cmrMix,
+    cmrAvg,
+    cmrHigh,
+    isAchievableLow,
+    isAchievableMix,
+    isAchievableAvg,
+    isAchievableHigh,
+    dailyRevenueLow,
+    dailyRevenueMix,
+    dailyRevenueAvg,
+    dailyRevenueHigh,
   };
 }
 
@@ -1614,8 +1706,8 @@ export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 1
       : 0.08;
     if (totalRev > 0) {
       const derivedRatio = (totalMatCost / totalRev) + avgComm;
-      if (Number.isFinite(derivedRatio) && derivedRatio >= 0.05 && derivedRatio <= 0.75) {
-        variableCostRatio = derivedRatio;
+      if (Number.isFinite(derivedRatio)) {
+        variableCostRatio = Math.max(0.02, Math.min(0.85, derivedRatio));
       }
     }
   }
@@ -2306,20 +2398,75 @@ export function splitStylistCommission(
   subtotal = 0,
   commissionFallbackPct = 0,
   salonData = {},
-  overrideStaffId = null
+  overrideStaffId = null,
+  splitConfig = null
 ) {
   const list = Array.isArray(items) ? items : [];
   const safeNet = Math.max(0, toFiniteNumber(netRevenue, 0));
   const safeSub = Math.max(0, toFiniteNumber(subtotal, 0));
   const fallbackComm = Math.max(0, Math.min(PRICING_GUARDS.MAX_COMMISSION_PERCENT, toFiniteNumber(commissionFallbackPct, 0)));
+  const staffList = Array.isArray(salonData?.staff) ? salonData.staff.filter((s) => s && typeof s === 'object' && s.id) : [];
+  const staffById = Object.fromEntries(staffList.map((s) => [s.id, s]));
 
+  // Normalize optional bill-level team split configuration
+  const normalizeSplitEntries = (rawEntries) => {
+    if (!Array.isArray(rawEntries) || rawEntries.length === 0) return [];
+    const merged = new Map();
+    for (const entry of rawEntries) {
+      const sid = typeof entry === 'string' ? entry : entry?.staffId;
+      if (!sid || sid === 'blended' || sid === 'team') continue;
+      if (staffList.length > 0 && !staffById[sid]) continue;
+      const w = typeof entry === 'object' ? Math.max(0, toFiniteNumber(entry?.sharePercent ?? entry?.weight, 0)) : 0;
+      merged.set(sid, (merged.get(sid) || 0) + w);
+    }
+    if (merged.size === 0) return [];
+    const totalW = Array.from(merged.values()).reduce((a, b) => a + b, 0);
+    return Array.from(merged.entries()).map(([staffId, w]) => ({
+      staffId,
+      shareRatio: totalW > 0 ? w / totalW : 1 / merged.size,
+    }));
+  };
+
+  let billTeamShares = [];
+  if (splitConfig && typeof splitConfig === 'object') {
+    if (Array.isArray(splitConfig.shares) && splitConfig.shares.length > 0) {
+      billTeamShares = normalizeSplitEntries(splitConfig.shares);
+    } else if (Array.isArray(splitConfig.staffIds) && splitConfig.staffIds.length > 0) {
+      const pcts = splitConfig.percents && typeof splitConfig.percents === 'object' ? splitConfig.percents : {};
+      billTeamShares = normalizeSplitEntries(
+        splitConfig.staffIds.map((staffId) => ({ staffId, sharePercent: pcts[staffId] }))
+      );
+    }
+  }
+  const splitAcc = new Map();
+  let attributedNetTotal = 0;
+
+  let productCostSum = 0;
   let baseCostSum = 0;
   let commissionSum = 0;
 
   for (const item of list) {
     if (!item || typeof item !== 'object') continue;
     const rawSvc = item.svc || item.service || {};
-    const svc = overrideStaffId ? { ...rawSvc, preferredStaffId: overrideStaffId } : rawSvc;
+    const lenTier = item.lengthKey ? HAIR_LENGTH_TIERS[item.lengthKey] : null;
+    const densTier = item.densityKey ? HAIR_DENSITY_TIERS[item.densityKey] : null;
+    const lenProdMult = (lenTier?.productMultiplier || 1) * (densTier?.productMultiplier || 1);
+    const lenTimeMult = (lenTier?.timeMultiplier || 1) * (densTier?.timeMultiplier || 1);
+    const lenAdjustedRawSvc = (item.lengthKey || item.densityKey) && rawSvc.customBaseCost == null && rawSvc.customProductCost == null && item.customProductCost == null
+      ? {
+          ...rawSvc,
+          durationMinutes: Math.max(1, Math.round(toFiniteNumber(rawSvc.durationMinutes, 30) * lenTimeMult)),
+          handsOnMinutes: rawSvc.handsOnMinutes !== undefined
+            ? Math.max(0, Math.round(toFiniteNumber(rawSvc.handsOnMinutes, 30) * lenTimeMult))
+            : undefined,
+          materials: Array.isArray(rawSvc.materials)
+            ? rawSvc.materials.map((m) => ({ ...m, quantity: toFiniteNumber(m?.quantity, 0) * lenProdMult }))
+            : [],
+        }
+      : rawSvc;
+    const itemExplicitStaffId = item.staffId && item.staffId !== 'blended' && item.staffId !== 'team' ? item.staffId : null;
+    const effectiveFallbackStaffId = itemExplicitStaffId || (overrideStaffId && overrideStaffId !== 'blended' && overrideStaffId !== 'team' ? overrideStaffId : null);
+    const svc = effectiveFallbackStaffId ? { ...lenAdjustedRawSvc, preferredStaffId: effectiveFallbackStaffId } : lenAdjustedRawSvc;
     const qty = Math.max(0, toFiniteNumber(item.qty ?? item.quantity, 1));
     const unitPrice = Math.max(0, toFiniteNumber(item.unitPrice ?? rawSvc.currentMenuPrice, 0));
     if (qty <= 0) continue;
@@ -2335,17 +2482,79 @@ export function splitStylistCommission(
     const baseCost = rawSvc.customBaseCost != null && Number.isFinite(Number(rawSvc.customBaseCost))
       ? Math.max(0, toFiniteNumber(rawSvc.customBaseCost, ecoBase))
       : ecoBase + customProd;
+    const itemProdCost = toFiniteNumber(eco?.productCost, 0) + customProd;
     const commPct = toFiniteNumber(eco?.commissionPercent ?? fallbackComm, fallbackComm);
     const share = safeSub > 0 ? (unitPrice * qty) / safeSub : 0;
 
+    productCostSum += itemProdCost * qty;
     baseCostSum += baseCost * qty;
-    commissionSum += safeNet * share * (commPct / 100);
+    const lineNet = safeNet * share;
+    const itemExplicitSplits = Array.isArray(item.staffSplits) && item.staffSplits.length > 0
+      ? normalizeSplitEntries(item.staffSplits)
+      : [];
+    let lineAttribution = itemExplicitSplits;
+    if (lineAttribution.length === 0 && itemExplicitStaffId) {
+      lineAttribution = [{ staffId: itemExplicitStaffId, shareRatio: 1 }];
+    } else if (lineAttribution.length === 0 && overrideStaffId && overrideStaffId !== 'blended' && overrideStaffId !== 'team') {
+      lineAttribution = [{ staffId: overrideStaffId, shareRatio: 1 }];
+    } else if (lineAttribution.length === 0 && billTeamShares.length > 0) {
+      lineAttribution = billTeamShares;
+    }
+
+    if (lineAttribution.length > 0) {
+      attributedNetTotal += lineNet;
+      for (const part of lineAttribution) {
+        let partPct = commPct;
+        try {
+          const partEco = calculateServiceEconomics({ ...lenAdjustedRawSvc, preferredStaffId: part.staffId }, salonData);
+          partPct = toFiniteNumber(partEco?.commissionPercent ?? fallbackComm, fallbackComm);
+        } catch {
+          partPct = commPct;
+        }
+        const revShare = lineNet * part.shareRatio;
+        const commAmt = revShare * (partPct / 100);
+        commissionSum += commAmt;
+        const prev = splitAcc.get(part.staffId) || { staffId: part.staffId, revenueShare: 0, commissionAmount: 0, pctSum: 0, revWeight: 0 };
+        prev.revenueShare += revShare;
+        prev.commissionAmount += commAmt;
+        prev.pctSum += partPct * revShare;
+        prev.revWeight += revShare;
+        splitAcc.set(part.staffId, prev);
+      }
+    } else {
+      commissionSum += lineNet * (commPct / 100);
+    }
   }
 
   return {
+    productCostSum,
     baseCostSum,
     commissionSum,
     estimatedProfit: Math.round(safeNet - baseCostSum - commissionSum),
+    staffSplits: (() => {
+      if (splitAcc.size === 0) return [];
+      const arr = Array.from(splitAcc.values()).map((entry) => {
+        const st = staffById[entry.staffId];
+        return {
+          staffId: entry.staffId,
+          staffName: st?.name || 'Stylist',
+          sharePercent: attributedNetTotal > 0 ? Number(((entry.revenueShare / attributedNetTotal) * 100).toFixed(1)) : 0,
+          revenueShare: Math.round(entry.revenueShare),
+          commissionPercent: entry.revWeight > 0 ? Number((entry.pctSum / entry.revWeight).toFixed(1)) : fallbackComm,
+          commissionAmount: Math.round(entry.commissionAmount),
+        };
+      });
+      // Reconcile rounding drift on revenueShare & commissionAmount when fully attributed
+      if (arr.length > 1) {
+        const targetComm = Math.round(commissionSum);
+        const commDiff = targetComm - arr.reduce((a, b) => a + b.commissionAmount, 0);
+        if (Math.abs(commDiff) <= arr.length && arr[0]) arr[0].commissionAmount += commDiff;
+        const targetRev = Math.round(attributedNetTotal);
+        const revDiff = targetRev - arr.reduce((a, b) => a + b.revenueShare, 0);
+        if (Math.abs(revDiff) <= arr.length && arr[0]) arr[0].revenueShare += revDiff;
+      }
+      return arr;
+    })(),
   };
 }
 
@@ -2401,9 +2610,17 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
   const list = Array.isArray(sales) ? sales : [];
   const data = salonData || {};
   const todayStamp = localDateStamp(refDate);
+  const servicesList = Array.isArray(data.services) ? data.services : [];
+  const servicesById = new Map(servicesList.map((svc) => [svc?.id, svc]));
 
   let cashCollected = 0;
+  let billedTotal = 0;
+  let pendingAmount = 0;
+  let serviceBilledExclExtraTax = 0;
   let serviceRevenue = 0;
+  let serviceNetRevenue = 0;
+  let serviceProductCost = 0;
+  let serviceCommission = 0;
   let prepaidSold = 0;
   let recognizedProfit = 0;
   let bills = 0;
@@ -2414,17 +2631,66 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
     const kind = classifySale(s);
     if (kind === 'void') continue;
     const total = Math.max(0, toFiniteNumber(s?.total, 0));
-    cashCollected += total;
+    const isPending = String(s?.paymentMode || '').toLowerCase() === 'pending';
+    const gift = Math.max(0, Math.min(total, toFiniteNumber(s?.giftAmount, 0)));
+    const pack = Math.max(0, Math.min(total - gift, toFiniteNumber(s?.packageRedeemed, 0)));
+    const unpaid = isPending ? Math.max(0, total - gift - pack) : 0;
+    const cashPaidOnBill = Math.max(0, total - unpaid);
+    billedTotal += total;
+    pendingAmount += unpaid;
+    cashCollected += cashPaidOnBill;
     bills += 1;
     if (kind === 'prepaid-sale') {
-      prepaidSold += total;
+      prepaidSold += cashPaidOnBill;
       prepaidBills += 1;
     } else {
       serviceRevenue += total;
+      const taxAmt = Math.max(0, toFiniteNumber(s?.taxAmount, 0));
+      const billNet = Math.max(0, total - taxAmt);
+      serviceNetRevenue += billNet;
+      serviceBilledExclExtraTax += Math.max(0, total - (s?.taxInclusive === false ? taxAmt : 0));
       serviceBills += 1;
       recognizedProfit += recognizedProfitForSale(s);
+
+      const hasProd = s?.productCost !== undefined && s?.productCost !== null && Number.isFinite(Number(s.productCost));
+      const hasComm = s?.commissionAmount !== undefined && s?.commissionAmount !== null && Number.isFinite(Number(s.commissionAmount));
+      let billProd = hasProd ? Math.max(0, Number(s.productCost)) : 0;
+      let billComm = hasComm ? Math.max(0, Number(s.commissionAmount)) : 0;
+      if (!hasProd || !hasComm) {
+        const items = Array.isArray(s?.items) ? s.items : [];
+        if (items.length > 0 && (servicesById.size > 0 || items.some((it) => it?.customProductCost != null || it?.customBaseCost != null))) {
+          const mappedItems = items.map((it) => ({
+            svc: servicesById.get(it?.serviceId) || {
+              id: it?.serviceId,
+              name: it?.name,
+              currentMenuPrice: it?.price,
+              durationMinutes: 30,
+              customProductCost: it?.customProductCost,
+              materials: [],
+            },
+            qty: Math.max(1, toFiniteNumber(it?.qty ?? it?.quantity, 1)),
+            unitPrice: Math.max(0, toFiniteNumber(it?.price ?? it?.unitPrice, 0)),
+            lengthKey: it?.lengthKey || null,
+            densityKey: it?.densityKey || null,
+            staffId: it?.staffId || null,
+          }));
+          const subtotalVal = Math.max(0, toFiniteNumber(s?.subtotal, total));
+          const splitCfg = Array.isArray(s?.staffSplits) && s.staffSplits.length > 0
+            ? { shares: s.staffSplits }
+            : null;
+          const res = splitStylistCommission(mappedItems, billNet, subtotalVal, 0, data, s?.staffId || 'blended', splitCfg);
+          if (!hasProd) billProd = Math.max(0, toFiniteNumber(res.productCostSum, 0));
+          if (!hasComm) billComm = Math.max(0, toFiniteNumber(res.commissionSum, 0));
+        }
+      }
+      serviceProductCost += billProd;
+      serviceCommission += billComm;
     }
   }
+  const serviceContribution = serviceNetRevenue - serviceProductCost - serviceCommission;
+  const serviceKeepRatio = serviceBills > 0
+    ? (serviceRevenue > 0 ? serviceContribution / serviceRevenue : 0)
+    : null;
 
   let outstandingGiftLiability = 0;
   for (const g of Array.isArray(data.giftCards) ? data.giftCards : []) {
@@ -2451,7 +2717,15 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
 
   return {
     cashCollected,
+    billedTotal,
+    pendingAmount,
+    serviceBilledExclExtraTax,
     serviceRevenue,
+    serviceNetRevenue,
+    serviceProductCost,
+    serviceCommission,
+    serviceContribution,
+    serviceKeepRatio,
     prepaidSold,
     recognizedProfit,
     outstandingGiftLiability,

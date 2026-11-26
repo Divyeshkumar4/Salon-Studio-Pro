@@ -96,13 +96,21 @@ export default function ServiceDetailModal({
       service.handsOnMinutes !== undefined
         ? Math.min(tempDuration, service.handsOnMinutes)
         : tempDuration;
+    const nextPrice = Number(tempCurrentPrice) || 0;
+    const updatedTiers = service.lengthTiers
+      ? {
+          ...service.lengthTiers,
+          medium: nextPrice,
+        }
+      : undefined;
     onSaveService?.({
       ...service,
       durationMinutes: tempDuration,
       handsOnMinutes: clampedHandsOn,
       targetMarginPercent: tempMargin,
       preferredStaffId: tempStaffId,
-      currentMenuPrice: Number(tempCurrentPrice) || 0,
+      currentMenuPrice: nextPrice,
+      ...(updatedTiers ? { lengthTiers: updatedTiers } : {}),
     });
     onClose?.();
   };

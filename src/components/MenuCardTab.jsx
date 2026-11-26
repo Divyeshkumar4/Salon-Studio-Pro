@@ -1144,7 +1144,7 @@ export default function MenuCardTab({
                                 <SmartPriceApply suggestion={service.sug} curr={curr} onApply={(price) => onUpdateServicePrice(service.id, price)} layout="full" showPrice={false} />
                               </div>
                             )}
-                            {needsFix && onUpdateServicePrice && (!service.sug || (!service.sug.shouldShowApply && service.sug.action !== 'keep')) && (
+                            {needsFix && onUpdateServicePrice && (!service.sug || (!service.sug.shouldShowApply && service.sug.action !== 'keep' && service.sug.priceWarning !== 'margin-commission-degenerate')) && (
                               <button
                                 type="button"
                                 onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}

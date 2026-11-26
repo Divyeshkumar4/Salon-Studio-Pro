@@ -8,15 +8,17 @@ import {
   Search,
   Download,
   Printer,
+  Target,
 } from 'lucide-react';
 import {
   normalizeExpenseAmount,
   calculateHourlyOverheadRate,
+  calculateMonthlyTargetPlan,
   getEffectiveTaxRate,
   summarizeSalesAccounting,
 } from '../../utils/pricingCalculations';
 import { clampStockQty, MAX_STOCK_QTY } from '../../services/dataAccess';
-import { todayKey, saleDateKey } from '../../utils/salesAnalytics';
+import { todayKey, saleDateKey, sumSales } from '../../utils/salesAnalytics';
 import {
   monthSales,
   monthPurchases,
@@ -42,6 +44,7 @@ import { useToast } from '../Toast';
 
 const SUBTABS = [
   { id: 'pnl', label: 'Monthly P&L', Icon: FileBarChart2 },
+  { id: 'planner', label: 'Profit Planner', Icon: Target },
   { id: 'expenses', label: 'Expenses', Icon: Building2 },
   { id: 'stock', label: 'Products & Stock', Icon: FlaskConical },
 ];
@@ -83,12 +86,27 @@ export default function MoneyDestination({
   // Local calendar month key (never UTC sliced!)
   const [plMonth, setPlMonth] = useState(() => todayKey().slice(0, 7));
 
+  // Monthly profit goal planner state (moved from Menu -> Money where financial planning belongs)
+  const [targetProfit, setTargetProfit] = useState('100000');
+  const [customAvgTicket, setCustomAvgTicket] = useState('');
+  const liveAvgTicket = useMemo(() => {
+    const s = sumSales(salonData?.sales || []);
+    if (s.bills > 0 && s.revenue > 0) return Math.max(100, Math.round(s.revenue / s.bills));
+    return Math.max(250, Math.round(analytics?.avgCurrentPrice || 650));
+  }, [salonData?.sales, analytics?.avgCurrentPrice]);
+  const effAvgTicket = Number(customAvgTicket) > 0 ? Number(customAvgTicket) : liveAvgTicket;
+  const targetPlan = useMemo(
+    () => calculateMonthlyTargetPlan(salonData, Math.max(0, Number(targetProfit) || 0), effAvgTicket),
+    [salonData, targetProfit, effAvgTicket]
+  );
+
   // Products & Stock state
   const [prodSearch, setProdSearch] = useState('');
   const [poProductId, setPoProductId] = useState(() => products[0]?.id || '');
   const [poQty, setPoQty] = useState(5);
   const [poCost, setPoCost] = useState(1200);
   const [poSupplier, setPoSupplier] = useState('');
+  const [poPayMode, setPoPayMode] = useState('Cash');
 
   useEffect(() => {
     if (!products.some((p) => p.id === poProductId)) {
@@ -112,7 +130,21 @@ export default function MoneyDestination({
   const plPurchTotal = useMemo(() => purchasesTotal(plPurchases), [plPurchases]);
   const plOverheads = Math.round(toNum(analytics?.monthlyOverheads, 0));
   const plPayroll = Math.round(toNum(analytics?.totalStaffSalaries, 0));
-  const plCashNet = Math.round(plAccounting.cashCollected - plPurchTotal - plOverheads - plPayroll);
+  const plCommissions = useMemo(
+    () =>
+      Math.round(
+        plSales
+          .filter((s) => s?.voided !== true && s?.kind !== 'void')
+          .reduce((sum, s) => {
+            if (Array.isArray(s?.staffSplits) && s.staffSplits.length > 0) {
+              return sum + s.staffSplits.reduce((a, sp) => a + toNum(sp?.commissionAmount, 0), 0);
+            }
+            return sum + toNum(s?.commissionAmount, 0);
+          }, 0)
+      ),
+    [plSales]
+  );
+  const plCashNet = Math.round(plAccounting.cashCollected - plPurchTotal - plOverheads - plPayroll - plCommissions);
   const plGst = useMemo(() => {
     try {
       return gstEstimateFor(plSales, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
@@ -152,6 +184,7 @@ export default function MoneyDestination({
       `<tr><td>Stock orders</td><td class="r">${escapeHtml(curr)}${Math.round(plPurchTotal)}</td></tr>` +
       `<tr><td>Fixed facility overheads</td><td class="r">${escapeHtml(curr)}${plOverheads}</td></tr>` +
       `<tr><td>Base staff salaries</td><td class="r">${escapeHtml(curr)}${plPayroll}</td></tr>` +
+      `<tr><td>Staff commissions</td><td class="r">${escapeHtml(curr)}${plCommissions}</td></tr>` +
       `<tr><td><strong>Net cash flow</strong></td><td class="r"><strong>${escapeHtml(curr)}${plCashNet}</strong></td></tr>` +
       `<tr><td>Outstanding prepaid &amp; gift liability</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.outstandingPrepaidLiability)}</td></tr>` +
       `<tr><td>GST component</td><td class="r">${escapeHtml(curr)}${plGst}</td></tr>` +
@@ -234,6 +267,7 @@ export default function MoneyDestination({
       qty,
       unitCost: Number((totalCost / qty).toFixed(2)),
       totalCost,
+      paymentMode: poPayMode || 'Cash',
     });
     setPoSupplier('');
     toastSuccess(`Added +${qty} ${prod.unit || 'units'} of ${prod.name} to shelf stock.`);
@@ -355,12 +389,17 @@ export default function MoneyDestination({
               )}
             </div>
             <div className="pro-panel p-4">
-              <div className="text-xs text-[var(--text-muted)]">Fixed bills + payroll + stock</div>
+              <div className="text-xs text-[var(--text-muted)]">Fixed + pay + comm + stock</div>
               <MoneyText
-                value={plOverheads + plPayroll + plPurchTotal}
+                value={plOverheads + plPayroll + plCommissions + plPurchTotal}
                 currency={curr}
                 className="kpi-hero-sm mt-1 block"
               />
+              {plCommissions > 0 && (
+                <div className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Incl. {curr}{plCommissions.toLocaleString('en-IN')} staff comm.
+                </div>
+              )}
             </div>
             <div className="pro-panel p-4">
               <div className="text-xs text-[var(--text-muted)]">Net operating cash</div>
@@ -393,6 +432,89 @@ export default function MoneyDestination({
               </span>
             </div>
           )}
+        </div>
+      )}
+
+      {/* 2. MONTHLY PROFIT GOAL PLANNER (financial planning home inside Money & Stock) */}
+      {sub === 'planner' && (
+        <div className="pro-card p-5 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Monthly profit goal planner
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Set your desired monthly take-home profit after rent, salaries, products, and commissions
+              </p>
+            </div>
+            {plAccounting.serviceRevenue > 0 && targetPlan.requiredRevenue > 0 && (
+              <StatusBadge
+                tone={plAccounting.serviceRevenue >= targetPlan.requiredRevenue ? 'healthy' : 'info'}
+                label={`${Math.min(100, Math.round((plAccounting.serviceRevenue / targetPlan.requiredRevenue) * 100))}% of ${plMonth} sales goal`}
+              />
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <TextInput
+              label="Monthly profit goal after all costs"
+              prefix={curr}
+              type="number"
+              min="0"
+              step="5000"
+              value={targetProfit}
+              onChange={(e) => setTargetProfit(e.target.value)}
+            />
+            <TextInput
+              label="Average bill value"
+              hint={
+                (salonData?.sales || []).length > 0
+                  ? `Defaults to your live bill average (${curr}${liveAvgTicket})`
+                  : `Defaults to your menu average (${curr}${liveAvgTicket})`
+              }
+              prefix={curr}
+              type="number"
+              min="50"
+              value={customAvgTicket}
+              placeholder={String(liveAvgTicket)}
+              onChange={(e) => setCustomAvgTicket(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="pro-panel p-4">
+              <div className="text-[var(--text-muted)]">Required monthly sales</div>
+              <MoneyText value={targetPlan.requiredRevenue} currency={curr} className="text-base font-semibold mt-1 block" />
+              <div className="text-[var(--text-muted)] mt-1 nums-tabular">
+                Covers {curr}{Math.round(targetPlan.monthlyFixedCommitment).toLocaleString('en-IN')} fixed bills
+              </div>
+            </div>
+            <div className="pro-panel p-4">
+              <div className="text-[var(--text-muted)]">Daily sales goal</div>
+              <MoneyText value={targetPlan.dailyRevenue} currency={curr} className="text-base font-semibold mt-1 block" />
+              <div className="text-[var(--text-muted)] mt-1 nums-tabular">
+                {Math.round(targetPlan.contributionMarginRatio * 100)}% kept before fixed costs
+              </div>
+            </div>
+            <div className="pro-panel p-4">
+              <div className="text-[var(--text-muted)]">Clients needed per day</div>
+              <div className="text-base font-semibold text-[var(--text-primary)] nums-tabular mt-1">
+                {targetPlan.dailyClients} clients
+              </div>
+              <div className="text-[var(--text-muted)] mt-1 nums-tabular">
+                {targetPlan.totalClientsMonth} clients per month
+              </div>
+            </div>
+            <div className="pro-panel p-4">
+              <div className="text-[var(--text-muted)]">Clients per chair per day</div>
+              <div className="text-base font-semibold text-[var(--text-primary)] nums-tabular mt-1">
+                {targetPlan.clientsPerChairDay}
+              </div>
+              <div className="text-[var(--text-muted)] mt-1 nums-tabular">
+                Across {targetPlan.totalStations} active stations
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -496,7 +618,7 @@ export default function MoneyDestination({
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Log stock restock order
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
               <div className="lg:col-span-2">
                 <SelectInput
                   label="Product"
@@ -510,14 +632,25 @@ export default function MoneyDestination({
                   ))}
                 </SelectInput>
               </div>
-              <TextInput
-                label={`Qty added (${selectedPoProduct?.unit || 'units'})`}
-                type="number"
-                min="1"
-                max={MAX_STOCK_QTY}
-                value={poQty}
-                onChange={(e) => setPoQty(e.target.value)}
-              />
+              <div className="space-y-1">
+                <TextInput
+                  label={`Qty added (${selectedPoProduct?.unit || 'units'})`}
+                  type="number"
+                  min="1"
+                  max={MAX_STOCK_QTY}
+                  value={poQty}
+                  onChange={(e) => setPoQty(e.target.value)}
+                />
+                {selectedPoProduct?.packSize > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setPoQty(Number(selectedPoProduct.packSize))}
+                    className="text-[11px] font-medium text-[var(--brand-text)] hover:underline cursor-pointer"
+                  >
+                    + Set 1 pack ({selectedPoProduct.packSize}{selectedPoProduct.unit})
+                  </button>
+                )}
+              </div>
               <TextInput
                 label="Total invoice cost"
                 prefix={curr}
@@ -526,6 +659,15 @@ export default function MoneyDestination({
                 value={poCost}
                 onChange={(e) => setPoCost(e.target.value)}
               />
+              <SelectInput
+                label="Paid via"
+                value={poPayMode}
+                onChange={(e) => setPoPayMode(e.target.value)}
+              >
+                <option value="Cash">Cash (drawer)</option>
+                <option value="UPI / Bank">UPI / Bank</option>
+                <option value="Credit">Supplier Credit</option>
+              </SelectInput>
               <div className="flex gap-2 items-end">
                 <TextInput
                   label="Supplier"
@@ -633,7 +775,9 @@ export default function MoneyDestination({
                               }}
                               className="w-20 min-h-[32px] px-1.5 font-mono font-semibold text-xs text-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-1)] text-[var(--text-primary)]"
                             />
-                            <span className="text-[11px] text-[var(--text-muted)]">{p.unit}</span>
+                            <span className="text-[11px] text-[var(--text-muted)]">
+                              {p.stockQty === undefined ? 'Untracked' : p.unit}
+                            </span>
                             <button
                               type="button"
                               aria-label="Increase shelf stock"

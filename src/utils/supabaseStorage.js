@@ -134,6 +134,7 @@ async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) 
         giftCards: arr('giftCards'),
         coupons: arr('coupons'),
         attendance: arr('attendance'),
+        payouts: arr('payouts'),
         purchases: arr('purchases'),
         packagePlans: arr('packagePlans'),
         clientPackages: arr('clientPackages'),
@@ -256,6 +257,6 @@ export function splitConfigFromHot(salonData) {
     salonInfo: d.salonInfo || {}, capacity: d.capacity || {},
     expenses: arr('expenses'), staff: arr('staff'), products: arr('products'), services: arr('services'),
     membershipPlans: arr('membershipPlans'), coupons: arr('coupons'), packagePlans: arr('packagePlans'),
-    sales: [], clients: [], appointments: [], purchases: [], attendance: [], activityLog: [],
+    sales: [], clients: [], appointments: [], purchases: [], attendance: [], payouts: [], activityLog: [],
   };
 }

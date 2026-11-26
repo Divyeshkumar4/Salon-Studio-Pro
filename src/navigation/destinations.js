@@ -19,7 +19,7 @@ export const DESTINATIONS = [
     label: 'Menu',
     shortcut: '2',
     icon: BookOpen,
-    hint: 'Service prices, margins, pricing tools & client rate card',
+    hint: 'Service prices, margins, combos & rate card',
     absorbs: ['menu', 'services', 'menucard', 'formulas', 'tools'],
   },
   {
@@ -27,8 +27,8 @@ export const DESTINATIONS = [
     label: 'Money',
     shortcut: '3',
     icon: Wallet,
-    hint: 'Monthly P&L, operating expenses, products & stock ledger',
-    absorbs: ['money', 'expenses', 'products'],
+    hint: 'Monthly P&L, profit planner, overheads & stock',
+    absorbs: ['money', 'planner', 'expenses', 'products'],
   },
   {
     id: 'clients',
@@ -58,6 +58,7 @@ const LEGACY_TO_ROUTE = {
   menucard: { destination: 'menu', subTab: 'share' },
   formulas: { destination: 'menu', subTab: 'how' },
   money: { destination: 'money', subTab: 'pnl' },
+  planner: { destination: 'money', subTab: 'planner' },
   expenses: { destination: 'money', subTab: 'expenses' },
   products: { destination: 'money', subTab: 'stock' },
   clients: { destination: 'clients', subTab: 'directory' },

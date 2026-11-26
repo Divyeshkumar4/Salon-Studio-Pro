@@ -14,7 +14,6 @@ import {
   Ruler,
   Percent,
   Package,
-  Target,
   Calendar,
   AlertTriangle,
 } from 'lucide-react';
@@ -24,10 +23,8 @@ import {
   calculatePortfolioPricePlan,
   calculateDiscountImpact,
   calculateComboEconomics,
-  calculateMonthlyTargetPlan,
   getEffectiveTaxRate,
 } from '../../utils/pricingCalculations';
-import { sumSales } from '../../utils/salesAnalytics';
 import { makeUniqueId } from '../../utils/opsExtended';
 import {
   Button,
@@ -105,16 +102,8 @@ export default function MenuDestination({
   const [discServiceId, setDiscServiceId] = useState(() => services[0]?.id || '');
   const [discPercent, setDiscPercent] = useState(0);
   const [comboIds, setComboIds] = useState(() => services.slice(0, 2).map((s) => s.id));
+  const [comboSearch, setComboSearch] = useState('');
   const [comboDiscount, setComboDiscount] = useState(15);
-  const [targetProfit, setTargetProfit] = useState(100000);
-
-  // Seed target average ticket dynamically from live recent bills if available
-  const liveAvgTicket = useMemo(() => {
-    const s = sumSales(salonData?.sales || []);
-    if (s.bills > 0 && s.revenue > 0) return Math.max(100, Math.round(s.revenue / s.bills));
-    return Math.max(250, Math.round(analytics?.avgCurrentPrice || 650));
-  }, [salonData?.sales, analytics?.avgCurrentPrice]);
-  const [customAvgTicket, setCustomAvgTicket] = useState('');
 
   // Evaluate portfolio & suggestions
   const portfolioPlan = useMemo(() => calculatePortfolioPricePlan(salonData), [salonData]);
@@ -267,13 +256,6 @@ export default function MenuDestination({
   const comboEco = useMemo(
     () => calculateComboEconomics(comboIds, salonData, comboDiscount),
     [comboIds, salonData, comboDiscount]
-  );
-
-  // Target profit planner
-  const effAvgTicket = Number(customAvgTicket) > 0 ? Number(customAvgTicket) : liveAvgTicket;
-  const targetPlan = useMemo(
-    () => calculateMonthlyTargetPlan(salonData, targetProfit, effAvgTicket),
-    [salonData, targetProfit, effAvgTicket]
   );
 
   return (
@@ -761,8 +743,16 @@ export default function MenuDestination({
                   Combo package builder
                 </h2>
               </div>
-              <div className="max-h-36 overflow-y-auto space-y-1 pro-panel p-2">
-                {services.slice(0, 20).map((s) => {
+              <TextInput
+                label="Search services for combo"
+                value={comboSearch || ''}
+                onChange={(e) => setComboSearch(e.target.value)}
+                placeholder="Filter services"
+              />
+              <div className="max-h-44 overflow-y-auto space-y-1 pro-panel p-2">
+                {services
+                  .filter((s) => !comboSearch?.trim() || `${s.name} ${s.category}`.toLowerCase().includes(comboSearch.trim().toLowerCase()))
+                  .map((s) => {
                   const checked = comboIds.includes(s.id);
                   return (
                     <label
@@ -845,11 +835,15 @@ export default function MenuDestination({
                       id: makeUniqueId('combo'),
                       name:
                         comboEco.chosen
-                          .map((c) => (c.serviceName || c.name || 'Service').split(' ')[0])
+                          .map((c) => {
+                            const words = String(c.serviceName || c.name || 'Service').trim().split(/\s+/);
+                            return words.slice(0, 2).join(' ');
+                          })
                           .join(' + ') + ' Combo',
                       category: 'Combos',
                       durationMinutes: comboDur,
                       handsOnMinutes: scaledHandsOn,
+                      regularPrice: comboEco.regularTotal,
                       currentMenuPrice: comboEco.discountedOfferPrice,
                       targetMarginPercent: salonInfo.defaultTargetMargin || 35,
                       materials: comboEco.consolidatedMaterials || [],
@@ -862,64 +856,6 @@ export default function MenuDestination({
                   Save Combo to Menu
                 </Button>
               )}
-            </div>
-          </div>
-
-          {/* Monthly Profit Target Planner (seeded from live average bill size) */}
-          <div className="pro-card p-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-[var(--text-secondary)]" />
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                Monthly profit goal planner
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <TextInput
-                label="Monthly profit goal after all costs"
-                prefix={curr}
-                type="number"
-                min="0"
-                step="5000"
-                value={targetProfit}
-                onChange={(e) => setTargetProfit(Number(e.target.value) || 0)}
-              />
-              <TextInput
-                label="Average bill value"
-                hint={
-                  (salonData?.sales || []).length > 0
-                    ? `Defaults to your live bill average (${curr}${liveAvgTicket}).`
-                    : `Defaults to your menu average (${curr}${liveAvgTicket}).`
-                }
-                prefix={curr}
-                type="number"
-                min="50"
-                value={customAvgTicket}
-                placeholder={String(liveAvgTicket)}
-                onChange={(e) => setCustomAvgTicket(e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="pro-panel p-3.5">
-                <div className="text-[var(--text-muted)]">Required monthly sales</div>
-                <MoneyText value={targetPlan.requiredRevenue} currency={curr} className="text-base font-semibold mt-0.5 block" />
-              </div>
-              <div className="pro-panel p-3.5">
-                <div className="text-[var(--text-muted)]">Daily sales goal</div>
-                <MoneyText value={targetPlan.dailyRevenue} currency={curr} className="text-base font-semibold mt-0.5 block" />
-              </div>
-              <div className="pro-panel p-3.5">
-                <div className="text-[var(--text-muted)]">Clients needed / day</div>
-                <div className="text-base font-semibold text-[var(--text-primary)] nums-tabular mt-0.5">
-                  {targetPlan.dailyClients} clients
-                </div>
-              </div>
-              <div className="pro-panel p-3.5">
-                <div className="text-[var(--text-muted)]">Clients / chair / day</div>
-                <div className="text-base font-semibold text-[var(--text-primary)] nums-tabular mt-0.5">
-                  {targetPlan.clientsPerChairDay}
-                </div>
-              </div>
             </div>
           </div>
         </div>

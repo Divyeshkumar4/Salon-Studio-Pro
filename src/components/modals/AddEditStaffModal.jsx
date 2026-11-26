@@ -65,8 +65,8 @@ export default function AddEditStaffModal({
       return;
     }
     const salary = Number(monthlyBaseSalary);
-    if (!Number.isFinite(salary) || salary <= 0) {
-      setFormError('Monthly salary must be greater than zero.');
+    if (!Number.isFinite(salary) || salary < 0) {
+      setFormError('Monthly base salary cannot be negative.');
       return;
     }
     if (salary > 500000) {
@@ -74,8 +74,12 @@ export default function AddEditStaffModal({
       return;
     }
     const comm = Number(commissionPercent);
-    if (!Number.isFinite(comm) || comm < 0 || comm > 50) {
-      setFormError('Commission must stay between 0% and 50%.');
+    if (!Number.isFinite(comm) || comm < 0 || comm > 75) {
+      setFormError('Commission must stay between 0% and 75%.');
+      return;
+    }
+    if (salary === 0 && comm === 0) {
+      setFormError('Enter a monthly base salary or a commission % so pay rate is non-zero.');
       return;
     }
     const days = Number(workingDaysPerMonth);
@@ -160,7 +164,7 @@ export default function AddEditStaffModal({
             label="Monthly base salary"
             prefix={currency}
             type="number"
-            min="1"
+            min="0"
             step="any"
             required
             value={monthlyBaseSalary}
@@ -171,7 +175,7 @@ export default function AddEditStaffModal({
             suffix="%"
             type="number"
             min="0"
-            max="50"
+            max="75"
             step="0.5"
             value={commissionPercent}
             onChange={(e) => setCommissionPercent(e.target.value)}

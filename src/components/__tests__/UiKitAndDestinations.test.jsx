@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React, { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import {
   DESTINATIONS,
   resolveDestination,
@@ -29,6 +29,8 @@ import MenuDestination from '../destinations/MenuDestination';
 import MoneyDestination from '../destinations/MoneyDestination';
 import ClientsDestination from '../destinations/ClientsDestination';
 import TeamDestination from '../destinations/TeamDestination';
+import Navbar from '../Navbar';
+import AddEditProductModal from '../modals/AddEditProductModal';
 import {
   LAST_GOOD_KEY,
   OUTBOX_KEY,
@@ -40,6 +42,8 @@ import {
 } from '../../services/dataAccess.js';
 import { buildPrintDocumentHtml } from '../../utils/printTemplate.js';
 import { confettiPalette } from '../../design/tokens.js';
+import { todayKey } from '../../utils/salesAnalytics.js';
+import AddEditStaffModal from '../modals/AddEditStaffModal';
 
 afterEach(() => {
   cleanup();
@@ -553,5 +557,319 @@ describe('Phase 1 closeout trust, recovery, bounds, and design token guards', ()
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(confettiPalette()).toEqual(['#5e6ad2', '#4cb782', '#f7f8f8']);
+  });
+});
+
+describe('Founder Audit fixes — Attendance blocking, Payout settlement, Loyalty toggle, Client CRM conflict, Currency Break-even, Team Splits', () => {
+  it('Issue #1: blocks billing when stylist is marked Leave or Absent today', () => {
+    const today = todayKey();
+    const firstSt = defaultSalonData.staff[0];
+    const allLeaveSalon = {
+      ...defaultSalonData,
+      attendance: defaultSalonData.staff.map((st) => ({
+        id: `att-${st.id}`,
+        staffId: st.id,
+        dateISO: today,
+        status: st.id === firstSt.id ? 'leave' : 'absent',
+      })),
+    };
+    const onCreateSale = vi.fn();
+    const analytics = calculateSalonAnalytics(allLeaveSalon);
+    render(
+      <ToastProvider>
+        <TodayDestination
+          salonData={allLeaveSalon}
+          analytics={analytics}
+          onCreateSale={onCreateSale}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/All staff are marked Leave or Absent today/i)).toBeTruthy();
+    const opt = screen.getByRole('option', { name: new RegExp(`${firstSt.name}.*On Leave`, 'i') });
+    expect(opt.disabled).toBe(true);
+
+    const firstSvc = defaultSalonData.services[0];
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(firstSvc.name, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Bill/i }));
+    expect(onCreateSale).not.toHaveBeenCalled();
+  });
+
+  it('Issue #2: TeamDestination records Partial -> Paid payroll settlement and supports Undo', () => {
+    const onSavePayout = vi.fn();
+    const onDeletePayout = vi.fn();
+    const today = todayKey();
+    const monthStr = today.slice(0, 7);
+    const st0 = defaultSalonData.staff[0];
+    const teamSalon = {
+      ...defaultSalonData,
+      attendance: [{ id: 'a1', staffId: st0.id, dateISO: today, status: 'present' }],
+      payouts: [],
+    };
+    const { rerender } = render(
+      <ToastProvider>
+        <TeamDestination
+          salonData={teamSalon}
+          initialSubTab="payroll"
+          onSavePayout={onSavePayout}
+          onDeletePayout={onDeletePayout}
+        />
+      </ToastProvider>
+    );
+    const markBtns = screen.getAllByRole('button', { name: /Mark Paid/i });
+    expect(markBtns.length).toBeGreaterThan(0);
+    fireEvent.click(markBtns[0]);
+    const amtInput = screen.getByLabelText(/Amount to pay/i);
+    fireEvent.change(amtInput, { target: { value: '500' } });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Payment/i }));
+    expect(onSavePayout).toHaveBeenCalledTimes(1);
+    expect(onSavePayout.mock.calls[0][0].amount).toBe(500);
+    expect(onSavePayout.mock.calls[0][0].staffId).toBe(st0.id);
+
+    // Rerender with recorded payout equal to earned amount -> Unpaid becomes Paid
+    const fullEarned = Math.round((st0.monthlyBaseSalary / (defaultSalonData.capacity.workingDaysPerMonth || 26)));
+    rerender(
+      <ToastProvider>
+        <TeamDestination
+          salonData={{
+            ...teamSalon,
+            payouts: [{ id: 'pay-1', staffId: st0.id, staffName: st0.name, monthKey: monthStr, amount: fullEarned, paymentMode: 'UPI', localDate: today }],
+          }}
+          initialSubTab="payroll"
+          onSavePayout={onSavePayout}
+          onDeletePayout={onDeletePayout}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getAllByText(/^Paid$/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('button', { name: /1 paid/i })).toBeTruthy();
+  });
+
+  it('Issue #3: SettingsModal and ClientsDestination Loyalty tab toggle On/Off and configure point rupee value', () => {
+    const onSaveSettings = vi.fn();
+    render(
+      <ToastProvider>
+        <ClientsDestination
+          salonData={defaultSalonData}
+          initialSubTab="loyalty"
+          onSaveSettings={onSaveSettings}
+        />
+      </ToastProvider>
+    );
+    const toggle = screen.getByRole('switch', { name: /Enable Loyalty Points Program/i });
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(toggle);
+    expect(onSaveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ salonInfo: expect.objectContaining({ loyaltyEnabled: false }) })
+    );
+
+    const onSettingsSave = vi.fn();
+    render(
+      <SettingsModal
+        isOpen={true}
+        onClose={() => {}}
+        salonData={defaultSalonData}
+        onSaveSettings={onSettingsSave}
+      />
+    );
+    // Loyalty must appear ONLY inside its single dedicated Loyalty tab in Studio Settings
+    const settingsDialog = screen.getByRole('dialog');
+    fireEvent.click(within(settingsDialog).getByRole('button', { name: /^Pricing & Tax$/i }));
+    expect(within(settingsDialog).queryByRole('switch', { name: /Toggle Loyalty points/i })).toBeNull();
+    fireEvent.click(within(settingsDialog).getByRole('button', { name: /^Chairs & Hours$/i }));
+    expect(within(settingsDialog).queryByRole('switch', { name: /Toggle Loyalty points/i })).toBeNull();
+
+    fireEvent.click(within(settingsDialog).getByRole('button', { name: /^Loyalty$/i }));
+    const valInput = screen.getByLabelText(/Value per 1 point/i);
+    expect(valInput.getAttribute('step')).toBe('any');
+    fireEvent.change(valInput, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Settings/i }));
+    expect(onSettingsSave).toHaveBeenCalledWith(
+      expect.objectContaining({ salonInfo: expect.objectContaining({ loyaltyRupeePerPoint: 2, loyaltyEnabled: true }) })
+    );
+  });
+
+  it('Issue #4: POS shows existing clients and detects Phone-Name conflicts before billing', () => {
+    const onCreateSale = vi.fn(() => 'INV-0201');
+    const crmSalon = {
+      ...defaultSalonData,
+      clients: [{ id: 'cli-priya', name: 'Priya Sharma', phone: '9876543210', visits: 6, totalSpend: 8000, points: 50 }],
+    };
+    const analytics = calculateSalonAnalytics(crmSalon);
+    render(
+      <ToastProvider>
+        <TodayDestination
+          salonData={crmSalon}
+          analytics={analytics}
+          onCreateSale={onCreateSale}
+        />
+      </ToastProvider>
+    );
+    const firstSvc = defaultSalonData.services[0];
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(firstSvc.name, 'i') }));
+
+    const nameInput = screen.getByLabelText(/Client name/i);
+    const phoneInput = screen.getByLabelText(/Phone \(optional\)/i);
+    fireEvent.change(nameInput, { target: { value: 'Ananya' } });
+    fireEvent.change(phoneInput, { target: { value: '+91 98765 43210' } });
+
+    expect(screen.getByText(/Phone number belongs to "Priya Sharma"/i)).toBeTruthy();
+    // Blocked until operator chooses how to resolve conflict
+    fireEvent.click(screen.getByRole('button', { name: /Complete Bill/i }));
+    expect(onCreateSale).not.toHaveBeenCalled();
+
+    // Choose "Bill as separate person" -> allowed with resolution flag
+    fireEvent.click(screen.getByRole('button', { name: /Bill as separate person/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Bill/i }));
+    expect(onCreateSale).toHaveBeenCalledTimes(1);
+    expect(onCreateSale.mock.calls[0][0].clientResolution).toBe('separate');
+  });
+
+  it('Issue #5 & #6: Displays Daily Break-Even in Currency (₹) and attaches Team Split staffSplits to bill', () => {
+    const analytics = calculateSalonAnalytics(defaultSalonData);
+    const onCreateSale = vi.fn(() => 'INV-0202');
+    render(
+      <ToastProvider>
+        <TodayDestination
+          salonData={defaultSalonData}
+          analytics={analytics}
+          onCreateSale={onCreateSale}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/^Daily break-even$/i)).toBeTruthy();
+    expect(screen.queryByText(/Daily break-even pace:.*clients/i)).toBeNull();
+
+    const firstSvc = defaultSalonData.services[0];
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(firstSvc.name, 'i') }));
+    // Team Split is active when blended is selected; uncheck 3rd & 4th stylists so first 2 split 50/50
+    const s2 = defaultSalonData.staff[2];
+    const s3 = defaultSalonData.staff[3];
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(s2.name, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(s3.name, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Bill/i }));
+    expect(onCreateSale).toHaveBeenCalledTimes(1);
+    const saved = onCreateSale.mock.calls[0][0];
+    expect(Array.isArray(saved.staffSplits)).toBe(true);
+    expect(saved.staffSplits.length).toBe(2);
+    expect(saved.staffSplits.reduce((a, b) => a + b.sharePercent, 0)).toBeCloseTo(100, 0);
+  });
+
+  it('Allows commission-only stylist (₹0 monthly base salary + commission %) in AddEditStaffModal', () => {
+    const onSave = vi.fn();
+    render(
+      <AddEditStaffModal
+        isOpen={true}
+        onClose={() => {}}
+        onSave={onSave}
+        capacity={defaultSalonData.capacity}
+      />
+    );
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: 'Commission Stylist' } });
+    fireEvent.change(screen.getByLabelText(/Monthly base salary/i), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/Service commission \(%\)/i), { target: { value: '45' } });
+    fireEvent.click(screen.getByRole('button', { name: /Add Stylist/i }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].monthlyBaseSalary).toBe(0);
+    expect(onSave.mock.calls[0][0].commissionPercent).toBe(45);
+  });
+
+  it('Session 18b Fixes: Single Break-Even target (no 4 buttons), Navbar shortcut fits cleanly, Profit Planner lives inside Money & Stock', () => {
+    const analytics = calculateSalonAnalytics(defaultSalonData);
+    render(
+      <ToastProvider>
+        <TodayDestination salonData={defaultSalonData} analytics={analytics} />
+        <MenuDestination salonData={defaultSalonData} analytics={analytics} initialSubTab="tools" />
+        <MoneyDestination salonData={defaultSalonData} analytics={analytics} initialSubTab="planner" />
+        <Navbar salonName="Shiv Unisex Salon" isLight={false} onToggleTheme={() => {}} />
+      </ToastProvider>
+    );
+
+    // 1. No 4 break-even scenario buttons on Today hero bar
+    expect(screen.queryByRole('button', { name: /Salon Mix/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Menu Average/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Everyday Cuts/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Chemical & Treatments/i })).toBeNull();
+
+    // 2. Profit Planner lives inside MoneyDestination, NOT MenuDestination
+    expect(screen.getByText(/Monthly profit goal planner/i)).toBeTruthy();
+    expect(resolveRoute('planner')).toEqual({ destination: 'money', subTab: 'planner' });
+
+    // 3. Navbar Studio dropdown Keyboard Shortcuts subtitle is short & single-line
+    fireEvent.click(screen.getByRole('button', { name: /^Studio$/i }));
+    const menu = screen.getByRole('menu', { name: /Studio settings and tools/i });
+    expect(within(menu).getByText('Keys 1–5, search & theme')).toBeTruthy();
+  });
+
+  it('Preserves existing shelf stockQty and reorderLevel when editing product packCost in AddEditProductModal', () => {
+    const onSave = vi.fn();
+    render(
+      <AddEditProductModal
+        isOpen={true}
+        onClose={() => {}}
+        onSave={onSave}
+        productToEdit={{
+          id: 'prod-stock-1',
+          name: 'Argan Serum',
+          brand: 'Loreal',
+          category: 'Hair Care',
+          packSize: 100,
+          unit: 'ml',
+          packCost: 800,
+          wastagePercent: 5,
+          stockQty: 24,
+          reorderLevel: 5,
+        }}
+      />
+    );
+    fireEvent.change(screen.getByLabelText(/Wholesale cost/i), { target: { value: '950' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Product/i }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].packCost).toBe(950);
+    expect(onSave.mock.calls[0][0].stockQty).toBe(24);
+    expect(onSave.mock.calls[0][0].reorderLevel).toBe(5);
+  });
+
+  it('Updates Today Salon Pulse keep-rate live from today service bills instead of freezing at 75%', () => {
+    const analytics = calculateSalonAnalytics(defaultSalonData);
+    const todayDate = new Date();
+    const todayStr = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
+
+    const { rerender } = render(
+      <ToastProvider>
+        <TodayDestination
+          salonData={defaultSalonData}
+          analytics={analytics}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/menu mix kept after products & commission/i)).toBeTruthy();
+
+    const withTodayLowMarginBill = {
+      ...defaultSalonData,
+      sales: [
+        {
+          id: 'sale-pulse-1',
+          billNo: 'INV-9001',
+          kind: 'service',
+          localDate: todayStr,
+          dateISO: todayDate.toISOString(),
+          total: 1000,
+          subtotal: 1000,
+          productCost: 250,
+          commissionAmount: 200,
+          profit: 400,
+          paymentMode: 'UPI',
+        },
+      ],
+    };
+    rerender(
+      <ToastProvider>
+        <TodayDestination
+          salonData={withTodayLowMarginBill}
+          analytics={analytics}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/55% kept today after products & commission/i)).toBeTruthy();
   });
 });

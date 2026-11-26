@@ -111,6 +111,7 @@ export default function AddEditProductModal({
     }
 
     onSave({
+      ...(productToEdit || {}),
       id: productToEdit?.id || makeUniqueId('prod'),
       name: name.trim().slice(0, 120),
       brand: (brand || '').trim().slice(0, 80) || 'Generic',

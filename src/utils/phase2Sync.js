@@ -197,7 +197,7 @@ export function archiveCandidates(sales, monthsOld = 6, refNow = Date.now()) {
 const FINGERPRINT_ENTITY_KEYS = [
   'salonInfo', 'capacity', 'expenses', 'staff', 'products', 'services',
   'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships',
-  'giftCards', 'coupons', 'attendance', 'purchases', 'packagePlans',
+  'giftCards', 'coupons', 'attendance', 'payouts', 'purchases', 'packagePlans',
   'clientPackages', 'activityLog', 'invoiceSeq',
 ];
 

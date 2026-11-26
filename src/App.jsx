@@ -9,6 +9,9 @@ import {
   verifyMathematicalIntegrity,
   calculateServiceLengthMatrix,
   getServiceLengthTiers,
+  HAIR_LENGTH_TIERS,
+  HAIR_DENSITY_TIERS,
+  splitStylistCommission,
 } from './utils/pricingCalculations';
 import { DESTINATIONS, resolveDestination, resolveRoute, getDestinationMeta } from './navigation/destinations.js';
 
@@ -65,7 +68,7 @@ import {
   SYNC_CHANNEL,
   STORAGE_KEY,
 } from './services/dataAccess';
-import { appendLog, nextBillNo, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV } from './utils/opsExtended';
+import { appendLog, nextBillNo, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV, normalizePhoneKey, getLoyaltyConfig } from './utils/opsExtended';
 
 // Stable per-tab identity for cross-tab sync (T-102)
 let _safeConfettiShoot = null;
@@ -895,7 +898,7 @@ function SalonStudioProApp() {
       const exists = prev.expenses.some((e) => e.id === expenseObj.id);
       let newExpenses;
       if (exists) {
-        newExpenses = prev.expenses.map((e) => (e.id === expenseObj.id ? expenseObj : e));
+        newExpenses = prev.expenses.map((e) => (e.id === expenseObj.id ? { ...e, ...expenseObj } : e));
       } else {
         newExpenses = [...prev.expenses, expenseObj];
       }
@@ -918,7 +921,7 @@ function SalonStudioProApp() {
       const exists = prev.staff.some((s) => s.id === staffObj.id);
       let newStaff;
       if (exists) {
-        newStaff = prev.staff.map((s) => (s.id === staffObj.id ? staffObj : s));
+        newStaff = prev.staff.map((s) => (s.id === staffObj.id ? { ...s, ...staffObj } : s));
       } else {
         newStaff = [...prev.staff, staffObj];
       }
@@ -941,7 +944,7 @@ function SalonStudioProApp() {
       const exists = prev.products.some((p) => p.id === productObj.id);
       let newProducts;
       if (exists) {
-        newProducts = prev.products.map((p) => (p.id === productObj.id ? productObj : p));
+        newProducts = prev.products.map((p) => (p.id === productObj.id ? { ...p, ...productObj } : p));
       } else {
         newProducts = [...prev.products, productObj];
       }
@@ -959,14 +962,43 @@ function SalonStudioProApp() {
   }, []);
 
   // --- Daily Business Hub: sales / clients / appointments / stock ---
+  const findClientIndexForSale = (clients, sale) => {
+    const list = Array.isArray(clients) ? clients : [];
+    if (sale?.selectedClientId) {
+      const byId = list.findIndex((c) => c?.id === sale.selectedClientId);
+      if (byId >= 0) return byId;
+    }
+    const name = (sale?.clientName || 'Walk-in').trim() || 'Walk-in';
+    const nameLower = name.toLowerCase();
+    const phone = normalizePhoneKey(sale?.clientPhone);
+    if (phone.length >= 7) {
+      const phoneMatches = list
+        .map((c, idx) => ({ c, idx }))
+        .filter(({ c }) => normalizePhoneKey(c?.phone) === phone);
+      if (sale?.clientResolution === 'separate') {
+        const samePerson = phoneMatches.find(({ c }) => (c?.name || '').trim().toLowerCase() === nameLower);
+        return samePerson ? samePerson.idx : -1;
+      }
+      if (phoneMatches.length > 0) {
+        const sameName = phoneMatches.find(({ c }) => (c?.name || '').trim().toLowerCase() === nameLower);
+        return sameName ? sameName.idx : phoneMatches[0].idx;
+      }
+    }
+    if (nameLower && nameLower !== 'walk-in') {
+      return list.findIndex((c) => (c?.name || '').trim().toLowerCase() === nameLower && !normalizePhoneKey(c?.phone));
+    }
+    return -1;
+  };
+
   const upsertClientFromSale = (clients, sale) => {
     const list = Array.isArray(clients) ? [...clients] : [];
     const name = (sale?.clientName || 'Walk-in').trim() || 'Walk-in';
     if (/^walk-in$/i.test(name) && !sale?.clientPhone) return list; // don't clutter CRM with anonymous walk-ins
-    const phone = (sale?.clientPhone || '').replace(/\D/g, '');
+    const phone = normalizePhoneKey(sale?.clientPhone);
+    const resolvedIdx = findClientIndexForSale(list, sale);
     const idx = list.findIndex((c) => {
-      if (phone && (c?.phone || '').replace(/\D/g, '') === phone && phone.length >= 7) return true;
-      return (c?.name || '').trim().toLowerCase() === name.toLowerCase() && !phone && !(c?.phone || '');
+      return list.indexOf(c) === resolvedIdx;
+      return false;
     });
     const spend = Number(sale?.total) || 0;
     const profit = Number(sale?.profit) || 0;
@@ -974,6 +1006,7 @@ function SalonStudioProApp() {
       const c = list[idx];
       list[idx] = {
         ...c,
+        name: sale?.clientResolution === 'rename' && name && !/^walk-in$/i.test(name) ? name : c.name,
         visits: (Number(c.visits) || 0) + 1,
         totalSpend: (Number(c.totalSpend) || 0) + spend,
         totalProfit: (Number(c.totalProfit) || 0) + profit,
@@ -1030,21 +1063,37 @@ function SalonStudioProApp() {
             : p
         );
       }
-      let clients = upsertClientFromSale(prev.clients, stamped);
+      const isPendingBill = String(stamped?.paymentMode || '').toLowerCase() === 'pending';
+      const lCfg = getLoyaltyConfig(prev.salonInfo);
+      const rawEarn = lCfg.enabled ? Math.max(0, Math.floor(Number(stamped?.loyaltyEarned) || 0)) : 0;
+      const finalStamped = {
+        ...stamped,
+        loyaltyEarned: isPendingBill ? 0 : rawEarn,
+        ...(isPendingBill && rawEarn > 0 ? { pendingLoyaltyEarned: rawEarn } : {}),
+      };
+      if (finalStamped.clientResolution === 'use-existing') {
+        const preIdx = findClientIndexForSale(prev.clients, finalStamped);
+        if (preIdx >= 0 && prev.clients[preIdx]?.name) {
+          finalStamped.clientName = prev.clients[preIdx].name;
+          finalStamped.selectedClientId = prev.clients[preIdx].id;
+        }
+      }
+      let clients = upsertClientFromSale(prev.clients, finalStamped);
       // Loyalty: deduct redeemed, add earned — matched on phone first, then name.
-      const redeem = Math.max(0, Math.floor(Number(stamped?.loyaltyRedeemed) || 0));
-      const earn = Math.max(0, Math.floor(Number(stamped?.loyaltyEarned) || 0));
+      const redeemPts = Math.max(0, Math.floor(Number(finalStamped?.loyaltyPointsUsed ?? finalStamped?.loyaltyRedeemed) || 0));
+      const redeem = Math.max(0, Math.floor(Number(finalStamped?.loyaltyRedeemed) || 0));
+      const earn = Math.max(0, Math.floor(Number(finalStamped?.loyaltyEarned) || 0));
       if ((redeem > 0 || earn > 0) && Array.isArray(clients)) {
-        const phone = String(stamped?.clientPhone || '').replace(/\D/g, '');
+        const createLoyaltyIdx = findClientIndexForSale(clients, finalStamped);
         const name = String(stamped?.clientName || '').trim().toLowerCase();
         const idx = clients.findIndex((c) => {
-          if (phone && String(c?.phone || '').replace(/\D/g, '') === phone && phone.length >= 7) return true;
-          return name && name !== 'walk-in' && (c?.name || '').trim().toLowerCase() === name && !phone && !String(c?.phone || '').replace(/\D/g, '');
+          return clients.indexOf(c) === createLoyaltyIdx;
+          return false;
         });
         if (idx >= 0) {
           const c = clients[idx];
           const next = [...clients];
-          next[idx] = { ...c, points: Math.max(0, Math.floor(Number(c?.points) || 0) - redeem + earn) };
+          next[idx] = { ...c, points: Math.max(0, Math.floor(Number(c?.points) || 0) - redeemPts + earn) };
           clients = next;
         }
       }
@@ -1059,9 +1108,10 @@ function SalonStudioProApp() {
         if (!svc || !Array.isArray(svc.materials)) continue;
         const q = Math.max(0, Number(it?.qty) || 0);
         if (q <= 0) continue;
+        const lenMult = (it?.lengthKey && HAIR_LENGTH_TIERS[it.lengthKey]?.productMultiplier ? HAIR_LENGTH_TIERS[it.lengthKey].productMultiplier : 1) * (it?.densityKey && HAIR_DENSITY_TIERS[it.densityKey]?.productMultiplier ? HAIR_DENSITY_TIERS[it.densityKey].productMultiplier : 1);
         for (const m of svc.materials) {
           if (!m?.productId) continue;
-          usage.set(m.productId, (usage.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q);
+          usage.set(m.productId, (usage.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q * lenMult);
         }
       }
       if (usage.size > 0) {
@@ -1078,13 +1128,19 @@ function SalonStudioProApp() {
       if (redeem > 0) tenderBits.push(`loyalty ${redeem}`);
       const activityLog = appendLog(prev.activityLog, {
         kind: 'sale',
-        text: `Bill ${stamped.billNo} • ${stamped.clientName || 'Walk-in'} • Rs.${Math.round(Number(stamped.total) || 0)} (${stamped.paymentMode || 'Cash'})${tenderBits.length ? ` [${tenderBits.join(', ')}]` : ''}`,
-        amount: Math.round(Number(stamped.total) || 0),
+        text: `Bill ${finalStamped.billNo} • ${finalStamped.clientName || 'Walk-in'} • Rs.${Math.round(Number(finalStamped.total) || 0)} (${finalStamped.paymentMode || 'Cash'})${tenderBits.length ? ` [${tenderBits.join(', ')}]` : ''}`,
+        amount: Math.round(Number(finalStamped.total) || 0),
       });
+      const appointments = finalStamped?.linkedAppointmentId
+        ? (Array.isArray(prev.appointments) ? prev.appointments : []).map((a) =>
+            a?.id === finalStamped.linkedAppointmentId ? { ...a, status: 'done' } : a
+          )
+        : prev.appointments;
       return {
         ...prev,
         invoiceSeq: Math.max(seq, Math.floor(Number(prev.invoiceSeq) || 0)),
-        sales: [...(Array.isArray(prev.sales) ? prev.sales : []), stamped],
+        sales: [...(Array.isArray(prev.sales) ? prev.sales : []), finalStamped],
+        appointments,
         clients,
         giftCards,
         clientPackages,
@@ -1105,33 +1161,83 @@ function SalonStudioProApp() {
     const clean = String(mode).trim() || 'Cash';
     setSalonData((prev) => {
       const target = (Array.isArray(prev.sales) ? prev.sales : []).find((s) => s.id === saleId);
+      const wasPending = String(target?.paymentMode || '').toLowerCase() === 'pending';
+      const nowPaid = clean.toLowerCase() !== 'pending';
+      const deferredPts = (wasPending && nowPaid && getLoyaltyConfig(prev.salonInfo).enabled)
+        ? Math.max(0, Math.floor(Number(target?.pendingLoyaltyEarned) || 0))
+        : 0;
+      let nextClients = prev.clients;
+      if (deferredPts > 0 && Array.isArray(prev.clients)) {
+        const cIdx = findClientIndexForSale(prev.clients, target);
+        if (cIdx >= 0) {
+          nextClients = [...prev.clients];
+          nextClients[cIdx] = { ...nextClients[cIdx], points: Math.max(0, Math.floor(Number(nextClients[cIdx]?.points) || 0) + deferredPts) };
+        }
+      }
       const activityLog = target
         ? appendLog(prev.activityLog, { kind: 'pay', text: `Marked paid ${target.billNo || target.id} • Rs.${Math.round(Number(target.total) || 0)} → ${clean}`, amount: Math.round(Number(target.total) || 0) })
         : prev.activityLog;
       return {
         ...prev,
+        clients: nextClients,
         sales: (Array.isArray(prev.sales) ? prev.sales : []).map((s) =>
-          s.id === saleId ? { ...s, paymentMode: clean } : s
+          s.id === saleId
+            ? {
+                ...s,
+                paymentMode: clean,
+                ...(deferredPts > 0 ? { loyaltyEarned: Math.max(0, Math.floor(Number(s.loyaltyEarned) || 0) + deferredPts), pendingLoyaltyEarned: 0 } : {}),
+              }
+            : s
         ),
         activityLog,
       };
     });
   }, []);
 
-  const handleUpdateSaleStaff = useCallback((saleId, staffId) => {
+  const handleUpdateSaleStaff = useCallback((saleId, staffId, splitConfig = null) => {
     // Wrong stylist on a bill = wrong commission in the payout. Reassigning
     // keeps the bill (and its invoice number) intact and logs the change.
     if (!saleId) return;
     const clean = staffId || 'blended';
     setSalonData((prev) => {
       const target = (Array.isArray(prev.sales) ? prev.sales : []).find((s) => s.id === saleId);
-      if (!target || (target.staffId || 'blended') === clean) return prev;
+      if (!target) return prev;
+      const hasSplitUpdate = Boolean(splitConfig && Array.isArray(splitConfig.staffIds) && splitConfig.staffIds.length > 0);
+      const prevSplitsKey = JSON.stringify(target.staffSplits || []);
+      if ((target.staffId || 'blended') === clean && !hasSplitUpdate && prevSplitsKey === '[]') return prev;
       const st = (Array.isArray(prev.staff) ? prev.staff : []).find((x) => x.id === clean);
-      const name = clean === 'blended' ? 'Team' : (st?.name || 'Team');
+      const servicesList = Array.isArray(prev.services) ? prev.services : [];
+      const netRev = Math.max(0, (Number(target.total) || 0) - (Number(target.taxAmount) || 0));
+      const subtotalVal = Math.max(0, Number(target.subtotal) || Number(target.total) || 0);
+      const mappedItems = (Array.isArray(target.items) ? target.items : []).map((it) => ({
+        svc: servicesList.find((x) => x?.id === it?.serviceId) || { id: it?.serviceId, name: it?.name, currentMenuPrice: it?.price, durationMinutes: 30, materials: [] },
+        qty: Math.max(1, Number(it?.qty) || 1),
+        unitPrice: Math.max(0, Number(it?.price) || 0),
+        lengthKey: it?.lengthKey || null,
+        densityKey: it?.densityKey || null,
+      }));
+      const splitRes = mappedItems.length > 0
+        ? splitStylistCommission(mappedItems, netRev, subtotalVal, 0, prev, clean, hasSplitUpdate ? splitConfig : null)
+        : { productCostSum: 0, commissionSum: 0, estimatedProfit: target.profit || 0, staffSplits: [] };
+      const name = hasSplitUpdate && splitRes.staffSplits.length > 1
+        ? `Team (${splitRes.staffSplits.map((sp) => `${sp.staffName} ${Math.round(sp.sharePercent)}%`).join(' + ')})`
+        : clean === 'blended'
+          ? 'Team'
+          : (st?.name || 'Team');
       return {
         ...prev,
         sales: (Array.isArray(prev.sales) ? prev.sales : []).map((s) =>
-          s.id === saleId ? { ...s, staffId: clean, staffName: name } : s
+          s.id === saleId
+            ? {
+                ...s,
+                staffId: clean,
+                staffName: name,
+                staffSplits: splitRes.staffSplits,
+                productCost: Math.round((splitRes.productCostSum || 0) * 100) / 100,
+                commissionAmount: Math.round(splitRes.commissionSum || 0),
+                profit: String(s?.kind || '') === 'prepaid-sale' ? 0 : splitRes.estimatedProfit,
+              }
+            : s
         ),
         activityLog: appendLog(prev.activityLog, { kind: 'reassign', text: `Bill ${target.billNo || target.id} moved to ${name}`, amount: 0 }),
       };
@@ -1166,6 +1272,12 @@ function SalonStudioProApp() {
       }
       merged.lastVisitISO = last;
       merged.notes = notes;
+      if (doomed?.linkedPrepaidType === 'giftCard' && doomed?.linkedPrepaidId) {
+        giftCards = giftCards.map((g) => (g?.id === doomed.linkedPrepaidId && Number(g?.balance) === Number(g?.amount)) ? { ...g, status: 'void', balance: 0 } : g);
+      }
+      if (doomed?.linkedPrepaidType === 'package' && doomed?.linkedPrepaidId) {
+        clientPackages = clientPackages.map((p) => (p?.id === doomed.linkedPrepaidId && Number(p?.balance) === Number(p?.initialValue)) ? { ...p, status: 'void', balance: 0 } : p);
+      }
       const activityLog = appendLog(prev.activityLog, { kind: 'merge', text: `Merged ${drops.length} duplicate${drops.length === 1 ? '' : 's'} into ${keep.name || 'client'}`, amount: 0 });
       return {
         ...prev,
@@ -1245,15 +1357,15 @@ function SalonStudioProApp() {
       }
 
       let clients = Array.isArray(prev.clients) ? [...prev.clients] : [];
-      const phone = String(doomed?.clientPhone || '').replace(/\D/g, '');
+      const doomedClientIdx = findClientIndexForSale(clients, doomed);
       const name = String(doomed?.clientName || '').trim().toLowerCase();
       const idx = clients.findIndex((c) => {
-        if (phone && String(c?.phone || '').replace(/\D/g, '') === phone && phone.length >= 7) return true;
-        return name && name !== 'walk-in' && (c?.name || '').trim().toLowerCase() === name && !phone && !String(c?.phone || '').replace(/\D/g, '');
+        return clients.indexOf(c) === doomedClientIdx;
+        return false;
       });
       if (idx >= 0) {
         const c = clients[idx];
-        const redeem = Math.max(0, Math.floor(Number(doomed?.loyaltyRedeemed) || 0));
+        const redeem = Math.max(0, Math.floor(Number(doomed?.loyaltyPointsUsed ?? doomed?.loyaltyRedeemed) || 0));
         const earn = Math.max(0, Math.floor(Number(doomed?.loyaltyEarned) || 0));
         clients[idx] = {
           ...c,
@@ -1274,9 +1386,10 @@ function SalonStudioProApp() {
         if (!svc || !Array.isArray(svc.materials)) continue;
         const q = Math.max(0, Number(it?.qty) || 0);
         if (q <= 0) continue;
+        const lenMult = (it?.lengthKey && HAIR_LENGTH_TIERS[it.lengthKey]?.productMultiplier ? HAIR_LENGTH_TIERS[it.lengthKey].productMultiplier : 1) * (it?.densityKey && HAIR_DENSITY_TIERS[it.densityKey]?.productMultiplier ? HAIR_DENSITY_TIERS[it.densityKey].productMultiplier : 1);
         for (const m of svc.materials) {
           if (!m?.productId) continue;
-          giveBack.set(m.productId, (giveBack.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q);
+          giveBack.set(m.productId, (giveBack.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q * lenMult);
         }
       }
       if (giveBack.size > 0) {
@@ -1288,6 +1401,12 @@ function SalonStudioProApp() {
         });
       }
 
+      if (doomed?.linkedPrepaidType === 'giftCard' && doomed?.linkedPrepaidId) {
+        giftCards = giftCards.map((g) => (g?.id === doomed.linkedPrepaidId && Number(g?.balance) === Number(g?.amount)) ? { ...g, status: 'void', balance: 0 } : g);
+      }
+      if (doomed?.linkedPrepaidType === 'package' && doomed?.linkedPrepaidId) {
+        clientPackages = clientPackages.map((p) => (p?.id === doomed.linkedPrepaidId && Number(p?.balance) === Number(p?.initialValue)) ? { ...p, status: 'void', balance: 0 } : p);
+      }
       const activityLog = appendLog(prev.activityLog, {
         kind: 'void',
         text: `VOID ${doomed.billNo || doomed.id} • ${doomed.clientName || ''} • Rs.${Math.round(Number(doomed.total) || 0)} was removed (balances restored)`,
@@ -1302,11 +1421,11 @@ function SalonStudioProApp() {
     if (!clientObj || typeof clientObj !== 'object') return;
     setSalonData((prev) => {
       const list = Array.isArray(prev.clients) ? [...prev.clients] : [];
-      const targetPhone = String(clientObj.phone || '').replace(/\D/g, '').slice(-10);
+      const targetPhone = normalizePhoneKey(clientObj.phone);
       const targetName = String(clientObj.name || '').trim().toLowerCase();
       let idx = clientObj.id ? list.findIndex((c) => c.id === clientObj.id) : -1;
-      if (idx < 0 && targetPhone.length >= 7) {
-        idx = list.findIndex((c) => String(c?.phone || '').replace(/\D/g, '').slice(-10) === targetPhone);
+      if (idx < 0 && targetPhone.length >= 7 && !clientObj.allowSharedPhone) {
+        idx = list.findIndex((c) => normalizePhoneKey(c?.phone) === targetPhone);
       }
       if (idx < 0 && targetName && !targetPhone) {
         idx = list.findIndex((c) => (c?.name || '').trim().toLowerCase() === targetName && !String(c?.phone || '').replace(/\D/g, ''));
@@ -1442,14 +1561,21 @@ function SalonStudioProApp() {
   }, []);
 
   const handleMarkAttendance = useCallback((mark) => {
-    if (!mark || typeof mark !== 'object' || !mark.staffId || !mark.dateISO) return;
-    const day = String(mark.dateISO).slice(0, 10);
+    const marks = Array.isArray(mark) ? mark : [mark];
     setSalonData((prev) => {
-      const list = Array.isArray(prev.attendance) ? [...prev.attendance] : [];
-      const idx = list.findIndex((a) => a.staffId === mark.staffId && String(a?.dateISO || '').slice(0, 10) === day);
-      const row = { id: mark.id || `att-${mark.staffId}-${day}`, dateISO: day, staffId: mark.staffId, status: mark.status || 'present' };
-      if (idx >= 0) list[idx] = { ...list[idx], ...row };
-      else list.push(row);
+      let list = Array.isArray(prev.attendance) ? [...prev.attendance] : [];
+      for (const m of marks) {
+        if (!m || typeof m !== 'object' || !m.staffId || !m.dateISO) continue;
+        const day = String(m.dateISO).slice(0, 10);
+        const idx = list.findIndex((a) => a.staffId === m.staffId && String(a?.dateISO || '').slice(0, 10) === day);
+        if (m.status === null || m.status === 'clear') {
+          if (idx >= 0) list.splice(idx, 1);
+          continue;
+        }
+        const row = { id: m.id || `att-${m.staffId}-${day}`, dateISO: day, staffId: m.staffId, status: m.status || 'present' };
+        if (idx >= 0) list[idx] = { ...list[idx], ...row };
+        else list.push(row);
+      }
       return { ...prev, attendance: list };
     });
   }, []);
@@ -1510,8 +1636,54 @@ function SalonStudioProApp() {
         ...prev,
         purchases: (Array.isArray(prev.purchases) ? prev.purchases : []).filter((x) => x.id !== id),
         products: po ? (Array.isArray(prev.products) ? prev.products : []).map((p) =>
-          p.id === po.productId ? { ...p, stockQty: Math.max(0, (Number(p?.stockQty) || 0) - (Number(po?.qty) || 0)) } : p
+          p.id === po.productId && p?.stockQty !== undefined && p?.stockQty !== null && p?.stockQty !== ''
+            ? { ...p, stockQty: Math.max(0, (Number(p?.stockQty) || 0) - (Number(po?.qty) || 0)) }
+            : p
         ) : prev.products,
+      };
+    });
+  }, []);
+
+  // --- Staff Payroll Settlement (Issue #2: Mark Paid, Partial Payout, Undo) ---
+  const handleSavePayout = useCallback((payout) => {
+    if (!payout || typeof payout !== 'object' || !payout.staffId) return;
+    const amt = Math.max(0, Math.round(Number(payout.amount) || 0));
+    if (amt <= 0) return;
+    const nowDay = localDayKey(new Date());
+    const row = {
+      ...payout,
+      id: payout.id || makeUniqueId('pay'),
+      amount: amt,
+      paymentMode: payout.paymentMode || 'UPI',
+      dateISO: payout.dateISO || new Date().toISOString(),
+      localDate: payout.localDate || nowDay,
+      monthKey: payout.monthKey || String(payout.localDate || nowDay).slice(0, 7),
+    };
+    setSalonData((prev) => ({
+      ...prev,
+      payouts: [...(Array.isArray(prev.payouts) ? prev.payouts : []), row],
+      activityLog: appendLog(prev.activityLog, {
+        kind: 'payout',
+        text: `Payout ${row.staffName || row.staffId} • Rs.${amt} (${row.paymentMode}) [${row.monthKey}]`,
+        amount: amt,
+      }),
+    }));
+  }, []);
+
+  const handleDeletePayout = useCallback((payoutId) => {
+    if (!payoutId) return;
+    setSalonData((prev) => {
+      const doomed = (Array.isArray(prev.payouts) ? prev.payouts : []).find((p) => p.id === payoutId);
+      return {
+        ...prev,
+        payouts: (Array.isArray(prev.payouts) ? prev.payouts : []).filter((p) => p.id !== payoutId),
+        activityLog: doomed
+          ? appendLog(prev.activityLog, {
+              kind: 'payout-undo',
+              text: `Reversed payout ${doomed.staffName || doomed.staffId} • Rs.${Math.round(Number(doomed.amount) || 0)}`,
+              amount: Math.round(Number(doomed.amount) || 0),
+            })
+          : prev.activityLog,
       };
     });
   }, []);
@@ -1577,6 +1749,8 @@ function SalonStudioProApp() {
       return {
         ...prev,
         ...cleanConfig,
+        ...(cleanConfig.salonInfo ? { salonInfo: { ...prev.salonInfo, ...cleanConfig.salonInfo } } : {}),
+        ...(cleanConfig.capacity ? { capacity: { ...prev.capacity, ...cleanConfig.capacity } } : {}),
         services: updatedServices,
       };
     });
@@ -1734,7 +1908,8 @@ function SalonStudioProApp() {
     const quickRoutes = [
       ...DESTINATIONS.map((d) => ({ id: d.id, label: d.label, hint: d.hint, shortcut: d.shortcut })),
       { id: 'menucard', label: 'Client Rate Card', hint: 'Printable reception menu & audit' },
-      { id: 'tools', label: 'Pricing Tools', hint: 'Combos, discount simulator, profit goals' },
+      { id: 'tools', label: 'Pricing Tools', hint: 'Length matrix, combos & discount check' },
+      { id: 'planner', label: 'Monthly Profit Planner', hint: 'Daily & monthly sales goal for target profit' },
       { id: 'products', label: 'Products & Stock', hint: 'Chemicals, jars, and purchase orders' },
       { id: 'expenses', label: 'Operating Expenses', hint: 'Rent, utilities, and monthly overheads' },
       { id: 'daily', label: 'New POS Bill', hint: 'Fast client billing & receipts' },
@@ -1763,7 +1938,7 @@ function SalonStudioProApp() {
     { id: 'new-service', label: 'Add New Salon Service', hint: 'Create custom service or chemical treatment', run: () => { setServiceToEdit(null); setIsServiceModalOpen(true); } },
     { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log rent, utilities, or overhead bills', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
     { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Set salary and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
-    { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST tax, and chair capacity', run: () => setIsSettingsOpen(true) },
+    { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST, loyalty & chairs', run: () => setIsSettingsOpen(true) },
     { id: 'backup', label: 'Backup & Recovery', hint: 'Export JSON archive or restore snapshot', run: () => setIsBackupOpen(true) },
   ], [isEstimatorOpen, handleSidebarSelect, theme, toggleTheme]);
 
@@ -1845,8 +2020,6 @@ function SalonStudioProApp() {
     handleTabChange,
     toggleTheme,
     activeTab,
-    analytics?.lossCount,
-    handleApplyAllRecommendedPrices,
     isPaletteOpen,
     isShortcutsOpen,
     isServiceModalOpen,
@@ -1974,6 +2147,7 @@ function SalonStudioProApp() {
               onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
               onDeleteAppointment={handleDeleteAppointment}
               onUpdateSalePayment={handleUpdateSalePayment}
+              onSaveSettings={handleSaveSettings}
               onArchiveOldSales={handleArchiveOldSales}
               onUpdateSaleStaff={handleUpdateSaleStaff}
               onNavigateToMenu={() => handleNavigateToServices('loss', 'menu')}
@@ -2058,6 +2232,7 @@ function SalonStudioProApp() {
               onSellPackage={handleSellPackage}
               onDeleteClientPackage={handleDeleteClientPackage}
               onUpdateSalePayment={handleUpdateSalePayment}
+              onSaveSettings={handleSaveSettings}
             />
           )}
 
@@ -2075,6 +2250,8 @@ function SalonStudioProApp() {
               }}
               onDeleteStaff={handleDeleteStaff}
               onMarkAttendance={handleMarkAttendance}
+              onSavePayout={handleSavePayout}
+              onDeletePayout={handleDeletePayout}
             />
           )}
           </Suspense>

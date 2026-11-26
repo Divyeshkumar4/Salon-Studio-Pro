@@ -237,7 +237,7 @@ export default function Navbar({
               <div
                 role="menu"
                 aria-label="Studio settings and tools"
-                className="absolute right-0 mt-2 w-72 rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] p-1.5 z-[var(--z-overlay)]"
+                className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] p-2 z-[var(--z-overlay)]"
               >
                 <div className="px-3 py-2 border-b border-[var(--border-subtle)] mb-1">
                   <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
@@ -255,12 +255,12 @@ export default function Navbar({
                     setAccountMenuOpen(false);
                     onOpenSettings?.();
                   }}
-                  className="w-full px-3 py-2.5 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-start gap-2.5 focus-ring cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
                 >
-                  <Settings className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <div>
+                  <Settings className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">Salon Settings</div>
-                    <div className="text-xs text-[var(--text-muted)]">Margins, GST tax, and chair capacity</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Margins, GST, loyalty &amp; chairs</div>
                   </div>
                 </button>
 
@@ -271,12 +271,12 @@ export default function Navbar({
                     setAccountMenuOpen(false);
                     onOpenBackup?.();
                   }}
-                  className="w-full px-3 py-2.5 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-start gap-2.5 focus-ring cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
                 >
-                  <DatabaseBackup className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <div>
+                  <DatabaseBackup className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">Backup &amp; Recovery</div>
-                    <div className="text-xs text-[var(--text-muted)]">Download JSON file, restore, or reset</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Export JSON, restore, or reset</div>
                   </div>
                 </button>
 
@@ -287,12 +287,12 @@ export default function Navbar({
                     setAccountMenuOpen(false);
                     onOpenHowItWorks?.();
                   }}
-                  className="w-full px-3 py-2.5 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-start gap-2.5 focus-ring cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
                 >
-                  <BookOpen className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <div>
+                  <BookOpen className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">How Pricing Works</div>
-                    <div className="text-xs text-[var(--text-muted)]">Plain-English guide to service costs</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Plain-English service cost guide</div>
                   </div>
                 </button>
 
@@ -303,12 +303,12 @@ export default function Navbar({
                     setAccountMenuOpen(false);
                     onOpenShortcuts?.();
                   }}
-                  className="w-full px-3 py-2.5 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-start gap-2.5 focus-ring cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
                 >
-                  <Keyboard className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <div>
+                  <Keyboard className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">Keyboard Shortcuts</div>
-                    <div className="text-xs text-[var(--text-muted)]">Quick keys 1–5, Command Search, and T</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Keys 1–5, search &amp; theme</div>
                   </div>
                 </button>
 
@@ -321,15 +321,15 @@ export default function Navbar({
                     setAccountMenuOpen(false);
                     onOpenAuth?.();
                   }}
-                  className="w-full px-3 py-2.5 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-start gap-2.5 focus-ring cursor-pointer"
+                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
                 >
-                  <Cloud className="w-4 h-4 text-[var(--text-secondary)] shrink-0 mt-0.5" strokeWidth={1.5} />
-                  <div>
+                  <Cloud className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">
                       {currentUser ? 'Cloud Account & Sync' : 'Connect Cloud Sync'}
                     </div>
-                    <div className="text-xs text-[var(--text-muted)]">
-                      {currentUser ? 'Signed in and syncing across devices' : 'Optional multi-device sign-in'}
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">
+                      {currentUser ? 'Signed in · multi-device sync' : 'Optional multi-device sign-in'}
                     </div>
                   </div>
                 </button>
@@ -419,6 +419,10 @@ export default function Navbar({
           role="dialog"
           aria-modal="true"
           aria-label="Studio menu"
+          tabIndex={-1}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onToggleMobileMenu?.(false);
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onToggleMobileMenu?.(false);
           }}
