@@ -731,6 +731,449 @@ await check('S6.5 Pre-import undo snapshot round-trips safely and rejects corrup
   assert.throws(() => restoreImportUndoSnapshot(fakeStorage, mergeWithDefaultSalonData), /corrupted/i);
 });
 
+// ── Suite S7: Phase 2 Sync Engine v2 Risk Gate — Tombstones, Config Merge & 1,000+ Scenarios (T-602) ──
+console.log('\n── Sync Suite S7: Phase 2 Risk Gate (Tombstones, Config Merge & 1,200 Scenarios) ──');
+
+await check('S7.1 recordTombstone is pure, monotonic (newest delete wins), and strips prototype keys (T-602)', () => {
+  const { recordTombstone } = dataAccess;
+  assert.equal(typeof recordTombstone, 'function', 'dataAccess.recordTombstone must be exported');
+
+  const initial = { services: { 'srv-1': '2026-11-26T10:00:00.000Z' } };
+  const snap = JSON.stringify(initial);
+  const newer = recordTombstone(initial, 'services', 'srv-1', '2026-11-26T12:00:00.000Z');
+  assert.equal(JSON.stringify(initial), snap, 'recordTombstone must never mutate input');
+  assert.equal(newer.services['srv-1'], '2026-11-26T12:00:00.000Z');
+
+  // Older deletion timestamp must never regress a newer tombstone
+  const regressedAttempt = recordTombstone(newer, 'services', 'srv-1', '2026-11-26T08:00:00.000Z');
+  assert.equal(regressedAttempt.services['srv-1'], '2026-11-26T12:00:00.000Z');
+
+  // Prototype pollution guard
+  const safe = recordTombstone(newer, '__proto__', 'polluted', '2026-11-26T12:00:00.000Z');
+  assert.equal(({}).polluted, undefined);
+  assert.equal(Object.prototype.hasOwnProperty.call(safe, '__proto__'), false);
+});
+
+await check('S7.2 pruneTombstones expires entries past 90-day retention window cleanly (T-602)', () => {
+  const { pruneTombstones, TOMBSTONE_RETENTION_DAYS } = dataAccess;
+  assert.equal(typeof pruneTombstones, 'function', 'dataAccess.pruneTombstones must be exported');
+  assert.equal(TOMBSTONE_RETENTION_DAYS, 90);
+
+  const nowMs = Date.parse('2026-11-26T12:00:00.000Z');
+  const dayMs = 86400000;
+  const map = {
+    services: {
+      'old-del': new Date(nowMs - 91 * dayMs).toISOString(),
+      'fresh-del': new Date(nowMs - 10 * dayMs).toISOString(),
+    },
+    sales: {
+      'ancient-del': new Date(nowMs - 120 * dayMs).toISOString(),
+    },
+  };
+  const snap = JSON.stringify(map);
+  const pruned = pruneTombstones(map, { now: nowMs });
+  assert.equal(JSON.stringify(map), snap, 'pruneTombstones must not mutate input');
+  assert.equal(pruned.services['old-del'], undefined, '91-day-old tombstone must be pruned');
+  assert.equal(pruned.services['fresh-del'], map.services['fresh-del'], '10-day-old tombstone must be kept');
+  assert.equal(pruned.sales, undefined, 'empty collection buckets must be removed');
+});
+
+await check('S7.3 Tombstone-aware merge stops deleted entities from resurrecting across offline devices (T-602)', () => {
+  const { recordTombstone, mergeRemoteSalonData } = dataAccess;
+  const srv0 = { id: 'srv-0', name: 'Hair Cut', currentMenuPrice: 500, updatedAt: '2026-11-26T09:00:00.000Z' };
+  const srv1 = { id: 'srv-1', name: 'Shave', currentMenuPrice: 200, updatedAt: '2026-11-26T09:00:00.000Z' };
+
+  // Device A deletes srv-0 at 11:00; Device B offline-edits srv-0 at 10:00 and keeps srv-1
+  const devA = {
+    services: [srv1],
+    tombstones: recordTombstone({}, 'services', 'srv-0', '2026-11-26T11:00:00.000Z'),
+  };
+  const devB = {
+    services: [{ ...srv0, currentMenuPrice: 550, updatedAt: '2026-11-26T10:00:00.000Z' }, srv1],
+    tombstones: {},
+  };
+
+  const mergedAB = mergeRemoteSalonData(devA, devB);
+  const mergedBA = mergeRemoteSalonData(devB, devA);
+  assert.equal(mergedAB.services.some((s) => s.id === 'srv-0'), false, 'deleted srv-0 must not resurrect (A<-B)');
+  assert.equal(mergedBA.services.some((s) => s.id === 'srv-0'), false, 'deleted srv-0 must not resurrect (B<-A)');
+  assert.equal(mergedAB.tombstones?.services?.['srv-0'], '2026-11-26T11:00:00.000Z');
+  assert.equal(mergedBA.tombstones?.services?.['srv-0'], '2026-11-26T11:00:00.000Z');
+
+  // Stale 3rd device C (no tombstones) relays old srv-0 later -> still stays deleted!
+  const devC = { services: [srv0, srv1] };
+  const afterC = mergeRemoteSalonData(mergedAB, devC);
+  assert.equal(afterC.services.some((s) => s.id === 'srv-0'), false, 'stale Device C relay must never resurrect deleted entity');
+});
+
+await check('S7.4 Newer re-creation after deletion wins cleanly regardless of merge order (T-602)', () => {
+  const { recordTombstone, mergeRemoteSalonData } = dataAccess;
+  const devA = {
+    services: [],
+    tombstones: recordTombstone({}, 'services', 'srv-0', '2026-11-26T11:00:00.000Z'),
+  };
+  const devB = {
+    services: [{ id: 'srv-0', name: 'Hair Cut', currentMenuPrice: 600, updatedAt: '2026-11-26T12:00:00.000Z' }],
+    tombstones: {},
+  };
+
+  const m1 = mergeRemoteSalonData(devA, devB);
+  const m2 = mergeRemoteSalonData(devB, devA);
+  assert.equal(m1.services.length, 1);
+  assert.equal(m1.services[0].currentMenuPrice, 600);
+  assert.equal(m2.services.length, 1);
+  assert.equal(m2.services[0].currentMenuPrice, 600);
+});
+
+await check('S7.5 mergeConfigObjects keeps disjoint edits from both devices and flags same-field concurrent conflicts (T-602)', () => {
+  const { mergeConfigObjects, mergeRemoteSalonData } = dataAccess;
+  assert.equal(typeof mergeConfigObjects, 'function', 'dataAccess.mergeConfigObjects must be exported');
+
+  const base = { name: 'Shiv Unisex Salon', phone: '9999900000', gstEnabled: false, defaultTargetMargin: 35 };
+  const devAInfo = { ...base, phone: '9876543210' }; // A changed phone only
+  const devBInfo = { ...base, gstEnabled: true }; // B changed GST only
+
+  const disjoint = mergeConfigObjects(devAInfo, devBInfo, {
+    baseConfig: base,
+    localFieldStamps: { phone: '2026-11-26T10:05:00.000Z' },
+    remoteFieldStamps: { gstEnabled: '2026-11-26T10:06:00.000Z' },
+    section: 'salonInfo',
+  });
+  assert.equal(disjoint.conflicts.length, 0, 'disjoint setting edits must merge with zero conflict');
+  assert.equal(disjoint.merged.phone, '9876543210', 'Device A phone edit must survive');
+  assert.equal(disjoint.merged.gstEnabled, true, 'Device B GST edit must survive');
+  assert.equal(disjoint.merged.defaultTargetMargin, 35);
+
+  // Concurrent conflicting edits to the SAME setting key -> flags explicit conflict
+  const devAConflict = { ...base, defaultTargetMargin: 40 };
+  const devBConflict = { ...base, defaultTargetMargin: 45 };
+  const collided = mergeConfigObjects(devAConflict, devBConflict, {
+    baseConfig: base,
+    localFieldStamps: { defaultTargetMargin: '2026-11-26T10:05:00.000Z' },
+    remoteFieldStamps: { defaultTargetMargin: '2026-11-26T10:06:00.000Z' },
+    section: 'salonInfo',
+  });
+  assert.equal(collided.conflicts.length, 1);
+  assert.equal(collided.conflicts[0].section, 'salonInfo');
+  assert.equal(collided.conflicts[0].key, 'defaultTargetMargin');
+  assert.equal(collided.conflicts[0].baseValue, 35);
+  assert.equal(collided.conflicts[0].localValue, 40);
+  assert.equal(collided.conflicts[0].remoteValue, 45);
+  assert.equal(collided.merged.defaultTargetMargin, 45, 'newer stamp sets deterministic fallback value');
+
+  // Verify mergeRemoteSalonData uses configStamps cleanly for disjoint edits
+  const fullA = {
+    salonInfo: devAInfo,
+    configStamps: { salonInfo: { phone: '2026-11-26T10:05:00.000Z' } },
+  };
+  const fullB = {
+    salonInfo: devBInfo,
+    configStamps: { salonInfo: { gstEnabled: '2026-11-26T10:06:00.000Z' } },
+  };
+  const fullMerged = mergeRemoteSalonData(fullA, fullB);
+  assert.equal(fullMerged.salonInfo.phone, '9876543210');
+  assert.equal(fullMerged.salonInfo.gstEnabled, true);
+});
+
+await check('S7.6 Skewed client clocks cannot beat server-stamped tombstones or config stamps (T-602)', () => {
+  const { mergeRemoteSalonData, recordTombstone } = dataAccess;
+  const localDeleted = {
+    services: [],
+    tombstones: recordTombstone({}, 'services', 'srv-9', '2026-11-26T12:00:00.000Z'),
+  };
+  // Device B has a skewed local clock claiming year 2099 in a client-only field,
+  // while authoritative server updatedAt is earlier (10:00).
+  const remoteSkewed = {
+    services: [{
+      id: 'srv-9',
+      name: 'Skewed Service',
+      clientClockSkewedAt: '2099-01-01T00:00:00.000Z',
+      updatedAt: '2026-11-26T10:00:00.000Z',
+    }],
+    tombstones: {},
+  };
+  const merged = mergeRemoteSalonData(localDeleted, remoteSkewed);
+  assert.equal(merged.services.some((s) => s.id === 'srv-9'), false, 'authoritative tombstone must hold despite client clock skew');
+});
+
+const PHASE2_SCENARIOS = 1200;
+await check(`S7.7 Property Risk Gate: ${PHASE2_SCENARIOS} randomized multi-device sync, 7-day offline outbox & tombstone scenarios converge cleanly (T-602)`, async () => {
+  const {
+    mergeRemoteSalonData,
+    recordTombstone,
+    enqueueOp,
+    drainOutbox,
+    loadOutbox,
+    OUTBOX_MAX_RETRIES,
+  } = dataAccess;
+
+  const rng = mulberry32(20261126);
+  const COLLECTIONS = ['services', 'clients', 'sales', 'appointments', 'payouts'];
+  const BASE_TIME = Date.parse('2026-11-01T09:00:00.000Z');
+  const SEVEN_DAYS_MS = 7 * 86400000;
+
+  for (let n = 0; n < PHASE2_SCENARIOS; n++) {
+    const devCount = 2 + Math.floor(rng() * 3); // 2, 3, or 4 devices
+    const startSeq = 1 + Math.floor(rng() * 20);
+    const baseInfo = {
+      name: `Salon-${n}`,
+      phone: '9000000000',
+      gstEnabled: false,
+      defaultTargetMargin: 35,
+    };
+    const baseCap = { hairStations: 4, treatmentRooms: 1 };
+
+    // Ground-truth causal tracker per (col, id)
+    const truth = new Map();
+    const keyOf = (col, id) => `${col}:${id}`;
+    const recordTruthEdit = (col, row, stampMs, deviceId) => {
+      const k = keyOf(col, row.id);
+      const cur = truth.get(k) || { maxEditMs: -1, row: null, maxDeleteMs: -1, editDeviceId: '' };
+      if (stampMs > cur.maxEditMs || (stampMs === cur.maxEditMs && deviceId >= cur.editDeviceId)) {
+        cur.maxEditMs = stampMs;
+        cur.row = row;
+        cur.editDeviceId = deviceId;
+      }
+      truth.set(k, cur);
+    };
+    const recordTruthDelete = (col, id, stampMs) => {
+      const k = keyOf(col, id);
+      const cur = truth.get(k) || { maxEditMs: -1, row: null, maxDeleteMs: -1, editDeviceId: '' };
+      if (stampMs > cur.maxDeleteMs) cur.maxDeleteMs = stampMs;
+      truth.set(k, cur);
+    };
+
+    const seedState = {
+      schemaVersion: 4,
+      invoiceSeq: startSeq,
+      salonInfo: { ...baseInfo },
+      capacity: { ...baseCap },
+      configStamps: { salonInfo: {}, capacity: {} },
+      tombstones: {},
+    };
+    for (const col of COLLECTIONS) {
+      seedState[col] = [];
+      const count = 1 + Math.floor(rng() * 2);
+      for (let i = 0; i < count; i++) {
+        const id = `${col}-${i}`;
+        const row = { id, name: `${col} ${i}`, v: 0, updatedAt: new Date(BASE_TIME).toISOString(), deviceId: 'seed' };
+        seedState[col].push(row);
+        recordTruthEdit(col, row, BASE_TIME, 'seed');
+      }
+    }
+
+    // Clone independent offline states for 2..4 devices
+    const devices = Array.from({ length: devCount }, () => JSON.parse(JSON.stringify(seedState)));
+    let stepClock = BASE_TIME;
+    let maxExpectedSeq = startSeq;
+    const expectedPhoneWinner = { stamp: 0, val: baseInfo.phone, dev: '' };
+    const expectedGstWinner = { stamp: 0, val: baseInfo.gstEnabled, dev: '' };
+
+    // Simulate 3..8 offline/concurrent operations across up to 7 days
+    const opsCount = 3 + Math.floor(rng() * 6);
+    for (let opIdx = 0; opIdx < opsCount; opIdx++) {
+      stepClock += 1000 + Math.floor(rng() * Math.floor(SEVEN_DAYS_MS / 6));
+      const dIdx = Math.floor(rng() * devCount);
+      const devId = `dev-${dIdx}`;
+      const dev = devices[dIdx];
+      const stampIso = new Date(stepClock).toISOString();
+
+      const col = COLLECTIONS[Math.floor(rng() * COLLECTIONS.length)];
+      const actionRoll = rng();
+      if (actionRoll < 0.30) {
+        // Create new entity
+        const newId = `${col}-new-${dIdx}-${opIdx}`;
+        const row = {
+          id: newId,
+          name: `Created ${newId}`,
+          v: opIdx + 1,
+          updatedAt: stampIso,
+          deviceId: devId,
+          // Inject skewed client clock metadata to verify immunity
+          clientClockSkewedAt: rng() < 0.5 ? '2099-12-31T00:00:00.000Z' : '2015-01-01T00:00:00.000Z',
+        };
+        dev[col].push(row);
+        if (col === 'sales') {
+          const nextSeq = dev.invoiceSeq + 1 + Math.floor(rng() * 3);
+          dev.invoiceSeq = nextSeq;
+          maxExpectedSeq = Math.max(maxExpectedSeq, nextSeq);
+        }
+        recordTruthEdit(col, row, stepClock, devId);
+      } else if (actionRoll < 0.65 && dev[col].length > 0) {
+        // Edit an existing entity
+        const targetIdx = Math.floor(rng() * dev[col].length);
+        const existing = dev[col][targetIdx];
+        const updated = {
+          ...existing,
+          v: (existing.v || 0) + 10,
+          updatedAt: stampIso,
+          deviceId: devId,
+        };
+        dev[col][targetIdx] = updated;
+        recordTruthEdit(col, updated, stepClock, devId);
+      } else if (actionRoll < 0.90 && dev[col].length > 0) {
+        // Delete an existing entity + record tombstone
+        const targetIdx = Math.floor(rng() * dev[col].length);
+        const doomed = dev[col][targetIdx];
+        dev[col] = dev[col].filter((x) => x.id !== doomed.id);
+        dev.tombstones = recordTombstone(dev.tombstones, col, doomed.id, stampIso);
+        recordTruthDelete(col, doomed.id, stepClock);
+      } else {
+        // Disjoint config edits on salonInfo (phone vs gstEnabled)
+        if (rng() < 0.5) {
+          const val = `98${String(10000000 + n * 10 + opIdx).slice(0, 8)}`;
+          dev.salonInfo.phone = val;
+          dev.configStamps.salonInfo.phone = stampIso;
+          if (stepClock >= expectedPhoneWinner.stamp) {
+            expectedPhoneWinner.stamp = stepClock;
+            expectedPhoneWinner.val = val;
+          }
+        } else {
+          const val = !dev.salonInfo.gstEnabled;
+          dev.salonInfo.gstEnabled = val;
+          dev.configStamps.salonInfo.gstEnabled = stampIso;
+          if (stepClock >= expectedGstWinner.stamp) {
+            expectedGstWinner.stamp = stepClock;
+            expectedGstWinner.val = val;
+          }
+        }
+      }
+    }
+
+    // Also test 7-day offline outbox replay on every 10th scenario (120 full storm replays inside the 1,200)
+    if (n % 10 === 0) {
+      const mem = new Map();
+      const store = {
+        getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+        setItem: (k, v) => mem.set(k, String(v)),
+        removeItem: (k) => mem.delete(k),
+      };
+      for (let q = 0; q < 5; q++) {
+        enqueueOp(store, { opId: `p2-${n}-${q}`, table: 'salon_team_state', row: { idx: q }, userId: 'u1' });
+        enqueueOp(store, { opId: `p2-${n}-${q}`, table: 'salon_team_state', row: { idx: q }, userId: 'u1' }); // duplicate
+      }
+      let outClock = BASE_TIME;
+      // Fail 2 times offline, then succeed after 7 days
+      for (let fail = 0; fail < Math.min(2, OUTBOX_MAX_RETRIES - 1); fail++) {
+        await drainOutbox(store, async () => { throw new Error('7-day offline'); }, { now: outClock });
+        outClock += 3600000;
+      }
+      outClock += SEVEN_DAYS_MS;
+      const delivered = [];
+      const res = await drainOutbox(store, async (op) => { delivered.push(op.opId); }, { now: outClock });
+      assert.equal(res.sent, 5, `scenario ${n}: all 5 queued ops must drain after 7-day outage`);
+      assert.equal(loadOutbox(store).length, 0);
+      assert.equal(new Set(delivered).size, 5);
+    }
+
+    // Take immutable snapshots of initial diverged device states to prove purity
+    const preSnapshots = devices.map((d) => JSON.stringify(d));
+
+    // Synchronize all devices in random order + duplicate gossip rounds until quiescence
+    let states = devices.map((d) => JSON.parse(JSON.stringify(d)));
+    for (let round = 0; round < 2; round++) {
+      const order = Array.from({ length: devCount }, (_, idx) => idx);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      for (let a = 0; a < devCount; a++) {
+        for (const b of order) {
+          states[a] = mergeRemoteSalonData(states[a], states[b]);
+        }
+      }
+    }
+
+    // Verify purity on original diverged device arrays
+    devices.forEach((d, idx) => {
+      assert.equal(JSON.stringify(d), preSnapshots[idx], `scenario ${n} dev-${idx}: merge must not mutate input`);
+    });
+
+    // Verify ALL devices converged identically + ground-truth invariants hold
+    const canonicalizeValue = (val) => {
+      if (Array.isArray(val)) {
+        return val
+          .map(canonicalizeValue)
+          .sort((a, b) => String(a?.id || '').localeCompare(String(b?.id || '')));
+      }
+      if (val && typeof val === 'object') {
+        const sorted = {};
+        for (const k of Object.keys(val).sort()) {
+          sorted[k] = canonicalizeValue(val[k]);
+        }
+        return sorted;
+      }
+      return val;
+    };
+    const canonical = JSON.stringify(canonicalizeValue(states[0]));
+    for (let d = 1; d < devCount; d++) {
+      assert.equal(
+        JSON.stringify(canonicalizeValue(states[d])),
+        canonical,
+        `scenario ${n}: device ${d} failed to converge with device 0`
+      );
+    }
+    const converged = states[0];
+    assert.equal(converged.invoiceSeq, maxExpectedSeq, `scenario ${n}: invoiceSeq must take max`);
+    assert.equal(converged.salonInfo.phone, expectedPhoneWinner.val, `scenario ${n}: phone setting lost`);
+    assert.equal(converged.salonInfo.gstEnabled, expectedGstWinner.val, `scenario ${n}: gstEnabled setting lost`);
+
+    for (const col of COLLECTIONS) {
+      const actualIds = new Set((converged[col] || []).map((r) => r.id));
+      for (const [k, info] of truth.entries()) {
+        if (!k.startsWith(`${col}:`)) continue;
+        const id = k.slice(col.length + 1);
+        const shouldExist = info.maxEditMs > info.maxDeleteMs;
+        if (shouldExist) {
+          assert.ok(actualIds.has(id), `scenario ${n}/${col}: live entity ${id} LOST`);
+          const found = converged[col].find((r) => r.id === id);
+          assert.equal(found.v, info.row.v, `scenario ${n}/${col}: entity ${id} wrong LWW winner`);
+        } else {
+          assert.equal(actualIds.has(id), false, `scenario ${n}/${col}: deleted entity ${id} RESURRECTED`);
+        }
+      }
+    }
+
+    // Verify exact App.jsx string idempotency once converged across all initial device states
+    const convergedStr = JSON.stringify(converged);
+    for (let d = 0; d < devCount; d++) {
+      assert.equal(
+        JSON.stringify(mergeRemoteSalonData(converged, devices[d])),
+        convergedStr,
+        `scenario ${n}: re-delivery of device ${d} broke idempotency`
+      );
+    }
+  }
+});
+
+await check('S7.8 Same-millisecond concurrent ties stay commutative via deviceId and surface conflictsOut (T-602)', () => {
+  const { mergeRemoteSalonData } = dataAccess;
+  const base = {
+    salonInfo: { defaultTargetMargin: 35, name: 'Shiv Unisex' },
+    capacity: { hairStations: 4 },
+  };
+  const devA = {
+    services: [{ id: 's1', name: 'A Cut', updatedAt: '2026-11-26T12:00:00.000Z', deviceId: 'dev-a' }],
+    salonInfo: { defaultTargetMargin: 40, name: 'Shiv Unisex' },
+    configStamps: { salonInfo: { defaultTargetMargin: '2026-11-26T12:00:00.000Z' } },
+  };
+  const devB = {
+    services: [{ id: 's1', name: 'B Cut', updatedAt: '2026-11-26T12:00:00.000Z', deviceId: 'dev-b' }],
+    salonInfo: { defaultTargetMargin: 45, name: 'Shiv Unisex' },
+    configStamps: { salonInfo: { defaultTargetMargin: '2026-11-26T12:00:00.000Z' } },
+  };
+
+  const conflictsAB = [];
+  const conflictsBA = [];
+  const mAB = mergeRemoteSalonData(devA, devB, { baseData: base, conflictsOut: conflictsAB });
+  const mBA = mergeRemoteSalonData(devB, devA, { baseData: base, conflictsOut: conflictsBA });
+  assert.equal(mAB.services[0].name, 'B Cut', 'deviceId tie-break must pick dev-b');
+  assert.equal(mBA.services[0].name, 'B Cut', 'reverse order tie-break must also pick dev-b (commutative)');
+  assert.equal(conflictsAB.length, 1);
+  assert.equal(conflictsBA.length, 1);
+  assert.equal(conflictsAB[0].key, 'defaultTargetMargin');
+});
+
 // ── Verdict ───────────────────────────────────────────────────────────────────
 console.log(`\n🛡️ SYNC VERDICT: ${passed} passed, ${failed} failed`);
 if (failed > 0) {

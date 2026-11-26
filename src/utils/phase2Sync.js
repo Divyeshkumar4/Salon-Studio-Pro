@@ -11,8 +11,41 @@ export const LAST_CLOUD_SYNC_KEY = 'salonprice_pro_last_cloud_sync';
 export const SYNC_CHANNEL = 'salon-sync';
 export const OUTBOX_MAX_RETRIES = 5;
 export const OUTBOX_BACKOFF_MS = [1000, 2000, 4000, 8000, 16000];
+export const TOMBSTONE_RETENTION_DAYS = 90;
+export const TOMBSTONE_RETENTION_MS = TOMBSTONE_RETENTION_DAYS * 86400000;
+
+const POISON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const CONFIG_OBJECT_KEYS = new Set(['salonInfo', 'capacity']);
 
 function safeNow() { try { return Date.now(); } catch { return 0; } }
+
+function parseFiniteStampMs(val) {
+  if (val === null || val === undefined || val === '') return Number.NaN;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : Number.NaN;
+  if (typeof val === 'object') {
+    const nested = val.deletedAt ?? val.updatedAt ?? val.updated_at ?? val.ts ?? '';
+    return parseFiniteStampMs(nested);
+  }
+  const t = Date.parse(String(val));
+  return Number.isFinite(t) ? t : Number.NaN;
+}
+
+function entityEditMs(row) {
+  if (!row || typeof row !== 'object') return 0;
+  const raw = row.updatedAt ?? row.updated_at ?? row.ts;
+  const parsed = parseFiniteStampMs(raw);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function deepValEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  if (a === undefined || b === undefined) return false;
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
 
 export function isPhase2HotTablesOn(env) {
   try {
@@ -77,9 +110,228 @@ export function unionById(localRows, cloudRows) {
     if (!prev) { map.set(id, r); continue; }
     const pt = new Date(prev.updatedAt || prev.updated_at || prev.ts || 0).getTime();
     const ct = new Date(r.updatedAt || r.updated_at || r.ts || 0).getTime();
-    if (Number.isFinite(ct) && (!Number.isFinite(pt) || ct >= pt)) map.set(id, r);
+    if (Number.isFinite(ct)) {
+      if (!Number.isFinite(pt) || ct > pt) {
+        map.set(id, r);
+      } else if (ct === pt) {
+        // Multi-device commutative tie-break when both carry deviceId; legacy
+        // payloads without deviceId preserve S3.3 incoming-wins rule.
+        if (prev.deviceId && r.deviceId) {
+          if (String(r.deviceId) >= String(prev.deviceId)) map.set(id, r);
+        } else {
+          map.set(id, r);
+        }
+      }
+    }
   }
   return [...map.values()];
+}
+
+/**
+ * Pure deletion tombstone recorder (T-602).
+ * Stores monotonic ISO timestamps in `{ [collectionKey]: { [entityId]: iso } }`
+ * and ignores prototype-pollution keys or older timestamps.
+ */
+export function recordTombstone(tombstones, collectionKey, entityId, deletedAt) {
+  const col = typeof collectionKey === 'string' ? collectionKey.trim() : '';
+  const id = entityId === null || entityId === undefined ? '' : String(entityId).trim();
+  const base = {};
+  if (tombstones && typeof tombstones === 'object' && !Array.isArray(tombstones)) {
+    for (const k of Object.keys(tombstones)) {
+      if (POISON_KEYS.has(k)) continue;
+      const bucket = tombstones[k];
+      if (bucket && typeof bucket === 'object' && !Array.isArray(bucket)) {
+        const cleanBucket = {};
+        for (const eid of Object.keys(bucket)) {
+          if (POISON_KEYS.has(eid)) continue;
+          const ms = parseFiniteStampMs(bucket[eid]);
+          if (Number.isFinite(ms)) cleanBucket[eid] = new Date(ms).toISOString();
+        }
+        if (Object.keys(cleanBucket).length > 0) base[k] = cleanBucket;
+      }
+    }
+  }
+  if (!col || !id || POISON_KEYS.has(col) || POISON_KEYS.has(id)) return base;
+
+  const nextMs = deletedAt === undefined ? safeNow() : parseFiniteStampMs(deletedAt);
+  if (!Number.isFinite(nextMs)) return base;
+
+  const existingBucket = base[col] || {};
+  const prevMs = parseFiniteStampMs(existingBucket[id]);
+  const winMs = Number.isFinite(prevMs) && prevMs >= nextMs ? prevMs : nextMs;
+  base[col] = { ...existingBucket, [id]: new Date(winMs).toISOString() };
+  return base;
+}
+
+/**
+ * Removes tombstones older than the retention window (default 90 days) without
+ * mutating the caller's object (T-602).
+ */
+export function pruneTombstones(tombstones, options = {}) {
+  if (!tombstones || typeof tombstones !== 'object' || Array.isArray(tombstones)) return {};
+  const nowMs = Number.isFinite(Number(options.now)) ? Number(options.now) : safeNow();
+  const retentionMs = Number.isFinite(Number(options.retentionMs))
+    ? Math.max(0, Number(options.retentionMs))
+    : TOMBSTONE_RETENTION_MS;
+  const cutoffMs = nowMs - retentionMs;
+
+  const out = {};
+  for (const col of Object.keys(tombstones)) {
+    if (POISON_KEYS.has(col)) continue;
+    const bucket = tombstones[col];
+    if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) continue;
+    const kept = {};
+    for (const id of Object.keys(bucket)) {
+      if (POISON_KEYS.has(id)) continue;
+      const ms = parseFiniteStampMs(bucket[id]);
+      if (Number.isFinite(ms) && ms >= cutoffMs) {
+        kept[id] = new Date(ms).toISOString();
+      }
+    }
+    if (Object.keys(kept).length > 0) out[col] = kept;
+  }
+  return out;
+}
+
+/**
+ * Pure commutative union of two tombstone maps (newest deletion timestamp wins).
+ */
+export function mergeTombstones(localTombstones, remoteTombstones) {
+  const out = {};
+  const sources = [localTombstones, remoteTombstones];
+  for (const src of sources) {
+    if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+    for (const col of Object.keys(src)) {
+      if (POISON_KEYS.has(col)) continue;
+      const bucket = src[col];
+      if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket)) continue;
+      if (!out[col]) out[col] = {};
+      for (const id of Object.keys(bucket)) {
+        if (POISON_KEYS.has(id)) continue;
+        const ms = parseFiniteStampMs(bucket[id]);
+        if (!Number.isFinite(ms)) continue;
+        const prevMs = parseFiniteStampMs(out[col][id]);
+        if (!Number.isFinite(prevMs) || ms > prevMs) {
+          out[col][id] = new Date(ms).toISOString();
+        }
+      }
+      if (Object.keys(out[col]).length === 0) delete out[col];
+    }
+  }
+  return out;
+}
+
+/**
+ * Field-level merge for scalar configuration objects (`salonInfo`, `capacity`) (T-602).
+ * Keeps uncontested changes from both devices and returns explicit `conflicts`
+ * when both devices edited the same setting concurrently.
+ */
+export function mergeConfigObjects(localConfig, remoteConfig, options = {}) {
+  const lOk = localConfig && typeof localConfig === 'object' && !Array.isArray(localConfig);
+  const rOk = remoteConfig && typeof remoteConfig === 'object' && !Array.isArray(remoteConfig);
+  const localObj = lOk ? localConfig : {};
+  const remoteObj = rOk ? remoteConfig : {};
+  const localStamps = (options.localFieldStamps && typeof options.localFieldStamps === 'object') ? options.localFieldStamps : {};
+  const remoteStamps = (options.remoteFieldStamps && typeof options.remoteFieldStamps === 'object') ? options.remoteFieldStamps : {};
+  const baseObj = (options.baseConfig && typeof options.baseConfig === 'object' && !Array.isArray(options.baseConfig))
+    ? options.baseConfig
+    : null;
+
+  if (!rOk) return { merged: localObj, fieldStamps: { ...localStamps }, conflicts: [] };
+  if (!lOk) return { merged: remoteObj, fieldStamps: { ...remoteStamps }, conflicts: [] };
+
+  const merged = { ...localObj };
+  const fieldStamps = {};
+  const conflicts = [];
+
+  for (const key of new Set([...Object.keys(localObj), ...Object.keys(remoteObj)])) {
+    if (POISON_KEYS.has(key)) continue;
+    const lv = localObj[key];
+    const rv = remoteObj[key];
+    const lMs = parseFiniteStampMs(localStamps[key]);
+    const rMs = parseFiniteStampMs(remoteStamps[key]);
+
+    if (deepValEqual(lv, rv)) {
+      merged[key] = lv !== undefined ? lv : rv;
+      const maxMs = Math.max(Number.isFinite(lMs) ? lMs : -1, Number.isFinite(rMs) ? rMs : -1);
+      if (maxMs >= 0) fieldStamps[key] = new Date(maxMs).toISOString();
+      continue;
+    }
+
+    if (baseObj) {
+      const bv = baseObj[key];
+      const lChanged = !deepValEqual(lv, bv);
+      const rChanged = !deepValEqual(rv, bv);
+      if (lChanged && !rChanged) {
+        if (lv === undefined) delete merged[key];
+        else merged[key] = lv;
+        if (Number.isFinite(lMs)) fieldStamps[key] = new Date(lMs).toISOString();
+        continue;
+      }
+      if (!lChanged && rChanged) {
+        if (rv === undefined) delete merged[key];
+        else merged[key] = rv;
+        if (Number.isFinite(rMs)) fieldStamps[key] = new Date(rMs).toISOString();
+        continue;
+      }
+      if (lChanged && rChanged) {
+        const pickLocal = Number.isFinite(lMs) && (!Number.isFinite(rMs) || lMs > rMs);
+        const winnerVal = pickLocal ? lv : rv;
+        const winMs = pickLocal ? lMs : rMs;
+        if (winnerVal === undefined) delete merged[key];
+        else merged[key] = winnerVal;
+        if (Number.isFinite(winMs)) fieldStamps[key] = new Date(winMs).toISOString();
+        conflicts.push({
+          section: String(options.section || ''),
+          key,
+          baseValue: bv,
+          localValue: lv,
+          remoteValue: rv,
+          localUpdatedAt: Number.isFinite(lMs) ? new Date(lMs).toISOString() : '',
+          remoteUpdatedAt: Number.isFinite(rMs) ? new Date(rMs).toISOString() : '',
+        });
+        continue;
+      }
+    }
+
+    // No base ancestor: resolve per-field using timestamps when present,
+    // falling back to remote-wins for un-stamped legacy fields (S3.5 compat).
+    if (Number.isFinite(lMs) && Number.isFinite(rMs)) {
+      if (lMs > rMs) {
+        merged[key] = lv;
+        fieldStamps[key] = new Date(lMs).toISOString();
+      } else if (rMs > lMs) {
+        merged[key] = rv;
+        fieldStamps[key] = new Date(rMs).toISOString();
+      } else {
+        merged[key] = rv !== undefined ? rv : lv;
+        fieldStamps[key] = new Date(rMs).toISOString();
+        conflicts.push({
+          section: String(options.section || ''),
+          key,
+          baseValue: undefined,
+          localValue: lv,
+          remoteValue: rv,
+          localUpdatedAt: new Date(lMs).toISOString(),
+          remoteUpdatedAt: new Date(rMs).toISOString(),
+        });
+      }
+    } else if (Number.isFinite(lMs) && !Number.isFinite(rMs)) {
+      merged[key] = lv;
+      fieldStamps[key] = new Date(lMs).toISOString();
+    } else if (Number.isFinite(rMs) && !Number.isFinite(lMs)) {
+      merged[key] = rv;
+      fieldStamps[key] = new Date(rMs).toISOString();
+    } else if (rv !== undefined) {
+      merged[key] = rv;
+    }
+  }
+
+  return {
+    merged: deepValEqual(merged, localObj) ? localConfig : merged,
+    fieldStamps,
+    conflicts,
+  };
 }
 
 // T-101 single-flight cloud-save sequencer: a coalescing queue in which only
@@ -144,29 +396,82 @@ export function createCloudSaveSequencer(performWrite) {
 // changes across merges — converged states compare string-equal, which is what
 // kills re-save/re-broadcast loops. Pure: never mutates inputs; on any
 // internal error returns local unchanged.
-export function mergeRemoteSalonData(localData, remoteData) {
+export function mergeRemoteSalonData(localData, remoteData, options = {}) {
   const localOk = localData && typeof localData === 'object' && !Array.isArray(localData);
   const remoteOk = remoteData && typeof remoteData === 'object' && !Array.isArray(remoteData);
   if (!localOk) return remoteOk ? remoteData : {};
   if (!remoteOk) return localData;
   try {
+    const hasTombstones = Boolean(
+      (localData.tombstones && typeof localData.tombstones === 'object' && !Array.isArray(localData.tombstones)) ||
+      (remoteData.tombstones && typeof remoteData.tombstones === 'object' && !Array.isArray(remoteData.tombstones))
+    );
+    const mergedTombstones = hasTombstones ? mergeTombstones(localData.tombstones, remoteData.tombstones) : null;
+
+    const hasConfigStamps = Boolean(
+      (localData.configStamps && typeof localData.configStamps === 'object' && !Array.isArray(localData.configStamps)) ||
+      (remoteData.configStamps && typeof remoteData.configStamps === 'object' && !Array.isArray(remoteData.configStamps))
+    );
+    const mergedConfigStamps = hasConfigStamps ? {} : null;
+
     const merged = { ...localData };
     for (const key of new Set([...Object.keys(localData), ...Object.keys(remoteData)])) {
+      if (POISON_KEYS.has(key)) continue;
+      if (key === 'tombstones' || key === 'configStamps') continue;
       const l = localData[key];
       const r = remoteData[key];
       if (key === 'invoiceSeq' || key === 'schemaVersion') {
         merged[key] = Math.max(Number(l) || 0, Number(r) || 0);
       } else if (Array.isArray(l) || Array.isArray(r)) {
-        merged[key] = unionById(Array.isArray(l) ? l : [], Array.isArray(r) ? r : []);
+        const combined = unionById(Array.isArray(l) ? l : [], Array.isArray(r) ? r : []);
+        const tombBucket = mergedTombstones?.[key];
+        if (tombBucket) {
+          merged[key] = combined.filter((item) => {
+            const id = item?.id ?? item?.billNo ?? item?.code;
+            if (id === null || id === undefined) return true;
+            const tombMs = parseFiniteStampMs(tombBucket[String(id)]);
+            if (!Number.isFinite(tombMs)) return true;
+            // Re-creation with strictly newer edit timestamp beats the tombstone;
+            // otherwise deletion wins and prevents offline resurrection.
+            return entityEditMs(item) > tombMs;
+          });
+        } else {
+          merged[key] = combined;
+        }
       } else if (key === 'updatedAt') {
         const lt = new Date(l || 0).getTime();
         const rt = new Date(r || 0).getTime();
         merged[key] = Number.isFinite(rt) && (!Number.isFinite(lt) || rt > lt) ? r : l;
+      } else if (
+        CONFIG_OBJECT_KEYS.has(key) &&
+        l && r && typeof l === 'object' && typeof r === 'object' &&
+        !Array.isArray(l) && !Array.isArray(r) &&
+        (hasConfigStamps || options?.baseData?.[key])
+      ) {
+        const res = mergeConfigObjects(l, r, {
+          section: key,
+          baseConfig: options?.baseData?.[key],
+          localFieldStamps: localData?.configStamps?.[key],
+          remoteFieldStamps: remoteData?.configStamps?.[key],
+        });
+        merged[key] = res.merged;
+        if (mergedConfigStamps && Object.keys(res.fieldStamps).length > 0) {
+          mergedConfigStamps[key] = res.fieldStamps;
+        }
+        if (Array.isArray(options?.conflictsOut) && res.conflicts.length > 0) {
+          options.conflictsOut.push(...res.conflicts);
+        }
       } else if (r != null && JSON.stringify(r) !== JSON.stringify(l)) {
         merged[key] = r;
       }
       // Remote missing the key (or carrying null/undefined) or an identical
       // value → keep local.
+    }
+    if (hasTombstones) {
+      merged.tombstones = mergedTombstones;
+    }
+    if (hasConfigStamps) {
+      merged.configStamps = mergedConfigStamps;
     }
     return merged;
   } catch {
