@@ -81,11 +81,13 @@
 **P0 — data loss (all fixed):**
 - ~~**Two-tab overwrite**~~ **FIXED 2026-10-25 (`f4691be`, T-102)**: listener +
   per-entity LWW merge restored; proven live in a two-tab browser drill (both
-  directions, no reload, 0 idle DOM mutations, 0 console errors). Remaining
-  known limitations (Phase 2 territory, by design per card T-102): an entity
-  DELETED in one tab reappears if another tab still holds it (no tombstones);
-  two tabs editing the same CONFIG object (salonInfo/capacity) concurrently →
-  last saver wins the whole object.
+  directions, no reload, 0 idle DOM mutations, 0 console errors). Phase 2 sync
+  engine primitives (`recordTombstone`, `pruneTombstones`, `mergeTombstones`,
+  `mergeConfigObjects`) and the 1,200-scenario risk gate (`Suite S7`) landed
+  in `1d129e5` (`T-602`); note: NEVER auto-prune `tombstones` inside
+  `mergeRemoteSalonData` using wall-clock `Date.now()`, because synthetic/old
+  device timestamps would lose tombstones mid-merge. UI wiring of delete
+  tombstones and the field-level config conflict modal land in `T-605`/`T-610`.
 - ~~**Login hydration data loss**~~ **FIXED 2026-11-26 (`aba5626` + Session 16 closeout, T-103/T-104)**:
   3-way `resolveHydration` + conflict prompt + 120-scenario property suite (`S6.1`)
   + envelope-unwrapping `readLastGoodSnapshot`/`restoreLastGoodSnapshot` in

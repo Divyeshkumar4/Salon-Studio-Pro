@@ -10,12 +10,11 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**Phase 2 ("One Salon, Whole Team") kickoff prep is COMPLETE (`2026-11-26`, Session 17)** — founder approved `ADR-0011` (`1A, 2A, 3A, 4A`), draft additive schema (`supabase/phase2-tenancy.sql`, unexecuted), and `T-601`–`T-611` task cards on `docs/TASK-BOARD.md`.
-1. **Top build task (`READY`): [`T-602`](../../docs/tasks/T-602-sync-v2-tombstones-and-1000-scenario-gate.md)** — Sync Engine v2 Risk Gate (deletion tombstones, field-level config merge, and ≥1,000-scenario conflict property suite in `src/utils/test-sync.js`). **Must ship BEFORE any team UI.**
-2. **Parallel `READY` task: [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard.
-3. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
-4. **Session 17 working-tree state:** `ADR-0011`, `supabase/phase2-tenancy.sql`, `docs/tasks/T-601`…`T-611`, `TASK-BOARD.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DECISIONS.md`, and `MEMORY.md` are uncommitted in the local working tree ready for founder commit/push whenever desired.
-5. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
+**Phase 2 ("One Salon, Whole Team") Risk Gate `T-602` is COMPLETE (`2026-11-26`, `1d129e5`, Session 19)** — deletion tombstones, field-level config merge, and 1,200 randomized multi-device sync/7-day-outbox scenarios are green (`SYNC VERDICT: 40 passed, 0 failed`).
+1. **Top build task (`READY`): [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — Phase 2 SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard (enforces zero-row cost privacy for stylists & receptionists).
+2. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
+3. **Commit/push status:** `561e22d` (Phase 2 prep), `95ae325` (Session 18 audit hardening), `1d129e5` (`[T-602]`), and Session 19 board/memory commit are local commits ahead of `origin/main` (`5a9da31`) — push when founder asks.
+4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
 
 ⚠️ **Supabase schema changes remain on paper ONLY** — `supabase/phase2-tenancy.sql`
 must NOT be run against live production (`Shiv Unisex` in `user_salons`) until
@@ -31,22 +30,38 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 
 ## CURRENT STATE (update every session)
 
-- **Phase**: ROADMAP **v2 Phase 1 CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 "One Salon, Whole Team" ACTIVE (`T-601`–`T-611`)**. [TASK-BOARD](../../docs/TASK-BOARD.md): Phase 2 = `1 DONE (T-601)` · `2 READY (T-602, T-603)` · `8 BLOCKED on deps (T-604…T-611)` | Phase 1 = `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)`.
-- **App health**: ALL gates green THIS session (`2026-11-26`, session 18) — multi-persona QA audit resolved all founder-reported issues, Session 18b Unslop/layout fixes & live Today Salon Pulse keep-rate tracking (`33` math suites / `356` assertions, `6240/6240` property checks, `37` guards, `32` sync checks, `34` Vitest UI tests, Vite build & bundle budgets green).
-- **Working-tree state**: Session 17 Phase 2 prep docs/SQL + Session 18 audit hardening live cleanly in local working tree (uncommitted); last push to `origin/main` is `5a9da31`.
+- **Phase**: ROADMAP **v2 Phase 1 CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 "One Salon, Whole Team" ACTIVE (`T-601`–`T-611`)**. [TASK-BOARD](../../docs/TASK-BOARD.md): Phase 2 = `2 DONE (T-601 · 561e22d, T-602 · 1d129e5)` · `1 READY (T-603)` · `8 BLOCKED on deps (T-604…T-611)` | Phase 1 = `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)`.
+- **App health**: ALL gates green THIS session (`2026-11-26`, session 19, `1d129e5`) — `npm test` (`33` math suites / `356` assertions · `6240/6240` property checks · `37/37` guards · `40/40` sync checks incl. `1,200`-scenario Phase 2 risk gate), `npm run test:ui` (`2 files / 34 passed`), `npm run build` (`563ms`), and `npm run test:budget` (`82.6/200KB` entry, `206/380KB` initial, `270/900KB` total, `10` lazy chunks max `14.0/180KB`).
+- **Working-tree state**: local commits ahead of `origin/main` (`5a9da31`): `561e22d` → `95ae325` → `1d129e5` + Session 19 board/memory record.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, `#5e6ad2` indigo action accent, `--text-on-brand: #ffffff`, ink `.nums-tabular` money numbers — FC-17, ADR-0007) live across `index.html`, `src/index.css` (1 `.light` root block), `src/design/tokens.js`, `src/utils/printTemplate.js`, `src/components/kit/*`, shared modals, `MenuCardTab`, and all 5 v2 destinations (`Today / Menu / Money / Clients / Team`, ADR-0010). `0` hardcoded hex/rgba in `src/components/**/*.jsx` enforced by `G9`.
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-1. **`T-602` (P0 Sync Engine v2 Risk Gate — READY)**: build deletion tombstones, field-level config merge, and ≥1,000-scenario conflict fuzz in `src/utils/test-sync.js` BEFORE any Phase 2 team UI.
-2. **`T-603` (P0 SQL & Cost-Split Guard — READY)**: contract-test `supabase/phase2-tenancy.sql` RLS + implement `partitionSalonPayloadForTeam` secret-cost redaction guard.
-3. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — remaining Phase 1 manual check running in parallel per `1A`.
-4. **Commit/push status**: Session 17 Phase 2 kickoff docs (`ADR-0011`, `supabase/phase2-tenancy.sql`, `T-601`–`T-611`, board/roadmap/memory updates) live in local working tree (uncommitted); last push to `origin/main` is `5a9da31` (CI `45814423374` green).
-5. **Deferred infra**: Supabase Pro tier upgrade before public team invites (`ROADMAP.md` Phase 2 guardrail); HOT tables delta sync & PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C).
+1. **`T-603` (P0 SQL & Cost-Split Guard — READY)**: contract-test `supabase/phase2-tenancy.sql` RLS + implement `partitionSalonPayloadForTeam` secret-cost redaction guard.
+2. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — remaining Phase 1 manual check running in parallel per `1A`.
+3. **Commit/push status**: local `main` ahead of `origin/main` (`5a9da31`) with `561e22d`, `95ae325`, `1d129e5`, and Session 19 board/memory update — push when founder requests.
+4. **Deferred infra**: Supabase Pro tier upgrade before public team invites (`ROADMAP.md` Phase 2 guardrail); HOT tables delta sync & PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C).
 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-11-26 · Session 19 · T-602 Sync Engine v2 Risk Gate (Tombstones, Config Merge & 1,200 Scenarios)
+- **Tool**: Antigravity · **Human**: Founder ("Do the next task" → `T-602`)
+- **Request**: Execute the top READY task on `docs/TASK-BOARD.md` (`T-602` — Phase 2 Sync Engine v2 Risk Gate, shipping before any team UI).
+- **Changed**:
+  - **Failing-first `Suite S7` (`src/utils/test-sync.js`)**: added 8 checks (`S7.1`–`S7.8`, incl. `1,200` randomized 2–4 device sync + 7-day offline outbox replay + clock-skew + delete/re-create scenarios, plus same-ms `deviceId` commutativity and `conflictsOut`), observed failing (`SYNC VERDICT: 32 passed, 7 failed`, exit `1`) before implementation.
+  - **Sync Engine v2 pure primitives (`src/utils/phase2Sync.js` + `src/services/dataAccess.js` seam, committed as `1d129e5`)**:
+    - Added `TOMBSTONE_RETENTION_DAYS` (`90`), `TOMBSTONE_RETENTION_MS`, `recordTombstone` (pure, monotonic newest-wins, prototype-pollution safe), `pruneTombstones`, `mergeTombstones`, and `mergeConfigObjects` (3-way/timestamped field-level merge for `salonInfo`/`capacity` keeping disjoint edits from different devices while flagging concurrent same-key edits in `conflicts`).
+    - Upgraded `mergeRemoteSalonData` to support tombstone-aware deletion filtering (re-creation strictly newer than `tombstone` wins; otherwise deletion wins across arbitrary device relays), `configStamps`/`baseData` field-level merge (`conflictsOut`), and `deviceId` commutative tie-breaking in `unionById` while staying 100% backward-compatible with legacy `S1`–`S6` payloads.
+  - **Governance (`docs/TASK-BOARD.md`, `EDGE-CASES.md`, `MEMORY.md`)**: updated `T-601` (`561e22d`) and `T-602` (`1d129e5`) to `DONE`, promoted `T-603` to top `READY` task, removed `WIP T-602`, and logged the tombstone auto-prune trap.
+- **Tests (run THIS session after final code edit `1d129e5`, plus post-doc `npm test` verification)**:
+  - `npm test`: `ALL 33 SUITES (356 ASSERTIONS) COMPLETED WITH 100% PRECISION!` · `PASSED property/fuzz 6240/6240` · `🛡️ GUARD VERDICT: 37 passed, 0 failed` · `🛡️ SYNC VERDICT: 40 passed, 0 failed` (exit 0)
+  - `npm run test:ui`: `Test Files  2 passed (2)` · `Tests  34 passed (34)` (exit 0)
+  - `npm run build`: `✓ 1944 modules transformed.` · `✓ built in 563ms` (exit 0)
+  - `npm run test:budget`: `entry (app): 82.6KB / 200KB` · `vendor (eager): 124KB` · `initial total: 206KB / 380KB` · `all JS total: 270KB / 900KB` · `lazy chunks: 10 (largest: TodayDestination-CS2Pf2G1.js 14.0KB / 180KB)` · `✅ BUNDLE BUDGETS PASS`
+- **Next**: Pick up OPEN ITEM 1 (**`T-603`** — Phase 2 SQL contract tests & cost-split payload guard); UI wiring of tombstones & config conflict prompts follows in `T-605`/`T-610`.
+- **Traps found**: Never auto-prune `tombstones` by wall-clock `Date.now()` inside `mergeRemoteSalonData` — historical or synthetic timestamps get wiped mid-merge; keep pruning explicit in `pruneTombstones(tombstones, { now })`. Also compare multi-device converged states canonically by entity ID (insertion order varies across sync delivery paths) while checking `JSON.stringify` idempotency after convergence.
 
 ### 2026-11-26 · Session 18 · Multi-Persona QA Audit & Full Edge-Case Hardening (All 6 Founder Issues + Deep Bugs)
 - **Tool**: Antigravity · **Human**: Founder ("act as different user persona and experts and test the app rigrously and find each and every edge cases and solve them" + 6 listed POS/Payroll/Loyalty/Break-even issues)
