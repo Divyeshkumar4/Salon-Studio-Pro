@@ -10,9 +10,11 @@ import { Trash2 } from 'lucide-react';
 export default function ConfirmDeleteButton({
   onConfirm,
   title = 'Delete',
-  ariaLabel = 'Delete',
+  ariaLabel,
+  label,
   small = false,
 }) {
+  const accessibleName = ariaLabel || label || 'Delete';
   const [armed, setArmed] = useState(false);
   const timer = useRef(null);
 
@@ -32,23 +34,23 @@ export default function ConfirmDeleteButton({
     if (onConfirm) onConfirm();
   };
 
-  const size = small ? 'min-h-[40px] min-w-[40px] p-2' : 'min-h-[40px] px-3 py-2';
+  const size = small ? 'min-h-[36px] min-w-[36px] p-1.5' : 'min-h-[36px] px-2.5 py-1.5';
   return (
     <button
       type="button"
       onClick={handleClick}
       title={armed ? 'Tap again to confirm deletion' : title}
-      aria-label={armed ? `Confirm ${ariaLabel}` : ariaLabel}
-      className={`${size} rounded-lg transition flex items-center justify-center gap-1 text-xs font-bold shrink-0 ${
+      aria-label={armed ? `Confirm ${accessibleName}` : accessibleName}
+      className={`${size} rounded-lg border transition-colors duration-150 inline-flex items-center justify-center gap-1 text-xs font-medium shrink-0 cursor-pointer focus-ring ${
         armed
-          ? 'bg-rose-600 text-white animate-pulse'
-          : 'bg-slate-800 text-slate-400 hover:text-rose-300 hover:bg-rose-950'
+          ? 'bg-[var(--danger)] text-[var(--text-on-brand)] border-[var(--danger-line)]'
+          : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] hover:border-[var(--danger-line)]'
       }`}
     >
       {armed ? (
         <span className="whitespace-nowrap">Confirm?</span>
       ) : (
-        <Trash2 className="w-3.5 h-3.5" />
+        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
       )}
     </button>
   );

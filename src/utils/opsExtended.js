@@ -42,14 +42,14 @@ export function giftCode(existing = []) {
 export function activeMembershipFor(clientMemberships, client) {
   const name = (client?.name || client?.clientName || '').trim().toLowerCase();
   const phone = normalizePhoneKey(client?.phone || client?.clientPhone);
-  const now = Date.now();
+  const nowDay = localDayKey(new Date());
   const cands = listOf({ clientMemberships }, 'clientMemberships').filter((m) => {
     if ((m?.status || 'active') !== 'active') return false;
     const samePhone = phone && normalizePhoneKey(m?.phone) === phone && phone.length >= 7;
     const sameName = !phone && (m?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
     if (!samePhone && !sameName) return false;
     try {
-      if (m?.endsISO && new Date(m.endsISO).getTime() < now) return false;
+      if (m?.endsISO && localDayKey(new Date(m.endsISO)) < nowDay) return false;
     } catch {}
     return true;
   });
@@ -78,7 +78,7 @@ export function findCoupon(coupons, code) {
   return listOf({ coupons }, 'coupons').find((k) => String(k?.code || '').trim().toUpperCase() === c) || null;
 }
 
-function localDayKey(d) {
+export function localDayKey(d) {
   try {
     const dt = d instanceof Date ? d : new Date(d);
     if (Number.isNaN(dt.getTime())) return '';
@@ -98,7 +98,7 @@ export function validateCoupon(coupon, subtotal, refDate = new Date()) {
       const now = refDate instanceof Date ? refDate : new Date();
       // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
       if (!Number.isNaN(exp.getTime()) && localDayKey(exp) < localDayKey(now)) {
-        return { ok: false, reason: `This promotional code expired on ${String(coupon.expiresISO).slice(0, 10)}.` };
+        return { ok: false, reason: `This promotional code expired on ${localDayKey(exp)}.` };
       }
     }
   } catch {}
@@ -207,9 +207,10 @@ export function giftExpiryStatus(g, refDate = new Date()) {
     if (Number.isNaN(exp.getTime())) return { expired: false, label: '' };
     const now = refDate instanceof Date ? refDate : new Date();
     // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
-    const sameDay = localDayKey(exp) >= localDayKey(now);
-    if (sameDay) return { expired: false, label: `Valid through ${String(g.expiresISO).slice(0, 10)}` };
-    return { expired: true, label: `Expired on ${String(g.expiresISO).slice(0, 10)}` };
+    const expDay = localDayKey(exp);
+    const sameDay = expDay >= localDayKey(now);
+    if (sameDay) return { expired: false, label: `Valid through ${expDay}` };
+    return { expired: true, label: `Expired on ${expDay}` };
   } catch {
     return { expired: false, label: '' };
   }
@@ -242,11 +243,16 @@ export function monthPurchases(purchases, mKey) {
 }
 
 // Pending-payment bills are revenue owed, not cash in drawer. Reports must
-// disclose them instead of silently counting them as collected.
+// disclose them (net of any gift card or prepaid package applied) cleanly.
 export function pendingTotalFor(sales) {
   return (Array.isArray(sales) ? sales : [])
     .filter((s) => String(s?.paymentMode || '').toLowerCase() === 'pending')
-    .reduce((sum, s) => sum + Math.max(0, toNum(s?.total, 0)), 0);
+    .reduce((sum, s) => {
+      const total = Math.max(0, toNum(s?.total, 0));
+      const gift = Math.max(0, Math.min(total, toNum(s?.giftAmount, 0)));
+      const pack = Math.max(0, Math.min(total - gift, toNum(s?.packageRedeemed, 0)));
+      return sum + Math.max(0, total - gift - pack);
+    }, 0);
 }
 
 export function billTaxAmount(sale, taxRate, taxInclusive) {
@@ -282,10 +288,14 @@ export function computeBillTax(total, taxRate, taxInclusive) {
 export function monthKey(dateISO) {
   try {
     const d = new Date(dateISO);
-    if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 7);
+    if (Number.isNaN(d.getTime())) {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   } catch {
-    return new Date().toISOString().slice(0, 7);
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
 }
 
@@ -375,6 +385,48 @@ export function downloadCSV(filename, csv) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     return true;
+  } catch {
+    return false;
+  }
+}
+
+let _idSeq = 0;
+export function makeUniqueId(prefix = 'id') {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+    }
+  } catch {}
+  _idSeq = (_idSeq + 1) % 100000;
+  return `${prefix}-${Date.now().toString(36)}-${_idSeq.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/**
+ * Copy text to clipboard reliably with a DOM execCommand fallback for non-secure
+ * contexts or restricted embedded webviews. Resolves true only if copied.
+ */
+export async function copyTextToClipboard(text) {
+  const value = String(text ?? '');
+  if (!value) return false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {}
+  try {
+    if (typeof document === 'undefined' || !document.body) return false;
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+    document.body.removeChild(ta);
+    return Boolean(ok);
   } catch {
     return false;
   }

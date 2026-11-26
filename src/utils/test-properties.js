@@ -2,7 +2,10 @@
 // Deterministic seed 42 for reproducible CI.
 import {
   calculateServiceEconomics,
+  calculatePriceSuggestion,
   calculateHourlyOverheadRate,
+  classifySale,
+  recognizedProfitForSale,
   applyRounding,
   toFiniteNumber,
   PRICING_GUARDS,
@@ -56,6 +59,11 @@ for (let i = 0; i < 1000; i++) {
   assert(Number.isFinite(eco.recommendedPrice) && eco.recommendedPrice > 0, `fuzz ${i} recommendedPrice finite positive`);
   assert(eco.handsOnMinutes <= eco.durationMinutes, `fuzz ${i} handsOn clamped`);
   assert(Number.isFinite(eco.currentNetMarginPercent), `fuzz ${i} margin finite`);
+  if (data.salonInfo?.pricingModel !== 'markup' && (eco.targetMarginPercent + eco.commissionPercent) >= 95) {
+    assert(eco.priceWarning === 'margin-commission-degenerate', `fuzz ${i} degenerate warning flagged`);
+    const sug = calculatePriceSuggestion(svc, data, eco);
+    assert(sug.shouldShowApply === false, `fuzz ${i} degenerate auto-apply suppressed`);
+  }
 }
 // Extreme edge probes (separate from realistic fuzz above): NaN/Infinity/negatives
 // must never throw, never produce NaN/Infinity in outputs (0 fallback is valid).

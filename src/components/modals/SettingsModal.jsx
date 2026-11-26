@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Settings, Sliders, Armchair, Percent } from 'lucide-react';
+import { Settings } from 'lucide-react';
+import { ModalDialog, Button, TextInput, SelectInput, StatusBadge } from '../kit';
 
 export default function SettingsModal({
   isOpen,
@@ -9,20 +10,7 @@ export default function SettingsModal({
 }) {
   const { salonInfo = {}, capacity = {} } = salonData || {};
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen, onClose]);
-
+  const [section, setSection] = useState('identity'); // 'identity' | 'pricing' | 'capacity'
   const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
   const [tagline, setTagline] = useState(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
   const [stylistName, setStylistName] = useState(salonInfo.stylistName || 'Paresh Sharma');
@@ -51,13 +39,11 @@ export default function SettingsModal({
   const [operatingHoursPerDay, setOperatingHoursPerDay] = useState(capacity?.operatingHoursPerDay || 10);
   const [chairUtilizationPercent, setChairUtilizationPercent] = useState(capacity?.chairUtilizationPercent || 65);
 
-  // Smart Occupancy Calculator Wizard state
   const [showOccWizard, setShowOccWizard] = useState(false);
   const [wizardDailyClients, setWizardDailyClients] = useState(18);
   const [wizardAvgMins, setWizardAvgMins] = useState(45);
-
   const [formError, setFormError] = useState('');
-  // Re-sync all fields when reopened (modal stays mounted across opens).
+
   useEffect(() => {
     if (!isOpen) return;
     setName(salonInfo.name || 'SHIV UNISEX SALON');
@@ -73,8 +59,15 @@ export default function SettingsModal({
     setRoundingMethod(salonInfo.roundingMethod || 'nearest-10');
     setDefaultCostingStaffId(salonInfo.defaultCostingStaffId || 'blended');
     setApplyStaffToAllServices(false);
-    setGstEnabled(salonInfo.gstEnabled === true || (salonInfo.gstEnabled === undefined && Number(salonInfo.taxRatePercent) > 0));
-    setTaxRatePercent(salonInfo.taxRatePercent !== undefined && Number(salonInfo.taxRatePercent) > 0 ? salonInfo.taxRatePercent : 18);
+    setGstEnabled(
+      salonInfo.gstEnabled === true ||
+        (salonInfo.gstEnabled === undefined && Number(salonInfo.taxRatePercent) > 0)
+    );
+    setTaxRatePercent(
+      salonInfo.taxRatePercent !== undefined && Number(salonInfo.taxRatePercent) > 0
+        ? salonInfo.taxRatePercent
+        : 18
+    );
     setTaxInclusive(salonInfo.taxInclusive !== false);
     setHairStations(capacity?.hairStations !== undefined ? capacity.hairStations : 4);
     setWashStations(capacity?.washStations !== undefined ? capacity.washStations : 2);
@@ -84,47 +77,61 @@ export default function SettingsModal({
     setChairUtilizationPercent(capacity?.chairUtilizationPercent || 65);
     setShowOccWizard(false);
     setFormError('');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanGstin = gstin.trim().toUpperCase();
-    if (gstEnabled && cleanGstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/.test(cleanGstin)) {
-      setFormError('GSTIN looks invalid — it must be 15 characters (e.g. 27ABCDE1234F1Z5). Fix it or clear the field.');
+    if (
+      gstEnabled &&
+      cleanGstin &&
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z\d]{1}[Z]{1}[A-Z\d]{1}$/.test(cleanGstin)
+    ) {
+      setFormError(
+        'GSTIN must be 15 characters (e.g. 27ABCDE1234F1Z5). Correct it or clear the field.'
+      );
+      setSection('pricing');
       return;
     }
     const marginNum = Number(defaultTargetMargin);
     if (!Number.isFinite(marginNum) || marginNum < 5 || marginNum > 80) {
-      setFormError('Target profit must be between 5% and 80%.');
+      setFormError('Target profit margin must be between 5% and 80%.');
+      setSection('pricing');
       return;
     }
     const cleanPhone = phone.trim();
     if (cleanPhone && String(cleanPhone).replace(/\D/g, '').length < 10) {
       setFormError('Salon phone must have at least 10 digits (it prints on bills).');
+      setSection('identity');
       return;
     }
     if (gstEnabled && !(Number(taxRatePercent) > 0)) {
-      setFormError('GST is enabled but the rate is 0% — set 5%, 12% or 18%, or turn GST off.');
+      setFormError('GST is active, so enter a rate like 5%, 12%, or 18% — or switch GST off.');
+      setSection('pricing');
       return;
     }
     const days = Number(workingDaysPerMonth);
     if (!Number.isFinite(days) || days < 1 || days > 31) {
       setFormError('Working days must be between 1 and 31 per month.');
+      setSection('capacity');
       return;
     }
     const hours = Number(operatingHoursPerDay);
     if (!Number.isFinite(hours) || hours < 1 || hours > 16) {
-      setFormError('Hours open must be between 1 and 16 per day.');
+      setFormError('Daily open hours must be between 1 and 16.');
+      setSection('capacity');
       return;
     }
     const wash = Number(washStations);
     if (!Number.isFinite(wash) || wash < 0 || wash > 20) {
-      setFormError('Wash basins must be between 0 and 20.');
+      setFormError('Wash stations must be between 0 and 20.');
+      setSection('capacity');
       return;
     }
     const parsedHair = Number.isFinite(Number(hairStations)) ? Math.max(0, Number(hairStations)) : 0;
     const parsedRooms = Number.isFinite(Number(treatmentRooms)) ? Math.max(0, Number(treatmentRooms)) : 0;
-    const safeHairStations = (parsedHair + parsedRooms >= 1) ? parsedHair : 1;
+    const safeHairStations = parsedHair + parsedRooms >= 1 ? parsedHair : 1;
 
     onSaveSettings({
       salonInfo: {
@@ -156,605 +163,438 @@ export default function SettingsModal({
         chairUtilizationPercent: Number(chairUtilizationPercent) || 60,
       },
     });
-    onClose();
+    onClose?.();
   };
 
-  if (!isOpen) return null;
+  const formId = 'salon-settings-form';
+
+  const totalStations = Math.max(1, (Number(hairStations) || 0) + (Number(treatmentRooms) || 0));
+  const dailyAvailMinutes = totalStations * (Number(operatingHoursPerDay) || 10) * 60;
+  const computedOcc = Math.min(
+    95,
+    Math.max(15, Math.round(((wizardDailyClients * wizardAvgMins) / Math.max(1, dailyAvailMinutes)) * 100))
+  );
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Salon settings"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto no-print"
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Salon settings"
+      subtitle="Brand details, target profit rules, GST configuration, and chair capacity"
+      icon={Settings}
+      size="lg"
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form={formId} variant="primary">
+            Save Settings
+          </Button>
+        </div>
+      }
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-[#11131c] border border-white/[0.08] rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#0e1017] border-b border-white/[0.06] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400">
-              <Settings className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                Salon Settings &amp; Operating Parameters
-              </h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Brand profile, target margins, GST configuration, and facility station capacity.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-            aria-label="Close dialog"
-          >
-            <X className="w-5 h-5" />
-          </button>
+      <div className="space-y-5">
+        {/* Clean section switcher */}
+        <div className="grid grid-cols-3 p-1 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]">
+          {[
+            { id: 'identity', label: 'Salon Identity' },
+            { id: 'pricing', label: 'Pricing & Tax' },
+            { id: 'capacity', label: 'Chairs & Hours' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSection(tab.id)}
+              className={`min-h-[38px] px-2 text-xs font-medium rounded-md cursor-pointer transition-colors ${
+                section === tab.id
+                  ? 'bg-[var(--bg-surface-1)] text-[var(--text-primary)] border border-[var(--border-strong)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto touch-scroll">
-          {formError && (
-            <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300">
-              {formError}
-            </div>
-          )}
-          {/* Salon Identity */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <span>Salon Brand Identity</span>
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Business Name</label>
-                <input
-                  type="text"
+        {formError && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger-line)] text-xs text-[var(--text-primary)]"
+          >
+            {formError}
+          </div>
+        )}
+
+        <form id={formId} onSubmit={handleSubmit} className="space-y-5">
+          {section === 'identity' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <TextInput
+                  label="Salon name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Lead Stylist / Creative Director</label>
-                <input
-                  type="text"
+                <TextInput
+                  label="Owner or lead stylist"
                   value={stylistName}
                   onChange={(e) => setStylistName(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Primary Salon Phone (Prints on client receipts)</label>
-                <input
+                <TextInput
+                  label="Phone number"
                   type="tel"
+                  hint="Prints on client receipts and WhatsApp bills."
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. 98765 43210"
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Salon Premises Address (Prints on client receipts)</label>
-                <input
-                  type="text"
+                <TextInput
+                  label="Address"
+                  hint="Prints on client receipts and printed rate card."
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="e.g. Shop 4, MG Road"
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Brand Tagline &amp; Client Promise</label>
-                <input
-                  type="text"
+                <TextInput
+                  label="Tagline"
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Active Currency Symbol</label>
-                <select
+                <SelectInput
+                  label="Currency symbol"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white outline-none cursor-pointer"
                 >
-                  <option value="₹">₹ (Indian Rupee - INR)</option>
-                  <option value="$">$ (US Dollar - USD)</option>
-                  <option value="€">€ (Euro - EUR)</option>
-                  <option value="£">£ (British Pound - GBP)</option>
+                  <option value="₹">₹ (Indian Rupee)</option>
+                  <option value="$">$ (US Dollar)</option>
+                  <option value="€">€ (Euro)</option>
+                  <option value="£">£ (British Pound)</option>
                   <option value="AED">AED (UAE Dirham)</option>
-                </select>
+                </SelectInput>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Pricing Model & Margin Settings */}
-          <div className="pt-4 border-t border-white/[0.06] space-y-3">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Percent className="w-4 h-4 text-gold-300" />
-              <span>Pricing Methodology &amp; Rounding Architecture</span>
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Costing Methodology</label>
-                <select
+          {section === 'pricing' && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <SelectInput
+                  label="Profit calculation mode"
                   value={pricingModel}
                   onChange={(e) => setPricingModel(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="margin">Target Net Margin % (TDABC Inversion — Recommended)</option>
-                  <option value="markup">Cost-Plus Markup % (Retail Markup Model)</option>
-                </select>
-              </div>
+                  <option value="margin">Target Net Margin % (Recommended)</option>
+                  <option value="markup">Cost-Plus Markup %</option>
+                </SelectInput>
 
-              <div>
-                <label htmlFor="settings-margin" className="text-xs font-medium text-slate-400 block mb-1.5">Default Target Net Margin % (5% to 80%)</label>
-                <input
-                  id="settings-margin"
+                <TextInput
+                  label="Default target profit (%)"
                   type="number"
                   min="5"
                   max="80"
+                  suffix="%"
                   value={defaultTargetMargin}
                   onChange={(e) => setDefaultTargetMargin(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
-              </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Maximum Front-Desk Discount Cap %</label>
-                <input
+                <TextInput
+                  label="Front-desk discount cap (%)"
+                  hint="Hard limit for manual POS discounts. Owner coupons bypass this cap."
                   type="number"
                   min="0"
                   max="90"
+                  suffix="%"
                   value={maxManualDiscount}
                   onChange={(e) => setMaxManualDiscount(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white font-mono outline-none"
                 />
-                <span className="text-[10px] text-slate-400 block mt-1">
-                  Sets the hard ceiling for discretionary discounts at billing. Membership packages and owner coupons are exempt from this limit.
-                </span>
-              </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Menu Price Rounding Rule</label>
-                <select
+                <SelectInput
+                  label="Menu price rounding"
                   value={roundingMethod}
                   onChange={(e) => setRoundingMethod(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="nearest-10">Nearest {currency}10 (Standard retail - e.g. 400)</option>
+                  <option value="nearest-10">Nearest {currency}10 (e.g. 400)</option>
                   <option value="nearest-50">Nearest {currency}50 (e.g. 450)</option>
                   <option value="nearest-100">Nearest {currency}100 (e.g. 500)</option>
-                  <option value="psychological-99">Charm Pricing (.99 ending - e.g. 499)</option>
-                  <option value="none">No Rounding (Exact mathematical paise)</option>
-                </select>
+                  <option value="psychological-99">Charm ending .99 (e.g. 499)</option>
+                  <option value="none">Whole rupees (no paise)</option>
+                </SelectInput>
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Baseline Stylist for Service Costing</label>
-                <select
+              <div className="pro-panel p-4 space-y-2.5">
+                <SelectInput
+                  label="Default stylist used to price new services"
+                  hint="Applies whenever a service does not pick a specific stylist."
                   value={defaultCostingStaffId}
                   onChange={(e) => setDefaultCostingStaffId(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-base sm:text-xs text-white font-medium outline-none cursor-pointer"
                 >
-                  <option value="blended">🌟 Salon Team Blended Average (Recommended default)</option>
+                  <option value="blended">Team average rate (Recommended)</option>
                   {(salonData?.staff || []).map((s) => (
                     <option key={s.id} value={s.id}>
-                      ✂️ {s.name} ({s.role})
+                      {s.name} ({s.role})
                     </option>
                   ))}
-                </select>
-                <span className="text-[10px] text-slate-400 block mt-1">
-                  Used by default for all services created or calculated without a specific stylist assignment.
-                </span>
-                <label className="flex items-center gap-2 mt-2 pt-1.5 border-t border-white/[0.06] cursor-pointer">
+                </SelectInput>
+                <label className="flex items-start gap-2.5 pt-1 cursor-pointer text-xs text-[var(--text-secondary)]">
                   <input
                     type="checkbox"
                     checked={applyStaffToAllServices}
                     onChange={(e) => setApplyStaffToAllServices(e.target.checked)}
-                    className="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-amber-500 w-4 h-4 cursor-pointer"
+                    className="mt-0.5 w-4 h-4 rounded"
                   />
-                  <span className="text-[11px] text-amber-300 font-medium">
-                    Re-calibrate all existing salon menu services with this default stylist on save
-                  </span>
+                  <span>Apply this default stylist across all existing menu services when saving</span>
                 </label>
               </div>
-            </div>
-          </div>
 
-          {/* Tax & GST Settings (Optional Feature) */}
-          <div className="pt-4 border-t border-white/[0.06] space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Percent className="w-4 h-4 text-gold-300" />
-                <span>Goods &amp; Services Tax (GST / Sales Tax)</span>
-              </h4>
-              <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
-                gstEnabled
-                  ? 'text-emerald-400 border-emerald-500/40 bg-emerald-950/60'
-                  : 'text-slate-400 border-slate-700 bg-slate-800/60'
-              }`}>
-                {gstEnabled ? 'Active' : 'Disabled'}
-              </span>
-            </div>
-
-            {/* Feature Toggle Card */}
-            <div className="p-4 rounded-2xl bg-[#0e1017] border border-white/[0.08] space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-xs font-bold text-white block">
-                    Is Shiv Unisex Salon registered for GST?
-                  </span>
-                  <span className="text-[11px] text-slate-400 block mt-0.5 leading-relaxed">
-                    Salons with annual turnover under the legal threshold (₹20 Lakhs in India) are exempt from registration. Keep disabled if operating on net retail pricing.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={gstEnabled}
-                  aria-label="GST registration toggle"
-                  onClick={() => setGstEnabled(!gstEnabled)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    gstEnabled ? 'bg-emerald-500' : 'bg-slate-700'
-                  }`}
-                  title={gstEnabled ? 'Click to disable GST calculations' : 'Click to enable GST calculations'}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      gstEnabled ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {!gstEnabled ? (
-                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-slate-300 flex items-start gap-2.5">
-                  <span className="text-emerald-400 text-base leading-none">🌿</span>
-                  <div className="leading-relaxed">
-                    <strong className="text-emerald-300">Tax-Exempt Retail Mode:</strong> 100% of customer price is retained as gross salon revenue. Tax breakdowns will not print on client receipts.
+              {/* GST card */}
+              <div className="pro-panel p-4 space-y-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">
+                        GST registration
+                      </span>
+                      <StatusBadge
+                        tone={gstEnabled ? 'healthy' : 'info'}
+                        label={gstEnabled ? 'Enabled' : 'Disabled'}
+                      />
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                      Enable if registered for GST (typically above the annual statutory threshold). Keep off for net retail pricing.
+                    </p>
                   </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={gstEnabled}
+                    aria-label="Toggle GST"
+                    onClick={() => setGstEnabled((v) => !v)}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-ring ${
+                      gstEnabled ? 'bg-[var(--brand)]' : 'bg-[var(--bg-surface-3)]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 rounded-full bg-white transition-transform ${
+                        gstEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
                 </div>
-              ) : (
-                <div className="space-y-3 pt-3 border-t border-white/[0.06]">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                        Statutory GST Rate (%)
-                      </label>
-                      <div className="flex gap-1.5 mb-2">
+
+                {gstEnabled && (
+                  <div className="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {[
                           { label: '18% Standard', val: 18 },
-                          { label: '5% Composition', val: 5 },
+                          { label: '5% Comp.', val: 5 },
                           { label: '12% Reduced', val: 12 },
-                        ].map((preset) => (
+                        ].map((p) => (
                           <button
-                            key={preset.val}
+                            key={p.val}
                             type="button"
-                            onClick={() => setTaxRatePercent(preset.val)}
-                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
-                              Number(taxRatePercent) === preset.val
-                                ? 'bg-emerald-500 text-slate-950 shadow-sm shadow-emerald-950 font-black'
-                                : 'bg-white/[0.06] text-slate-300 hover:bg-white/[0.1]'
+                            onClick={() => setTaxRatePercent(p.val)}
+                            className={`px-2.5 py-1 rounded-md text-xs font-medium border cursor-pointer ${
+                              Number(taxRatePercent) === p.val
+                                ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
+                                : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                             }`}
                           >
-                            {preset.label}
+                            {p.label}
                           </button>
                         ))}
                       </div>
-                      <input
+                      <TextInput
+                        label="GST rate (%)"
                         type="number"
                         min="0"
                         max="28"
+                        suffix="%"
                         value={taxRatePercent}
                         onChange={(e) => setTaxRatePercent(e.target.value)}
-                        placeholder="e.g. 18"
-                        className="w-full bg-[#11131c] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-gold-500 font-mono"
                       />
-                      <span className="text-[10px] text-slate-400 block mt-1">
-                        18% is statutory GST for beauty salons under SAC 9997; 5% for composition scheme.
-                      </span>
                     </div>
 
-                    <div>
-                      <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                        Tax Presentation Mode
-                      </label>
-                      <div className="space-y-2 pt-1">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="taxMode"
-                            checked={taxInclusive}
-                            onChange={() => setTaxInclusive(true)}
-                            className="accent-gold-500 cursor-pointer"
-                          />
-                          <span className="text-xs text-slate-200">
-                            <strong>Tax-Inclusive (MRP)</strong> (Menu price includes GST)
-                          </span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="taxMode"
-                            checked={!taxInclusive}
-                            onChange={() => setTaxInclusive(false)}
-                            className="accent-gold-500 cursor-pointer"
-                          />
-                          <span className="text-xs text-slate-200">
-                            <strong>Tax-Exclusive</strong> (Tax added on top at bill checkout)
-                          </span>
-                        </label>
+                    <div className="space-y-2">
+                      <div className="text-xs font-medium text-[var(--text-secondary)]">
+                        Tax presentation
                       </div>
-                      <span className="text-[10px] text-slate-400 block mt-2">
-                        Retail beauty salons standardly use <strong>Tax-Inclusive</strong> so clients pay what is printed on the menu card.
-                      </span>
+                      <label className="flex items-start gap-2 text-xs text-[var(--text-primary)] cursor-pointer">
+                        <input
+                          type="radio"
+                          name="taxMode"
+                          checked={taxInclusive}
+                          onChange={() => setTaxInclusive(true)}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <strong>Tax-inclusive</strong> — menu price already includes GST
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-2 text-xs text-[var(--text-primary)] cursor-pointer">
+                        <input
+                          type="radio"
+                          name="taxMode"
+                          checked={!taxInclusive}
+                          onChange={() => setTaxInclusive(false)}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <strong>Tax-exclusive</strong> — GST added at checkout
+                        </span>
+                      </label>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <TextInput
+                        label="GSTIN (prints on invoices)"
+                        value={gstin}
+                        onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                        placeholder="e.g. 27ABCDE1234F1Z5"
+                        maxLength={15}
+                        inputClassName="font-mono uppercase"
+                      />
                     </div>
                   </div>
-                  <div>
-                    <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                      GSTIN (15-character identifier — prints on client tax invoices)
-                    </label>
-                    <input
-                      type="text"
-                      value={gstin}
-                      onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                      placeholder="e.g. 27ABCDE1234F1Z5"
-                      maxLength={15}
-                      className="w-full bg-[#11131c] border border-white/[0.08] rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-gold-500 font-mono uppercase"
-                    />
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Salon Physical Capacity & Operating Hours */}
-          <div className="pt-4 border-t border-white/[0.06] space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Armchair className="w-4 h-4 text-gold-300" />
-                <span>Facility Stations &amp; Chair Capacity</span>
-              </h4>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Hair Styling Chairs</label>
-                <input
+          {section === 'capacity' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <TextInput
+                  label="Hair chairs"
                   type="number"
                   min="0"
                   max="50"
                   value={hairStations}
                   onChange={(e) => setHairStations(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Shampoo / Backwash Stations</label>
-                <input
+                <TextInput
+                  label="Wash stations"
                   type="number"
-                  min="1"
+                  min="0"
                   max="20"
                   value={washStations}
                   onChange={(e) => setWashStations(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Spa &amp; Treatment Rooms</label>
-                <input
+                <TextInput
+                  label="Treatment rooms"
                   type="number"
                   min="0"
                   max="20"
                   value={treatmentRooms}
                   onChange={(e) => setTreatmentRooms(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Monthly Operating Days (Days open/month)</label>
-                <input
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <TextInput
+                  label="Open days per month"
                   type="number"
-                  min="15"
+                  min="1"
                   max="31"
                   value={workingDaysPerMonth}
                   onChange={(e) => setWorkingDaysPerMonth(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Daily Operating Shift (Hours open/day)</label>
-                <input
+                <TextInput
+                  label="Open hours per day"
                   type="number"
-                  min="6"
+                  min="1"
                   max="16"
                   value={operatingHoursPerDay}
                   onChange={(e) => setOperatingHoursPerDay(e.target.value)}
-                  className="w-full bg-[#0e1017] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2 text-base sm:text-sm text-white font-mono outline-none"
                 />
               </div>
-            </div>
 
-            {/* Dedicated Shop Chair Occupancy Card with Presets and Helper Wizard */}
-            <div className="bg-[#0e1017]/90 p-4 rounded-2xl border border-gold-500/25 space-y-3 mt-2">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>Estimated Practical Chair Utilization:</span>
-                    <span className="text-amber-400 font-mono text-sm">{chairUtilizationPercent}%</span>
-                  </span>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    Percentage of open hours styling chairs are occupied with paying clients. Fixed rent and electricity run continuously regardless of occupancy.
-                  </p>
+              <div className="pro-panel p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">
+                      Average chair occupancy:{' '}
+                      <span className="nums-tabular">{chairUtilizationPercent}%</span>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      Share of open hours when chairs serve paying clients. Rent splits across these productive minutes.
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowOccWizard((v) => !v)}
+                  >
+                    {showOccWizard ? 'Hide calculator' : 'Estimate from clients'}
+                  </Button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowOccWizard(!showOccWizard)}
-                  className="text-[11px] font-bold text-gold-300 hover:text-gold-200 underline underline-offset-2 flex items-center gap-1 cursor-pointer"
-                >
-                  <span>{showOccWizard ? 'Hide Occupancy Calculator' : 'Occupancy Calibration Wizard'}</span>
-                </button>
-              </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { val: 25, label: 'Slow / Launch (25%)' },
+                    { val: 45, label: 'Quiet shifts (45%)' },
+                    { val: 65, label: 'Steady benchmark (65%)' },
+                    { val: 85, label: 'Peak / Festive (85%)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.val}
+                      type="button"
+                      onClick={() => setChairUtilizationPercent(opt.val)}
+                      className={`min-h-[40px] px-3 py-2 rounded-lg text-left text-xs font-medium border cursor-pointer ${
+                        Number(chairUtilizationPercent) === opt.val
+                          ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
 
-              {/* 1-Click Everyday Salon Presets */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setChairUtilizationPercent(25)}
-                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
-                    Number(chairUtilizationPercent) === 25
-                      ? 'bg-slate-500/20 border-slate-400 text-white shadow-sm'
-                      : 'bg-[#11131c] border-white/[0.06] text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-xs font-bold text-slate-200">Off-Peak (25%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Low season or launch phase</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setChairUtilizationPercent(45)}
-                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
-                    chairUtilizationPercent === 45
-                      ? 'bg-gold-500/12 border-gold-400 text-white shadow-sm'
-                      : 'bg-[#11131c] border-white/[0.06] text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-xs font-bold text-slate-200">Moderate (45%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Developing salon or slow shifts</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setChairUtilizationPercent(65)}
-                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
-                    chairUtilizationPercent === 65
-                      ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
-                      : 'bg-[#11131c] border-white/[0.06] text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-xs font-bold text-emerald-300">Steady (65% - Benchmark)</span>
-                  <span className="block text-[10px] text-slate-400 mt-0.5">Healthy industry average</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setChairUtilizationPercent(85)}
-                  className={`p-2.5 rounded-xl text-left border transition cursor-pointer ${
-                    chairUtilizationPercent === 85
-                      ? 'bg-amber-500/20 border-amber-400 text-white shadow-sm'
-                      : 'bg-[#11131c] border-white/[0.06] text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-xs font-bold text-amber-300">Peak / Festive (85%)</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">High wedding &amp; holiday volume</span>
-                </button>
-              </div>
-
-              {/* Interactive 2-Question Smart Wizard for Occupancy */}
-              {showOccWizard && (
-                <div className="bg-[#0e1017] p-3.5 rounded-xl border border-gold-500/30 space-y-3 animate-in fade-in duration-200">
-                  <span className="text-xs font-bold text-gold-200 block">
-                    Chair Occupancy Calibration Wizard:
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <label className="text-slate-400 block mb-1">Estimated daily client appointments across all stations:</label>
-                      <input
+                {showOccWizard && (
+                  <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <TextInput
+                        label="Avg daily clients across salon"
                         type="number"
                         min="1"
                         max="200"
                         value={wizardDailyClients}
                         onChange={(e) => setWizardDailyClients(Number(e.target.value))}
-                        className="w-full bg-[#0e1017] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold outline-none"
                       />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-400 block mb-1">Average service duration per client (minutes):</label>
-                      <input
+                      <TextInput
+                        label="Avg appointment length (min)"
                         type="number"
                         min="10"
                         max="240"
                         value={wizardAvgMins}
                         onChange={(e) => setWizardAvgMins(Number(e.target.value))}
-                        className="w-full bg-[#0e1017] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-white font-bold outline-none"
                       />
                     </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-[var(--text-secondary)]">
+                        Estimated utilization across {totalStations} stations:{' '}
+                        <strong className="text-[var(--text-primary)] nums-tabular">{computedOcc}%</strong>
+                      </span>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setChairUtilizationPercent(computedOcc);
+                          setShowOccWizard(false);
+                        }}
+                      >
+                        Apply {computedOcc}%
+                      </Button>
+                    </div>
                   </div>
-
-                  {(() => {
-                    const totalStations = Math.max(1, (Number(hairStations) || 0) + (Number(treatmentRooms) || 0));
-                    const dailyAvailMinutes = totalStations * (Number(operatingHoursPerDay) || 10) * 60;
-                    const dailyClientMinutes = wizardDailyClients * wizardAvgMins;
-                    const computedOcc = Math.min(95, Math.max(15, Math.round((dailyClientMinutes / Math.max(1, dailyAvailMinutes)) * 100)));
-
-                    return (
-                      <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
-                        <span className="text-slate-300">
-                          Result: <strong>{wizardDailyClients} clients</strong> × {wizardAvgMins}m across {totalStations} stations = <strong className="text-amber-300">{computedOcc}% Occupancy</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setChairUtilizationPercent(computedOcc);
-                            setShowOccWizard(false);
-                          }}
-                          className="px-3 py-1 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold rounded-lg text-xs cursor-pointer"
-                        >
-                          Apply {computedOcc}%
-                        </button>
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
-
-          <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-end gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 sm:flex-initial px-6 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/50 min-h-[44px] flex items-center justify-center transition cursor-pointer"
-            >
-              Save Salon Settings
-            </button>
-          </div>
+          )}
         </form>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

@@ -821,6 +821,7 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
     priceDifference: recommendedPrice - currentMenuPrice,
     priceDifferencePercent: currentMenuPrice > 0 ? ((recommendedPrice - currentMenuPrice) / currentMenuPrice) * 100 : 0,
     healthStatus,
+    priceWarning: pricingModel === 'margin' && (targetMargin + commissionPercent) >= 95 ? 'margin-commission-degenerate' : null,
   };
 }
 
@@ -1931,8 +1932,11 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
 
     // Data-quality guard (auditor): with no measurable cost base or no valid
     // target, any raise/keep verdict is untrustworthy — force human review.
+    // T-107: also block auto-apply when targetMargin + commission >= 95%.
     // Placed before phasing so no Step-1 is derived from fiction.
-    if (current > 0 && (!(target > 0) || !(baseCost > 0))) {
+    if (eco?.priceWarning === 'margin-commission-degenerate') {
+      action = 'review';
+    } else if (current > 0 && (!(target > 0) || !(baseCost > 0))) {
       action = 'review';
     }
 
@@ -2062,6 +2066,12 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
     } else if (action === 'review-lower') {
       simpleReasons.push(`You charge well above the safe price — that is fine if clients pay happily. Review only if bookings drop.`);
       proReasons.push(`Current exceeds target by >${G.OVERPRICED_PCT}% yet healthy (${marginNow.toFixed(0)}% margin). Manual review advised; no auto-lower.`);
+    } else if (eco?.priceWarning === 'margin-commission-degenerate') {
+      confidence = 'low';
+      if (!confidenceNotes.includes('degenerate-margin-commission')) confidenceNotes.push('degenerate-margin-commission');
+      if (!riskFlags.includes('degenerate-margin-commission')) riskFlags.push('degenerate-margin-commission');
+      simpleReasons.push(`Profit target (${targetMargin}%) + stylist commission (${commissionPercent}%) hits 95% or more — no safe auto-price can be set until one is lowered.`);
+      proReasons.push(`Degenerate margin divisor guard (T-107): targetMargin (${targetMargin}%) + commission (${commissionPercent}%) >= 95%. Auto-apply suppressed.`);
     } else {
       simpleReasons.push(`Costs look incomplete — check the recipe and timing before changing the price.`);
       proReasons.push(`Unknown health / incomplete costs (base ${inr(baseCost)}, target ${inr(target)}). Verify inputs first.`);
@@ -2104,6 +2114,7 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
       diffPct,
       phasedPrice,
       action,
+      priceWarning: eco?.priceWarning || null,
       shouldShowApply,
       hasPhasedOption: phasedPrice !== null,
       confidence,
@@ -2141,6 +2152,7 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
       diffPct: 0,
       phasedPrice: null,
       action: 'review',
+      priceWarning: null,
       shouldShowApply: false,
       hasPhasedOption: false,
       confidence: 'low',
@@ -2183,6 +2195,7 @@ export function calculatePortfolioPricePlan(salonData = {}) {
     let phasedCount = 0;
     let lossCount = 0;
     let thinCount = 0;
+    let skippedDegenerateCount = 0;
     for (const s of services) {
       if (!s || typeof s !== 'object') continue;
       let eco = null;
@@ -2190,6 +2203,9 @@ export function calculatePortfolioPricePlan(salonData = {}) {
         eco = calculateServiceEconomics(s, data);
       } catch {
         continue;
+      }
+      if (eco?.priceWarning === 'margin-commission-degenerate') {
+        skippedDegenerateCount += 1;
       }
       const sug = calculatePriceSuggestion(s, data, eco);
       if (sug.shouldShowApply) {
@@ -2213,14 +2229,240 @@ export function calculatePortfolioPricePlan(salonData = {}) {
       lossCount,
       thinCount,
       phasedCount,
+      skippedDegenerateCount,
       totalGainPerBooking: Math.round(totalGainPerBooking),
       totalGainPer10Bookings: Math.round(totalGainPerBooking * 10),
       items,
     };
   } catch {
-    return { fixableCount: 0, lossCount: 0, thinCount: 0, phasedCount: 0, totalGainPerBooking: 0, totalGainPer10Bookings: 0, items: [] };
+    return { fixableCount: 0, lossCount: 0, thinCount: 0, phasedCount: 0, skippedDegenerateCount: 0, totalGainPerBooking: 0, totalGainPer10Bookings: 0, items: [] };
   }
 }
+
+// ── POS Billing Math Helpers (single source of truth for checkout arithmetic) ──
+
+/**
+ * Applies a percentage discount to a gross bill subtotal.
+ * Pure, rounded to integer currency units.
+ */
+export function applyBillDiscount(subtotal, discountPercent = 0) {
+  const safeSubtotal = Math.max(0, toFiniteNumber(subtotal, 0));
+  const safePct = Math.max(0, Math.min(100, toFiniteNumber(discountPercent, 0)));
+  const afterDiscount = Math.round(safeSubtotal * (1 - safePct / 100));
+  return {
+    subtotal: safeSubtotal,
+    discountPercent: safePct,
+    discountAmount: Math.max(0, safeSubtotal - afterDiscount),
+    afterDiscount,
+  };
+}
+
+/**
+ * Separates GST/sales tax from a collected total (tax-inclusive MRP mode)
+ * or projects added tax on top (tax-exclusive mode).
+ */
+export function backOutInclusiveTax(grossTotal, taxRatePercent = 0, taxInclusive = true) {
+  const safeGross = Math.max(0, toFiniteNumber(grossTotal, 0));
+  const safeRate = Math.max(0, Math.min(PRICING_GUARDS.MAX_TAX_PERCENT, toFiniteNumber(taxRatePercent, 0)));
+  const inclusive = taxInclusive !== false;
+  if (safeRate <= 0 || safeGross <= 0) {
+    return {
+      grossTotal: safeGross,
+      taxRatePercent: safeRate,
+      taxInclusive: inclusive,
+      netRevenue: safeGross,
+      taxAmount: 0,
+    };
+  }
+  if (inclusive) {
+    const netRevenue = safeGross / (1 + safeRate / 100);
+    return {
+      grossTotal: safeGross,
+      taxRatePercent: safeRate,
+      taxInclusive: true,
+      netRevenue,
+      taxAmount: Math.max(0, safeGross - netRevenue),
+    };
+  }
+  const taxAmount = safeGross * (safeRate / 100);
+  return {
+    grossTotal: safeGross,
+    taxRatePercent: safeRate,
+    taxInclusive: false,
+    netRevenue: safeGross,
+    taxAmount,
+  };
+}
+
+/**
+ * Allocates TDABC delivery base cost and pro-rated stylist commission across
+ * billed cart items using net (post-discount, pre-tax) collected revenue.
+ * Supports optional overrideStaffId (POS attending stylist) and customProductCost
+ * for ad-hoc Quick Quote items.
+ */
+export function splitStylistCommission(
+  items = [],
+  netRevenue = 0,
+  subtotal = 0,
+  commissionFallbackPct = 0,
+  salonData = {},
+  overrideStaffId = null
+) {
+  const list = Array.isArray(items) ? items : [];
+  const safeNet = Math.max(0, toFiniteNumber(netRevenue, 0));
+  const safeSub = Math.max(0, toFiniteNumber(subtotal, 0));
+  const fallbackComm = Math.max(0, Math.min(PRICING_GUARDS.MAX_COMMISSION_PERCENT, toFiniteNumber(commissionFallbackPct, 0)));
+
+  let baseCostSum = 0;
+  let commissionSum = 0;
+
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const rawSvc = item.svc || item.service || {};
+    const svc = overrideStaffId ? { ...rawSvc, preferredStaffId: overrideStaffId } : rawSvc;
+    const qty = Math.max(0, toFiniteNumber(item.qty ?? item.quantity, 1));
+    const unitPrice = Math.max(0, toFiniteNumber(item.unitPrice ?? rawSvc.currentMenuPrice, 0));
+    if (qty <= 0) continue;
+
+    let eco = null;
+    try {
+      eco = calculateServiceEconomics(svc, salonData);
+    } catch {
+      eco = null;
+    }
+    const customProd = Math.max(0, toFiniteNumber(rawSvc.customProductCost ?? item.customProductCost, 0));
+    const ecoBase = toFiniteNumber(eco?.baseCost, 0);
+    const baseCost = rawSvc.customBaseCost != null && Number.isFinite(Number(rawSvc.customBaseCost))
+      ? Math.max(0, toFiniteNumber(rawSvc.customBaseCost, ecoBase))
+      : ecoBase + customProd;
+    const commPct = toFiniteNumber(eco?.commissionPercent ?? fallbackComm, fallbackComm);
+    const share = safeSub > 0 ? (unitPrice * qty) / safeSub : 0;
+
+    baseCostSum += baseCost * qty;
+    commissionSum += safeNet * share * (commPct / 100);
+  }
+
+  return {
+    baseCostSum,
+    commissionSum,
+    estimatedProfit: Math.round(safeNet - baseCostSum - commissionSum),
+  };
+}
+
+// ── T-108: Prepaid vs Service Revenue & Liability Accounting ─────────────────
+
+function localDateStamp(d = new Date()) {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (Number.isNaN(dt.getTime())) return '';
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function isPrepaidItemId(serviceId) {
+  const id = String(serviceId || '').toLowerCase();
+  return id.startsWith('mem-') || id.startsWith('package-') || id.startsWith('pack-') || id.startsWith('gift-');
+}
+
+/**
+ * Classifies a sale record so prepaid funding (memberships, packages, gift cards
+ * sold) stays a liability until actual services are redeemed.
+ * @returns {'service' | 'prepaid-sale' | 'void'}
+ */
+export function classifySale(sale = {}) {
+  if (!sale || typeof sale !== 'object') return 'service';
+  if (sale.voided === true || sale.kind === 'void') return 'void';
+  const kind = String(sale.kind || '').toLowerCase();
+  if (kind === 'prepaid-sale' || kind === 'membership-sale' || kind === 'package-sale' || kind === 'gift-card-sale') {
+    return 'prepaid-sale';
+  }
+  if (kind === 'service') return 'service';
+  const items = Array.isArray(sale.items) ? sale.items : [];
+  if (items.length > 0 && items.every((it) => isPrepaidItemId(it?.serviceId) || String(it?.kind || '').toLowerCase() === 'prepaid')) {
+    return 'prepaid-sale';
+  }
+  return 'service';
+}
+
+/**
+ * Earned TDABC profit on a sale. Selling a prepaid wallet/membership adds cash
+ * & deferred liability today (0 earned profit); redeeming it on a real service
+ * bill recognizes the service's net profit after costs.
+ */
+export function recognizedProfitForSale(sale = {}) {
+  const kind = classifySale(sale);
+  if (kind === 'prepaid-sale' || kind === 'void') return 0;
+  return toFiniteNumber(sale?.profit, 0);
+}
+
+/**
+ * Separates cash collected, earned service revenue, new prepaid liability sold,
+ * recognized service profit, and active unredeemed wallet liabilities (T-108).
+ */
+export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = new Date()) {
+  const list = Array.isArray(sales) ? sales : [];
+  const data = salonData || {};
+  const todayStamp = localDateStamp(refDate);
+
+  let cashCollected = 0;
+  let serviceRevenue = 0;
+  let prepaidSold = 0;
+  let recognizedProfit = 0;
+  let bills = 0;
+  let serviceBills = 0;
+  let prepaidBills = 0;
+
+  for (const s of list) {
+    const kind = classifySale(s);
+    if (kind === 'void') continue;
+    const total = Math.max(0, toFiniteNumber(s?.total, 0));
+    cashCollected += total;
+    bills += 1;
+    if (kind === 'prepaid-sale') {
+      prepaidSold += total;
+      prepaidBills += 1;
+    } else {
+      serviceRevenue += total;
+      serviceBills += 1;
+      recognizedProfit += recognizedProfitForSale(s);
+    }
+  }
+
+  let outstandingGiftLiability = 0;
+  for (const g of Array.isArray(data.giftCards) ? data.giftCards : []) {
+    if (!g || typeof g !== 'object') continue;
+    if (g.status === 'expired' || g.status === 'void' || g.status === 'redeemed') continue;
+    if (g.expiresISO) {
+      const exp = localDateStamp(new Date(g.expiresISO));
+      if (exp && todayStamp && exp < todayStamp) continue;
+    }
+    outstandingGiftLiability += Math.max(0, toFiniteNumber(g.balance, 0));
+  }
+
+  let outstandingPackageLiability = 0;
+  for (const p of Array.isArray(data.clientPackages) ? data.clientPackages : []) {
+    if (!p || typeof p !== 'object') continue;
+    const status = p.status || 'active';
+    if (status !== 'active') continue;
+    if (p.endsISO) {
+      const exp = localDateStamp(new Date(p.endsISO));
+      if (exp && todayStamp && exp < todayStamp) continue;
+    }
+    outstandingPackageLiability += Math.max(0, toFiniteNumber(p.balance, 0));
+  }
+
+  return {
+    cashCollected,
+    serviceRevenue,
+    prepaidSold,
+    recognizedProfit,
+    outstandingGiftLiability,
+    outstandingPackageLiability,
+    outstandingPrepaidLiability: outstandingGiftLiability + outstandingPackageLiability,
+    bills,
+    serviceBills,
+    prepaidBills,
+  };
+}
+
 
 
 

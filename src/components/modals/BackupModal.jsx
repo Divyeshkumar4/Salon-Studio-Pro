@@ -1,18 +1,46 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  X,
+  ShieldCheck,
   DownloadCloud,
   UploadCloud,
   RotateCcw,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
   Cloud,
   RefreshCw,
-  User,
-  ExternalLink,
+  HardDrive,
+  History,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
-import { exportToJsonFile, parseBackupFile } from '../../utils/storage';
+import {
+  exportToJsonFile,
+  parseBackupFile,
+  mergeWithDefaultSalonData,
+  jsonParseSecure,
+  LAST_GOOD_KEY,
+} from '../../services/dataAccess';
+import { ModalDialog, ConfirmDialog, Button, StatusBadge } from '../kit';
+
+function readLastGoodSnapshot() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(LAST_GOOD_KEY);
+    if (!raw) return null;
+    const parsed = jsonParseSecure(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastGoodSnapshot(salonData) {
+  try {
+    if (typeof localStorage === 'undefined' || !salonData) return;
+    localStorage.setItem(LAST_GOOD_KEY, JSON.stringify(salonData));
+  } catch {
+    // Storage full — non-fatal
+  }
+}
 
 export default function BackupModal({
   isOpen,
@@ -28,34 +56,38 @@ export default function BackupModal({
 }) {
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen, onClose]);
-
-  const [importStatus, setImportStatus] = useState(null); // { type: 'success' | 'error', msg: string }
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [statusBanner, setStatusBanner] = useState(null); // { type: 'success' | 'error', msg: string }
+  const [pendingImportData, setPendingImportData] = useState(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmCloudRestoreOpen, setConfirmCloudRestoreOpen] = useState(false);
+  const [confirmSnapshotRestoreOpen, setConfirmSnapshotRestoreOpen] = useState(false);
   const [isCloudSaving, setIsCloudSaving] = useState(false);
   const [isCloudRestoring, setIsCloudRestoring] = useState(false);
-  const [showRestoreCloudConfirm, setShowRestoreCloudConfirm] = useState(false);
+  const [snapshotRevision, setSnapshotRevision] = useState(0);
 
-  // Reset stale status when reopened.
   useEffect(() => {
     if (isOpen) {
-      setImportStatus(null);
-      setShowResetConfirm(false);
-      setShowRestoreCloudConfirm(false);
+      setStatusBanner(null);
+      setPendingImportData(null);
+      setConfirmResetOpen(false);
+      setConfirmCloudRestoreOpen(false);
+      setConfirmSnapshotRestoreOpen(false);
+      setSnapshotRevision((v) => v + 1);
     }
   }, [isOpen]);
+
+  // Re-evaluate only when modal opens or snapshotRevision ticks
+  const lastGoodSnapshot = useMemo(
+    () => (isOpen ? readLastGoodSnapshot() : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOpen, snapshotRevision]
+  );
+
+  const serviceCount = Array.isArray(salonData?.services) ? salonData.services.length : 0;
+  const productCount = Array.isArray(salonData?.products) ? salonData.products.length : 0;
+  const expenseCount = Array.isArray(salonData?.expenses) ? salonData.expenses.length : 0;
+  const staffCount = Array.isArray(salonData?.staff) ? salonData.staff.length : 0;
+  const salesCount = Array.isArray(salonData?.sales) ? salonData.sales.length : 0;
 
   const handleDownloadBackup = () => {
     const rawName = salonData?.salonInfo?.name || 'salon';
@@ -64,308 +96,225 @@ export default function BackupModal({
       .replace(/[^a-z0-9]/g, '_')
       .slice(0, 40)}_backup_${new Date().toISOString().slice(0, 10)}.json`;
     exportToJsonFile(salonData, filename);
+    setStatusBanner({
+      type: 'success',
+      msg: `Downloaded offline JSON backup (${serviceCount} services, ${salesCount} bills).`,
+    });
   };
 
   const handleManualCloudBackup = async () => {
     if (!onCloudBackupNow) return;
     setIsCloudSaving(true);
-    setImportStatus(null);
+    setStatusBanner(null);
     try {
       const ok = await onCloudBackupNow();
       if (ok) {
-        setImportStatus({
+        setStatusBanner({
           type: 'success',
-          msg: `Cloud backup successful! All ${salonData?.services?.length || 74} services, products, expenses, staff & settings are securely stored in the cloud.`,
+          msg: `Uploaded snapshot (${serviceCount} services, ${productCount} products, ${staffCount} stylists) to cloud storage.`,
         });
       } else {
-        setImportStatus({
+        setStatusBanner({
           type: 'error',
-          msg: 'Cloud backup failed. Please check your internet connection or sign-in session.',
+          msg: 'Cloud backup did not complete. Check your connection or sign-in status.',
         });
       }
     } catch (err) {
-      setImportStatus({
+      setStatusBanner({
         type: 'error',
-        msg: `Cloud backup failed: ${err.message || 'Unknown network error.'}`,
+        msg: `Cloud backup failed: ${err.message || 'Network error.'}`,
       });
     } finally {
       setIsCloudSaving(false);
     }
   };
 
-  const handleManualCloudRestore = async () => {
+  const handleConfirmCloudRestore = async () => {
     if (!onCloudRestoreNow) return;
     setIsCloudRestoring(true);
-    setImportStatus(null);
+    setStatusBanner(null);
+    saveLastGoodSnapshot(salonData);
+    setSnapshotRevision((v) => v + 1);
     try {
       const result = await onCloudRestoreNow();
       if (result) {
-        setImportStatus({
+        setStatusBanner({
           type: 'success',
-          msg: 'Successfully restored all salon data, settings, and prices from cloud database!',
+          msg: 'Restored salon data from cloud storage. A copy of your previous local data was kept in last-good recovery.',
         });
       } else {
-        setImportStatus({
+        setStatusBanner({
           type: 'error',
-          msg: 'No cloud backup record found for this account.',
+          msg: 'No cloud record found for this account.',
         });
       }
     } catch (err) {
-      setImportStatus({
+      setStatusBanner({
         type: 'error',
-        msg: `Cloud restore failed: ${err.message || 'Error pulling data from cloud.'}`,
+        msg: `Cloud restore failed: ${err.message || 'Unable to read cloud backup.'}`,
       });
     } finally {
       setIsCloudRestoring(false);
-      setShowRestoreCloudConfirm(false);
+      setConfirmCloudRestoreOpen(false);
     }
   };
 
   const handleFileSelected = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
+    setStatusBanner(null);
     try {
       const parsedData = await parseBackupFile(file);
-      onRestoreData(parsedData);
-      setImportStatus({
-        type: 'success',
-        msg: `Successfully imported backup! Restored ${parsedData.services?.length || 0} services, ${parsedData.products?.length || 0} products, ${parsedData.expenses?.length || 0} expenses, and ${parsedData.staff?.length || 0} staff members.`,
-      });
+      setPendingImportData(parsedData);
     } catch (err) {
-      setImportStatus({
+      setStatusBanner({
         type: 'error',
         msg: `Import failed: ${err.message || 'Corrupt or invalid backup file.'}`,
       });
     } finally {
-      // Allow re-selecting the same file twice (otherwise onChange won't fire).
       try {
         if (e.target) e.target.value = '';
       } catch {}
     }
   };
 
-  if (!isOpen) return null;
+  const handleConfirmFileImport = () => {
+    if (!pendingImportData) return;
+    saveLastGoodSnapshot(salonData);
+    onRestoreData?.(pendingImportData);
+    setStatusBanner({
+      type: 'success',
+      msg: `Restored backup (${pendingImportData.services?.length || 0} services, ${pendingImportData.products?.length || 0} products, ${pendingImportData.staff?.length || 0} stylists).`,
+    });
+    setPendingImportData(null);
+    setSnapshotRevision((v) => v + 1);
+  };
+
+  const handleConfirmSnapshotRecovery = () => {
+    if (!lastGoodSnapshot) return;
+    const merged = mergeWithDefaultSalonData(lastGoodSnapshot);
+    onRestoreData?.(merged);
+    setConfirmSnapshotRestoreOpen(false);
+    setStatusBanner({
+      type: 'success',
+      msg: `Recovered local snapshot (${merged.services?.length || 0} services, ${merged.sales?.length || 0} bills).`,
+    });
+  };
+
+  const handleConfirmFactoryReset = () => {
+    saveLastGoodSnapshot(salonData);
+    onResetDefaults?.();
+    setConfirmResetOpen(false);
+    onClose?.();
+  };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Data security and backup"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-[#11131c] border border-white/[0.08] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+    <>
+      <ModalDialog
+        isOpen={isOpen}
+        onClose={onClose}
+        title="Backup & recovery"
+        subtitle="Local browser auto-save, JSON archive exports, and optional cloud sync over HTTPS"
+        icon={ShieldCheck}
+        size="lg"
+        footer={
+          <div className="flex justify-end">
+            <Button variant="secondary" onClick={onClose}>
+              Done
+            </Button>
+          </div>
+        }
       >
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#0e1017] border-b border-white/[0.06] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">
-                Data Security, Backup &amp; Recovery
-              </h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Continuous local auto-save, encrypted cloud sync, and offline JSON archive exports.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-            aria-label="Close dialog"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1 overflow-y-auto touch-scroll">
-          {/* Real-time browser auto-save notice */}
-          <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-4 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-            <div className="text-xs text-slate-300 leading-relaxed">
-              <strong className="text-emerald-300 block mb-0.5">Continuous Auto-Save Active</strong>
-              Every product price, employee payroll rate, facility overhead bill, and menu service is instantly saved to your browser&apos;s private storage. Your data survives browser restarts and page refreshes.
-            </div>
-          </div>
-
-          {/* Supabase Cloud Auto-Sync & Manual Backup Controls */}
-          <div className="bg-[#11131c] p-4 rounded-2xl border border-gold-500/25 space-y-3">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-gold-500/10 border border-gold-500/25 text-gold-300">
-                  <Cloud className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>Cloud Backup &amp; Multi-Device Sync</span>
-                    {currentUser ? (
-                      syncStatus === 'syncing' ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
-                          <RefreshCw className="w-3 h-3 animate-spin" />
-                          <span>Syncing</span>
-                        </span>
-                      ) : syncStatus === 'error' ? (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                          Sync Error
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Cloud Active</span>
-                        </span>
-                      )
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
-                        Local Only
-                      </span>
-                    )}
-                  </h4>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {currentUser
-                      ? `Connected to account: ${currentUser.email}. All ${salonData?.services?.length || 74} services, formulas, expenses & settings are securely synced.`
-                      : 'Sign in to automatically sync your complete salon setup across phones, tablets, and laptops.'}
-                  </p>
-                </div>
-              </div>
-
-              {!currentUser ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenAuth && onOpenAuth();
-                  }}
-                  className="w-full sm:w-auto px-4 py-2 bg-gold-500 hover:bg-gold-400 text-[#08090c] text-xs font-bold rounded-xl transition shadow-md shadow-black/40 shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <User className="w-3.5 h-3.5" />
-                  <span>Connect Cloud Account</span>
-                </button>
-              ) : null}
-            </div>
-
-            {currentUser && (
-              <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Private encrypted cloud storage enabled</span>
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleManualCloudBackup}
-                    disabled={isCloudSaving}
-                    className="px-3 py-1.5 bg-gold-500/12 hover:bg-gold-500/30 text-gold-200 border border-gold-500/30 rounded-xl text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                  >
-                    {isCloudSaving ? (
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Cloud className="w-3.5 h-3.5" />
-                    )}
-                    <span>{isCloudSaving ? 'Backing Up...' : 'Backup to Cloud Now'}</span>
-                  </button>
-
-                  {!showRestoreCloudConfirm ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowRestoreCloudConfirm(true)}
-                      className="px-3 py-1.5 bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.1] rounded-xl text-xs font-semibold transition cursor-pointer"
-                    >
-                      Restore from Cloud
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-1.5 bg-rose-950/40 border border-rose-500/40 p-1 rounded-xl">
-                      <span className="text-[10px] text-rose-300 px-1 font-bold">Replace local?</span>
-                      <button
-                        type="button"
-                        onClick={handleManualCloudRestore}
-                        disabled={isCloudRestoring}
-                        className="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold cursor-pointer"
-                      >
-                        {isCloudRestoring ? 'Pulling...' : 'Yes, Restore'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowRestoreCloudConfirm(false)}
-                        className="px-1.5 py-0.5 text-slate-400 hover:text-white text-[10px] cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Complete Snapshot Inventory Summary */}
-          <div className="bg-slate-950/80 border border-white/[0.08] rounded-2xl p-3.5 sm:p-4 space-y-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
-              Complete Data Snapshot Inventory (100% Retained):
-            </span>
-            <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                <span className="truncate">{salonData.services?.length || 74} Menu Services &amp; Recipes</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-                <span className="truncate">{salonData.products?.length || 0} Products &amp; Chemical Rates</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
-                <span className="truncate">{salonData.expenses?.length || 0} Monthly Facility Overheads</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                <span className="truncate">{salonData.staff?.length || 0} Stylists, Wages &amp; Rates</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
-                <span className="truncate">Chairs &amp; Station Capacity</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-stone-400 shrink-0" />
-                <span className="truncate">GST Architecture &amp; Target Margins</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Action 1: Export JSON File */}
-          <div className="bg-[#0e1017] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <DownloadCloud className="w-4 h-4 text-gold-300" />
-                <span>Export Offline JSON Backup (.json)</span>
-              </h4>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Download a permanent offline snapshot containing all {salonData.services?.length || 74} services, chemical recipes, product inventory, and overhead bills.
-              </p>
-            </div>
-            <button
-              onClick={handleDownloadBackup}
-              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center cursor-pointer"
+        <div className="space-y-4">
+          {statusBanner && (
+            <div
+              role={statusBanner.type === 'error' ? 'alert' : 'status'}
+              className={`p-3.5 rounded-xl border text-xs flex items-start gap-2.5 ${
+                statusBanner.type === 'success'
+                  ? 'bg-[var(--success-soft)] border-[var(--success-line)] text-[var(--text-primary)]'
+                  : 'bg-[var(--danger-soft)] border-[var(--danger-line)] text-[var(--text-primary)]'
+              }`}
             >
-              Export JSON Backup
-            </button>
+              {statusBanner.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)] mt-0.5" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--danger)] mt-0.5" />
+              )}
+              <span className="leading-relaxed">{statusBanner.msg}</span>
+            </div>
+          )}
+
+          {/* Local persistence truth banner */}
+          <div className="pro-panel p-4 flex items-start gap-3">
+            <HardDrive className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" strokeWidth={1.75} />
+            <div className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+              <div className="font-semibold text-[var(--text-primary)]">
+                Automatic device storage is active
+              </div>
+              <p>
+                Every change saves immediately to this browser&apos;s storage. Clearing browser site data removes local copies, so keep periodic JSON backups or enable cloud sync.
+              </p>
+            </div>
           </div>
 
-          {/* Action 2: Import JSON File */}
-          <div className="bg-[#0e1017] p-4 rounded-2xl border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-gold-300" />
-                <span>Restore from Offline Backup</span>
+          {/* Current inventory snapshot counts */}
+          <div className="pro-panel p-4 space-y-2.5">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
+              Included in every backup snapshot
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-[var(--text-primary)]">
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] nums-tabular">
+                <strong className="block text-sm">{serviceCount}</strong>
+                <span className="text-[var(--text-muted)]">Menu services</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] nums-tabular">
+                <strong className="block text-sm">{productCount}</strong>
+                <span className="text-[var(--text-muted)]">Products</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] nums-tabular">
+                <strong className="block text-sm">{expenseCount}</strong>
+                <span className="text-[var(--text-muted)]">Overheads</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] nums-tabular">
+                <strong className="block text-sm">{staffCount}</strong>
+                <span className="text-[var(--text-muted)]">Stylists</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] nums-tabular">
+                <strong className="block text-sm">{salesCount}</strong>
+                <span className="text-[var(--text-muted)]">Recorded bills</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface-1)] border border-[var(--border-subtle)]">
+                <strong className="block text-sm">Settings</strong>
+                <span className="text-[var(--text-muted)]">GST &amp; chairs</span>
+              </div>
+            </div>
+          </div>
+
+          {/* JSON export */}
+          <div className="pro-panel p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h4 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <DownloadCloud className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                <span>Export JSON archive</span>
               </h4>
-              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                Select a previously saved <code className="text-amber-300 bg-white/[0.05] px-1 py-0.5 rounded">.json</code> archive to restore your entire salon catalog and settings with zero data loss.
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Download a portable file of all services, chemical recipes, bills, clients, and settings.
+              </p>
+            </div>
+            <Button variant="primary" onClick={handleDownloadBackup} className="w-full sm:w-auto shrink-0">
+              Download JSON
+            </Button>
+          </div>
+
+          {/* JSON import */}
+          <div className="pro-panel p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h4 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <UploadCloud className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                <span>Restore from JSON file</span>
+              </h4>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Preview and confirm any previously saved `.json` archive. A recovery snapshot of your current data is saved first.
               </p>
             </div>
             <input
@@ -375,81 +324,179 @@ export default function BackupModal({
               onChange={handleFileSelected}
               className="hidden"
             />
-            <button
+            <Button
+              variant="secondary"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs sm:text-sm font-bold rounded-xl transition shadow-md shadow-black/50 shrink-0 min-h-[42px] flex items-center justify-center cursor-pointer"
+              className="w-full sm:w-auto shrink-0"
             >
-              Select Backup File
-            </button>
+              Choose JSON File
+            </Button>
           </div>
 
-          {/* Import Status Alert */}
-          {importStatus && (
-            <div
-              className={`p-3.5 rounded-2xl text-xs flex items-center gap-2.5 ${
-                importStatus.type === 'success'
-                  ? 'bg-emerald-950/50 border border-emerald-500/50 text-emerald-300'
-                  : 'bg-rose-950/50 border border-rose-500/50 text-rose-300'
-              }`}
-            >
-              {importStatus.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+          {/* Cloud sync card */}
+          <div className="pro-panel p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Cloud className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                  Cloud Sync
+                </span>
+              </div>
+              {currentUser ? (
+                <StatusBadge
+                  tone={syncStatus === 'error' ? 'warning' : 'healthy'}
+                  label={
+                    syncStatus === 'syncing'
+                      ? 'Syncing'
+                      : syncStatus === 'error'
+                      ? 'Needs retry'
+                      : 'Connected'
+                  }
+                />
               ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+                <StatusBadge tone="info" label="Not connected" />
               )}
-              <span>{importStatus.msg}</span>
             </div>
-          )}
 
-          {/* Action 3: Reset to Default Shiv Unisex Salon */}
-          <div className="pt-3 border-t border-white/[0.06]">
-            {!showResetConfirm ? (
-              <button
-                onClick={() => setShowResetConfirm(true)}
-                className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition py-1.5 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset to Master Catalog (Shiv Unisex Salon Factory Preset)</span>
-              </button>
+            {currentUser ? (
+              <div className="space-y-2.5">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Signed in as <strong className="text-[var(--text-primary)]">{currentUser.email}</strong>. Data syncs over HTTPS to your account storage.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleManualCloudBackup}
+                    disabled={isCloudSaving}
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isCloudSaving ? 'animate-spin' : ''}`} />
+                    <span>{isCloudSaving ? 'Uploading...' : 'Back up to cloud now'}</span>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setConfirmCloudRestoreOpen(true)}
+                    disabled={isCloudRestoring}
+                  >
+                    Pull cloud copy
+                  </Button>
+                </div>
+              </div>
             ) : (
-              <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 space-y-3 text-xs">
-                <div className="flex items-center gap-2 text-rose-300 font-bold">
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Are you sure? This replaces all custom edits with the official Shiv Unisex Salon master services and standard presets.</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 justify-end pt-1">
-                  <button
-                    onClick={() => setShowResetConfirm(false)}
-                    className="px-3.5 py-1.5 bg-white/[0.06] text-slate-300 rounded-xl hover:bg-white/[0.1] min-h-[36px] transition font-medium cursor-pointer"
-                  >
-                    Keep Current Edits
-                  </button>
-                  <button
-                    onClick={() => {
-                      onResetDefaults();
-                      setShowResetConfirm(false);
-                      onClose();
-                    }}
-                    className="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl min-h-[36px] transition shadow-md shadow-black/50 cursor-pointer"
-                  >
-                    Yes, Reset to Master Catalog
-                  </button>
-                </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Connect an account to keep prices and bills aligned across multiple devices.
+                </p>
+                <Button variant="secondary" size="sm" onClick={onOpenAuth}>
+                  Connect Cloud Account
+                </Button>
               </div>
             )}
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="p-4 sm:p-5 bg-[#0e1017] border-t border-white/[0.06] flex justify-end shrink-0">
-          <button
-            onClick={onClose}
-            className="w-full sm:w-auto px-6 py-2.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 hover:text-white text-xs sm:text-sm font-semibold rounded-xl min-h-[44px] flex items-center justify-center transition border border-white/[0.06] cursor-pointer"
-          >
-            Close
-          </button>
+          {/* Last-good recovery card (shown whenever a local snapshot exists) */}
+          {lastGoodSnapshot && (
+            <div className="pro-panel p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                  <History className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                  <span>Last saved recovery snapshot</span>
+                </h4>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {Array.isArray(lastGoodSnapshot.services) ? lastGoodSnapshot.services.length : 0} services,{' '}
+                  {Array.isArray(lastGoodSnapshot.sales) ? lastGoodSnapshot.sales.length : 0} bills preserved prior to your last restore or reset.
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setConfirmSnapshotRestoreOpen(true)}
+                className="shrink-0"
+              >
+                Recover Snapshot
+              </Button>
+            </div>
+          )}
+
+          {/* Armed Factory Reset */}
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <div className="text-xs text-[var(--text-muted)]">
+              Restore the default starter menu if starting fresh.
+            </div>
+            <Button
+              variant="danger-soft"
+              size="sm"
+              onClick={() => setConfirmResetOpen(true)}
+              className="shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Factory Reset...</span>
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      </ModalDialog>
+
+      {/* Confirm JSON Import */}
+      <ConfirmDialog
+        isOpen={Boolean(pendingImportData)}
+        onClose={() => setPendingImportData(null)}
+        onConfirm={handleConfirmFileImport}
+        title="Restore from backup file?"
+        description="This replaces your active salon catalog and records with the selected file. A snapshot of your current data will be saved locally first so you can undo."
+        details={[
+          { label: 'Services in file', value: pendingImportData?.services?.length ?? 0 },
+          { label: 'Products in file', value: pendingImportData?.products?.length ?? 0 },
+          { label: 'Overheads in file', value: pendingImportData?.expenses?.length ?? 0 },
+          { label: 'Stylists in file', value: pendingImportData?.staff?.length ?? 0 },
+          { label: 'Bills in file', value: pendingImportData?.sales?.length ?? 0 },
+        ]}
+        confirmLabel="Restore Backup"
+        tone="warning"
+      />
+
+      {/* Confirm Cloud Restore */}
+      <ConfirmDialog
+        isOpen={confirmCloudRestoreOpen}
+        onClose={() => setConfirmCloudRestoreOpen(false)}
+        onConfirm={handleConfirmCloudRestore}
+        title="Replace local data with cloud copy?"
+        description="Your current local state will be saved to recovery before pulling the saved copy from cloud storage."
+        confirmLabel="Pull Cloud Copy"
+        tone="warning"
+        loading={isCloudRestoring}
+      />
+
+      {/* Confirm Recovery Snapshot */}
+      <ConfirmDialog
+        isOpen={confirmSnapshotRestoreOpen}
+        onClose={() => setConfirmSnapshotRestoreOpen(false)}
+        onConfirm={handleConfirmSnapshotRecovery}
+        title="Recover previous local snapshot?"
+        description="Restores the snapshot saved right before your previous import, cloud pull, or reset."
+        details={
+          lastGoodSnapshot
+            ? [
+                { label: 'Services', value: lastGoodSnapshot.services?.length ?? 0 },
+                { label: 'Bills', value: lastGoodSnapshot.sales?.length ?? 0 },
+              ]
+            : []
+        }
+        confirmLabel="Recover Snapshot"
+        tone="brand"
+      />
+
+      {/* Armed Factory Reset */}
+      <ConfirmDialog
+        isOpen={confirmResetOpen}
+        onClose={() => setConfirmResetOpen(false)}
+        onConfirm={handleConfirmFactoryReset}
+        title="Reset to starter catalog?"
+        description="This replaces your customized prices, recipes, expenses, bills, and clients with the starter Shiv Unisex Salon preset. A recovery snapshot is saved first, and you can also export JSON beforehand."
+        confirmLabel="Reset Everything"
+        requirePhrase="RESET"
+        tone="danger"
+      />
+    </>
   );
 }

@@ -5,6 +5,7 @@
 
 export const OUTBOX_KEY = 'salon_outbox_v1';
 export const LAST_GOOD_KEY = 'salonprice_pro_last_good';
+export const LAST_CLOUD_SYNC_KEY = 'salonprice_pro_last_cloud_sync';
 export const SYNC_CHANNEL = 'salon-sync';
 export const OUTBOX_MAX_RETRIES = 5;
 export const OUTBOX_BACKOFF_MS = [1000, 2000, 4000, 8000, 16000];
@@ -187,4 +188,193 @@ export function archiveCandidates(sales, monthsOld = 6, refNow = Date.now()) {
       return Number.isFinite(t) && t < cutoff;
     } catch { return false; }
   });
+}
+
+// ── T-103: Three-way login hydration & conflict resolver ─────────────────────
+
+const FINGERPRINT_ENTITY_KEYS = [
+  'salonInfo', 'capacity', 'expenses', 'staff', 'products', 'services',
+  'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships',
+  'giftCards', 'coupons', 'attendance', 'purchases', 'packagePlans',
+  'clientPackages', 'activityLog', 'invoiceSeq',
+];
+
+function fnv1aHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Computes a deterministic compact content fingerprint of salon entities
+ * (ignoring transient updatedAt clock fields).
+ */
+export function stableSalonFingerprint(salonData) {
+  if (!salonData || typeof salonData !== 'object') return 'empty';
+  const picked = {};
+  for (const key of FINGERPRINT_ENTITY_KEYS) {
+    if (salonData[key] !== undefined) picked[key] = salonData[key];
+  }
+  try {
+    const raw = JSON.stringify(picked);
+    return `${raw.length}:${fnv1aHash(raw)}`;
+  } catch {
+    return 'unserializable';
+  }
+}
+
+export function loadLastCloudSync(storage, userId = null) {
+  try {
+    const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!store) return null;
+    const raw = store.getItem(LAST_CLOUD_SYNC_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (userId && parsed.userId && parsed.userId !== userId) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastCloudSync(storage, meta) {
+  try {
+    const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!store || !meta || typeof meta !== 'object') return false;
+    const record = {
+      userId: String(meta.userId || ''),
+      updatedAt: String(meta.updatedAt || ''),
+      fingerprint: String(meta.fingerprint || ''),
+      savedAt: new Date().toISOString(),
+    };
+    store.setItem(LAST_CLOUD_SYNC_KEY, JSON.stringify(record));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearLastCloudSync(storage) {
+  try {
+    const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!store) return false;
+    store.removeItem(LAST_CLOUD_SYNC_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pure three-way login hydration decision (T-103):
+ * Compares local device data, the last synced anchor on this device, and the
+ * incoming cloud record so offline local edits are never silently overwritten.
+ * @returns {{ action: 'push-local' | 'in-sync' | 'accept-cloud' | 'conflict', reason: string, localFingerprint: string, cloudFingerprint: string }}
+ */
+export function resolveHydration({ localData, defaultData = null, lastSync = null, cloudRecord = null } = {}) {
+  const localFp = stableSalonFingerprint(localData);
+  const cloudData = cloudRecord?.salonData || null;
+  if (!cloudData || typeof cloudData !== 'object') {
+    return { action: 'push-local', reason: 'no-cloud-record', localFingerprint: localFp, cloudFingerprint: '' };
+  }
+  const cloudFp = stableSalonFingerprint(cloudData);
+  if (localFp === cloudFp) {
+    return { action: 'in-sync', reason: 'identical-content', localFingerprint: localFp, cloudFingerprint: cloudFp };
+  }
+
+  const defaultFp = defaultData ? stableSalonFingerprint(defaultData) : null;
+  const localMatchesDefault = Boolean(defaultFp && localFp === defaultFp);
+  if (localMatchesDefault) {
+    return { action: 'accept-cloud', reason: 'fresh-local-install', localFingerprint: localFp, cloudFingerprint: cloudFp };
+  }
+
+  if (lastSync && typeof lastSync === 'object' && lastSync.fingerprint) {
+    const localEdited = localFp !== lastSync.fingerprint;
+    const cloudEdited = cloudFp !== lastSync.fingerprint
+      || (cloudRecord.updatedAt && lastSync.updatedAt && isCloudNewer(lastSync.updatedAt, cloudRecord.updatedAt));
+    if (!localEdited && cloudEdited) {
+      return { action: 'accept-cloud', reason: 'only-cloud-changed', localFingerprint: localFp, cloudFingerprint: cloudFp };
+    }
+    if (localEdited && !cloudEdited) {
+      return { action: 'push-local', reason: 'only-local-changed', localFingerprint: localFp, cloudFingerprint: cloudFp };
+    }
+    return { action: 'conflict', reason: 'both-sides-edited', localFingerprint: localFp, cloudFingerprint: cloudFp };
+  }
+
+  // First login on a device that already has custom offline local data while cloud also has data.
+  return { action: 'conflict', reason: 'unanchored-divergence', localFingerprint: localFp, cloudFingerprint: cloudFp };
+}
+
+// ── T-402: Outbox drain with exponential backoff & dead-letter cap ───────────
+
+/**
+ * Drains eligible queued operations from salon_outbox_v1 using an async sender.
+ * Respects per-op backoff windows and promotes ops reaching OUTBOX_MAX_RETRIES
+ * to deadLetter rather than retrying endlessly or dropping silently.
+ */
+export async function drainOutbox(storage, sender, options = {}) {
+  const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  const now = Number.isFinite(Number(options.now)) ? Number(options.now) : safeNow();
+  const maxRetries = Math.max(1, Number(options.maxRetries) || OUTBOX_MAX_RETRIES);
+  const ops = loadOutbox(store);
+  if (!ops.length) {
+    return { sent: 0, retried: 0, deadLettered: 0, skipped: 0, remaining: 0 };
+  }
+  if (typeof sender !== 'function') {
+    return { sent: 0, retried: 0, deadLettered: 0, skipped: ops.length, remaining: ops.length };
+  }
+
+  const seenOpIds = new Set();
+  const nextOps = [];
+  let sent = 0;
+  let retried = 0;
+  let deadLettered = 0;
+  let skipped = 0;
+  let abortNetwork = false;
+
+  for (const op of ops) {
+    if (!op || typeof op !== 'object') continue;
+    const opId = op.opId || '';
+    if (opId && seenOpIds.has(opId)) continue;
+    if (opId) seenOpIds.add(opId);
+
+    const attempts = Number(op.retries) || 0;
+    if (op.deadLetter || attempts >= maxRetries) {
+      nextOps.push({ ...op, deadLetter: true });
+      skipped += 1;
+      continue;
+    }
+    if (abortNetwork || (Number.isFinite(Number(op.nextAttemptAt)) && Number(op.nextAttemptAt) > now)) {
+      nextOps.push(op);
+      skipped += 1;
+      continue;
+    }
+
+    try {
+      await sender(op);
+      sent += 1;
+    } catch (err) {
+      const nextRetries = attempts + 1;
+      const isDead = nextRetries >= maxRetries;
+      if (isDead) deadLettered += 1;
+      else retried += 1;
+      nextOps.push({
+        ...op,
+        retries: nextRetries,
+        deadLetter: isDead,
+        lastError: String(err?.message || err || 'sync error').slice(0, 200),
+        nextAttemptAt: isDead ? null : now + backoffForAttempt(nextRetries - 1),
+      });
+      if (options.stopOnError !== false) {
+        abortNetwork = true;
+      }
+    }
+  }
+
+  persistOutbox(store, nextOps);
+  return { sent, retried, deadLettered, skipped, remaining: nextOps.length };
 }

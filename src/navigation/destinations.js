@@ -1,0 +1,79 @@
+import { Sun, BookOpen, Wallet, Users, UserCheck } from 'lucide-react';
+
+/**
+ * Canonical 5 destinations (IA v2 — ADR-0010, REDESIGN-IA-V2.md §2).
+ * Single source of truth for Sidebar, MobileBottomNav, CommandPalette,
+ * Breadcrumb, and keyboard shortcuts 1–5.
+ */
+export const DESTINATIONS = [
+  {
+    id: 'today',
+    label: 'Today',
+    shortcut: '1',
+    icon: Sun,
+    hint: 'Day cockpit, POS billing, appointments, reports & day close',
+    absorbs: ['today', 'overview', 'daily'],
+  },
+  {
+    id: 'menu',
+    label: 'Menu',
+    shortcut: '2',
+    icon: BookOpen,
+    hint: 'Service prices, margins, pricing tools & client rate card',
+    absorbs: ['menu', 'services', 'menucard', 'formulas', 'tools'],
+  },
+  {
+    id: 'money',
+    label: 'Money',
+    shortcut: '3',
+    icon: Wallet,
+    hint: 'Monthly P&L, operating expenses, products & stock ledger',
+    absorbs: ['money', 'expenses', 'products'],
+  },
+  {
+    id: 'clients',
+    label: 'Clients',
+    shortcut: '4',
+    icon: Users,
+    hint: 'Client directory, memberships, packages, gift cards & follow-ups',
+    absorbs: ['clients', 'grow'],
+  },
+  {
+    id: 'team',
+    label: 'Team',
+    shortcut: '5',
+    icon: UserCheck,
+    hint: 'Stylist scorecards, pay structures, attendance & payouts',
+    absorbs: ['team', 'staff'],
+  },
+];
+
+const LEGACY_TO_ROUTE = {
+  today: { destination: 'today', subTab: 'bill' },
+  overview: { destination: 'today', subTab: 'overview' },
+  daily: { destination: 'today', subTab: 'bill' },
+  menu: { destination: 'menu', subTab: 'services' },
+  services: { destination: 'menu', subTab: 'services' },
+  tools: { destination: 'menu', subTab: 'tools' },
+  menucard: { destination: 'menu', subTab: 'share' },
+  formulas: { destination: 'menu', subTab: 'how' },
+  money: { destination: 'money', subTab: 'pnl' },
+  expenses: { destination: 'money', subTab: 'expenses' },
+  products: { destination: 'money', subTab: 'stock' },
+  clients: { destination: 'clients', subTab: 'directory' },
+  grow: { destination: 'clients', subTab: 'memberships' },
+  team: { destination: 'team', subTab: 'scorecards' },
+  staff: { destination: 'team', subTab: 'scorecards' },
+};
+
+export function resolveDestination(tabId) {
+  return LEGACY_TO_ROUTE[tabId]?.destination || 'today';
+}
+
+export function resolveRoute(tabId) {
+  return LEGACY_TO_ROUTE[tabId] || { destination: 'today', subTab: 'bill' };
+}
+
+export function getDestinationMeta(destId) {
+  return DESTINATIONS.find((d) => d.id === destId) || DESTINATIONS[0];
+}

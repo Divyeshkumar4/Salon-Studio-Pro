@@ -27,12 +27,18 @@ import {
   calculatePremiumPrice,
   calculatePriceSuggestion,
   calculatePortfolioPricePlan,
+  backOutInclusiveTax,
+  splitStylistCommission,
+  classifySale,
+  recognizedProfitForSale,
+  summarizeSalesAccounting,
 } from './pricingCalculations.js';
 import { defaultSalonData } from '../data/defaultSalonData.js';
-import { mergeWithDefaultSalonData, parseBackupFile } from './storage.js';
+import { mergeWithDefaultSalonData, parseBackupFile, clampStockQty, sanitizeAndCapSalonData } from './storage.js';
 import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
-import { uniqueBillId } from './salesAnalytics.js';
-import { SUPABASE_TABLE_SETUP_SQL, CLOUD_PAYLOAD_MAX_BYTES, estimateCloudPayloadBytes, saveCloudSalonData, HOT_TABLE_NAMES, fetchHotPage, insertHotRow, splitConfigFromHot } from './supabaseStorage.js';
+import { uniqueBillId, sumSales, getPaymentSplit } from './salesAnalytics.js';
+import { pendingTotalFor } from './opsExtended.js';
+import { SUPABASE_TABLE_SETUP_SQL, CLOUD_PAYLOAD_MAX_BYTES, estimateCloudPayloadBytes, saveCloudSalonData, HOT_TABLE_NAMES, fetchHotPage, insertHotRow, splitConfigFromHot, buildHotInsertRecord } from './supabaseStorage.js';
 import { OUTBOX_KEY, loadOutbox, persistOutbox, enqueueOp, backoffForAttempt, isCloudNewer, unionById, paginate, archiveCandidates, isPhase2HotTablesOn } from './phase2Sync.js';
 import { readFileSync as readFileSyncFs } from 'fs';
 
@@ -1094,6 +1100,64 @@ try {
   rejectedBadFile = e.message.includes('Invalid backup file provided');
 }
 assert(rejectedBadFile, 'parseBackupFile rejects non-file inputs before processing');
+
+// -------------------------------------------------------------
+// Test 33: Hardening Regressions (T-105, T-107, T-108, T-111, POS Tax-Exclusive & Split-Tender)
+// -------------------------------------------------------------
+console.log('\n--- TEST 33: AUDIT HARDENING & ACCOUNTING REGRESSIONS ---');
+
+// 33.1 T-105 Empty-not-missing preserves deliberate blank arrays
+const blankMenu = mergeWithDefaultSalonData({ services: [], expenses: [], products: [], staff: [] });
+assert(blankMenu.services.length === 0, 'Intentional empty services array stays 0 instead of resurrecting 74 defaults');
+assert(blankMenu.expenses.length === 0 && blankMenu.products.length === 0 && blankMenu.staff.length === 0, 'Intentional empty expenses/products/staff stay 0');
+
+// 33.2 T-107 Degenerate >=95% margin+commission warning & Fix-All suppression
+const highCommStaff = { ...defaultSalonData.staff[0], id: 'st-high-comm', commissionPercent: 30 };
+const highDiscData = { ...defaultSalonData, staff: [...defaultSalonData.staff, highCommStaff] };
+const degenSvc = { ...defaultSalonData.services[0], id: 'srv-degen', targetMarginPercent: 70, preferredStaffId: 'st-high-comm', currentMenuPrice: 100 };
+const degenEco = calculateServiceEconomics(degenSvc, highDiscData);
+const degenSug = calculatePriceSuggestion(degenSvc, highDiscData, degenEco);
+const degenPlan = calculatePortfolioPricePlan({ ...highDiscData, services: [degenSvc] });
+assert(degenEco.priceWarning === 'margin-commission-degenerate', 'Detects margin + commission >= 95% degenerate divisor');
+assert(degenSug.shouldShowApply === false && degenSug.action === 'review' && degenSug.phasedPrice === null, 'Suppresses Fix-All & Step-1 auto-apply for >=95% combination');
+assert(degenPlan.skippedDegenerateCount === 1, 'Portfolio plan counts skipped degenerate services');
+
+// 33.3 T-108 Prepaid vs service accounting separation
+const prepaidSale = { id: 's-pack', kind: 'prepaid-sale', total: 5000, profit: 5000, items: [{ serviceId: 'package-1', name: 'Package', price: 5000, qty: 1 }] };
+const legacyPackSale = { id: 's-pack-old', total: 3000, profit: 3000, items: [{ serviceId: 'mem-gold', name: 'Membership', price: 3000, qty: 1 }] };
+const realServiceSale = { id: 's-srv', kind: 'service', total: 1000, profit: 420, packageRedeemed: 1000, paymentMode: 'Package', items: [{ serviceId: defaultSalonData.services[0].id, name: 'Hair Cut', price: 1000, qty: 1 }] };
+assert(classifySale(prepaidSale) === 'prepaid-sale' && classifySale(legacyPackSale) === 'prepaid-sale', 'Both tagged and legacy prepaid sales classify as prepaid-sale');
+assert(classifySale(realServiceSale) === 'service', 'Service redemption classifies as service');
+assert(recognizedProfitForSale(prepaidSale) === 0 && recognizedProfitForSale(legacyPackSale) === 0, 'Prepaid sales book 0 recognized profit day-1');
+assert(recognizedProfitForSale(realServiceSale) === 420, 'Redeemed service bill recognizes real TDABC profit');
+const acct = summarizeSalesAccounting([prepaidSale, legacyPackSale, realServiceSale], {
+  giftCards: [{ id: 'g1', balance: 500, status: 'active' }],
+  clientPackages: [{ id: 'cp1', balance: 4000, status: 'active' }],
+});
+assert(acct.cashCollected === 9000 && acct.serviceRevenue === 1000 && acct.prepaidSold === 8000, 'Accounting splits cashCollected, serviceRevenue, and prepaidSold');
+assert(acct.recognizedProfit === 420 && acct.outstandingPrepaidLiability === 4500, 'Accounting tracks recognizedProfit and active liabilities separately');
+const sumStats = sumSales([prepaidSale, realServiceSale]);
+assert(sumStats.revenue === 6000 && sumStats.profit === 420 && sumStats.serviceRevenue === 1000 && sumStats.prepaidSold === 5000, 'sumSales routes profit through recognizedProfitForSale');
+
+// 33.4 POS overrideStaffId, customProductCost, Tax-Exclusive GST, & Partial-Tender Pending
+const stLow = { id: 'st-low', name: 'Low Comm', monthlyBaseSalary: 15000, commissionPercent: 0, workingDaysPerMonth: 26, workingHoursPerDay: 9, billableEfficiencyPercent: 65 };
+const stHigh = { id: 'st-hi', name: 'High Comm', monthlyBaseSalary: 15000, commissionPercent: 25, workingDaysPerMonth: 26, workingHoursPerDay: 9, billableEfficiencyPercent: 65 };
+const testStaffSalon = { ...defaultSalonData, staff: [stLow, stHigh] };
+const splitLow = splitStylistCommission([{ svc: defaultSalonData.services[0], qty: 1, unitPrice: 1000 }], 1000, 1000, 0, testStaffSalon, 'st-low');
+const splitHigh = splitStylistCommission([{ svc: defaultSalonData.services[0], qty: 1, unitPrice: 1000 }], 1000, 1000, 25, testStaffSalon, 'st-hi');
+assert(splitHigh.commissionSum > splitLow.commissionSum + 200, 'POS billStaffId overrides service preferredStaffId for commission allocation');
+const splitQuote = splitStylistCommission([{ svc: { id: 'q1', name: 'Quote', durationMinutes: 60, customProductCost: 200, materials: [] }, qty: 1, unitPrice: 1500 }], 1500, 1500, 0, testStaffSalon, 'st-low');
+assert(splitQuote.baseCostSum >= 200, 'Quick Quote customProductCost flows into splitStylistCommission baseCostSum');
+const splitTaxExcl = backOutInclusiveTax(1000, 18, false);
+assert(splitTaxExcl.netRevenue === 1000 && Math.round(splitTaxExcl.taxAmount) === 180, 'Tax-exclusive GST projects +18% on top of pre-tax price');
+const partPending = [{ total: 1000, giftAmount: 400, packageRedeemed: 200, paymentMode: 'Pending' }];
+const paySplit = getPaymentSplit(partPending);
+assert(paySplit.find((x) => x.mode === 'Pending (owed)')?.total === 400 && pendingTotalFor(partPending) === 400, 'Partial gift+package Pending bill owes only remaining ₹400, never ₹1000');
+
+// 33.5 T-111 Stock Qty bounds & cloud caps
+assert(clampStockQty(-25) === 0 && clampStockQty(5000000) === 1000000 && clampStockQty(12.5) === 12.5, 'clampStockQty enforces [0, 1,000,000]');
+const hugeCloud = sanitizeAndCapSalonData({ coupons: Array.from({ length: 1200 }, (_, i) => ({ id: `c-${i}`, code: `C${i}` })) });
+assert(hugeCloud.salonData.coupons.length === 1000 && hugeCloud.truncated.some((w) => w.key === 'coupons'), 'sanitizeAndCapSalonData caps oversized remote lists and flags warnings');
 
 // -------------------------------------------------------------
 // Final Verdict

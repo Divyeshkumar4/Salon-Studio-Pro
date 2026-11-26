@@ -1,74 +1,38 @@
 import React from 'react';
 
-export default function SalonLogo({ size = 48, className = '', showText = false }) {
+export default function SalonLogo({ size = 40, className = '', showText = false, salonName = 'Salon Studio Pro', subtitle }) {
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 min-w-0 ${className}`.trim()}>
       <div
         style={{ width: size, height: size }}
-        className="relative shrink-0 rounded-xl bg-gradient-to-br from-gold-600 via-gold-500 to-slate-950 p-2 border border-gold-400/40 shadow-lg shadow-black/50 flex items-center justify-center group overflow-hidden sheen-sweep transition-transform duration-300 group-hover:scale-[1.04] hover:scale-[1.04]"
+        className="shrink-0 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] p-1.5 flex items-center justify-center text-[var(--text-primary)]"
       >
-        {/* Subtle professional sheen */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
-
-        {/* Authentic Salon Filigree SVG Emblem */}
         <svg
-          viewBox="0 0 100 100"
-          className="w-full h-full text-white relative z-10"
+          viewBox="0 0 32 32"
+          className="w-full h-full"
           fill="none"
           stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
         >
-          {/* Outer Ornamental Ring */}
-          <circle cx="50" cy="50" r="46" strokeWidth="1.2" strokeDasharray="3 2" className="text-gold-200/60" />
-          <circle cx="50" cy="50" r="41" strokeWidth="1.5" className="text-white" />
-          <circle cx="50" cy="50" r="37" strokeWidth="0.8" strokeDasharray="2 1.5" className="text-gold-200/70" />
-
-          {/* Decorative Corner Filigree Petals */}
-          <path
-            d="M50 4 C52 14, 60 18, 50 25 C40 18, 48 14, 50 4 Z"
-            fill="currentColor"
-            className="text-gold-100"
-          />
-          <path
-            d="M50 96 C52 86, 60 82, 50 75 C40 82, 48 86, 50 96 Z"
-            fill="currentColor"
-            className="text-gold-100"
-          />
-          <path
-            d="M4 50 C14 52, 18 60, 25 50 C18 40, 14 48, 4 50 Z"
-            fill="currentColor"
-            className="text-gold-100"
-          />
-          <path
-            d="M96 50 C86 52, 82 60, 75 50 C82 40, 86 48, 96 50 Z"
-            fill="currentColor"
-            className="text-gold-100"
-          />
-
-          {/* Crossed Scissors & Comb Silhouette in Center */}
-          <g strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-white">
-            {/* Scissor Left Blade */}
-            <path d="M32 68 L68 32 M32 68 C30 72 35 76 39 73 C42 70 38 65 34 67" stroke="currentColor" fill="none" />
-            {/* Scissor Right Blade */}
-            <path d="M68 68 L32 32 M68 68 C70 72 65 76 61 73 C58 70 62 65 66 67" stroke="currentColor" fill="none" />
-            {/* Center Pivot Gem */}
-            <circle cx="50" cy="50" r="3.5" fill="#d4a853" stroke="#ffffff" strokeWidth="1.2" />
-          </g>
-
-          {/* Sparkle Stars */}
-          <path d="M50 29 L51.5 33 L55 34.5 L51.5 36 L50 40 L48.5 36 L45 34.5 L48.5 33 Z" fill="#ffffff" />
+          <path d="M9 23L23 9" />
+          <path d="M23 23L9 9" />
+          <circle cx="9.5" cy="22.5" r="2.5" />
+          <circle cx="22.5" cy="22.5" r="2.5" />
+          <circle cx="16" cy="16" r="2" fill="var(--brand)" stroke="none" />
         </svg>
       </div>
 
       {showText && (
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-brand font-bold text-lg sm:text-xl tracking-[0.14em] text-transparent bg-clip-text bg-gradient-to-r from-gold-200 via-cream-100 to-gold-300 animate-gradient-text">
-              SHIV UNISEX SALON
-            </span>
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-[var(--text-primary)] tracking-[-0.01em] truncate">
+            {salonName}
           </div>
-          <p className="text-[11px] text-gold-300/90 font-medium tracking-wide">
-            Paresh Sharma • Master Stylist & Director
-          </p>
+          {subtitle && (
+            <p className="text-xs text-[var(--text-secondary)] truncate">{subtitle}</p>
+          )}
         </div>
       )}
     </div>

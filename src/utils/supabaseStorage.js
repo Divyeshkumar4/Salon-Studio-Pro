@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
-import { mergeWithDefaultSalonData } from './storage.js';
-import { createCloudSaveSequencer } from './phase2Sync.js';
+import { mergeWithDefaultSalonData, sanitizeAndCapSalonData } from './storage.js';
+import { createCloudSaveSequencer, enqueueOp } from './phase2Sync.js';
 
 export const SUPABASE_TABLE_SETUP_SQL = `-- Run this in your Supabase SQL Editor (supabase.com -> SQL Editor):
 
@@ -74,8 +74,10 @@ export async function loadCloudSalonData(userId) {
       return null;
     }
 
+    const capped = sanitizeAndCapSalonData(data.salon_data);
     return {
-      salonData: mergeWithDefaultSalonData(data.salon_data),
+      salonData: capped.salonData,
+      capWarnings: capped.truncated,
       userMode: data.user_mode || 'pro',
       updatedAt: data.updated_at,
     };
@@ -83,6 +85,11 @@ export async function loadCloudSalonData(userId) {
     console.error('Cloud load exception:', err);
     throw err;
   }
+}
+
+let _lastCloudWriteUpdatedAt = '';
+export function getLastCloudWriteUpdatedAt() {
+  return _lastCloudWriteUpdatedAt;
 }
 
 /**
@@ -158,6 +165,18 @@ async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) 
       throw error;
     }
 
+    // T-403: adopt server DB updated_at if readable so LWW clock skew cannot break next login.
+    let recordedTs = payload.updated_at;
+    try {
+      const readback = await supabase
+        .from('user_salons')
+        .select('updated_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (readback?.data?.updated_at) recordedTs = readback.data.updated_at;
+    } catch {}
+    _lastCloudWriteUpdatedAt = recordedTs;
+
     return true;
   } catch (err) {
     console.error('Cloud save exception:', err);
@@ -173,18 +192,45 @@ export function saveCloudSalonData(userId, salonData, userMode = 'pro') {
 
 export const HOT_TABLE_NAMES = ['user_sales', 'user_appointments', 'user_clients', 'user_purchases', 'user_attendance', 'user_activity_log'];
 
+/**
+ * T-404: Column whitelist per HOT table matching supabase/phase2-hot-tables.sql
+ * so arbitrary domain properties stay in `payload` and never collide with
+ * DB-managed columns (`id`, `created_at`, `updated_at`, `user_id`).
+ */
+export function buildHotInsertRecord(table, row, userId) {
+  if (!HOT_TABLE_NAMES.includes(table)) throw new Error(`Unknown HOT table ${table}`);
+  const safeRow = row && typeof row === 'object' && !Array.isArray(row) ? row : {};
+  const uid = String(userId || '');
+  if (table === 'user_sales') {
+    return {
+      user_id: uid,
+      bill_no: String(safeRow.billNo || safeRow.id || ''),
+      items: Array.isArray(safeRow.items) ? safeRow.items : [],
+      total: Number.isFinite(Number(safeRow.total)) ? Number(safeRow.total) : 0,
+      payload: safeRow,
+    };
+  }
+  if (table === 'user_appointments') {
+    return {
+      user_id: uid,
+      date_iso: String(safeRow.dateISO || ''),
+      payload: safeRow,
+    };
+  }
+  return { user_id: uid, payload: safeRow };
+}
+
 export async function insertHotRow(table, row, userId) {
   if (!HOT_TABLE_NAMES.includes(table)) throw new Error(`Unknown HOT table ${table}`);
+  const record = buildHotInsertRecord(table, row, userId);
   if (!isSupabaseConfigured || !supabase || !userId) {
-    const { enqueueOp } = await import('./phase2Sync.js');
     enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
     return { queued: true };
   }
   const { data: { session } = {} } = await supabase.auth.getSession();
   if (!session || session.user.id !== userId) throw Object.assign(new Error('Session mismatch'), { code: 'SUPABASE_SESSION_MISMATCH' });
-  const { error } = await supabase.from(table).insert({ user_id: userId, payload: row, ...(row || {}) });
+  const { error } = await supabase.from(table).insert(record);
   if (error) {
-    const { enqueueOp } = await import('./phase2Sync.js');
     enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
     throw error;
   }

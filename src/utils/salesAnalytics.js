@@ -1,6 +1,7 @@
 // Daily Business Hub — pure sales / client / appointment analytics.
-// Separate from pricingCalculations.js (TDABC engine) on purpose:
-// this file never touches costing formulas, it only aggregates recorded bills.
+// Uses pure sale classification from pricingCalculations.js so prepaid package
+// and membership sales stay liabilities until actually redeemed.
+import { classifySale, recognizedProfitForSale } from './pricingCalculations.js';
 
 export function toFinite(value, fallback = 0) {
   const n = Number(value);
@@ -48,12 +49,24 @@ export function getTodaySales(salonData, refDate = new Date()) {
 
 export function sumSales(sales) {
   return (Array.isArray(sales) ? sales : []).reduce(
-    (acc, s) => ({
-      revenue: acc.revenue + toFinite(s?.total, 0),
-      profit: acc.profit + toFinite(s?.profit, 0),
-      bills: acc.bills + 1,
-    }),
-    { revenue: 0, profit: 0, bills: 0 }
+    (acc, s) => {
+      const kind = classifySale(s);
+      if (kind === 'void') return acc;
+      const total = toFinite(s?.total, 0);
+      const recProfit = recognizedProfitForSale(s);
+      const isPrepaid = kind === 'prepaid-sale';
+      return {
+        revenue: acc.revenue + total,
+        serviceRevenue: acc.serviceRevenue + (isPrepaid ? 0 : total),
+        prepaidSold: acc.prepaidSold + (isPrepaid ? total : 0),
+        profit: acc.profit + recProfit,
+        recognizedProfit: acc.recognizedProfit + recProfit,
+        bills: acc.bills + 1,
+        serviceBills: acc.serviceBills + (isPrepaid ? 0 : 1),
+        prepaidBills: acc.prepaidBills + (isPrepaid ? 1 : 0),
+      };
+    },
+    { revenue: 0, serviceRevenue: 0, prepaidSold: 0, profit: 0, recognizedProfit: 0, bills: 0, serviceBills: 0, prepaidBills: 0 }
   );
 }
 
@@ -77,9 +90,10 @@ export function getLast7DaysSeries(salonData, refDate = new Date()) {
 }
 
 export function getPaymentSplit(sales) {
-  // Split-tender aware: gift/package portions are tendered separately, Pending is owed.
+  // Split-tender aware: gift/package portions are tendered separately, Pending is unpaid balance.
   const map = {};
   for (const s of Array.isArray(sales) ? sales : []) {
+    if (classifySale(s) === 'void') continue;
     const total = Math.max(0, toFinite(s?.total, 0));
     const gift = Math.max(0, Math.min(total, toFinite(s?.giftAmount, 0)));
     const pack = Math.max(0, Math.min(total - gift, toFinite(s?.packageRedeemed, 0)));
@@ -87,8 +101,11 @@ export function getPaymentSplit(sales) {
     const mode = (s?.paymentMode || 'Cash').toString();
     if (gift > 0) map['Gift Card'] = (map['Gift Card'] || 0) + gift;
     if (pack > 0) map['Package'] = (map['Package'] || 0) + pack;
-    if (mode.toLowerCase() === 'pending') map['Pending (owed)'] = (map['Pending (owed)'] || 0) + total;
-    else map[mode] = (map[mode] || 0) + cash;
+    if (mode.toLowerCase() === 'pending') {
+      if (cash > 0) map['Pending (owed)'] = (map['Pending (owed)'] || 0) + cash;
+    } else if (cash > 0 || (gift === 0 && pack === 0 && total === 0)) {
+      map[mode] = (map[mode] || 0) + cash;
+    }
   }
   return Object.entries(map)
     .map(([mode, total]) => ({ mode, total }))
@@ -98,10 +115,11 @@ export function getPaymentSplit(sales) {
 export function getStaffLeaderboard(sales, staffList = []) {
   const map = {};
   for (const s of Array.isArray(sales) ? sales : []) {
+    if (classifySale(s) === 'void') continue;
     const id = s?.staffId || 'blended';
     if (!map[id]) map[id] = { staffId: id, revenue: 0, profit: 0, bills: 0 };
     map[id].revenue += toFinite(s?.total, 0);
-    map[id].profit += toFinite(s?.profit, 0);
+    map[id].profit += recognizedProfitForSale(s);
     map[id].bills += 1;
   }
   const nameOf = (id) => {
@@ -191,7 +209,11 @@ export function buildBillText({ salonName, sale, salonInfo }) {
   if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Rewards Redeemed: -₹${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
   if (toFinite(sale?.giftAmount, 0) > 0) lines.push(`Gift Card Applied (${sale.giftCardCode || ''}): -₹${Math.round(toFinite(sale.giftAmount, 0))}`);
   if (toFinite(sale?.packageRedeemed, 0) > 0) lines.push(`Prepaid Package Applied: -₹${Math.round(toFinite(sale.packageRedeemed, 0))}`);
-  if (toFinite(sale?.taxAmount, 0) > 0) lines.push(`Statutory GST Included: ₹${Math.round(toFinite(sale.taxAmount, 0))}`);
+  if (toFinite(sale?.taxAmount, 0) > 0) {
+    lines.push(sale?.taxInclusive === false
+      ? `Statutory GST Added (Extra): ₹${Math.round(toFinite(sale.taxAmount, 0))}`
+      : `Statutory GST Included: ₹${Math.round(toFinite(sale.taxAmount, 0))}`);
+  }
   lines.push(`Total Amount Paid: ₹${Math.round(toFinite(sale?.total, 0))} via ${sale?.paymentMode || 'Cash'}`);
   if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Rewards Earned Today: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} Points`);
   lines.push('Thank you for choosing Shiv Unisex Salon! We look forward to welcoming you again.');

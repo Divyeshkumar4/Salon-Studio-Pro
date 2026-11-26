@@ -123,14 +123,14 @@ export default function InlinePriceInput({
   const hintId = React.useId ? React.useId() : undefined;
   return (
     <div
-      className={`inline-flex items-center gap-1 min-w-0 max-w-full bg-slate-950 border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
+      className={`inline-flex items-center gap-1 min-w-0 max-w-full bg-[var(--bg-surface-1)] border rounded-xl px-2 py-1 transition-all duration-150 shadow-inner ${
         isFocused
-          ? 'border-gold-500 ring-2 ring-gold-500/30 shadow-black/40'
-          : 'border-slate-700/80 hover:border-slate-600'
+          ? 'border-[var(--brand)] ring-2 ring-[var(--focus-ring)]'
+          : 'border-[var(--border-strong)] hover:border-[var(--text-muted)]'
       } ${className}`}
       title={hint || undefined}
     >
-      <span className="text-slate-400 text-xs font-bold select-none">{currency}</span>
+      <span className="text-[var(--text-muted)] text-xs font-bold select-none">{currency}</span>
       <input
         ref={inputRef}
         type="text"
@@ -145,7 +145,7 @@ export default function InlinePriceInput({
         aria-label={ariaLabel}
         aria-invalid={hint ? 'true' : undefined}
         aria-describedby={hint && hintId ? hintId : undefined}
-        className={`w-[72px] sm:w-20 shrink-0 bg-transparent text-right font-black text-white text-base focus:outline-none font-mono min-h-[44px] ${inputClassName}`}
+        className={`w-[72px] sm:w-20 shrink-0 bg-transparent text-right font-black text-[var(--text-primary)] text-base focus:outline-none font-mono min-h-[44px] ${inputClassName}`}
       />
       {hint && hintId && (
         <span id={hintId} role="status" className="sr-only">{hint}</span>
@@ -153,7 +153,7 @@ export default function InlinePriceInput({
 
       {/* On-Screen Mobile/Touch Quick Confirm & Cancel Buttons when editing */}
       {isFocused && (
-        <div className="flex items-center gap-1 shrink-0 pl-1.5 border-l border-slate-800 animate-in fade-in duration-150">
+        <div className="flex items-center gap-1 shrink-0 pl-1.5 border-l border-[var(--border-subtle)] animate-in fade-in duration-150">
           <button
             type="button"
             tabIndex={-1}
@@ -166,8 +166,8 @@ export default function InlinePriceInput({
             }}
             className={`p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg transition active:scale-95 ${
               isModified
-                ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 font-black'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-[var(--success-soft)] text-[var(--success)] font-black'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title="Confirm Price"
             aria-label="Confirm Price"
@@ -181,7 +181,7 @@ export default function InlinePriceInput({
               e.preventDefault();
               revertChange();
             }}
-            className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition active:scale-95"
+            className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] transition active:scale-95"
             title="Cancel Editing"
             aria-label="Cancel Editing"
           >

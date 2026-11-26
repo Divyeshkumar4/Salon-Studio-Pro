@@ -381,6 +381,118 @@ await check('S4.4 Merge → setState path and teardown exist; local saves are re
   assert.ok(/lastReceivedSyncStrRef/.test(appSrc) && /broadcastTimerRef/.test(appSrc), 'debounced broadcast + received-payload echo guard must exist');
 });
 
+// ── Suite S5: 3-Way Login Hydration (T-103), Outbox Drain (T-402), Whitelist (T-404) ──
+console.log('\n── Sync Suite S5: Login Hydration, Outbox Drain & Schema Hardening ──');
+
+await check('S5.1 resolveHydration protects offline local edits from silent cloud overwrite (T-103)', () => {
+  const { resolveHydration, stableSalonFingerprint } = dataAccess;
+  const baseData = { services: [{ id: 's1', currentMenuPrice: 500 }], sales: [] };
+  const baseFp = stableSalonFingerprint(baseData);
+  const editedLocal = { services: [{ id: 's1', currentMenuPrice: 650 }], sales: [{ id: 'b1', total: 650 }] };
+  const editedCloud = { services: [{ id: 's1', currentMenuPrice: 700 }], sales: [] };
+
+  assert.equal(resolveHydration({ localData: editedLocal, cloudRecord: null }).action, 'push-local');
+  assert.equal(resolveHydration({ localData: baseData, cloudRecord: { salonData: baseData, updatedAt: '2026-01-01T00:00:00Z' } }).action, 'in-sync');
+  assert.equal(
+    resolveHydration({
+      localData: baseData,
+      defaultData: baseData,
+      lastSync: null,
+      cloudRecord: { salonData: editedCloud, updatedAt: '2026-02-01T00:00:00Z' },
+    }).action,
+    'accept-cloud'
+  );
+  assert.equal(
+    resolveHydration({
+      localData: editedLocal,
+      lastSync: { fingerprint: baseFp, updatedAt: '2026-01-01T00:00:00Z' },
+      cloudRecord: { salonData: baseData, updatedAt: '2026-01-01T00:00:00Z' },
+    }).action,
+    'push-local'
+  );
+  assert.equal(
+    resolveHydration({
+      localData: baseData,
+      lastSync: { fingerprint: baseFp, updatedAt: '2026-01-01T00:00:00Z' },
+      cloudRecord: { salonData: editedCloud, updatedAt: '2026-02-01T00:00:00Z' },
+    }).action,
+    'accept-cloud'
+  );
+  assert.equal(
+    resolveHydration({
+      localData: editedLocal,
+      lastSync: { fingerprint: baseFp, updatedAt: '2026-01-01T00:00:00Z' },
+      cloudRecord: { salonData: editedCloud, updatedAt: '2026-02-01T00:00:00Z' },
+    }).action,
+    'conflict'
+  );
+  assert.equal(
+    resolveHydration({
+      localData: editedLocal,
+      lastSync: null,
+      cloudRecord: { salonData: editedCloud, updatedAt: '2026-02-01T00:00:00Z' },
+    }).action,
+    'conflict'
+  );
+});
+
+await check('S5.2 drainOutbox flushes due operations and dead-letters after OUTBOX_MAX_RETRIES (T-402)', async () => {
+  const { enqueueOp, drainOutbox, loadOutbox, OUTBOX_MAX_RETRIES } = dataAccess;
+  const mem = new Map();
+  const fakeStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  enqueueOp(fakeStorage, { opId: 'op-1', table: 'user_sales', row: { billNo: 'INV-1', total: 500 }, userId: 'u1' });
+  enqueueOp(fakeStorage, { opId: 'op-1', table: 'user_sales', row: { billNo: 'INV-1', total: 500 }, userId: 'u1' });
+  assert.equal(loadOutbox(fakeStorage).length, 1, 'duplicate opId should dedupe');
+
+  // Fail repeatedly past backoff windows until dead-lettered
+  let clock = 100000;
+  for (let i = 0; i < OUTBOX_MAX_RETRIES; i++) {
+    await drainOutbox(fakeStorage, async () => { throw new Error('offline'); }, { now: clock });
+    clock += 60000;
+  }
+  const afterFail = loadOutbox(fakeStorage);
+  assert.equal(afterFail.length, 1);
+  assert.equal(afterFail[0].deadLetter, true);
+  assert.equal(afterFail[0].retries, OUTBOX_MAX_RETRIES);
+
+  // New op flushes cleanly while dead-letter stays parked
+  enqueueOp(fakeStorage, { opId: 'op-2', table: 'user_clients', row: { name: 'Asha' }, userId: 'u1' });
+  const sentIds = [];
+  const res = await drainOutbox(fakeStorage, async (op) => { sentIds.push(op.opId); }, { now: clock });
+  assert.equal(res.sent, 1);
+  assert.deepEqual(sentIds, ['op-2']);
+});
+
+await check('S5.3 buildHotInsertRecord whitelists SQL schema columns across all 6 HOT tables (T-404)', () => {
+  const { buildHotInsertRecord, HOT_TABLE_NAMES } = dataAccess;
+  const dirtyRow = {
+    id: 'bad-id-override',
+    user_id: 'attacker-id',
+    created_at: '1999-01-01',
+    updated_at: '1999-01-01',
+    billNo: 'INV-0099',
+    items: [{ name: 'Hair Cut', price: 500 }],
+    total: 500,
+    clientName: 'Riya',
+    evilExtraCol: 'drop',
+  };
+  for (const tbl of HOT_TABLE_NAMES) {
+    const rec = buildHotInsertRecord(tbl, dirtyRow, 'real-user-123');
+    assert.equal(rec.user_id, 'real-user-123');
+    assert.equal(rec.id, undefined, `${tbl} must never allow row.id override`);
+    assert.equal(rec.created_at, undefined, `${tbl} must never allow row.created_at override`);
+    assert.equal(rec.updated_at, undefined, `${tbl} must never allow row.updated_at override`);
+    assert.equal(rec.clientName, undefined, `${tbl} must keep domain keys inside payload`);
+    assert.equal(rec.evilExtraCol, undefined, `${tbl} must strip arbitrary columns`);
+    assert.deepEqual(rec.payload, dirtyRow);
+  }
+});
+
 // ── Verdict ───────────────────────────────────────────────────────────────────
 console.log(`\n🛡️ SYNC VERDICT: ${passed} passed, ${failed} failed`);
 if (failed > 0) {

@@ -34,8 +34,12 @@ function readProject(relPath) {
 }
 
 const TABS = [
-  'OverviewTab', 'ServicesTab', 'ExpensesTab', 'StaffTab', 'ProductsTab',
-  'FormulasTab', 'MenuCardTab', 'BusinessToolsTab', 'DailyBusinessTab', 'GrowTeamTab',
+  'TodayDestination',
+  'MenuDestination',
+  'MoneyDestination',
+  'ClientsDestination',
+  'TeamDestination',
+  'ServiceEditorDrawer',
 ];
 
 // ── Suite G1: Data-Access Seam (ADR-0006) ────────────────────────────────────
@@ -85,17 +89,17 @@ check('Seam delegates correctly: loadSalonData + merge returns schema 3 with all
 console.log('\n── Guard Suite G2: Code-Splitting Contract (ADR-0005) ──');
 const appSrc = readProject('src/App.jsx');
 
-check('No tab regressed to a static import (all 10 stay code-split)', () => {
+check('No destination or editor drawer regressed to a static import (all stay code-split)', () => {
   const staticImport = new RegExp(`^\\s*import\\s+(${TABS.join('|')})\\s+from`, 'm');
-  assert.ok(!staticImport.test(appSrc), `static tab import found — revert to React.lazy per ADR-0005`);
+  assert.ok(!staticImport.test(appSrc), `static view import found — revert to React.lazy per ADR-0005`);
 });
-check('All 10 tabs load via React.lazy', () => {
+check('All 5 v2 destinations + ServiceEditorDrawer load via React.lazy', () => {
   for (const tab of TABS) {
     assert.ok(appSrc.includes(`const ${tab} = lazy(`), `${tab} must be assigned via lazy(() => import(...))`);
   }
 });
-check('Tab viewport renders inside a Suspense boundary', () => {
-  assert.ok(appSrc.includes('<Suspense'), 'App.jsx must wrap tab content in <Suspense>');
+check('Destination viewport renders inside a Suspense boundary', () => {
+  assert.ok(appSrc.includes('<Suspense'), 'App.jsx must wrap lazy viewports in <Suspense>');
 });
 
 // ── Suite G3: Error Boundary Contract (ROADMAP Phase 0) ──────────────────────
@@ -222,6 +226,78 @@ check('Every card ID referenced on the board resolves to a card file (no danglin
   for (const id of ids) {
     assert.ok(taskFiles.some(f => f.startsWith(`${id}-`)), `${id} referenced on board but no card file exists`);
   }
+});
+
+// ── Suite G8: v2 UI/UX Hygiene, Destinations & Truth-in-Copy ────────────────
+console.log('\n── Guard Suite G8: UI/UX Hygiene & v2 Navigation ──');
+check('destinations.js defines the canonical 5 v2 destinations', async () => {
+  const nav = await import('../navigation/destinations.js');
+  assert.equal(nav.DESTINATIONS.length, 5);
+  assert.deepEqual(
+    nav.DESTINATIONS.map((d) => d.id),
+    ['today', 'menu', 'money', 'clients', 'team']
+  );
+  assert.equal(nav.resolveDestination('daily'), 'today');
+  assert.equal(nav.resolveDestination('menucard'), 'menu');
+  assert.equal(nav.resolveDestination('expenses'), 'money');
+});
+check('Shared UI kit primitives exist in src/components/kit/', () => {
+  const kitBarrel = readProject('src/components/kit/index.js');
+  for (const name of ['Button', 'MoneyText', 'StatusBadge', 'EmptyState', 'ModalDialog', 'ConfirmDialog']) {
+    assert.ok(kitBarrel.includes(name), `kit/index.js missing ${name}`);
+  }
+});
+check('Active shell, modals, and destinations avoid window.confirm/alert and overclaims', () => {
+  const targets = [
+    'src/components/Navbar.jsx',
+    'src/components/Sidebar.jsx',
+    'src/components/MobileBottomNav.jsx',
+    'src/components/modals/BackupModal.jsx',
+    'src/components/modals/AuthModal.jsx',
+    'src/components/modals/MenuPresetsModal.jsx',
+    'src/components/modals/ShortcutsModal.jsx',
+    'src/components/modals/HowItWorksModal.jsx',
+    'src/components/destinations/TodayDestination.jsx',
+    'src/components/destinations/MenuDestination.jsx',
+    'src/components/destinations/MoneyDestination.jsx',
+    'src/components/destinations/ClientsDestination.jsx',
+    'src/components/destinations/TeamDestination.jsx',
+  ];
+  for (const file of targets) {
+    const src = readProject(file);
+    assert.ok(!/\bwindow\.(confirm|alert)\s*\(/.test(src), `${file} uses browser window.confirm/alert`);
+    assert.ok(!/Multi-Device Protocol/i.test(src), `${file} contains banned copy "Multi-Device Protocol"`);
+    assert.ok(!/zero data loss/i.test(src), `${file} contains overclaim "zero data loss"`);
+    assert.ok(!/88 salon services/i.test(src), `${file} contains stale count "88 salon services"`);
+  }
+});
+check('Billing math helpers live inside pricingCalculations.js', async () => {
+  const pricing = await import('./pricingCalculations.js');
+  for (const fn of ['applyBillDiscount', 'backOutInclusiveTax', 'splitStylistCommission', 'classifySale', 'recognizedProfitForSale', 'summarizeSalesAccounting']) {
+    assert.equal(typeof pricing[fn], 'function', `pricingCalculations.${fn} must be a function`);
+  }
+});
+check('App.jsx routes all storage/sync/cloud imports through services/dataAccess seam (T-401)', () => {
+  assert.ok(!/from\s+['"][^'"]*utils\/(storage|supabaseStorage|phase2Sync)/.test(appSrc), 'App.jsx must import persistence only via ./services/dataAccess');
+  assert.ok(!/import\(['"][^'"]*utils\/(storage|supabaseStorage|phase2Sync)/.test(appSrc), 'App.jsx must not dynamically import storage/sync internals directly');
+});
+check('Light Mode & MenuCardTab CSS contracts defined; ErrorBoundary uses theme tokens', () => {
+  const css = readProject('src/index.css');
+  const requiredCss = [
+    '.pro-badge-danger',
+    '.pro-badge-warning',
+    '.pro-badge-success',
+    '.pro-accent-danger',
+    '.pro-accent-warning',
+    '.pro-accent-success',
+    '.pro-accent-brand',
+    '.mobile-snap-row',
+    '.optimize-card-render',
+  ];
+  for (const cls of requiredCss) {
+    assert.ok(css.includes(cls), `src/index.css missing class ${cls} used by active components`);
+  }
+  assert.ok(!/bg-slate-950|bg-slate-900|text-slate-100/.test(ebSrc), 'ErrorBoundary must use Light/Dark theme CSS variables');
 });
 
 // ── Verdict ──────────────────────────────────────────────────────────────────

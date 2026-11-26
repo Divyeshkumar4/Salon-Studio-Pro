@@ -1,28 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Clock,
-  FlaskConical,
-  Users,
-  Building2,
-  Percent,
-  Sparkles,
-  AlertTriangle,
-  Info,
-  Scissors,
-  Trash2,
-  Coins,
-} from 'lucide-react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Scissors, Trash2, Check, Layers } from 'lucide-react';
 import {
   calculateServiceEconomics,
-  applyRounding,
   calculatePriceSuggestion,
   calculateLengthAdjustedPricing,
   HAIR_LENGTH_TIERS,
   HAIR_DENSITY_TIERS,
   isHairVariableService,
 } from '../../utils/pricingCalculations';
-import SmartPriceApply from '../SmartPriceApply';
+import { ModalDialog, Button, MoneyText, StatusBadge } from '../kit';
 
 export default function ServiceDetailModal({
   service,
@@ -33,527 +19,353 @@ export default function ServiceDetailModal({
   onEditService,
   onDeleteService,
 }) {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  const { salonInfo } = salonData || {};
-  const curr = salonInfo?.currency || '₹';
-  const safeService = service || {};
-
-  // Hair Length & Thickness preview state
-  const isVariable = service ? isHairVariableService(service) : false;
+  const currency = salonData?.salonInfo?.currency || '₹';
+  const [tempDuration, setTempDuration] = useState(service?.durationMinutes || 30);
+  const [tempMargin, setTempMargin] = useState(
+    service?.targetMarginPercent ?? salonData?.salonInfo?.defaultTargetMargin ?? 35
+  );
+  const [tempStaffId, setTempStaffId] = useState(
+    service?.preferredStaffId || salonData?.salonInfo?.defaultCostingStaffId || 'blended'
+  );
+  const [tempCurrentPrice, setTempCurrentPrice] = useState(service?.currentMenuPrice || 0);
   const [lengthKey, setLengthKey] = useState('medium');
   const [densityKey, setDensityKey] = useState('normal');
 
-  // Local state for interactive what-if experimentation inside the modal
-  const [tempMargin, setTempMargin] = useState(safeService.targetMarginPercent || salonInfo?.defaultTargetMargin || 35);
-  const [tempDuration, setTempDuration] = useState(safeService.durationMinutes || 30);
-  const [tempStaffId, setTempStaffId] = useState(
-    safeService.preferredStaffId || salonData?.salonInfo?.defaultCostingStaffId || salonData?.staff?.[0]?.id || 'blended'
-  );
-  const [tempCurrentPrice, setTempCurrentPrice] = useState(safeService.currentMenuPrice || 0);
-
-  // Re-sync when a different service is opened (modal stays mounted).
   useEffect(() => {
-    if (!isOpen) return;
-    setLengthKey('medium');
-    setDensityKey('normal');
-    setTempMargin(safeService.targetMarginPercent || salonInfo?.defaultTargetMargin || 35);
-    setTempDuration(safeService.durationMinutes || 30);
-    setTempStaffId(safeService.preferredStaffId || salonData?.salonInfo?.defaultCostingStaffId || salonData?.staff?.[0]?.id || 'blended');
-    setTempCurrentPrice(safeService.currentMenuPrice || 0);
-  }, [isOpen, service?.id]);
+    if (service) {
+      setTempDuration(service.durationMinutes || 30);
+      setTempMargin(
+        service.targetMarginPercent ?? salonData?.salonInfo?.defaultTargetMargin ?? 35
+      );
+      setTempStaffId(
+        service.preferredStaffId || salonData?.salonInfo?.defaultCostingStaffId || 'blended'
+      );
+      setTempCurrentPrice(service.currentMenuPrice || 0);
+      setLengthKey('medium');
+      setDensityKey('normal');
+    }
+  }, [service, salonData]);
 
-  // Compute live economics based on modal tweaks (guarded: no calc when closed)
-  const simulatedService = {
-    ...safeService,
-    targetMarginPercent: tempMargin,
-    durationMinutes: tempDuration,
-    preferredStaffId: tempStaffId,
-    currentMenuPrice: tempCurrentPrice,
-  };
+  const isVariable = service ? isHairVariableService(service) : false;
 
-  const eco = React.useMemo(() => {
+  const simulatedService = useMemo(
+    () => ({
+      ...(service || {}),
+      durationMinutes: tempDuration,
+      handsOnMinutes:
+        service?.handsOnMinutes !== undefined
+          ? Math.min(tempDuration, service.handsOnMinutes)
+          : tempDuration,
+      targetMarginPercent: tempMargin,
+      preferredStaffId: tempStaffId,
+      currentMenuPrice: tempCurrentPrice,
+    }),
+    [service, tempDuration, tempMargin, tempStaffId, tempCurrentPrice]
+  );
+
+  const eco = useMemo(() => {
     if (!isOpen || !service) return null;
     try {
       return calculateServiceEconomics(simulatedService, salonData);
     } catch {
       return null;
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, service?.id, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
+  }, [isOpen, service, simulatedService, salonData]);
 
-  const lengthEco = React.useMemo(() => {
+  const lengthEco = useMemo(() => {
     if (!isOpen || !isVariable || !service) return null;
-    return calculateLengthAdjustedPricing(simulatedService, lengthKey, salonData, densityKey);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, isVariable, lengthKey, densityKey, tempMargin, tempDuration, tempStaffId, tempCurrentPrice, salonData]);
+    try {
+      return calculateLengthAdjustedPricing(simulatedService, lengthKey, salonData, densityKey);
+    } catch {
+      return null;
+    }
+  }, [isOpen, isVariable, service, simulatedService, lengthKey, salonData, densityKey]);
 
-  const suggestion = React.useMemo(() => {
+  const suggestion = useMemo(() => {
     if (!isOpen || !service || !eco) return null;
     try {
       return calculatePriceSuggestion(simulatedService, salonData, eco);
     } catch {
       return null;
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, service?.id, eco, salonData]);
-
-  if (!isOpen || !service || !eco) return null;
-
-  // Percentages of total salon cost per client (including commission)
-  const totalCost = eco.totalCurrentCost > 0 ? eco.totalCurrentCost : (eco.baseCost > 0 ? eco.baseCost : 1);
-  const prodPct = (eco.productCost / totalCost) * 100;
-  const laborPct = (eco.laborCost / totalCost) * 100;
-  const overheadPct = (eco.overheadCost / totalCost) * 100;
-  const commPct = (eco.currentCommissionAmt / totalCost) * 100;
+  }, [isOpen, service, simulatedService, salonData, eco]);
 
   const handleSaveAllChanges = () => {
-    const clampedHandsOn = service.handsOnMinutes !== undefined
-      ? Math.min(tempDuration, service.handsOnMinutes)
-      : tempDuration;
-    onSaveService({
+    if (!service) return;
+    const clampedHandsOn =
+      service.handsOnMinutes !== undefined
+        ? Math.min(tempDuration, service.handsOnMinutes)
+        : tempDuration;
+    onSaveService?.({
       ...service,
       durationMinutes: tempDuration,
       handsOnMinutes: clampedHandsOn,
       targetMarginPercent: tempMargin,
       preferredStaffId: tempStaffId,
-      currentMenuPrice: tempCurrentPrice,
+      currentMenuPrice: Number(tempCurrentPrice) || 0,
     });
-    onClose();
+    onClose?.();
   };
 
+  const healthTone = !eco
+    ? 'info'
+    : eco.healthStatus === 'loss'
+    ? 'loss'
+    : eco.healthStatus === 'low-margin'
+    ? 'warning'
+    : 'healthy';
+
+  const healthLabel = !eco
+    ? 'Pending'
+    : eco.healthStatus === 'loss'
+    ? 'Losing money'
+    : eco.healthStatus === 'low-margin'
+    ? 'Tight margin'
+    : 'Healthy';
+
+  const totalDenominator = Math.max(1, Number(eco?.baseCost || 0) + Number(eco?.currentCommissionAmt || 0));
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Service unit economics and profit breakdown"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto no-print"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-[#11131c] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[90dvh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-6 bg-[#0e1017] border-b border-white/[0.06] flex items-start justify-between gap-3 shrink-0">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-500/12 text-gold-200 border border-gold-500/30">
-                {service.category}
-              </span>
-              <h3 className="text-lg sm:text-xl font-black text-white">{service.name}</h3>
-            </div>
-            {service.description && (
-              <p className="text-xs sm:text-sm text-slate-400 mt-1">{service.description}</p>
-            )}
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
+    <ModalDialog
+      isOpen={Boolean(isOpen && service)}
+      onClose={onClose}
+      title={service?.name || 'Service economics'}
+      subtitle={service?.description || service?.category}
+      icon={Scissors}
+      size="lg"
+      headerExtra={
+        service && (
+          <div className="flex items-center gap-1.5">
             {onEditService && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
-                  onClose();
+                  onClose?.();
                   onEditService(service);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-500/10 hover:bg-gold-500/15 text-gold-200 border border-gold-500/25 text-xs font-semibold transition cursor-pointer min-h-[36px]"
-                title="Edit service details, chair timing, or chemical recipe"
               >
-                <Scissors className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Edit Recipe & Timings</span>
-              </button>
+                Edit Recipe
+              </Button>
             )}
             {onDeleteService && (
-              <button
-                type="button"
+              <Button
+                variant="danger-soft"
+                size="sm"
+                aria-label="Delete service"
                 onClick={() => onDeleteService(service.id, service.name)}
-                className="p-2 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-transparent hover:border-rose-500/30 transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-                title="Remove this service from salon menu"
-                aria-label="Remove service"
               >
-                <Trash2 className="w-4 h-4" />
-              </button>
+                <Trash2 className="w-3.5 h-3.5" />
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white transition min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 cursor-pointer"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
+        )
+      }
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+          <Button variant="primary" onClick={handleSaveAllChanges}>
+            <Check className="w-4 h-4" />
+            <span>Save Changes</span>
+          </Button>
         </div>
-
-        {/* Modal Body */}
-        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 overflow-y-auto touch-scroll">
-          {/* Top Quick Summary Cards */}
+      }
+    >
+      {eco && service && (
+        <div className="space-y-5">
+          {/* Top summary strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-[#0e1017] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">Total Unit Cost</span>
-              <span className="text-lg font-bold text-white font-mono">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5" title={`Base Floor Cost: ${curr}${eco.baseCost.toFixed(1)} + Stylist Commission: ${curr}${eco.currentCommissionAmt.toFixed(1)}`}>
-                Base Floor: {curr}{eco.baseCost.toFixed(0)} + Comm: {curr}{eco.currentCommissionAmt.toFixed(0)}
-              </span>
+            <div className="pro-panel p-3.5">
+              <div className="text-xs text-[var(--text-muted)]">Menu price</div>
+              <MoneyText value={tempCurrentPrice} currency={currency} className="text-lg font-semibold mt-0.5 block" />
             </div>
-
-            <div className="bg-[#0e1017] p-3.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-[11px] text-slate-400 block font-medium">Current Menu Price</span>
-              <span className="text-lg font-bold text-slate-200 font-mono">{curr}{tempCurrentPrice}</span>
-              <span className={`text-[10px] block mt-0.5 font-semibold ${eco.healthStatus === 'loss' ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {eco.healthStatus === 'loss' ? 'Selling Below Base Cost' : `${eco.currentNetMarginPercent.toFixed(0)}% Net Margin`}
-              </span>
+            <div className="pro-panel p-3.5">
+              <div className="text-xs text-[var(--text-muted)]">Total delivery cost</div>
+              <MoneyText value={eco.totalCurrentCost} currency={currency} className="text-lg font-semibold mt-0.5 block" />
             </div>
-
-            <div className="bg-[#0e1017] p-3.5 rounded-2xl border border-gold-500/30">
-              <span className="text-[11px] text-gold-300 block font-medium">Target Safe Price</span>
-              <span className="text-xl font-extrabold text-white font-mono tabular-nums">{curr}{eco.recommendedPrice}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Protects {tempMargin}% Target Margin</span>
-            </div>
-
-            <div className="bg-[#0e1017] p-3.5 rounded-2xl border border-emerald-500/30">
-              <span className="text-[11px] text-emerald-400 block font-medium">Retained Net Profit</span>
-              <span className="text-xl font-extrabold text-emerald-400 font-mono">+{curr}{eco.recommendedNetProfit.toFixed(0)}</span>
-              <span className="text-[10px] text-emerald-400/80 block mt-0.5">Retained per appointment</span>
-            </div>
-          </div>
-
-          {/* Cost Composition Visual Bar */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-slate-200">4-Pillar Cost Anatomy ({curr}{eco.totalCurrentCost.toFixed(1)} Total)</span>
-              <span className="text-slate-400 font-mono text-[11px]">Base Floor Cost: {curr}{eco.baseCost.toFixed(1)}</span>
-            </div>
-            <div className="h-3 w-full bg-slate-950 rounded-full flex overflow-hidden border border-white/[0.06]">
-              <div
-                style={{ width: `${prodPct}%` }}
-                className="bg-gold-600 hover:opacity-80 transition cursor-pointer"
-                title={`Chemicals & Consumables: ${curr}${eco.productCost.toFixed(1)} (${prodPct.toFixed(0)}%)`}
+            <div className="pro-panel p-3.5">
+              <div className="text-xs text-[var(--text-muted)]">Net profit kept</div>
+              <MoneyText
+                value={eco.currentNetProfit}
+                currency={currency}
+                tone={eco.currentNetProfit < 0 ? 'danger' : 'ink'}
+                className="text-lg font-semibold mt-0.5 block"
               />
-              <div
-                style={{ width: `${laborPct}%` }}
-                className="bg-gold-400 hover:opacity-80 transition cursor-pointer"
-                title={`Stylist Direct Labor: ${curr}${eco.laborCost.toFixed(1)} (${laborPct.toFixed(0)}%)`}
-              />
-              <div
-                style={{ width: `${overheadPct}%` }}
-                className="bg-stone-400 hover:opacity-80 transition cursor-pointer"
-                title={`Facility & Chair Overhead: ${curr}${eco.overheadCost.toFixed(1)} (${overheadPct.toFixed(0)}%)`}
-              />
-              {eco.currentCommissionAmt > 0 && (
-                <div
-                  style={{ width: `${commPct}%` }}
-                  className="bg-amber-500 hover:opacity-80 transition cursor-pointer"
-                  title={`Stylist Performance Commission (${eco.commissionPercent}%): ${curr}${eco.currentCommissionAmt.toFixed(1)} (${commPct.toFixed(0)}%)`}
+            </div>
+            <div className="pro-panel p-3.5 flex flex-col justify-between">
+              <div className="text-xs text-[var(--text-muted)]">Health</div>
+              <div className="pt-1">
+                <StatusBadge
+                  tone={healthTone}
+                  label={`${healthLabel} (${Math.round(eco.currentNetMarginPercent || 0)}%)`}
                 />
+              </div>
+            </div>
+          </div>
+
+          {/* Cost breakdown bars */}
+          <div className="pro-panel p-4 space-y-3">
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
+              Where every rupee goes per appointment
+            </div>
+            {[
+              { label: 'Products & bowls', val: eco.productCost, color: 'bg-[var(--brand)]' },
+              { label: 'Stylist hands-on pay', val: eco.laborCost, color: 'bg-[var(--chart-2)]' },
+              { label: 'Rent & bills overhead', val: eco.overheadCost, color: 'bg-[var(--chart-5)]' },
+              { label: 'Commission payout', val: eco.currentCommissionAmt, color: 'bg-[var(--warning)]' },
+            ].map((row) => {
+              const pct = Math.min(100, Math.round((Number(row.val || 0) / totalDenominator) * 100));
+              return (
+                <div key={row.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[var(--text-secondary)]">{row.label}</span>
+                    <span className="nums-tabular text-[var(--text-primary)] font-medium">
+                      <MoneyText value={row.val} currency={currency} /> ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-[var(--bg-surface-3)] overflow-hidden">
+                    <div className={`h-full rounded-full ${row.color}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quick tuning controls */}
+          <div className="pro-panel p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                What-if controls
+              </span>
+              {suggestion?.shouldShowApply && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setTempCurrentPrice(suggestion.targetPrice)}
+                >
+                  Apply safe price (<MoneyText value={suggestion.targetPrice} currency={currency} />)
+                </Button>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-gold-600 shrink-0" />
-                Chemicals: <strong className="text-slate-200 font-mono">{curr}{eco.productCost.toFixed(1)}</strong> ({prodPct.toFixed(0)}%)
-              </span>
-              <span className="flex items-center gap-1.5" title={`Stylist Labor Rate: ${curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min`}>
-                <span className="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0" />
-                Stylist Labor: <strong className="text-slate-200 font-mono">{curr}{eco.laborCost.toFixed(1)}</strong> ({laborPct.toFixed(0)}% • {curr}${(eco.laborMinuteRate ?? 0).toFixed(2)}/min)
-              </span>
-              <span className="flex items-center gap-1.5" title={`Chair Overhead Rate: ${curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min`}>
-                <span className="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0" />
-                Chair Overhead: <strong className="text-slate-200 font-mono">{curr}{eco.overheadCost.toFixed(1)}</strong> ({overheadPct.toFixed(0)}% • {curr}${(eco.overheadMinuteRate ?? 0).toFixed(2)}/min)
-              </span>
-              {eco.commissionPercent > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-                  Commission ({eco.commissionPercent}%): <strong className="text-amber-400 font-mono">{curr}{eco.currentCommissionAmt.toFixed(1)}</strong> ({commPct.toFixed(0)}%)
-                </span>
-              )}
-            </div>
-          </div>
 
-          {/* Cash Flow Waterfall & Salon Profit Kept */}
-          <div className="bg-[#0e1017] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-            <div className="space-y-1.5 text-xs font-mono">
-              <div className="flex justify-between items-center text-slate-400 text-[11px]">
-                <span>Base Floor Cost (Chemicals + Labor + Facility Overhead):</span>
-                <span className="text-slate-200">{curr}{eco.baseCost.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between items-center text-amber-400 text-[11px]">
-                <span>+ Stylist Commission ({eco.commissionPercent}% of {curr}{tempCurrentPrice} menu rate):</span>
-                <span className="text-slate-200">+{curr}{eco.currentCommissionAmt.toFixed(1)}</span>
-              </div>
-              <div className="flex justify-between items-center text-slate-300 text-[11px] pt-1.5 border-t border-white/[0.06] font-bold">
-                <span>= Total Salon Cost on this Appointment:</span>
-                <span className="text-white text-sm">{curr}{eco.totalCurrentCost.toFixed(1)}</span>
-              </div>
-            </div>
-
-            <div className={`p-2.5 rounded-xl border flex items-center justify-between ${
-              eco.currentNetProfit < 0
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-            }`}>
-              <div>
-                <span className="text-[10px] uppercase tracking-wider font-bold block text-slate-400">
-                  Current Retained Net Profit
-                </span>
-                <span className="text-base sm:text-lg font-black font-mono mt-0.5 block">
-                  {eco.currentNetProfit >= 0 ? '+' : ''}{curr}{eco.currentNetProfit.toFixed(1)}
-                </span>
-              </div>
-              <div className="text-right">
-                <span className={`text-sm sm:text-base font-black font-mono ${
-                  eco.currentNetProfit < 0 ? 'text-rose-400' : 'text-emerald-400'
-                }`}>
-                  {eco.currentNetMarginPercent.toFixed(1)}%
-                </span>
-                <span className="text-[9px] text-slate-400 block">
-                  {eco.currentNetProfit < 0 ? 'Operating at a loss' : 'Net profit margin'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Detailed Materials / Recipe Table */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-gold-300" />
-              <span>Chemical Recipe & Consumables ({eco.materialsBreakdown.length} items)</span>
-            </h4>
-            <div className="bg-[#0e1017] rounded-2xl border border-white/[0.08] overflow-x-auto touch-scroll">
-              <table className="w-full text-left text-[11px] sm:text-xs min-w-[280px]">
-                <thead className="bg-[#0e1017] text-slate-400 text-[10px] uppercase border-b border-white/[0.06]">
-                  <tr>
-                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5">Product / Consumable</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Qty Used</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5">Cost / Unit</th>
-                    <th className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center">Wastage Buffer</th>
-                    <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right">Line Cost</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.04] font-mono text-slate-300">
-                  {eco.materialsBreakdown.length === 0 ? (
-                    <tr>
-                      <td colSpan="5" className="py-4 text-center text-slate-500 font-sans">
-                        No chemical products attached — pure service & labor appointment.
-                      </td>
-                    </tr>
-                  ) : (
-                    eco.materialsBreakdown.map((item, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 font-sans font-medium text-slate-200 whitespace-nowrap">
-                          {item.name}
-                        </td>
-                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 whitespace-nowrap">
-                          {item.quantity} {item.unit}
-                        </td>
-                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 whitespace-nowrap">
-                          {curr}{item.unitCost.toFixed(2)}/{item.unit}
-                        </td>
-                        <td className="py-2 px-1.5 sm:py-2.5 sm:px-2.5 text-center text-slate-400 whitespace-nowrap">
-                          {item.wastagePercent}%
-                        </td>
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 text-right font-bold text-white whitespace-nowrap">
-                          {curr}{item.totalItemCost.toFixed(2)}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Hair Length & Thickness Rates Simulator */}
-          {isVariable && lengthEco && (
-            <div className="bg-[#0e1017] p-4 sm:p-5 rounded-2xl border border-gold-500/25 space-y-3.5">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Scissors className="w-3.5 h-3.5" />
-                  <span>Hair Length & Density Rate Simulator</span>
-                </h4>
-                <span className="text-[10px] text-slate-400 font-mono">2-Way Pricing Matrix</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] text-slate-400 block mb-1 font-medium">Client Hair Length</label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {Object.entries(HAIR_LENGTH_TIERS).map(([k, t]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => setLengthKey(k)}
-                        className={`p-2 rounded-xl text-left text-xs transition border cursor-pointer ${
-                          lengthKey === k
-                            ? 'bg-gold-500/20 text-gold-200 border-gold-500/50 font-bold'
-                            : 'bg-slate-900/80 text-slate-400 border-white/[0.06] hover:text-white'
-                        }`}
-                      >
-                        <div className="text-[11px] font-bold text-white truncate">{t.shortLabel}</div>
-                        <div className="text-[9px] text-slate-400">{t.productMultiplier}x product</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[11px] text-slate-400 block mb-1 font-medium">Client Hair Density</label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {Object.entries(HAIR_DENSITY_TIERS).map(([k, t]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        onClick={() => setDensityKey(k)}
-                        className={`p-2 rounded-xl text-left text-xs transition border cursor-pointer ${
-                          densityKey === k
-                            ? 'bg-gold-500/20 text-gold-200 border-gold-500/50 font-bold'
-                            : 'bg-slate-900/80 text-slate-400 border-white/[0.06] hover:text-white'
-                        }`}
-                      >
-                        <div className="text-[11px] font-bold text-white truncate">{t.shortLabel}</div>
-                        <div className="text-[9px] text-slate-400">{k === 'thick' ? '+30% chemicals' : 'Standard'}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-[#0e1017] p-3 rounded-xl border border-white/[0.06] flex items-center justify-between text-xs">
-                <div>
-                  <span className="text-slate-400 text-[11px]">
-                    Custom Quote for <strong>{HAIR_LENGTH_TIERS[lengthKey]?.shortLabel}</strong> •{' '}
-                    <strong>{HAIR_DENSITY_TIERS[densityKey]?.shortLabel}</strong>:
-                  </span>
-                  <div className="text-slate-400 text-[10px] mt-0.5">
-                    {lengthEco.durationMinutes} chair mins • Chemical Cost: {curr}{lengthEco.productCost.toFixed(0)}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-lg font-black font-mono text-white tabular-nums">
-                    {curr}{lengthEco.recommendedPrice}/-
-                  </div>
-                  <div className="text-[10px] text-emerald-400 font-bold">
-                    +{curr}{lengthEco.recommendedNetProfit.toFixed(0)} Net Profit ({lengthEco.recommendedNetMarginPercent.toFixed(0)}%)
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Interactive Simulation Controls */}
-          <div className="bg-[#0e1017] p-4 sm:p-5 rounded-2xl border border-white/[0.08] space-y-4">
-            <h4 className="text-xs font-bold text-gold-300 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Live Pricing & Margin Simulator</span>
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Duration */}
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Total Chair Duration (Minutes)</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-1.5">
+                <label className="text-[var(--text-secondary)] block">
+                  Menu price ({currency})
+                </label>
                 <input
                   type="number"
-                  min="1"
-                  max="480"
-                  step="5"
-                  value={tempDuration}
-                  onChange={(e) => {
-                    const n = Number(e.target.value);
-                    setTempDuration(Number.isFinite(n) ? Math.max(1, Math.min(480, Math.round(n))) : 30);
-                  }}
-                  onBlur={(e) => {
-                    const n = Number(e.target.value);
-                    if (!Number.isFinite(n) || n < 1) setTempDuration(30);
-                  }}
-                  className="w-full bg-[#11131c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3.5 py-2.5 text-white font-bold text-base sm:text-sm outline-none font-mono"
+                  min="0"
+                  step="10"
+                  value={tempCurrentPrice}
+                  onChange={(e) => setTempCurrentPrice(Number(e.target.value) || 0)}
+                  className="w-full min-h-[44px] px-3 py-2 text-sm nums-tabular rounded-lg"
                 />
               </div>
 
-              {/* Assigned Stylist */}
-              <div>
-                <label className="text-xs font-medium text-slate-400 block mb-1.5">Assigned Stylist / Pay Grade</label>
+              <div className="space-y-1.5">
+                <label className="text-[var(--text-secondary)] block">
+                  Assigned stylist
+                </label>
                 <select
                   value={tempStaffId}
                   onChange={(e) => setTempStaffId(e.target.value)}
-                  className="w-full bg-[#11131c] border border-white/[0.08] focus:border-gold-500/50 rounded-xl px-3 py-2.5 text-white font-medium text-base sm:text-sm outline-none cursor-pointer"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg"
                 >
-                  <option value="blended">🌟 Salon Team Average (Blended)</option>
-                  {salonData.staff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.role})
+                  <option value="blended">Team average</option>
+                  {(salonData?.staff || []).map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name} ({st.commissionPercent || 0}% comm.)
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Target Margin Slider */}
-              <div>
-                <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                  <span className="font-medium">Target Profit Margin</span>
-                  <span className="text-gold-200 font-bold font-mono">{tempMargin}%</span>
+              <div className="space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Chair duration</span>
+                  <span className="font-mono text-[var(--text-primary)]">{tempDuration} min</span>
                 </div>
                 <input
                   type="range"
-                  min="15"
-                  max="70"
+                  min="10"
+                  max="240"
                   step="5"
+                  value={tempDuration}
+                  onChange={(e) => setTempDuration(Number(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Target net margin</span>
+                  <span className="font-mono text-[var(--text-primary)]">{tempMargin}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="5"
+                  max="80"
+                  step="1"
                   value={tempMargin}
                   onChange={(e) => setTempMargin(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-gold-500"
+                  className="w-full"
                 />
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Modal Footer Actions — smart suggestion with phased path + rationale */}
-        <div className="p-4 sm:p-5 bg-[#0e1017] border-t border-white/[0.06] flex flex-col gap-3 shrink-0">
-          {suggestion && (
-            <SmartPriceApply
-              key={service?.id || 'service'}
-              suggestion={suggestion}
-              curr={curr}
-              showPrice={false}
-              onApply={(price) => {
-                const clampedHandsOn = service.handsOnMinutes !== undefined
-                  ? Math.min(tempDuration, service.handsOnMinutes)
-                  : tempDuration;
-                onSaveService({
-                  ...service,
-                  durationMinutes: tempDuration,
-                  handsOnMinutes: clampedHandsOn,
-                  targetMarginPercent: tempMargin,
-                  preferredStaffId: tempStaffId,
-                  currentMenuPrice: price,
-                });
-                onClose();
-              }}
-              layout="full"
-            />
+          {/* Hair-length simulation for variable services */}
+          {isVariable && lengthEco && (
+            <div className="pro-panel p-4 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                <Layers className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
+                <span>Hair length &amp; density quote</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(HAIR_LENGTH_TIERS).map(([k, tier]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setLengthKey(k)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                      lengthKey === k
+                        ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
+                        : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {tier.shortLabel}
+                  </button>
+                ))}
+                {Object.entries(HAIR_DENSITY_TIERS).map(([k, tier]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setDensityKey(k)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                      densityKey === k
+                        ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
+                        : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {tier.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between text-xs pt-1">
+                <span className="text-[var(--text-secondary)]">
+                  Estimated duration: {lengthEco.durationMinutes} min
+                </span>
+                <span className="text-[var(--text-primary)] font-semibold">
+                  Suggested quote: <MoneyText value={lengthEco.recommendedPrice} currency={currency} />
+                </span>
+              </div>
+            </div>
           )}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-slate-400 text-center sm:text-left">
-            TDABC Formula: Base Floor ({curr}{eco.baseCost.toFixed(0)}) ÷ (100% − {tempMargin}% margin − {eco.commissionPercent}% comm) = <span className="font-bold text-gold-200">{curr}{eco.recommendedPrice}</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
-              onClick={handleSaveAllChanges}
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-gold-500 hover:bg-gold-400 text-[#08090c] font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-black/50 min-h-[44px] flex items-center justify-center cursor-pointer active:scale-95"
-            >
-              Save Service Adjustments
-            </button>
-          </div>
-          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </ModalDialog>
   );
 }

@@ -4,7 +4,17 @@ import { jsonParseSecure, sanitizeObjectTree } from './security.js';
 export const STORAGE_KEY = 'salonprice_pro_data_v1';
 export const SALON_DATA_SCHEMA_VERSION = 3;
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024; // 20MB DoS guard for corrupt/huge imports
-const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
+export const MAX_STOCK_QTY = 1000000;
+export const MAX_ARRAY_LENGTHS = { services: 5000, products: 2000, expenses: 2000, staff: 500, sales: 20000, clients: 10000, appointments: 10000, membershipPlans: 500, clientMemberships: 10000, giftCards: 10000, coupons: 1000, attendance: 20000, purchases: 20000, packagePlans: 500, clientPackages: 10000, activityLog: 5000 };
+
+/**
+ * Bounds physical inventory stock quantities to [0, MAX_STOCK_QTY] (T-111).
+ */
+export function clampStockQty(qty) {
+  const n = Number(qty);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(MAX_STOCK_QTY, Math.round(n * 100) / 100));
+}
 
 /**
  * Deep-clones JSON-serializable data without sharing references with
@@ -23,15 +33,48 @@ export function deepCloneSalonValue(value, fallback) {
 }
 
 function cloneArrayOrDefault(sourceArr, defaultArr) {
+  // T-105: an intentional empty array `[]` (e.g. after "Start Blank Menu" or
+  // deleting the last item) stays empty instead of resurrecting starter rows.
+  // Only missing or non-array fields fall back to defaultArr.
   if (!Array.isArray(sourceArr)) return deepCloneSalonValue(defaultArr, []);
   const clean = sourceArr.filter((item) => item && typeof item === 'object');
-  return deepCloneSalonValue(clean.length > 0 ? clean : defaultArr, defaultArr);
+  return deepCloneSalonValue(clean, []);
 }
 
 function cleanObjectArray(arr) {
   return Array.isArray(arr)
     ? deepCloneSalonValue(arr.filter((item) => item && typeof item === 'object'), [])
     : [];
+}
+
+/**
+ * Truncates oversized entity arrays from remote/untrusted payloads to
+ * MAX_ARRAY_LENGTHS (T-111) and returns both the capped tree and any warnings.
+ */
+export function sanitizeAndCapSalonData(rawData) {
+  const safe = sanitizeObjectTree(rawData);
+  const warnings = [];
+  if (!safe || typeof safe !== 'object' || Array.isArray(safe)) {
+    return { salonData: mergeWithDefaultSalonData(safe), truncated: warnings };
+  }
+  const source = (safe.salonData && typeof safe.salonData === 'object' && !Array.isArray(safe.salonData))
+    ? { ...safe.salonData }
+    : ((safe.data && typeof safe.data === 'object' && !Array.isArray(safe.data)) ? { ...safe.data } : { ...safe });
+  for (const [key, limit] of Object.entries(MAX_ARRAY_LENGTHS)) {
+    if (Array.isArray(source[key]) && source[key].length > limit) {
+      warnings.push({ key, actual: source[key].length, limit });
+      source[key] = source[key].slice(0, limit);
+    }
+  }
+  const merged = mergeWithDefaultSalonData(source);
+  if (Array.isArray(merged.products)) {
+    merged.products = merged.products.map((p) => (
+      p && typeof p === 'object' && p.stockQty !== undefined
+        ? { ...p, stockQty: clampStockQty(p.stockQty) }
+        : p
+    ));
+  }
+  return { salonData: merged, truncated: warnings };
 }
 
 /**

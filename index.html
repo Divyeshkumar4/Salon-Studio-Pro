@@ -10,7 +10,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#08090c" id="theme-color-meta" />
+    <meta name="theme-color" content="#08090a" id="theme-color-meta" />
     <script>
       (function() {
         try {
@@ -21,12 +21,12 @@
             root.classList.remove('dark');
             root.classList.add('light');
             root.style.colorScheme = 'light';
-            if (meta) meta.setAttribute('content', '#f8fafc');
+            if (meta) meta.setAttribute('content', '#f7f7f8');
           } else {
             root.classList.remove('light');
             root.classList.add('dark');
             root.style.colorScheme = 'dark';
-            if (meta) meta.setAttribute('content', '#08090c');
+            if (meta) meta.setAttribute('content', '#08090a');
           }
         } catch (e) {}
       })();
@@ -38,75 +38,15 @@
     <meta name="apple-mobile-web-app-title" content="Salon Studio Pro" />
     <meta
       name="description"
-      content="Precision salon pricing and profitability software for Shiv Unisex Salon. Calculate exact chair costs, protect stylist margins, eliminate below-cost services, and publish luxury client rate cards."
+      content="Salon pricing, billing, and profitability workspace. Calculate true service delivery costs, protect stylist margins, and publish client rate cards."
     />
-    <meta
-      name="keywords"
-      content="salon pricing software, salon profit calculator, salon rate card generator, chair cost per minute, TDABC salon costing, salon break-even analysis, Shiv Unisex Salon, Paresh Sharma, salon menu pricing"
-    />
-    <meta name="author" content="Shiv Unisex Salon" />
     <meta name="robots" content="index, follow" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Salon Studio Pro — Salon Pricing & Profitability Software" />
-    <meta
-      property="og:description"
-      content="Precision salon unit economics. Calculate exact chair costs, safeguard stylist profit margins, and stop losing money on salon services."
-    />
-    <meta property="og:site_name" content="Salon Studio Pro" />
-    <meta property="og:locale" content="en_IN" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Salon Studio Pro — Salon Pricing & Profitability Software" />
-    <meta
-      name="twitter:description"
-      content="Precision salon unit economics for Shiv Unisex Salon. Calculate chair costs, protect margins, and print rate cards."
-    />
-    <title>Salon Studio Pro — Salon Pricing & Profitability Software | Shiv Unisex Salon</title>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://salonstudiopro.app/#software",
-          "name": "Salon Studio Pro",
-          "applicationCategory": "BusinessApplication",
-          "operatingSystem": "Web, iOS, Android, Windows, macOS",
-          "description": "Precision salon pricing and profitability software based on Time-Driven Activity-Based Costing (TDABC). Captures direct chemical recipes, stylist floor time, and station overheads.",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "INR"
-          },
-          "featureList": [
-            "Unified Real-Time Salon Economics & Dashboard",
-            "Time-Driven Activity-Based Costing (TDABC)",
-            "1-Click Loss Fixer for Underpriced Services",
-            "Chair-Side 10-Second Quick Quote Estimator",
-            "Luxury Printable Client Rate Cards",
-            "Hair Length & Density Multiplier Matrix",
-            "Dynamic Salon Break-Even Simulator"
-          ]
-        },
-        {
-          "@type": "BeautySalon",
-          "@id": "https://salonstudiopro.app/#salon",
-          "name": "Shiv Unisex Salon",
-          "founder": {
-            "@type": "Person",
-            "name": "Paresh Sharma",
-            "jobTitle": "Lead Stylist & Salon Director"
-          },
-          "currenciesAccepted": "INR",
-          "priceRange": "₹₹"
-        }
-      ]
-    }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter+Tight:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Marcellus&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Salon Studio Pro — Salon Pricing &amp; Profitability | Shiv Unisex Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-slate-950 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif] antialiased selection:bg-rose-500 selection:text-white">
+  <body class="min-h-screen antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

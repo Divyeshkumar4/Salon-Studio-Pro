@@ -23,6 +23,10 @@ export {
   parseBackupFile,
   SALON_DATA_SCHEMA_VERSION,
   STORAGE_KEY,
+  MAX_ARRAY_LENGTHS,
+  MAX_STOCK_QTY,
+  clampStockQty,
+  sanitizeAndCapSalonData,
 } from '../utils/storage.js';
 
 // ── Cloud replica (Supabase) ─────────────────────────────────────────────────
@@ -35,12 +39,15 @@ export {
   insertHotRow,
   fetchHotPage,
   splitConfigFromHot,
+  buildHotInsertRecord,
+  getLastCloudWriteUpdatedAt,
 } from '../utils/supabaseStorage.js';
 
 // ── Sync engine (outbox, conflicts, quarantine, pagination) ──────────────────
 export {
   OUTBOX_KEY,
   LAST_GOOD_KEY,
+  LAST_CLOUD_SYNC_KEY,
   SYNC_CHANNEL,
   OUTBOX_MAX_RETRIES,
   OUTBOX_BACKOFF_MS,
@@ -48,6 +55,7 @@ export {
   loadOutbox,
   persistOutbox,
   enqueueOp,
+  drainOutbox,
   backoffForAttempt,
   isCloudNewer,
   unionById,
@@ -55,6 +63,11 @@ export {
   mergeRemoteSalonData,
   paginate,
   archiveCandidates,
+  loadLastCloudSync,
+  saveLastCloudSync,
+  clearLastCloudSync,
+  stableSalonFingerprint,
+  resolveHydration,
 } from '../utils/phase2Sync.js';
 
 // ── Parse-boundary safety helpers (every untrusted JSON entry point) ─────────

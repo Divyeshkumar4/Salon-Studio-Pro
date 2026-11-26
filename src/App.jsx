@@ -1,26 +1,27 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultSalonData } from './data/defaultSalonData';
-import { loadSalonData, saveSalonData, mergeWithDefaultSalonData } from './utils/storage';
-import { calculateSalonAnalytics, calculateServiceEconomics, verifyMathematicalIntegrity, calculateServiceLengthMatrix, getServiceLengthTiers } from './utils/pricingCalculations';
+import {
+  calculateSalonAnalytics,
+  calculateServiceEconomics,
+  calculatePortfolioPricePlan,
+  verifyMathematicalIntegrity,
+  calculateServiceLengthMatrix,
+  getServiceLengthTiers,
+} from './utils/pricingCalculations';
+import { DESTINATIONS, resolveDestination, resolveRoute, getDestinationMeta } from './navigation/destinations.js';
 
 import Navbar from './components/Navbar';
-// Tabs are code-split (ADR-0005): first paint ships only the shell; each tab
-// chunk loads on demand and caches. Guarded by src/utils/test-guards.js and
-// scripts/check-bundle-budget.js — do not revert to static imports.
-const OverviewTab = lazy(() => import('./components/OverviewTab'));
-const ServicesTab = lazy(() => import('./components/ServicesTab'));
-const ExpensesTab = lazy(() => import('./components/ExpensesTab'));
-const StaffTab = lazy(() => import('./components/StaffTab'));
-const ProductsTab = lazy(() => import('./components/ProductsTab'));
-const FormulasTab = lazy(() => import('./components/FormulasTab'));
-const MenuCardTab = lazy(() => import('./components/MenuCardTab'));
-const BusinessToolsTab = lazy(() => import('./components/BusinessToolsTab'));
-const DailyBusinessTab = lazy(() => import('./components/DailyBusinessTab'));
-const GrowTeamTab = lazy(() => import('./components/GrowTeamTab'));
+// Five v2 workspace destinations + large ServiceEditorDrawer are code-split (ADR-0005).
+// Guarded by src/utils/test-guards.js and scripts/check-bundle-budget.js.
+const TodayDestination = lazy(() => import('./components/destinations/TodayDestination'));
+const MenuDestination = lazy(() => import('./components/destinations/MenuDestination'));
+const MoneyDestination = lazy(() => import('./components/destinations/MoneyDestination'));
+const ClientsDestination = lazy(() => import('./components/destinations/ClientsDestination'));
+const TeamDestination = lazy(() => import('./components/destinations/TeamDestination'));
+const ServiceEditorDrawer = lazy(() => import('./components/modals/ServiceEditorDrawer'));
 
 import ServiceDetailModal from './components/modals/ServiceDetailModal';
-import AddEditServiceModal from './components/modals/AddEditServiceModal';
 import AddEditProductModal from './components/modals/AddEditProductModal';
 import AddEditExpenseModal from './components/modals/AddEditExpenseModal';
 import AddEditStaffModal from './components/modals/AddEditStaffModal';
@@ -33,37 +34,63 @@ import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import MenuPresetsModal from './components/modals/MenuPresetsModal';
 import ShortcutsModal from './components/modals/ShortcutsModal';
 import { ToastProvider, useToast } from './components/Toast';
+import { ModalDialog, Button } from './components/kit';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import MobileBottomNav from './components/MobileBottomNav';
-import MobileSalonDock from './components/mobile/MobileSalonDock';
 import Sidebar from './components/Sidebar';
 import CommandPalette from './components/CommandPalette';
 import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
 import {
+  loadSalonData,
+  saveSalonData,
+  mergeWithDefaultSalonData,
   loadCloudSalonData,
   saveCloudSalonData,
+  getLastCloudWriteUpdatedAt,
   mergeRemoteSalonData,
+  enqueueOp,
+  drainOutbox,
+  insertHotRow,
+  loadLastCloudSync,
+  saveLastCloudSync,
+  stableSalonFingerprint,
+  resolveHydration,
+  clampStockQty,
+  archiveCandidates,
   jsonParseSecure,
+  LAST_GOOD_KEY,
   SYNC_CHANNEL,
   STORAGE_KEY,
 } from './services/dataAccess';
-import { appendLog, nextBillNo } from './utils/opsExtended';
+import { appendLog, nextBillNo, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV } from './utils/opsExtended';
 
-// Stable per-tab identity for cross-tab sync (T-102): lets every tab ignore
-// its own broadcast echoes. Generated once per page load, never persisted.
-const TAB_ID = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+// Stable per-tab identity for cross-tab sync (T-102)
+let _safeConfettiShoot = null;
+function fireSafeConfetti(options) {
+  try {
+    if (typeof document === 'undefined') return;
+    const canvasCheck = document.createElement('canvas');
+    if (!canvasCheck?.getContext?.('2d')) return;
+    if (!_safeConfettiShoot && typeof confetti?.create === 'function') {
+      // Main-thread confetti avoids CSP blob: worker console errors under strict script-src.
+      _safeConfettiShoot = confetti.create(null, { useWorker: false, resize: true });
+    }
+    (_safeConfettiShoot || confetti)?.(options);
+  } catch {
+    // Non-fatal visual flair fallback
+  }
+}
+const TAB_ID = makeUniqueId('tab');
 
-// Skeleton shown while a code-split tab chunk loads (first visit per tab only;
-// cached afterwards). Calm and silent, matches the dark shell.
 function TabLoadFallback() {
   return (
-    <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Loading section">
-      <div className="h-24 rounded-2xl bg-slate-800/60" />
+    <div className="space-y-4" aria-busy="true" aria-label="Loading view">
+      <div className="h-28 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="h-20 rounded-xl bg-slate-800/40 sm:col-span-2" />
-        <div className="h-20 rounded-xl bg-slate-800/40" />
+        <div className="h-20 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] sm:col-span-2" />
+        <div className="h-20 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]" />
       </div>
-      <div className="h-64 rounded-2xl bg-slate-800/30" />
+      <div className="h-64 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]" />
     </div>
   );
 }
@@ -96,12 +123,16 @@ function SalonStudioProApp() {
     }
   }, [salonNameForTitle]);
 
-  // 2. Active View Navigation with React 19 startTransition support
-  const [activeTab, setActiveTab] = useState('overview');
+  // 2. Active Destination Navigation (v2 IA: Today / Menu / Money / Clients / Team)
+  const [activeTab, setActiveTab] = useState('today');
+  const [subTabHint, setSubTabHint] = useState(null);
   const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
+  const [pendingQuoteDraft, setPendingQuoteDraft] = useState(null);
 
   const handleTabChange = useCallback((tab) => {
-    setActiveTab(tab);
+    const resolved = resolveRoute(tab);
+    setActiveTab(resolved.destination);
+    setSubTabHint(resolved.subTab || null);
     setIsEstimatorOpen(false);
   }, []);
 
@@ -161,12 +192,12 @@ function SalonStudioProApp() {
       root.classList.add('light');
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
-      if (meta) meta.setAttribute('content', '#f8fafc');
+      if (meta) meta.setAttribute('content', '#f7f7f8');
     } else {
       root.classList.add('dark');
       root.classList.remove('light');
       root.style.colorScheme = 'dark';
-      if (meta) meta.setAttribute('content', '#08090c');
+      if (meta) meta.setAttribute('content', '#08090a');
     }
     try {
       localStorage.setItem('salon_theme', theme);
@@ -174,32 +205,21 @@ function SalonStudioProApp() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    // Toast lives OUTSIDE the state updater: StrictMode double-invokes
-    // updater functions, which duplicated this toast in development.
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-    toastInfo?.(`Switched to ${theme === 'dark' ? 'Alabaster Snow' : 'Dark Obsidian'} theme`);
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    toastInfo?.(`Switched to ${nextTheme === 'light' ? 'Paper (Light)' : 'Graphite (Dark)'} theme`);
   }, [toastInfo, theme]);
 
-  // Sidebar selection reuses existing navigation primitives — unified routing.
   const handleSidebarSelect = useCallback((tabId) => {
-    setActiveTab(tabId);
+    const resolved = resolveRoute(tabId);
+    setActiveTab(resolved.destination);
+    setSubTabHint(resolved.subTab || null);
     setIsEstimatorOpen(false);
   }, []);
 
   const shellBreadcrumb = useMemo(() => {
-    const map = {
-      overview: { group: 'Operations', label: 'Executive Dashboard' },
-      daily: { group: 'Operations', label: 'Daily Business & POS' },
-      services: { group: 'Management', label: 'Services & Pricing' },
-      expenses: { group: 'Management', label: 'Operating Expenses' },
-      staff: { group: 'Management', label: 'Stylist Compensation' },
-      products: { group: 'Management', label: 'Chemical Inventory' },
-      grow: { group: 'Management', label: 'Client Retention & Team' },
-      menucard: { group: 'Strategy & Tools', label: 'Client Rate Card' },
-      formulas: { group: 'Strategy & Tools', label: 'Financial Proofs' },
-      tools: { group: 'Strategy & Tools', label: 'Business Growth Tools' },
-    };
-    return map[activeTab] || { group: 'Operations', label: activeTab };
+    const meta = getDestinationMeta(resolveDestination(activeTab));
+    return { group: 'Studio', label: meta.label };
   }, [activeTab]);
 
   // When the Quote overlay opens (any device), bring it into view below the
@@ -239,9 +259,26 @@ function SalonStudioProApp() {
   // 3.1 Supabase Cloud Auth & Sync State
   const [currentUser, setCurrentUser] = useState(null);
   const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'error'
+  const [syncConflict, setSyncConflict] = useState(null);
   const isSyncingFromCloudRef = React.useRef(false);
   const lastSavedLocalStrRef = React.useRef('');
   const lastSyncedCloudStrRef = React.useRef('');
+  const salonDataRef = React.useRef(salonData);
+  salonDataRef.current = salonData;
+
+  const flushOutbox = useCallback(async (userId) => {
+    if (!userId || !isSupabaseConfigured || typeof localStorage === 'undefined') return null;
+    return drainOutbox(localStorage, async (op) => {
+      if (!op || !op.table) return;
+      if (op.table === 'user_salons') {
+        const ok = await saveCloudSalonData(userId, salonDataRef.current);
+        if (!ok) throw new Error('Cloud sync deferred');
+      } else {
+        const res = await insertHotRow(op.table, op.row, userId);
+        if (res?.queued) throw new Error('Offline');
+      }
+    });
+  }, []);
 
   // 3.2 Listen to Supabase Auth State Changes
   useEffect(() => {
@@ -262,7 +299,7 @@ function SalonStudioProApp() {
     };
   }, []);
 
-  // 3.3 When user logs in: fetch their cloud salon data or migrate local data to cloud
+  // 3.3 When user logs in: T-103 three-way hydration (never silently overwrite offline edits)
   useEffect(() => {
     if (!currentUser || !isSupabaseConfigured) return;
 
@@ -274,27 +311,70 @@ function SalonStudioProApp() {
         const cloudRecord = await loadCloudSalonData(currentUser.id);
         if (!isMounted) return;
 
-        if (cloudRecord && cloudRecord.salonData) {
-          // Phase 2 conflict guard: cloud-newer prompts instead of blind overwrite.
-          // Local is quarantined to salonprice_pro_last_good before hydrate.
+        if (cloudRecord?.capWarnings?.length > 0) {
+          toastWarning?.(
+            `Some oversized synced lists were capped for stability (${cloudRecord.capWarnings.map((w) => w.key).join(', ')}).`
+          );
+        }
+
+        const localSnapshot = salonDataRef.current;
+        const lastSync = loadLastCloudSync(
+          typeof localStorage !== 'undefined' ? localStorage : null,
+          currentUser.id
+        );
+        const decision = resolveHydration({
+          localData: localSnapshot,
+          defaultData: defaultSalonData,
+          lastSync,
+          cloudRecord,
+        });
+
+        if (decision.action === 'in-sync') {
+          lastSyncedCloudStrRef.current = JSON.stringify({ salonData: localSnapshot });
+          saveLastCloudSync(null, {
+            userId: currentUser.id,
+            updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
+            fingerprint: decision.cloudFingerprint,
+          });
+          await flushOutbox(currentUser.id);
+          if (isMounted) setSyncStatus('synced');
+        } else if (decision.action === 'accept-cloud' && cloudRecord?.salonData) {
           try {
-            const { isCloudNewer } = await import('./utils/phase2Sync.js');
-            const localStamp = lastSyncedCloudStrRef.current ? JSON.parse(lastSyncedCloudStrRef.current)?.salonData?.updatedAt : null;
-            if (isCloudNewer(localStamp, cloudRecord.updatedAt)) {
-              try { localStorage.setItem('salonprice_pro_last_good', JSON.stringify({ salonData })); } catch {}
-            }
+            localStorage.setItem(
+              LAST_GOOD_KEY,
+              JSON.stringify({ salonData: localSnapshot, quarantinedAt: new Date().toISOString() })
+            );
           } catch {}
-          // Cloud data exists: hydrate local state
           isSyncingFromCloudRef.current = true;
           setSalonData(cloudRecord.salonData);
-          lastSyncedCloudStrRef.current = JSON.stringify({
-            salonData: cloudRecord.salonData,
+          lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });
+          saveLastCloudSync(null, {
+            userId: currentUser.id,
+            updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
+            fingerprint: decision.cloudFingerprint,
           });
-          setSyncStatus('synced');
-        } else {
-          // First login or new account: automatically migrate current local salonData to cloud
-          await saveCloudSalonData(currentUser.id, salonData);
-          lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
+          await flushOutbox(currentUser.id);
+          if (isMounted) setSyncStatus('synced');
+        } else if (decision.action === 'push-local') {
+          const ok = await saveCloudSalonData(currentUser.id, localSnapshot);
+          if (ok) {
+            lastSyncedCloudStrRef.current = JSON.stringify({ salonData: localSnapshot });
+            saveLastCloudSync(null, {
+              userId: currentUser.id,
+              updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
+              fingerprint: decision.localFingerprint,
+            });
+            await flushOutbox(currentUser.id);
+          }
+          if (isMounted) setSyncStatus(ok ? 'synced' : 'error');
+        } else if (decision.action === 'conflict' && cloudRecord?.salonData) {
+          try {
+            localStorage.setItem(
+              LAST_GOOD_KEY,
+              JSON.stringify({ salonData: localSnapshot, quarantinedAt: new Date().toISOString() })
+            );
+          } catch {}
+          setSyncConflict({ cloudRecord, reason: decision.reason });
           if (isMounted) setSyncStatus('synced');
         }
       } catch (err) {
@@ -308,7 +388,7 @@ function SalonStudioProApp() {
     return () => {
       isMounted = false;
     };
-  }, [currentUser?.id]);
+  }, [currentUser?.id, flushOutbox, toastWarning]);
 
   // 4. Continuous Auto-Save to LocalStorage (debounced; longer on touch
   // phones so typing a price or bill never stutters on iPhone/Android).
@@ -455,6 +535,12 @@ function SalonStudioProApp() {
         const ok = await saveCloudSalonData(currentUser.id, salonData);
         if (ok) {
           lastSyncedCloudStrRef.current = currentPayload;
+          saveLastCloudSync(null, {
+            userId: currentUser.id,
+            updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
+            fingerprint: stableSalonFingerprint(salonData),
+          });
+          await flushOutbox(currentUser.id);
           setSyncStatus('synced');
         } else {
           setSyncStatus('error');
@@ -462,16 +548,23 @@ function SalonStudioProApp() {
       } catch (err) {
         console.error('Cloud auto-save error:', err);
         try {
-          const { enqueueOp, SYNC_CHANNEL } = await import('./utils/phase2Sync.js');
-          enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table: 'user_salons', row: { updatedAt: new Date().toISOString() }, userId: currentUser.id });
-          try { new BroadcastChannel(SYNC_CHANNEL).postMessage({ type: 'salon-changed', tabId: 'self', updatedAt: new Date().toISOString(), origin: 'cloud-error' }); } catch {}
+          enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, {
+            table: 'user_salons',
+            row: { updatedAt: new Date().toISOString() },
+            userId: currentUser.id,
+          });
+          if (typeof BroadcastChannel !== 'undefined') {
+            const ch = new BroadcastChannel(SYNC_CHANNEL);
+            ch.postMessage({ type: 'salon-changed', tabId: TAB_ID, updatedAt: new Date().toISOString(), origin: 'cloud-error' });
+            ch.close();
+          }
         } catch {}
         setSyncStatus('error');
       }
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [salonData, currentUser?.id]);
+  }, [salonData, currentUser?.id, flushOutbox]);
 
   // 5. Global Mathematical Analytics & Invariant Verification
   const analytics = useMemo(() => {
@@ -486,65 +579,71 @@ function SalonStudioProApp() {
   const handleUpdateServicePrice = useCallback((serviceId, newPrice) => {
     const numeric = typeof newPrice === 'number' ? newPrice : Number(newPrice);
     if (isNaN(numeric) || numeric < 0) return;
-    setSalonData((prev) => {
-      const targetService = prev.services?.find((s) => s.id === serviceId);
-      const name = targetService?.name || 'Service';
-      const curr = prev.salonInfo?.currency || '₹';
-      toastSuccess?.(`Updated price for ${name}: ${curr}${numeric.toLocaleString('en-IN')}`);
-      return {
-        ...prev,
-        services: prev.services.map((s) => {
-          if (s.id !== serviceId) return s;
-          const updated = { ...s, currentMenuPrice: numeric };
-          if (s.hasHairLengthMatrix) {
-            // Automatically adjust length tiers as per the price entered manually by owner
-            updated.lengthTiers = getServiceLengthTiers(s, numeric, prev);
-          }
-          return updated;
-        }),
-      };
-    });
-  }, [toastSuccess]);
+    setSalonData((prev) => ({
+      ...prev,
+      services: prev.services.map((s) => {
+        if (s.id !== serviceId) return s;
+        const updated = { ...s, currentMenuPrice: numeric };
+        if (s.hasHairLengthMatrix) {
+          updated.lengthTiers = getServiceLengthTiers(s, numeric, prev);
+        }
+        return updated;
+      }),
+    }));
+  }, []);
 
   const handleUpdateServiceLengthTiers = useCallback((serviceId, newTiers) => {
     if (!serviceId || !newTiers) return;
-    setSalonData((prev) => {
-      const targetService = prev.services?.find((s) => s.id === serviceId);
-      const name = targetService?.name || 'Service';
-      toastSuccess?.(`Updated hair length matrix rates for ${name}`);
-      return {
-        ...prev,
-        services: prev.services.map((s) =>
-          s.id === serviceId
-            ? {
-                ...s,
-                hasHairLengthMatrix: true,
-                lengthTiers: {
-                  short: Number(newTiers.short) || 0,
-                  medium: Number(newTiers.medium) || 0,
-                  long: Number(newTiers.long) || 0,
-                  extraLong: Number(newTiers.extraLong) || 0,
-                },
-              }
-            : s
-        ),
-      };
-    });
+    setSalonData((prev) => ({
+      ...prev,
+      services: prev.services.map((s) =>
+        s.id === serviceId
+          ? {
+              ...s,
+              hasHairLengthMatrix: true,
+              lengthTiers: {
+                short: Number(newTiers.short) || 0,
+                medium: Number(newTiers.medium) || 0,
+                long: Number(newTiers.long) || 0,
+                extraLong: Number(newTiers.extraLong) || 0,
+              },
+            }
+          : s
+      ),
+    }));
+    toastSuccess?.('Updated hair length pricing tiers.');
   }, [toastSuccess]);
 
   const handleApplyAllRecommendedPrices = useCallback(() => {
+    const currentData = salonDataRef.current;
     let fixedCount = 0;
+    let skippedCount = 0;
+    for (const s of currentData?.services || []) {
+      const eco = calculateServiceEconomics(s, currentData);
+      if (eco.healthStatus === 'loss' && eco.recommendedPrice > 0) {
+        if (eco.priceWarning === 'margin-commission-degenerate') skippedCount += 1;
+        else fixedCount += 1;
+      }
+    }
+
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
         // Safeguard existing profits: only raise prices for services that are loss-making.
-        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
-        if (eco.healthStatus === 'loss' && eco.recommendedPrice > 0) {
-          fixedCount += 1;
-          return {
+        // T-107: skip services hitting the 95% degenerate margin+commission floor.
+        if (
+          eco.healthStatus === 'loss' &&
+          eco.recommendedPrice > 0 &&
+          eco.priceWarning !== 'margin-commission-degenerate'
+        ) {
+          const updated = {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
           };
+          if (s.hasHairLengthMatrix) {
+            updated.lengthTiers = getServiceLengthTiers(s, eco.recommendedPrice, prev);
+          }
+          return updated;
         }
         return s;
       });
@@ -556,35 +655,51 @@ function SalonStudioProApp() {
 
     if (fixedCount > 0) {
       toastSuccess?.(`Safeguarded ${fixedCount} below-cost ${fixedCount === 1 ? 'service' : 'services'} to safe target margins!`);
-    } else {
+    } else if (skippedCount === 0) {
       toastSuccess?.('All services are already protected above cost!');
     }
-
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
-      });
-    } catch (e) {
-      // Confetti fallback
+    if (skippedCount > 0) {
+      toastWarning?.(`Skipped ${skippedCount} ${skippedCount === 1 ? 'service' : 'services'} where target margin + commission reaches 95%+.`);
     }
-  }, [toastSuccess]);
+
+    fireSafeConfetti({
+      particleCount: 60,
+      spread: 60,
+      origin: { y: 0.6 },
+      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+    });
+  }, [toastSuccess, toastWarning]);
 
   const handleApplyThinRecommendedPrices = useCallback(() => {
+    const currentData = salonDataRef.current;
     let calibratedCount = 0;
+    let skippedCount = 0;
+    for (const s of currentData?.services || []) {
+      const eco = calculateServiceEconomics(s, currentData);
+      if (eco.healthStatus === 'low-margin' && eco.recommendedPrice > 0) {
+        if (eco.priceWarning === 'margin-commission-degenerate') skippedCount += 1;
+        else calibratedCount += 1;
+      }
+    }
+
     setSalonData((prev) => {
       const updatedServices = prev.services.map((s) => {
         const eco = calculateServiceEconomics(s, prev);
         // Only raise prices for services that are thin margin (low-margin).
-        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
-        if (eco.healthStatus === 'low-margin' && eco.recommendedPrice > 0) {
-          calibratedCount += 1;
-          return {
+        // T-107: skip services hitting the 95% degenerate margin+commission floor.
+        if (
+          eco.healthStatus === 'low-margin' &&
+          eco.recommendedPrice > 0 &&
+          eco.priceWarning !== 'margin-commission-degenerate'
+        ) {
+          const updated = {
             ...s,
             currentMenuPrice: eco.recommendedPrice,
           };
+          if (s.hasHairLengthMatrix) {
+            updated.lengthTiers = getServiceLengthTiers(s, eco.recommendedPrice, prev);
+          }
+          return updated;
         }
         return s;
       });
@@ -597,48 +712,86 @@ function SalonStudioProApp() {
     if (calibratedCount > 0) {
       toastSuccess?.(`Calibrated ${calibratedCount} narrow-margin ${calibratedCount === 1 ? 'service' : 'services'} to target margins!`);
     }
+    if (skippedCount > 0) {
+      toastWarning?.(`Skipped ${skippedCount} ${skippedCount === 1 ? 'service' : 'services'} where target margin + commission reaches 95%+.`);
+    }
 
-    try {
-      confetti({
+    fireSafeConfetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+    });
+  }, [toastSuccess, toastWarning]);
+
+  const handleApplyPortfolioPlan = useCallback((opts = {}) => {
+    const currentData = salonDataRef.current;
+    const plan = calculatePortfolioPricePlan(currentData);
+    const targetById = new Map(
+      (plan.items || [])
+        .filter((it) => it?.serviceId && Number(it.targetPrice) > 0)
+        .map((it) => [it.serviceId, Math.round(Number(it.targetPrice))])
+    );
+    const appliedCount = targetById.size;
+    const skippedCount = plan.skippedDegenerateCount || 0;
+
+    if (appliedCount > 0) {
+      setSalonData((prev) => {
+        const latestPlan = calculatePortfolioPricePlan(prev);
+        const latestTargets = new Map(
+          (latestPlan.items || [])
+            .filter((it) => it?.serviceId && Number(it.targetPrice) > 0)
+            .map((it) => [it.serviceId, Math.round(Number(it.targetPrice))])
+        );
+        const mapToUse = latestTargets.size > 0 ? latestTargets : targetById;
+        const updatedServices = (prev.services || []).map((s) => {
+          const nextPrice = mapToUse.get(s.id);
+          if (!(nextPrice > 0) || nextPrice === Number(s.currentMenuPrice)) return s;
+          const updated = {
+            ...s,
+            currentMenuPrice: nextPrice,
+          };
+          if (s.hasHairLengthMatrix) {
+            updated.lengthTiers = getServiceLengthTiers(s, nextPrice, prev);
+          }
+          return updated;
+        });
+        return {
+          ...prev,
+          services: updatedServices,
+        };
+      });
+    }
+
+    if (!opts?.silentToast) {
+      if (appliedCount > 0) {
+        toastSuccess?.(`Updated ${appliedCount} underpriced ${appliedCount === 1 ? 'service' : 'services'} to target safe margins!`);
+      } else if (skippedCount === 0) {
+        toastSuccess?.('All menu services are already at target safe prices.');
+      }
+      if (skippedCount > 0) {
+        toastWarning?.(`Skipped ${skippedCount} ${skippedCount === 1 ? 'service' : 'services'} where target margin + commission reaches 95%+.`);
+      }
+    }
+
+    if (appliedCount > 0) {
+      fireSafeConfetti({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#3da371', '#f5efe3'],
+        colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
       });
-    } catch (e) {
-      // Confetti fallback
     }
-  }, [toastSuccess]);
 
-  const handleApplyAllBelowTargetPrices = useCallback(() => {
-    setSalonData((prev) => {
-      const updatedServices = prev.services.map((s) => {
-        const eco = calculateServiceEconomics(s, prev);
-        // Corrupt zero-cost rows (non-positive target) are skipped, never zeroed.
-        if ((eco.healthStatus === 'loss' || eco.healthStatus === 'low-margin') && eco.recommendedPrice > 0) {
-          return {
-            ...s,
-            currentMenuPrice: eco.recommendedPrice,
-          };
-        }
-        return s;
-      });
-      return {
-        ...prev,
-        services: updatedServices,
-      };
-    });
+    return { appliedCount, skippedCount };
+  }, [toastSuccess, toastWarning]);
 
-    try {
-      confetti({
-        particleCount: 100,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
-      });
-    } catch (e) {
-      // Confetti fallback
-    }
+  const handleRestoreServicesSnapshot = useCallback((servicesSnapshot) => {
+    if (!Array.isArray(servicesSnapshot)) return;
+    setSalonData((prev) => ({
+      ...prev,
+      services: servicesSnapshot,
+    }));
   }, []);
 
   const handleSaveService = useCallback((serviceObj) => {
@@ -705,14 +858,12 @@ function SalonStudioProApp() {
       },
     }));
     toastSuccess?.(`Loaded "${preset.title}" menu preset (${preset.services.length} services)`);
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#3da371'],
-      });
-    } catch {}
+    fireSafeConfetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+    });
   }, [toastSuccess]);
 
   const handleClearMenu = useCallback(() => {
@@ -734,16 +885,12 @@ function SalonStudioProApp() {
       ...prev,
       services: [...newVariants, ...prev.services],
     }));
-    try {
-      confetti({
-        particleCount: 70,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#3da371', '#c05f68'],
-      });
-    } catch (e) {
-      // Confetti fallback
-    }
+    fireSafeConfetti({
+      particleCount: 70,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+    });
   }, []);
 
   // --- Handlers for Expenses ---
@@ -839,7 +986,7 @@ function SalonStudioProApp() {
       };
     } else {
       list.push({
-        id: `client-${Date.now()}`,
+        id: makeUniqueId('client'),
         name,
         phone: sale?.clientPhone || '',
         visits: 1,
@@ -859,7 +1006,7 @@ function SalonStudioProApp() {
     invoiceSeqRef.current = Math.max(0, Math.floor(Number(salonData.invoiceSeq) || 0));
   }, [salonData.invoiceSeq]);
 
-  const handleCreateSale = useCallback((sale) => {
+  const handleCreateSale = useCallback((sale, opts = {}) => {
     if (!sale || typeof sale !== 'object') return '';
     const seq = invoiceSeqRef.current + 1;
     invoiceSeqRef.current = seq;
@@ -949,7 +1096,9 @@ function SalonStudioProApp() {
         activityLog,
       };
     });
-    toastSuccess?.(`Generated Bill #${stamped.billNo} for ${stamped.clientName || 'Walk-in'} (₹${Math.round(Number(stamped.total) || 0).toLocaleString('en-IN')})`);
+    if (!opts?.silentToast) {
+      toastSuccess?.(`Generated Bill #${stamped.billNo} for ${stamped.clientName || 'Walk-in'} (₹${Math.round(Number(stamped.total) || 0).toLocaleString('en-IN')})`);
+    }
     return stamped.billNo;
   }, [toastSuccess]);
 
@@ -1070,20 +1219,33 @@ function SalonStudioProApp() {
       const gCode = String(doomed?.giftCardCode || '').trim().toUpperCase();
       const gAmt = Math.max(0, Number(doomed?.giftAmount) || 0);
       if (gCode && gAmt > 0) {
-        giftCards = giftCards.map((g) =>
-          String(g?.code || '').trim().toUpperCase() === gCode
-            ? { ...g, balance: (Number(g?.balance) || 0) + gAmt, status: 'active' }
-            : g
-        );
+        giftCards = giftCards.map((g) => {
+          if (String(g?.code || '').trim().toUpperCase() !== gCode) return g;
+          const isExpired = giftExpiryStatus(g).expired || g?.status === 'expired';
+          return {
+            ...g,
+            balance: (Number(g?.balance) || 0) + gAmt,
+            status: isExpired ? 'expired' : 'active',
+          };
+        });
       }
 
       let clientPackages = Array.isArray(prev.clientPackages) ? [...prev.clientPackages] : [];
       const packId = doomed?.packageId || '';
       const packAmt = Math.max(0, Math.floor(Number(doomed?.packageRedeemed) || 0));
       if (packId && packAmt > 0) {
-        clientPackages = clientPackages.map((p) =>
-          p?.id === packId ? { ...p, balance: (Number(p?.balance) || 0) + packAmt, status: 'active' } : p
-        );
+        const nowDay = localDayKey(new Date());
+        clientPackages = clientPackages.map((p) => {
+          if (p?.id !== packId) return p;
+          const packExpired =
+            p?.status === 'expired' ||
+            Boolean(p?.endsISO && localDayKey(new Date(p.endsISO)) < nowDay);
+          return {
+            ...p,
+            balance: (Number(p?.balance) || 0) + packAmt,
+            status: packExpired ? 'expired' : 'active',
+          };
+        });
       }
 
       let clients = Array.isArray(prev.clients) ? [...prev.clients] : [];
@@ -1126,7 +1288,7 @@ function SalonStudioProApp() {
           const back = giveBack.get(p?.id);
           if (!back) return p;
           if (p?.stockQty === undefined || p?.stockQty === null || p?.stockQty === '') return p;
-          return { ...p, stockQty: (Number(p?.stockQty) || 0) + back };
+          return { ...p, stockQty: clampStockQty((Number(p?.stockQty) || 0) + back) };
         });
       }
 
@@ -1144,9 +1306,17 @@ function SalonStudioProApp() {
     if (!clientObj || typeof clientObj !== 'object') return;
     setSalonData((prev) => {
       const list = Array.isArray(prev.clients) ? [...prev.clients] : [];
-      const idx = list.findIndex((c) => c.id === clientObj.id);
-      if (idx >= 0) list[idx] = { ...list[idx], ...clientObj };
-      else list.push({ ...clientObj, id: clientObj.id || `client-${Date.now()}` });
+      const targetPhone = String(clientObj.phone || '').replace(/\D/g, '').slice(-10);
+      const targetName = String(clientObj.name || '').trim().toLowerCase();
+      let idx = clientObj.id ? list.findIndex((c) => c.id === clientObj.id) : -1;
+      if (idx < 0 && targetPhone.length >= 7) {
+        idx = list.findIndex((c) => String(c?.phone || '').replace(/\D/g, '').slice(-10) === targetPhone);
+      }
+      if (idx < 0 && targetName && !targetPhone) {
+        idx = list.findIndex((c) => (c?.name || '').trim().toLowerCase() === targetName && !String(c?.phone || '').replace(/\D/g, ''));
+      }
+      if (idx >= 0) list[idx] = { ...list[idx], ...clientObj, id: list[idx].id || clientObj.id || makeUniqueId('client') };
+      else list.push({ ...clientObj, id: clientObj.id || makeUniqueId('client') });
       return { ...prev, clients: list };
     });
   }, []);
@@ -1187,15 +1357,13 @@ function SalonStudioProApp() {
 
   const handleUpdateProductStock = useCallback((productId, patch) => {
     if (!productId || !patch) return;
-    // Staff can mistype — negative shelf stock is never real, clamp to zero.
+    // T-111: bound shelf stock safely between 0 and 1,000,000.
     const clean = { ...patch };
     if (clean.stockQty !== undefined && clean.stockQty !== null && clean.stockQty !== '') {
-      const n = Number(clean.stockQty);
-      clean.stockQty = Number.isFinite(n) ? Math.max(0, n) : 0;
+      clean.stockQty = clampStockQty(clean.stockQty);
     }
     if (clean.reorderLevel !== undefined && clean.reorderLevel !== null && clean.reorderLevel !== '') {
-      const n = Number(clean.reorderLevel);
-      clean.reorderLevel = Number.isFinite(n) ? Math.max(0, n) : 0;
+      clean.reorderLevel = clampStockQty(clean.reorderLevel);
     }
     setSalonData((prev) => ({
       ...prev,
@@ -1212,7 +1380,7 @@ function SalonStudioProApp() {
       const list = Array.isArray(prev.membershipPlans) ? [...prev.membershipPlans] : [];
       const idx = list.findIndex((p) => p.id === plan.id);
       if (idx >= 0) list[idx] = { ...list[idx], ...plan };
-      else list.push({ ...plan, id: plan.id || `mem-${Date.now()}` });
+      else list.push({ ...plan, id: plan.id || makeUniqueId('mem') });
       return { ...prev, membershipPlans: list };
     });
   }, []);
@@ -1229,7 +1397,7 @@ function SalonStudioProApp() {
     if (!m || typeof m !== 'object') return;
     setSalonData((prev) => ({
       ...prev,
-      clientMemberships: [...(Array.isArray(prev.clientMemberships) ? prev.clientMemberships : []), { ...m, id: m.id || `cm-${Date.now()}` }],
+      clientMemberships: [...(Array.isArray(prev.clientMemberships) ? prev.clientMemberships : []), { ...m, id: m.id || makeUniqueId('cm') }],
     }));
   }, []);
 
@@ -1245,7 +1413,7 @@ function SalonStudioProApp() {
     if (!g || typeof g !== 'object') return;
     setSalonData((prev) => ({
       ...prev,
-      giftCards: [...(Array.isArray(prev.giftCards) ? prev.giftCards : []), { ...g, id: g.id || `gc-${Date.now()}` }],
+      giftCards: [...(Array.isArray(prev.giftCards) ? prev.giftCards : []), { ...g, id: g.id || makeUniqueId('gc') }],
       activityLog: appendLog(prev.activityLog, { kind: 'gift', text: `Gift ${g.code} Rs.${Math.round(Number(g.amount) || 0)} issued to ${g.issuedTo || ''}`, amount: Math.round(Number(g.amount) || 0) }),
     }));
   }, []);
@@ -1264,7 +1432,7 @@ function SalonStudioProApp() {
       const list = Array.isArray(prev.coupons) ? [...prev.coupons] : [];
       const idx = list.findIndex((x) => x.id === c.id || String(x?.code || '').toUpperCase() === String(c?.code || '').toUpperCase());
       if (idx >= 0) list[idx] = { ...list[idx], ...c };
-      else list.push({ ...c, id: c.id || `cpn-${Date.now()}` });
+      else list.push({ ...c, id: c.id || makeUniqueId('cpn') });
       return { ...prev, coupons: list };
     });
   }, []);
@@ -1294,9 +1462,9 @@ function SalonStudioProApp() {
     if (!po || typeof po !== 'object') return;
     setSalonData((prev) => ({
       ...prev,
-      purchases: [...(Array.isArray(prev.purchases) ? prev.purchases : []), { ...po, id: po.id || `po-${Date.now()}` }],
+      purchases: [...(Array.isArray(prev.purchases) ? prev.purchases : []), { ...po, id: po.id || makeUniqueId('po') }],
       products: (Array.isArray(prev.products) ? prev.products : []).map((p) =>
-        p.id === po.productId ? { ...p, stockQty: Math.max(0, (Number(p?.stockQty) || 0) + (Number(po?.qty) || 0)) } : p
+        p.id === po.productId ? { ...p, stockQty: clampStockQty((Number(p?.stockQty) || 0) + (Number(po?.qty) || 0)) } : p
       ),
       activityLog: appendLog(prev.activityLog, { kind: 'stock', text: `Stock order ${po.productName || ''} x${po.qty || 0} Rs.${Math.round(Number(po.totalCost) || 0)} (${po.supplier || ''})`, amount: Math.round(Number(po.totalCost) || 0) }),
     }));
@@ -1309,7 +1477,7 @@ function SalonStudioProApp() {
       const list = Array.isArray(prev.packagePlans) ? [...prev.packagePlans] : [];
       const idx = list.findIndex((p) => p.id === plan.id);
       if (idx >= 0) list[idx] = { ...list[idx], ...plan };
-      else list.push({ ...plan, id: plan.id || `pack-${Date.now()}` });
+      else list.push({ ...plan, id: plan.id || makeUniqueId('pack') });
       return { ...prev, packagePlans: list };
     });
   }, []);
@@ -1326,7 +1494,7 @@ function SalonStudioProApp() {
     if (!cp || typeof cp !== 'object') return;
     setSalonData((prev) => ({
       ...prev,
-      clientPackages: [...(Array.isArray(prev.clientPackages) ? prev.clientPackages : []), { ...cp, id: cp.id || `cp-${Date.now()}` }],
+      clientPackages: [...(Array.isArray(prev.clientPackages) ? prev.clientPackages : []), { ...cp, id: cp.id || makeUniqueId('cp') }],
     }));
   }, []);
 
@@ -1429,18 +1597,15 @@ function SalonStudioProApp() {
     setSalonData(mergeWithDefaultSalonData(defaultSalonData));
   }, []);
 
-  const handleNavigateToServices = useCallback((filter = 'all') => {
-    setServicesHealthFilter(filter);
-    setActiveTab('services');
+  const handleNavigateToServices = useCallback((filter = 'all', destOverride = 'menu') => {
+    setServicesHealthFilter(filter || 'all');
+    const resolved = resolveRoute(destOverride || 'menu');
+    setActiveTab(resolved.destination);
+    setSubTabHint(resolved.subTab || 'services');
   }, []);
 
   const handleApplyComboAsService = useCallback((newComboService) => {
-    let comboId = `combo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    try {
-      if (typeof crypto !== 'undefined' && crypto.randomUUID) comboId = `combo-${crypto.randomUUID()}`;
-    } catch {
-      // fallback id above is already unique enough
-    }
+    const comboId = makeUniqueId('combo');
     const comboWithId = {
       ...newComboService,
       id: comboId,
@@ -1449,50 +1614,61 @@ function SalonStudioProApp() {
       ...prev,
       services: [comboWithId, ...prev.services],
     }));
-    setActiveTab('services');
-    try {
-      confetti({
-        particleCount: 70,
-        spread: 60,
-        origin: { y: 0.6 },
-        colors: ['#d4a853', '#e9c87e', '#f5efe3'],
-      });
-    } catch (e) {}
-  }, []);
+    setActiveTab('menu');
+    setSubTabHint('services');
+    toastSuccess?.('Saved combo package to your service menu.');
+  }, [toastSuccess]);
 
   const handleForceSync = useCallback(async () => {
     if (!currentUser || !isSupabaseConfigured) return;
     setSyncStatus('syncing');
     try {
-      const ok = await saveCloudSalonData(currentUser.id, salonData);
+      const snapshot = salonDataRef.current;
+      const ok = await saveCloudSalonData(currentUser.id, snapshot);
       if (ok) {
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
+        saveLastCloudSync(null, {
+          userId: currentUser.id,
+          updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
+          fingerprint: stableSalonFingerprint(snapshot),
+        });
+        await flushOutbox(currentUser.id);
       }
       setSyncStatus(ok ? 'synced' : 'error');
     } catch (err) {
       console.error('Manual force sync error:', err);
       setSyncStatus('error');
     }
-  }, [currentUser, salonData]);
+  }, [currentUser, flushOutbox]);
 
   // Offline-network realist: salon WiFi dies mid-day and the debounced cloud
   // save fails with no retry — those bills would sit unsynced until the NEXT
   // edit. The moment the browser reports connectivity back, push everything.
   useEffect(() => {
     const pushOnReconnect = () => {
-      if (currentUser?.id && isSupabaseConfigured) handleForceSync();
+      if (currentUser?.id && isSupabaseConfigured) {
+        flushOutbox(currentUser.id).catch(() => {});
+        handleForceSync();
+      }
     };
     window.addEventListener('online', pushOnReconnect);
     return () => window.removeEventListener('online', pushOnReconnect);
-  }, [currentUser?.id, handleForceSync]);
+  }, [currentUser?.id, handleForceSync, flushOutbox]);
 
   const handleCloudBackupNow = useCallback(async () => {
     if (!currentUser?.id || !isSupabaseConfigured) return false;
     setSyncStatus('syncing');
     try {
-      const ok = await saveCloudSalonData(currentUser.id, salonData);
+      const snapshot = salonDataRef.current;
+      const ok = await saveCloudSalonData(currentUser.id, snapshot);
       if (ok) {
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData });
+        lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
+        saveLastCloudSync(null, {
+          userId: currentUser.id,
+          updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
+          fingerprint: stableSalonFingerprint(snapshot),
+        });
+        await flushOutbox(currentUser.id);
         setSyncStatus('synced');
         return true;
       }
@@ -1503,7 +1679,7 @@ function SalonStudioProApp() {
       setSyncStatus('error');
       return false;
     }
-  }, [currentUser?.id, salonData]);
+  }, [currentUser?.id, flushOutbox]);
 
   const handleCloudRestoreNow = useCallback(async () => {
     if (!currentUser?.id || !isSupabaseConfigured) return false;
@@ -1511,10 +1687,21 @@ function SalonStudioProApp() {
     try {
       const cloudRecord = await loadCloudSalonData(currentUser.id);
       if (cloudRecord && cloudRecord.salonData) {
+        try {
+          localStorage.setItem(
+            LAST_GOOD_KEY,
+            JSON.stringify({ salonData: salonDataRef.current, quarantinedAt: new Date().toISOString() })
+          );
+        } catch {}
         isSyncingFromCloudRef.current = true;
         setSalonData(cloudRecord.salonData);
         lastSyncedCloudStrRef.current = JSON.stringify({
           salonData: cloudRecord.salonData,
+        });
+        saveLastCloudSync(null, {
+          userId: currentUser.id,
+          updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
+          fingerprint: stableSalonFingerprint(cloudRecord.salonData),
         });
         setSyncStatus('synced');
         return true;
@@ -1533,6 +1720,7 @@ function SalonStudioProApp() {
     try {
       await supabase.auth.signOut();
       setCurrentUser(null);
+      setSyncConflict(null);
       setSyncStatus('synced');
       setIsAuthOpen(false);
     } catch (err) {
@@ -1542,19 +1730,16 @@ function SalonStudioProApp() {
 
   // Palette data — computed late so all existing handlers are in scope.
   const paletteTabs = useMemo(() => {
-    const all = [
-      { id: 'overview', label: 'Dashboard', hint: 'Operations / Overview' },
-      { id: 'daily', label: 'Daily Business', hint: 'Operations / POS, bills & bookings' },
-      { id: 'services', label: 'Services Matrix', hint: 'Management / pricing' },
-      { id: 'expenses', label: 'Expenses & Overheads', hint: 'Management / rent & power' },
-      { id: 'staff', label: 'Staff & Payroll', hint: 'Management / team' },
-      { id: 'products', label: 'Products', hint: 'Management / chemicals' },
-      { id: 'grow', label: 'Grow & Team', hint: 'Management / members & payouts' },
-      { id: 'menucard', label: 'Rate Card', hint: 'Tools & Config / print' },
-      { id: 'formulas', label: 'Formulas', hint: 'Tools & Config / math proof' },
-      { id: 'tools', label: 'Business Tools', hint: 'Tools & Config / combos' },
+    const quickRoutes = [
+      ...DESTINATIONS.map((d) => ({ id: d.id, label: d.label, hint: d.hint, shortcut: d.shortcut })),
+      { id: 'menucard', label: 'Client Rate Card', hint: 'Printable reception menu & audit' },
+      { id: 'tools', label: 'Pricing Tools', hint: 'Combos, discount simulator, profit goals' },
+      { id: 'products', label: 'Products & Stock', hint: 'Chemicals, jars, and purchase orders' },
+      { id: 'expenses', label: 'Operating Expenses', hint: 'Rent, utilities, and monthly overheads' },
+      { id: 'daily', label: 'New POS Bill', hint: 'Fast client billing & receipts' },
+      { id: 'staff', label: 'Staff & Payroll', hint: 'Stylists, attendance & payouts' },
     ];
-    return all.map((t) => ({ ...t, onSelect: handleSidebarSelect }));
+    return quickRoutes.map((t) => ({ ...t, onSelect: handleSidebarSelect }));
   }, [handleSidebarSelect]);
 
   // Memoized evaluated services with costing for Command Palette instant search
@@ -1571,18 +1756,17 @@ function SalonStudioProApp() {
 
   const paletteActions = useMemo(() => [
     { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote (Q)', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
-    { id: 'ratecard', label: 'Open Client Rate Card (8)', hint: 'Tools & Config / printable reception menu', run: () => handleSidebarSelect('menucard') },
-    { id: 'fix', label: 'Fix All Below-Cost Services (F)', hint: 'Raise loss-makers to safe price in 1 click', run: () => handleApplyAllRecommendedPrices() },
-    { id: 'shortcuts', label: 'Keyboard Shortcuts Guide (?)', hint: 'View all keyboard velocity keys & cheatsheet', run: () => setIsShortcutsOpen(true) },
-    { id: 'theme', label: `Switch to ${theme === 'dark' ? 'Snow Luxury (Light)' : 'Obsidian (Dark)'} (T)`, hint: 'Toggle display theme palette', run: toggleTheme },
-    { id: 'new-service', label: 'Add New Salon Service', hint: 'Create custom service, hair cut, or chemical treatment', run: () => { setServiceToEdit(null); setIsServiceModalOpen(true); } },
-    { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log salon rent, power, or recurring facility overhead', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
-    { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Configure stylist payroll and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
-    { id: 'settings', label: 'Open Salon Settings', hint: 'Rent, stations, operating hours, GST preferences', run: () => setIsSettingsOpen(true) },
-    { id: 'backup', label: 'Backup & Restore', hint: 'Export JSON file or import previous salon catalog', run: () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, handleSidebarSelect, handleApplyAllRecommendedPrices, theme, toggleTheme]);
+    { id: 'ratecard', label: 'Open Client Rate Card', hint: 'Printable reception menu', run: () => handleSidebarSelect('menucard') },
+    { id: 'shortcuts', label: 'Keyboard Shortcuts (?)', hint: 'View quick navigation keys', run: () => setIsShortcutsOpen(true) },
+    { id: 'theme', label: `Switch to ${theme === 'dark' ? 'Paper (Light)' : 'Graphite (Dark)'} (T)`, hint: 'Toggle light and dark theme', run: toggleTheme },
+    { id: 'new-service', label: 'Add New Salon Service', hint: 'Create custom service or chemical treatment', run: () => { setServiceToEdit(null); setIsServiceModalOpen(true); } },
+    { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log rent, utilities, or overhead bills', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
+    { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Set salary and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
+    { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST tax, and chair capacity', run: () => setIsSettingsOpen(true) },
+    { id: 'backup', label: 'Backup & Recovery', hint: 'Export JSON archive or restore snapshot', run: () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, handleSidebarSelect, theme, toggleTheme]);
 
-  // Global Keyboard Velocity (Linear, Raycast & Superhuman standard)
+  // Global keyboard shortcuts (1–5 destinations, Q, T, /, ?)
   useEffect(() => {
     const onKey = (e) => {
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
@@ -1590,18 +1774,14 @@ function SalonStudioProApp() {
 
       const isMod = e.metaKey || e.ctrlKey;
 
-      // ⌘K / Ctrl+K opens Command Palette
       if (isMod && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
         setIsPaletteOpen((v) => !v);
         return;
       }
 
-      // If user is currently typing in an input field, do not hijack normal typing!
       if (isInput) return;
 
-      // When ANY modal or dialog overlay is active, suppress global single-key shortcuts
-      // (Linear & Raycast pattern: prevent switching tabs or firing actions behind an open modal)
       const isAnyModalOpen = Boolean(
         isPaletteOpen ||
         isShortcutsOpen ||
@@ -1616,18 +1796,16 @@ function SalonStudioProApp() {
         selectedServiceDetail ||
         isHairLengthModalOpen ||
         deleteConfirmation?.isOpen ||
-        document.querySelector('div[role="dialog"]')
+        document.querySelector('dialog[open], div[role="dialog"]')
       );
       if (isAnyModalOpen) return;
 
-      // ? or Shift+/ opens Keyboard Shortcuts
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();
         setIsShortcutsOpen(true);
         return;
       }
 
-      // / focuses active search input on current page
       if (e.key === '/' && !isMod) {
         e.preventDefault();
         const searchInput = document.querySelector('input[type="text"][aria-label*="Search"]') || document.querySelector('input[type="text"]');
@@ -1635,45 +1813,28 @@ function SalonStudioProApp() {
         return;
       }
 
-      // q or Q toggles Quick Quote
       if ((e.key === 'q' || e.key === 'Q') && !isMod) {
         e.preventDefault();
         setIsEstimatorOpen((v) => !v);
         return;
       }
 
-      // t or T toggles theme
       if ((e.key === 't' || e.key === 'T') && !isMod) {
         e.preventDefault();
         toggleTheme();
         return;
       }
 
-      // f or F on services or overview tab triggers apply all recommended prices
-      if ((e.key === 'f' || e.key === 'F') && !isMod && (activeTab === 'services' || activeTab === 'overview')) {
-        if (analytics?.lossCount > 0) {
-          e.preventDefault();
-          handleApplyAllRecommendedPrices();
-          return;
-        }
-      }
-
-      // Number keys 1-9, 0 for instant tab navigation (Linear pattern)
-      const tabKeyMap = {
-        '1': 'overview',
-        '2': 'daily',
-        '3': 'services',
-        '4': 'expenses',
-        '5': 'staff',
-        '6': 'products',
-        '7': 'grow',
-        '8': 'menucard',
-        '9': 'formulas',
-        '0': 'tools',
+      const destKeyMap = {
+        '1': 'today',
+        '2': 'menu',
+        '3': 'money',
+        '4': 'clients',
+        '5': 'team',
       };
-      if (tabKeyMap[e.key] && !isMod) {
+      if (destKeyMap[e.key] && !isMod) {
         e.preventDefault();
-        handleTabChange(tabKeyMap[e.key]);
+        handleTabChange(destKeyMap[e.key]);
       }
     };
 
@@ -1701,17 +1862,17 @@ function SalonStudioProApp() {
   ]);
 
   return (
-    <div className="h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)] font-['Plus_Jakarta_Sans','Inter_Tight','Manrope',sans-serif]" style={{ height: '100dvh' }}>
-      {/* Phase 1: Linear-style desktop sidebar (hidden on mobile) */}
+    <div className="h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]" style={{ height: '100dvh' }}>
       <Sidebar
         activeTab={activeTab}
         onSelect={handleSidebarSelect}
         collapsed={sidebarCollapsed}
         lossCount={analytics.lossCount}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onOpenPalette={() => setIsPaletteOpen(true)}
+        salonName={salonNameForTitle}
       />
       <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
-      {/* Slim utility rail header (56px) + preserved Navbar controls */}
       <Navbar
         salonData={salonData}
         activeTab={activeTab}
@@ -1739,58 +1900,98 @@ function SalonStudioProApp() {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
-      {/* Main Content Viewport — the ONLY scroll container (sidebar + rail anchored).
-          Mobile navigation lives exclusively in the bottom dock + More drawer.
-          Mobile: sole scroll surface, dvh-safe, dock clearance so the lowest
-          card is never obscured. Desktop untouched. */}
+      {/* Sole content scroll container — footer sits cleanly at bottom of scroll flow */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
-        <div className="max-w-7xl w-full mx-auto px-3 py-3.5 md:px-8 md:py-8 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
+        <div className="max-w-7xl w-full mx-auto px-3 py-4 md:px-8 md:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col min-h-full">
         {storageFull && (
-          <div role="alert" className="mb-4 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-sm text-rose-200">
-            <strong>Phone storage is full — changes are NOT being saved.</strong> Export a JSON backup (top-right Backup) and archive old bills before closing this tab, or data will be lost.
+          <div role="alert" className="mb-4 p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-line)] text-sm text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <strong>Browser storage is full — latest changes may not save.</strong> Export a JSON backup and archive bills older than 6 months to free space.
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {archiveCandidates(salonData.sales, 6).length > 0 && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    const old = archiveCandidates(salonData.sales, 6);
+                    const rows = old.map((s) => [
+                      s?.billNo || s?.id || '',
+                      s?.localDate || String(s?.dateISO || '').slice(0, 10),
+                      s?.clientName || 'Walk-in',
+                      Math.round(Number(s?.total) || 0),
+                      Math.round(Number(s?.profit) || 0),
+                      s?.paymentMode || '',
+                    ]);
+                    const ok = downloadCSV(
+                      `salon_archive_before_cleanup_${localDayKey(new Date())}.csv`,
+                      toCSV(rows, ['Bill No', 'Date', 'Client', 'Total', 'Profit', 'Payment'])
+                    );
+                    if (ok) {
+                      handleArchiveOldSales(6);
+                      toastSuccess?.(`Downloaded CSV & archived ${old.length} old bills to free storage.`);
+                    }
+                  }}
+                >
+                  Free up space ({archiveCandidates(salonData.sales, 6).length} old bills)
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => setIsBackupOpen(true)}>
+                Open Backup &amp; Recovery
+              </Button>
+            </div>
           </div>
         )}
-        {/* Phones-only salon action dock (desktop untouched — md:hidden) */}
-        <MobileSalonDock
-          lossCount={analytics.lossCount}
-          thinCount={analytics.lowMarginCount}
-          healthyCount={analytics.healthyCount}
-          onFixLosses={handleApplyAllRecommendedPrices}
-          onOpenQuote={() => setIsEstimatorOpen((v) => !v)}
-          isEstimatorOpen={isEstimatorOpen}
-        />
-        {/* Quick Quote overlay panel — quote only, never printed. Auto-scrolls
-            into view on phones so it never hides behind the previous tab. */}
+
         {isEstimatorOpen && (
-          <div id="quick-estimator" className="mb-6 no-print scroll-mt-32">
+          <div id="quick-estimator" className="mb-6 no-print scroll-mt-24">
             <QuickPriceEstimator
               salonData={salonData}
               onClose={() => setIsEstimatorOpen(false)}
+              onConvertToBill={(draft) => {
+                setPendingQuoteDraft(draft);
+                setIsEstimatorOpen(false);
+                setActiveTab('today');
+                setSubTabHint('bill');
+              }}
             />
           </div>
         )}
 
-        <div key={activeTab} className="animate-fade-up" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
+        <div key={activeTab} className="animate-fade-up flex-1" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
           <Suspense fallback={<TabLoadFallback />}>
-          {activeTab === 'overview' && (
-            <OverviewTab
+          {resolveDestination(activeTab) === 'today' && (
+            <TodayDestination
               salonData={salonData}
               analytics={analytics}
-              onNavigateToServices={handleNavigateToServices}
-              onOpenSettings={() => setIsSettingsOpen(true)}
+              initialSubTab={subTabHint}
+              pendingQuoteDraft={pendingQuoteDraft}
+              onClearQuoteDraft={() => setPendingQuoteDraft(null)}
+              onCreateSale={handleCreateSale}
+              onDeleteSale={handleDeleteSale}
+              onSaveAppointment={handleSaveAppointment}
+              onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
+              onDeleteAppointment={handleDeleteAppointment}
+              onUpdateSalePayment={handleUpdateSalePayment}
+              onArchiveOldSales={handleArchiveOldSales}
+              onUpdateSaleStaff={handleUpdateSaleStaff}
+              onNavigateToMenu={() => handleNavigateToServices('loss', 'menu')}
             />
           )}
 
-          {activeTab === 'services' && (
-            <ServicesTab
+          {resolveDestination(activeTab) === 'menu' && (
+            <MenuDestination
               salonData={salonData}
+              analytics={analytics}
+              initialSubTab={subTabHint}
+              initialHealthFilter={servicesHealthFilter}
               onUpdateServicePrice={handleUpdateServicePrice}
+              onApplyPortfolioPlan={handleApplyPortfolioPlan}
               onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
               onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
-              onApplyAllBelowTargetPrices={handleApplyAllBelowTargetPrices}
+              onRestoreServicesSnapshot={handleRestoreServicesSnapshot}
               onSelectServiceDetail={(srv) => setSelectedServiceDetail(srv)}
               onOpenHairLengthModal={handleOpenHairLengthModal}
-              onAddLengthVariantsToMenu={handleAddLengthVariantsToMenu}
               onAddNewService={() => {
                 setServiceToEdit(null);
                 setIsServiceModalOpen(true);
@@ -1800,16 +2001,17 @@ function SalonStudioProApp() {
                 setIsServiceModalOpen(true);
               }}
               onDeleteService={handleDeleteService}
-              initialHealthFilter={servicesHealthFilter}
               onOpenMenuPresetsModal={() => setIsMenuPresetsOpen(true)}
-              onToggleHairLengthMatrix={handleToggleHairLengthMatrix}
-              onClearMenu={handleClearMenu}
+              onApplyComboAsService={handleApplyComboAsService}
+              onRestoreSnapshot={handleRestoreData}
             />
           )}
 
-          {activeTab === 'expenses' && (
-            <ExpensesTab
+          {resolveDestination(activeTab) === 'money' && (
+            <MoneyDestination
               salonData={salonData}
+              analytics={analytics}
+              initialSubTab={subTabHint}
               onAddExpense={() => {
                 setExpenseToEdit(null);
                 setIsExpenseModalOpen(true);
@@ -1819,27 +2021,6 @@ function SalonStudioProApp() {
                 setIsExpenseModalOpen(true);
               }}
               onDeleteExpense={handleDeleteExpense}
-            />
-          )}
-
-          {activeTab === 'staff' && (
-            <StaffTab
-              salonData={salonData}
-              onAddStaff={() => {
-                setStaffToEdit(null);
-                setIsStaffModalOpen(true);
-              }}
-              onEditStaff={(st) => {
-                setStaffToEdit(st);
-                setIsStaffModalOpen(true);
-              }}
-              onDeleteStaff={handleDeleteStaff}
-            />
-          )}
-
-          {activeTab === 'products' && (
-            <ProductsTab
-              salonData={salonData}
               onAddProduct={() => {
                 setProductToEdit(null);
                 setIsProductModalOpen(true);
@@ -1849,42 +2030,20 @@ function SalonStudioProApp() {
                 setIsProductModalOpen(true);
               }}
               onDeleteProduct={handleDeleteProduct}
+              onUpdateProductStock={handleUpdateProductStock}
+              onSavePurchase={handleSavePurchase}
+              onDeletePurchase={handleDeletePurchase}
             />
           )}
 
-          {activeTab === 'tools' && (
-            <BusinessToolsTab
+          {resolveDestination(activeTab) === 'clients' && (
+            <ClientsDestination
               salonData={salonData}
-              onApplyComboAsService={handleApplyComboAsService}
-              onUpdateServiceLengthTiers={handleUpdateServiceLengthTiers}
-              onUpdateServicePrice={handleUpdateServicePrice}
-            />
-          )}
-
-          {activeTab === 'daily' && (
-            <DailyBusinessTab
-              salonData={salonData}
-              analytics={analytics}
+              initialSubTab={subTabHint}
               onCreateSale={handleCreateSale}
-              onDeleteSale={handleDeleteSale}
               onSaveClient={handleSaveClient}
               onDeleteClient={handleDeleteClient}
-              onSaveAppointment={handleSaveAppointment}
-              onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
-              onDeleteAppointment={handleDeleteAppointment}
-              onUpdateProductStock={handleUpdateProductStock}
-              onUpdateSalePayment={handleUpdateSalePayment}
-              onArchiveOldSales={handleArchiveOldSales}
               onMergeClients={handleMergeClients}
-              onUpdateSaleStaff={handleUpdateSaleStaff}
-            />
-          )}
-
-          {activeTab === 'grow' && (
-            <GrowTeamTab
-              salonData={salonData}
-              analytics={analytics}
-              onCreateSale={handleCreateSale}
               onSaveMembershipPlan={handleSaveMembershipPlan}
               onDeleteMembershipPlan={handleDeleteMembershipPlan}
               onAssignMembership={handleAssignMembership}
@@ -1893,9 +2052,6 @@ function SalonStudioProApp() {
               onDeleteGiftCard={handleDeleteGiftCard}
               onSaveCoupon={handleSaveCoupon}
               onDeleteCoupon={handleDeleteCoupon}
-              onMarkAttendance={handleMarkAttendance}
-              onSavePurchase={handleSavePurchase}
-              onDeletePurchase={handleDeletePurchase}
               onSavePackagePlan={handleSavePackagePlan}
               onDeletePackagePlan={handleDeletePackagePlan}
               onSellPackage={handleSellPackage}
@@ -1904,49 +2060,45 @@ function SalonStudioProApp() {
             />
           )}
 
-          {activeTab === 'formulas' && <FormulasTab salonData={salonData} />}
-
-          {activeTab === 'menucard' && (
-            <MenuCardTab
+          {resolveDestination(activeTab) === 'team' && (
+            <TeamDestination
               salonData={salonData}
-              onUpdateServicePrice={handleUpdateServicePrice}
-              onApplyAllRecommendedPrices={handleApplyAllRecommendedPrices}
-              onApplyThinRecommendedPrices={handleApplyThinRecommendedPrices}
+              initialSubTab={subTabHint}
+              onAddStaff={() => {
+                setStaffToEdit(null);
+                setIsStaffModalOpen(true);
+              }}
+              onEditStaff={(st) => {
+                setStaffToEdit(st);
+                setIsStaffModalOpen(true);
+              }}
+              onDeleteStaff={handleDeleteStaff}
+              onMarkAttendance={handleMarkAttendance}
             />
           )}
           </Suspense>
         </div>
+
+        {/* Calm non-overlapping footer inside scroll flow */}
+        <footer className="mt-10 pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-1.5 no-print">
+          <span>
+            Salon Studio Pro · {salonNameForTitle}
+          </span>
+          <span>
+            Unit Economics &amp; Profit Protection
+          </span>
+        </footer>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="shrink-0 border-t border-[var(--border-subtle)] py-3.5 pb-24 md:pb-4 text-xs text-center no-print">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-1.5">
-          <span className="font-medium text-slate-500">
-            Salon Studio Pro • {salonData.salonInfo.name} Edition
-          </span>
-          <span className="text-[11px] text-slate-600">
-            Pricing &amp; Profitability Workspace • Precision Unit Economics
-          </span>
-        </div>
-      </footer>
 
       {/* Mobile Bottom Navigation Dock (< 768px) */}
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={handleTabChange}
-        currentUser={currentUser}
-        syncStatus={syncStatus}
-        onOpenAuth={() => setIsAuthOpen(true)}
-        onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
-        isEstimatorOpen={isEstimatorOpen}
-        onToggleMobileDrawer={() => setIsMobileDrawerOpen(!isMobileDrawerOpen)}
-        isMobileDrawerOpen={isMobileDrawerOpen}
         lossCount={analytics.lossCount}
       />
       </div>
 
-      {/* Cmd+K palette — Linear & Raycast style command center */}
       <CommandPalette
         open={isPaletteOpen}
         onClose={() => setIsPaletteOpen(false)}
@@ -1961,13 +2113,11 @@ function SalonStudioProApp() {
         currency={salonData?.salonInfo?.currency || '₹'}
       />
 
-      {/* Linear-style Keyboard Shortcuts Cheatsheet */}
       <ShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
       />
 
-      {/* Modals */}
       {selectedServiceDetail && (
         <ServiceDetailModal
           service={selectedServiceDetail}
@@ -1990,17 +2140,19 @@ function SalonStudioProApp() {
       )}
 
       {isServiceModalOpen && (
-        <AddEditServiceModal
-          isOpen={isServiceModalOpen}
-          onClose={() => {
-            setIsServiceModalOpen(false);
-            setServiceToEdit(null);
-          }}
-          onSave={handleSaveService}
-          onSaveProduct={handleSaveProduct}
-          serviceToEdit={serviceToEdit}
-          salonData={salonData}
-        />
+        <Suspense fallback={null}>
+          <ServiceEditorDrawer
+            isOpen={isServiceModalOpen}
+            onClose={() => {
+              setIsServiceModalOpen(false);
+              setServiceToEdit(null);
+            }}
+            onSave={handleSaveService}
+            onSaveProduct={handleSaveProduct}
+            serviceToEdit={serviceToEdit}
+            salonData={salonData}
+          />
+        </Suspense>
       )}
 
       {isProductModalOpen && (
@@ -2114,6 +2266,79 @@ function SalonStudioProApp() {
           onClearMenu={handleClearMenu}
         />
       )}
+
+      {/* T-103: Sync Conflict Choice Modal (never silently overwrites offline local edits) */}
+      <ModalDialog
+        isOpen={Boolean(syncConflict)}
+        onClose={() => setSyncConflict(null)}
+        title="Resolve sync difference"
+        subtitle="Changes exist both on this device and in your cloud backup."
+        size="sm"
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const cloudRecord = syncConflict?.cloudRecord;
+                if (!cloudRecord?.salonData) {
+                  setSyncConflict(null);
+                  return;
+                }
+                try {
+                  localStorage.setItem(
+                    LAST_GOOD_KEY,
+                    JSON.stringify({ salonData: salonDataRef.current, quarantinedAt: new Date().toISOString() })
+                  );
+                } catch {}
+                isSyncingFromCloudRef.current = true;
+                setSalonData(cloudRecord.salonData);
+                lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });
+                if (currentUser?.id) {
+                  saveLastCloudSync(null, {
+                    userId: currentUser.id,
+                    updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
+                    fingerprint: stableSalonFingerprint(cloudRecord.salonData),
+                  });
+                }
+                setSyncConflict(null);
+                toastSuccess?.('Restored cloud copy (this device copy saved to local backup).');
+              }}
+            >
+              Use cloud copy
+            </Button>
+            <Button
+              variant="primary"
+              onClick={async () => {
+                setSyncConflict(null);
+                if (currentUser?.id) {
+                  await handleForceSync();
+                  toastSuccess?.('Kept this device data and updated cloud backup.');
+                }
+              }}
+            >
+              Keep this device&apos;s data
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3 text-xs text-[var(--text-secondary)]">
+          <p>
+            Choose which version to keep. Before switching, a safety snapshot of this device is stored locally.
+          </p>
+          <div className="grid grid-cols-2 gap-3 pro-panel p-3">
+            <div>
+              <div className="font-semibold text-[var(--text-primary)]">This device</div>
+              <div>{(salonData?.services || []).length} services</div>
+              <div>{(salonData?.sales || []).length} bills logged</div>
+            </div>
+            <div>
+              <div className="font-semibold text-[var(--text-primary)]">Cloud copy</div>
+              <div>{(syncConflict?.cloudRecord?.salonData?.services || []).length} services</div>
+              <div>{(syncConflict?.cloudRecord?.salonData?.sales || []).length} bills logged</div>
+            </div>
+          </div>
+        </div>
+      </ModalDialog>
 
       {/* In-App Accessible & Browser-Safe Delete Confirmation Modal */}
       <ConfirmDeleteModal
