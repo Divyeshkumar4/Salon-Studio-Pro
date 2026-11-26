@@ -179,6 +179,13 @@ execute against the NEW screens only**; T-302/303 are absorbed by T-508.
 
 ## Phase 2 — ONE SALON, WHOLE TEAM (Weeks 13–18)
 
+> **STATUS: KICKOFF PREP IN PROGRESS (`2026-11-26`)** — design & decisions locked in
+> [ADR-0011](./adr/0011-phase2-tenancy-cost-split-sync-v2.md); draft additive
+> schema on paper in [`supabase/phase2-tenancy.sql`](../supabase/phase2-tenancy.sql)
+> (unexecuted pending staging dry-run); decomposed into cards **T-601…T-611** on
+> [TASK-BOARD](TASK-BOARD.md). Phase 1 manual real-phone daylight/night check
+> remains tracked for founder sign-off in parallel.
+
 **Goal**: a salon is a team, not a login. Multi-user with roles — the prerequisite
 for everything suite-scale (staff apps, commissions, US multi-location).
 

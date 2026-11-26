@@ -204,4 +204,6 @@ after its trigger fires twice in 30 days.
 ## 10. Decision records
 
 Every deviation from this document requires an ADR in [docs/adr/](adr/) —
-template and index there. Current accepted ADRs: 0001–0008.
+template and index there. Current accepted ADRs: 0001–0011 (`ADR-0011` covers
+Phase 2 tenancy, cost-split privacy boundary, email invites, and bill numbering
+on [`supabase/phase2-tenancy.sql`](../supabase/phase2-tenancy.sql)).

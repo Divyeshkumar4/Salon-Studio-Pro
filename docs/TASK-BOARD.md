@@ -1,9 +1,10 @@
 # TASK BOARD — the single work queue (STATUS lives HERE only)
 
-> **Phase 1 "Trust & Craft" is active** (ROADMAP v2, ADR-0008). This board is
-> its full decomposition into 43 task cards (ADR-0009 + ADR-0010) — one card =
-> one AI session. Card files live in [`docs/tasks/`](./tasks/); how to execute
-> them is law in [rule 04](../.agents/rules/04-task-execution.md).
+> **Phase 2 "One Salon, Whole Team" is active** (ROADMAP v2, [ADR-0011](./adr/0011-phase2-tenancy-cost-split-sync-v2.md)).
+> Phase 1 ("Trust & Craft") is closed (`40 DONE`, `2 SUPERSEDED`, `1 DEFERRED`), with
+> only the founder's real-phone daylight/night check tracked in parallel. Card files
+> live in [`docs/tasks/`](./tasks/); how to execute them is law in
+> [rule 04](../.agents/rules/04-task-execution.md).
 
 ## 👋 Founder — you never need to brief technically
 
@@ -31,15 +32,36 @@ use [PLAYBOOKS.md](./PLAYBOOKS.md).
 - When every Epic 1–4 card is DONE: Phase 1 exit criteria review (ROADMAP), then
   decompose Phase 2 into cards (first task of Phase 2, per the template).
 
-## ▶ NEXT UP (Phase 1 closed 2026-11-26 — Phase 2 prep is next)
+## ▶ NEXT UP (Phase 2 active — Sync Risk Gate & SQL/Role Contracts first)
 
 | # | Task | Why it's next |
 |---|------|---------------|
-| 1 | **Founder physical-phone check** | Only remaining manual Phase 1 sign-off: founder tests Graphite dark + Paper light on a real budget Android phone in daylight and at night |
-| 2 | **Phase 2 decomposition** | First task of Phase 2 (ROADMAP): write Phase 2 cards (`salons`, `salon_members`, roles, server-issued bill numbers, 1,000-scenario sync gate) using `docs/tasks/_TEMPLATE.md` |
-| 3 | **Phase 2 schema design (on paper)** | Draft additive SQL migration & RLS policies for founder approval BEFORE touching live Supabase (`Shiv Unisex` protection) |
+| 1 | **Founder physical-phone check** | Remaining manual Phase 1 sign-off (parallel): founder tests Graphite dark + Paper light on a real budget Android phone in daylight and at night |
+| 2 | **[T-602](./tasks/T-602-sync-v2-tombstones-and-1000-scenario-gate.md) — Sync Engine v2 Risk Gate (`READY`)** | First build card: deletion tombstones, field-level config merge, and ≥1,000-scenario multi-device conflict suite in `test-sync.js` (ships BEFORE any team UI) |
+| 3 | **[T-603](./tasks/T-603-sql-contract-tests-and-cost-split-guard.md) — Phase 2 SQL & Cost-Split Guard (`READY`)** | Contract-test `supabase/phase2-tenancy.sql` RLS + `partitionSalonPayloadForTeam` so stylists/receptionists can never read private costs |
 
-> **Phase 1 closeout status (2026-11-26):** 40 cards `DONE`, 2 cards `SUPERSEDED` (`T-302`/`T-303` absorbed by `T-508`), 1 card `DEFERRED` by founder choice (`T-113` Option C), `0` `READY` / `0` `IN PROGRESS` / `0` `BLOCKED` cards remaining.
+> **Phase 2 status (`2026-11-26`):** `1 DONE` (`T-601` kickoff ADR + SQL draft + cards) · `2 READY` (`T-602`, `T-603`) · `8 BLOCKED` on dependencies (`T-604`…`T-611`).
+> **Phase 1 closeout status (`2026-11-26`):** 40 cards `DONE`, 2 cards `SUPERSEDED` (`T-302`/`T-303` absorbed by `T-508`), 1 card `DEFERRED` by founder choice (`T-113` Option C).
+
+---
+
+## Phase 2 — One Salon, Whole Team (`T-601`…`T-611`, ADR-0011)
+
+> **Sequencing law (ROADMAP & ADR-0011):** `T-602` (1,000-scenario sync risk gate) and `T-603` (RLS/cost-split contracts) MUST pass before any team UI (`T-607`…`T-610`). Zero SQL runs against live Supabase without explicit backup + `T-611` staging dry-run.
+
+| Card | Title | Pri | Depends | Size | STATUS |
+|------|-------|-----|---------|------|--------|
+| [T-601](./tasks/T-601-phase2-tenancy-adr-and-schema-contract.md) | ADR-0011, additive SQL/RLS schema on paper & T-601…T-611 decomposition | **P0** | — | S | **DONE** (2026-11-26 · local working tree — awaiting commit) |
+| [T-602](./tasks/T-602-sync-v2-tombstones-and-1000-scenario-gate.md) | Sync Engine v2 Risk Gate: tombstones, config merge & 1,000-scenario fuzz | **P0** | T-601 | L | **READY** |
+| [T-603](./tasks/T-603-sql-contract-tests-and-cost-split-guard.md) | Phase 2 SQL contract tests, additive backfill & cost-split payload guard | **P0** | T-601 | M | **READY** |
+| [T-604](./tasks/T-604-server-bill-numbering-and-offline-provisional.md) | Hybrid bill numbering: atomic server `INV-NNNN` + offline `OFF-xxxx` reconcile | P1 | T-602, T-603 | M | **BLOCKED** (waiting on T-602, T-603) |
+| [T-605](./tasks/T-605-role-scoped-data-access-and-price-only-engine.md) | Role-scoped `dataAccess` seam, schema v4 & price-only engine guard | **P0** | T-603 | L | **BLOCKED** (waiting on T-603) |
+| [T-606](./tasks/T-606-realtime-same-salon-sync.md) | Same-salon Supabase Realtime sync (<5s across devices, offline-safe) | P1 | T-602, T-605 | M | **BLOCKED** (waiting on T-602, T-605) |
+| [T-607](./tasks/T-607-team-email-invites-and-member-roles-ui.md) | Team email invites & member role management UI (`TeamDestination` + `AuthModal`) | P1 | T-603, T-605 | M | **BLOCKED** (waiting on T-603, T-605) |
+| [T-608](./tasks/T-608-role-gated-navigation-and-cost-hiding.md) | Role-gated navigation & secret-cost hiding across all 5 destinations | **P0** | T-605, T-607 | M | **BLOCKED** (waiting on T-605, T-607) |
+| [T-609](./tasks/T-609-per-role-dashboards-stylist-and-receptionist.md) | Per-role dashboards: Stylist Today/Scorecard & Receptionist desk views | P2 | T-605, T-607, T-608 | L | **BLOCKED** (waiting on T-605, T-607, T-608) |
+| [T-610](./tasks/T-610-multi-device-config-conflict-ux-and-track-f.md) | Multi-device config conflict UX & DS v2 component normalization (Track F) | P2 | T-602, T-606, T-608 | M | **BLOCKED** (waiting on T-602, T-606, T-608) |
+| [T-611](./tasks/T-611-phase2-staging-dry-run-and-exit-gate.md) | Phase 2 staging dry-run, role-escape E2E & release verification gate | **P0** | T-604, T-606, T-607, T-608, T-609, T-610 | M | **BLOCKED** (waiting on T-604…T-610) |
 
 ---
 
