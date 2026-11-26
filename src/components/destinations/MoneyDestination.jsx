@@ -28,6 +28,7 @@ import {
   toNum,
   makeUniqueId,
 } from '../../utils/opsExtended';
+import { openPrintDocument } from '../../utils/printTemplate';
 import {
   Button,
   MoneyText,
@@ -141,20 +142,27 @@ export default function MoneyDestination({
   };
 
   const handlePrintPl = () => {
-    try {
-      const w = window.open('', '_blank', 'width=460,height=640');
-      if (!w) {
-        window.print();
-        return;
-      }
-      w.opener = null;
-      w.document.write(
-        `<html><head><title>Monthly P&L — ${escapeHtml(plMonth)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:8px 4px;border-bottom:1px dashed #ccc;font-size:13px}.r{text-align:right;font-weight:600}</style></head><body><h2>${escapeHtml(salonInfo.name || 'Salon')} — Monthly P&amp;L (${escapeHtml(plMonth)})</h2><table><tr><td>Service revenue (${plAccounting.serviceBills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.serviceRevenue)}</td></tr><tr><td>Prepaid sold (unearned deposit)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.prepaidSold)}</td></tr><tr><td>Total cash collected (${plAccounting.bills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.cashCollected)}</td></tr><tr><td>Recognized service profit</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.recognizedProfit)}</td></tr><tr><td>Stock orders</td><td class="r">${escapeHtml(curr)}${Math.round(plPurchTotal)}</td></tr><tr><td>Fixed facility overheads</td><td class="r">${escapeHtml(curr)}${plOverheads}</td></tr><tr><td>Base staff salaries</td><td class="r">${escapeHtml(curr)}${plPayroll}</td></tr><tr><td><strong>Net cash flow</strong></td><td class="r"><strong>${escapeHtml(curr)}${plCashNet}</strong></td></tr><tr><td>Outstanding prepaid &amp; gift liability</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.outstandingPrepaidLiability)}</td></tr><tr><td>GST component</td><td class="r">${escapeHtml(curr)}${plGst}</td></tr></table><script>window.onload=function(){window.print();}</script></body></html>`
-      );
-      w.document.close();
-    } catch {
-      window.print();
-    }
+    const bodyHtml =
+      `<h2>${escapeHtml(salonInfo.name || 'Salon')} — Monthly P&amp;L (${escapeHtml(plMonth)})</h2>` +
+      `<table>` +
+      `<tr><td>Service revenue (${plAccounting.serviceBills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.serviceRevenue)}</td></tr>` +
+      `<tr><td>Prepaid sold (unearned deposit)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.prepaidSold)}</td></tr>` +
+      `<tr><td>Total cash collected (${plAccounting.bills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.cashCollected)}</td></tr>` +
+      `<tr><td>Recognized service profit</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.recognizedProfit)}</td></tr>` +
+      `<tr><td>Stock orders</td><td class="r">${escapeHtml(curr)}${Math.round(plPurchTotal)}</td></tr>` +
+      `<tr><td>Fixed facility overheads</td><td class="r">${escapeHtml(curr)}${plOverheads}</td></tr>` +
+      `<tr><td>Base staff salaries</td><td class="r">${escapeHtml(curr)}${plPayroll}</td></tr>` +
+      `<tr><td><strong>Net cash flow</strong></td><td class="r"><strong>${escapeHtml(curr)}${plCashNet}</strong></td></tr>` +
+      `<tr><td>Outstanding prepaid &amp; gift liability</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.outstandingPrepaidLiability)}</td></tr>` +
+      `<tr><td>GST component</td><td class="r">${escapeHtml(curr)}${plGst}</td></tr>` +
+      `</table>`;
+    openPrintDocument({
+      title: `Monthly P&L — ${plMonth}`,
+      bodyHtml,
+      width: 460,
+      height: 640,
+      onBlocked: 'print-fallback',
+    });
   };
 
   // Expense category totals

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
+import { THEME_COLORS, confettiPalette } from './design/tokens';
 import { defaultSalonData } from './data/defaultSalonData';
 import {
   calculateSalonAnalytics,
@@ -58,7 +59,9 @@ import {
   clampStockQty,
   archiveCandidates,
   jsonParseSecure,
-  LAST_GOOD_KEY,
+  saveLastGoodSnapshot,
+  clearPendingWholeBlobOps,
+  retryDeadLetterOps,
   SYNC_CHANNEL,
   STORAGE_KEY,
 } from './services/dataAccess';
@@ -192,12 +195,12 @@ function SalonStudioProApp() {
       root.classList.add('light');
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
-      if (meta) meta.setAttribute('content', '#f7f7f8');
+      if (meta) meta.setAttribute('content', THEME_COLORS.light);
     } else {
       root.classList.add('dark');
       root.classList.remove('light');
       root.style.colorScheme = 'dark';
-      if (meta) meta.setAttribute('content', '#08090a');
+      if (meta) meta.setAttribute('content', THEME_COLORS.dark);
     }
     try {
       localStorage.setItem('salon_theme', theme);
@@ -339,12 +342,7 @@ function SalonStudioProApp() {
           await flushOutbox(currentUser.id);
           if (isMounted) setSyncStatus('synced');
         } else if (decision.action === 'accept-cloud' && cloudRecord?.salonData) {
-          try {
-            localStorage.setItem(
-              LAST_GOOD_KEY,
-              JSON.stringify({ salonData: localSnapshot, quarantinedAt: new Date().toISOString() })
-            );
-          } catch {}
+          saveLastGoodSnapshot(null, localSnapshot);
           isSyncingFromCloudRef.current = true;
           setSalonData(cloudRecord.salonData);
           lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });
@@ -358,6 +356,7 @@ function SalonStudioProApp() {
         } else if (decision.action === 'push-local') {
           const ok = await saveCloudSalonData(currentUser.id, localSnapshot);
           if (ok) {
+            clearPendingWholeBlobOps();
             lastSyncedCloudStrRef.current = JSON.stringify({ salonData: localSnapshot });
             saveLastCloudSync(null, {
               userId: currentUser.id,
@@ -368,12 +367,7 @@ function SalonStudioProApp() {
           }
           if (isMounted) setSyncStatus(ok ? 'synced' : 'error');
         } else if (decision.action === 'conflict' && cloudRecord?.salonData) {
-          try {
-            localStorage.setItem(
-              LAST_GOOD_KEY,
-              JSON.stringify({ salonData: localSnapshot, quarantinedAt: new Date().toISOString() })
-            );
-          } catch {}
+          saveLastGoodSnapshot(null, localSnapshot);
           setSyncConflict({ cloudRecord, reason: decision.reason });
           if (isMounted) setSyncStatus('synced');
         }
@@ -534,6 +528,7 @@ function SalonStudioProApp() {
         setSyncStatus('syncing');
         const ok = await saveCloudSalonData(currentUser.id, salonData);
         if (ok) {
+          clearPendingWholeBlobOps();
           lastSyncedCloudStrRef.current = currentPayload;
           saveLastCloudSync(null, {
             userId: currentUser.id,
@@ -549,6 +544,7 @@ function SalonStudioProApp() {
         console.error('Cloud auto-save error:', err);
         try {
           enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, {
+            opId: `whole-blob-${currentUser.id}`,
             table: 'user_salons',
             row: { updatedAt: new Date().toISOString() },
             userId: currentUser.id,
@@ -666,7 +662,7 @@ function SalonStudioProApp() {
       particleCount: 60,
       spread: 60,
       origin: { y: 0.6 },
-      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+      colors: confettiPalette(),
     });
   }, [toastSuccess, toastWarning]);
 
@@ -720,7 +716,7 @@ function SalonStudioProApp() {
       particleCount: 80,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+      colors: confettiPalette(),
     });
   }, [toastSuccess, toastWarning]);
 
@@ -779,7 +775,7 @@ function SalonStudioProApp() {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+        colors: confettiPalette(),
       });
     }
 
@@ -862,7 +858,7 @@ function SalonStudioProApp() {
       particleCount: 80,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+      colors: confettiPalette(),
     });
   }, [toastSuccess]);
 
@@ -889,7 +885,7 @@ function SalonStudioProApp() {
       particleCount: 70,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#5e6ad2', '#4cb782', '#f7f8f8'],
+      colors: confettiPalette(),
     });
   }, []);
 
@@ -1626,6 +1622,7 @@ function SalonStudioProApp() {
       const snapshot = salonDataRef.current;
       const ok = await saveCloudSalonData(currentUser.id, snapshot);
       if (ok) {
+        clearPendingWholeBlobOps();
         lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
         saveLastCloudSync(null, {
           userId: currentUser.id,
@@ -1640,6 +1637,14 @@ function SalonStudioProApp() {
       setSyncStatus('error');
     }
   }, [currentUser, flushOutbox]);
+
+  const handleRetryOutbox = useCallback(async () => {
+    retryDeadLetterOps();
+    if (!currentUser?.id || !isSupabaseConfigured) return false;
+    await flushOutbox(currentUser.id);
+    await handleForceSync();
+    return true;
+  }, [currentUser?.id, flushOutbox, handleForceSync]);
 
   // Offline-network realist: salon WiFi dies mid-day and the debounced cloud
   // save fails with no retry — those bills would sit unsynced until the NEXT
@@ -1662,6 +1667,7 @@ function SalonStudioProApp() {
       const snapshot = salonDataRef.current;
       const ok = await saveCloudSalonData(currentUser.id, snapshot);
       if (ok) {
+        clearPendingWholeBlobOps();
         lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
         saveLastCloudSync(null, {
           userId: currentUser.id,
@@ -1687,12 +1693,7 @@ function SalonStudioProApp() {
     try {
       const cloudRecord = await loadCloudSalonData(currentUser.id);
       if (cloudRecord && cloudRecord.salonData) {
-        try {
-          localStorage.setItem(
-            LAST_GOOD_KEY,
-            JSON.stringify({ salonData: salonDataRef.current, quarantinedAt: new Date().toISOString() })
-          );
-        } catch {}
+        saveLastGoodSnapshot(null, salonDataRef.current);
         isSyncingFromCloudRef.current = true;
         setSalonData(cloudRecord.salonData);
         lastSyncedCloudStrRef.current = JSON.stringify({
@@ -2202,6 +2203,7 @@ function SalonStudioProApp() {
           onClose={() => setIsSettingsOpen(false)}
           salonData={salonData}
           onSaveSettings={handleSaveSettings}
+          onRetryOutbox={handleRetryOutbox}
         />
       )}
 
@@ -2216,6 +2218,7 @@ function SalonStudioProApp() {
           syncStatus={syncStatus}
           onCloudBackupNow={handleCloudBackupNow}
           onCloudRestoreNow={handleCloudRestoreNow}
+          onRetryOutbox={handleRetryOutbox}
           onOpenAuth={() => {
             setIsBackupOpen(false);
             setIsAuthOpen(true);
@@ -2284,12 +2287,7 @@ function SalonStudioProApp() {
                   setSyncConflict(null);
                   return;
                 }
-                try {
-                  localStorage.setItem(
-                    LAST_GOOD_KEY,
-                    JSON.stringify({ salonData: salonDataRef.current, quarantinedAt: new Date().toISOString() })
-                  );
-                } catch {}
+                saveLastGoodSnapshot(null, salonDataRef.current);
                 isSyncingFromCloudRef.current = true;
                 setSalonData(cloudRecord.salonData);
                 lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });

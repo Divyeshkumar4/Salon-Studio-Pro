@@ -493,6 +493,244 @@ await check('S5.3 buildHotInsertRecord whitelists SQL schema columns across all 
   }
 });
 
+// ── Suite S6: Phase 1 Closeout Property & Trust Verification (T-103/104/106/402/403) ──
+console.log('\n── Sync Suite S6: Phase 1 Trust & Outbox Property Verification ──');
+
+await check('S6.1 Property: 120 randomized 3-way login hydration scenarios protect offline local edits (T-103)', () => {
+  const { resolveHydration, stableSalonFingerprint } = dataAccess;
+  const rng = mulberry32(2026);
+  const makeSalon = (price, bills) => ({
+    salonInfo: { name: 'Shiv Unisex' },
+    services: [{ id: 's1', name: 'Hair Cut', currentMenuPrice: price }],
+    sales: Array.from({ length: bills }, (_, i) => ({ id: `b-${i}`, total: price })),
+  });
+  const base = makeSalon(500, 0);
+  for (let i = 0; i < 120; i++) {
+    const mode = i % 6;
+    const baseT = 1700000000000 + i * 60000;
+    const baseIso = new Date(baseT).toISOString();
+    const newerIso = new Date(baseT + 120000).toISOString();
+    if (mode === 0) {
+      // Fresh local install + existing cloud -> accept cloud
+      const cloud = makeSalon(550 + i, 2);
+      const res = resolveHydration({
+        localData: base,
+        defaultData: base,
+        lastSync: null,
+        cloudRecord: { salonData: cloud, updatedAt: newerIso },
+      });
+      assert.equal(res.action, 'accept-cloud', `scenario ${i} fresh local must accept cloud`);
+    } else if (mode === 1) {
+      // Identical content -> in-sync
+      const same = makeSalon(500 + (i % 5), i % 3);
+      const res = resolveHydration({
+        localData: same,
+        defaultData: base,
+        lastSync: { fingerprint: stableSalonFingerprint(same), updatedAt: baseIso },
+        cloudRecord: { salonData: same, updatedAt: baseIso },
+      });
+      assert.equal(res.action, 'in-sync', `scenario ${i} identical content must be in-sync`);
+    } else if (mode === 2) {
+      // Local edited offline while cloud untouched -> push-local (never overwrite!)
+      const anchor = makeSalon(500, 1);
+      const localEdited = makeSalon(500 + i, 3);
+      const res = resolveHydration({
+        localData: localEdited,
+        defaultData: base,
+        lastSync: { fingerprint: stableSalonFingerprint(anchor), updatedAt: baseIso },
+        cloudRecord: { salonData: anchor, updatedAt: baseIso },
+      });
+      assert.equal(res.action, 'push-local', `scenario ${i} local-only edit must push-local`);
+    } else if (mode === 3) {
+      // Cloud edited elsewhere while local untouched -> accept-cloud
+      const anchor = makeSalon(500, 1);
+      const cloudEdited = makeSalon(600 + i, 4);
+      const res = resolveHydration({
+        localData: anchor,
+        defaultData: base,
+        lastSync: { fingerprint: stableSalonFingerprint(anchor), updatedAt: baseIso },
+        cloudRecord: { salonData: cloudEdited, updatedAt: newerIso },
+      });
+      assert.equal(res.action, 'accept-cloud', `scenario ${i} cloud-only edit must accept-cloud`);
+    } else if (mode === 4) {
+      // Both sides edited -> conflict (never silent overwrite!)
+      const anchor = makeSalon(500, 1);
+      const localEdited = makeSalon(510 + i, 2);
+      const cloudEdited = makeSalon(700 + i, 3);
+      const res = resolveHydration({
+        localData: localEdited,
+        defaultData: base,
+        lastSync: { fingerprint: stableSalonFingerprint(anchor), updatedAt: baseIso },
+        cloudRecord: { salonData: cloudEdited, updatedAt: newerIso },
+      });
+      assert.equal(res.action, 'conflict', `scenario ${i} dual divergence must raise conflict`);
+    } else {
+      // Unanchored first login with custom local work + different cloud -> conflict
+      const localCustom = makeSalon(520 + (Math.floor(rng() * 100)), 2);
+      const cloudOther = makeSalon(820 + (Math.floor(rng() * 100)), 5);
+      const res = resolveHydration({
+        localData: localCustom,
+        defaultData: base,
+        lastSync: null,
+        cloudRecord: { salonData: cloudOther, updatedAt: newerIso },
+      });
+      assert.equal(res.action, 'conflict', `scenario ${i} unanchored divergence must raise conflict`);
+    }
+  }
+});
+
+await check('S6.2 Client clock skew (+/-24h) never corrupts login hydration order (T-403)', () => {
+  const { resolveHydration, stableSalonFingerprint } = dataAccess;
+  const anchor = { services: [{ id: 's1', currentMenuPrice: 500 }], sales: [] };
+  const anchorFp = stableSalonFingerprint(anchor);
+  const localSkewed = {
+    services: [{ id: 's1', currentMenuPrice: 560 }],
+    sales: [{ id: 'b1', total: 560 }],
+    // Skewed client timestamp 24h behind or ahead should not trick hydration
+    updatedAt: '2020-01-01T00:00:00.000Z',
+  };
+  const cloudOlderByServer = {
+    salonData: anchor,
+    updatedAt: '2026-11-26T10:00:00.000Z',
+  };
+  const keepLocal = resolveHydration({
+    localData: localSkewed,
+    lastSync: { fingerprint: anchorFp, updatedAt: '2026-11-26T10:00:00.000Z' },
+    cloudRecord: cloudOlderByServer,
+  });
+  assert.equal(keepLocal.action, 'push-local', 'skewed 2020 client stamp must not allow older cloud copy to overwrite local work');
+
+  const cloudNewerByServer = {
+    salonData: { services: [{ id: 's1', currentMenuPrice: 620 }], sales: [] },
+    updatedAt: '2026-11-26T12:00:00.000Z',
+  };
+  const conflict = resolveHydration({
+    localData: { ...localSkewed, updatedAt: '2099-01-01T00:00:00.000Z' },
+    lastSync: { fingerprint: anchorFp, updatedAt: '2026-11-26T10:00:00.000Z' },
+    cloudRecord: cloudNewerByServer,
+  });
+  assert.equal(conflict.action, 'conflict', 'future-skewed client clock must still detect dual edit conflict');
+});
+
+await check('S6.3 Property: 120-op offline storm drains with dedupe, backoff, dead-letter & summary helpers (T-402)', async () => {
+  const {
+    enqueueOp,
+    drainOutbox,
+    loadOutbox,
+    getOutboxSummary,
+    clearDeadLetterOps,
+    clearPendingWholeBlobOps,
+    retryDeadLetterOps,
+    OUTBOX_MAX_RETRIES,
+  } = dataAccess;
+  const mem = new Map();
+  const fakeStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  // Enqueue 120 ops (60 unique + 60 duplicates) + 1 coalesced whole-blob op
+  for (let i = 0; i < 60; i++) {
+    enqueueOp(fakeStorage, { opId: `storm-${i}`, table: 'user_sales', row: { id: `b-${i}` }, userId: 'u1' });
+    enqueueOp(fakeStorage, { opId: `storm-${i}`, table: 'user_sales', row: { id: `b-${i}` }, userId: 'u1' });
+  }
+  enqueueOp(fakeStorage, { opId: 'whole-blob-u1', table: 'user_salons', row: { updatedAt: 't1' }, userId: 'u1' });
+  enqueueOp(fakeStorage, { opId: 'whole-blob-u1', table: 'user_salons', row: { updatedAt: 't2' }, userId: 'u1' });
+  assert.equal(loadOutbox(fakeStorage).length, 61, 'duplicate opIds must dedupe');
+
+  clearPendingWholeBlobOps(fakeStorage);
+  assert.equal(loadOutbox(fakeStorage).length, 60, 'whole-blob marker cleared after fresh cloud save');
+
+  // Inject permanent error on storm-0 only; let the remaining 59 drain cleanly
+  let clock = 500000;
+  const delivered = [];
+  for (let round = 0; round < OUTBOX_MAX_RETRIES + 1; round++) {
+    await drainOutbox(
+      fakeStorage,
+      async (op) => {
+        if (op.opId === 'storm-0') throw new Error('permanent schema error');
+        delivered.push(op.opId);
+      },
+      { now: clock, stopOnError: false }
+    );
+    clock += 60000;
+  }
+  assert.equal(new Set(delivered).size, 59, 'all 59 healthy storm ops delivered exactly once');
+  assert.equal(delivered.length, 59, 'idempotent: delivered ops never re-send');
+
+  const summary = getOutboxSummary(fakeStorage);
+  assert.equal(summary.deadLetter, 1, 'storm-0 parked in dead-letter after OUTBOX_MAX_RETRIES');
+  assert.equal(summary.pending, 0);
+
+  retryDeadLetterOps(fakeStorage);
+  assert.equal(getOutboxSummary(fakeStorage).pending, 1, 'retryDeadLetterOps re-arms dead-letter op');
+  await drainOutbox(fakeStorage, async () => { throw new Error('still bad'); }, { now: clock });
+  // Exhaust again & clear via clearDeadLetterOps
+  for (let r = 0; r < OUTBOX_MAX_RETRIES; r++) {
+    clock += 60000;
+    await drainOutbox(fakeStorage, async () => { throw new Error('still bad'); }, { now: clock });
+  }
+  assert.equal(getOutboxSummary(fakeStorage).deadLetter, 1);
+  assert.equal(clearDeadLetterOps(fakeStorage), 0);
+  assert.equal(loadOutbox(fakeStorage).length, 0);
+});
+
+await check('S6.4 Quarantine snapshot unwraps envelopes, backs up current state on restore, and flags corrupt copies (T-104)', () => {
+  const { readLastGoodSnapshot, saveLastGoodSnapshot, restoreLastGoodSnapshot, LAST_GOOD_KEY, mergeWithDefaultSalonData } = dataAccess;
+  const mem = new Map();
+  const fakeStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  assert.equal(readLastGoodSnapshot(fakeStorage).status, 'empty');
+
+  const oldWork = { services: [{ id: 's1', name: 'Old Cut', currentMenuPrice: 400 }], sales: [{ id: 'inv-1', total: 400 }] };
+  const liveWork = { services: [{ id: 's1', name: 'Live Cut', currentMenuPrice: 600 }], sales: [] };
+  saveLastGoodSnapshot(fakeStorage, oldWork, { quarantinedAt: '2026-11-26T10:00:00Z' });
+
+  const readOk = readLastGoodSnapshot(fakeStorage);
+  assert.equal(readOk.status, 'ok');
+  assert.equal(readOk.salonData.services.length, 1);
+  assert.equal(readOk.salonData.sales.length, 1);
+  assert.equal(readOk.quarantinedAt, '2026-11-26T10:00:00Z');
+
+  const restored = restoreLastGoodSnapshot(fakeStorage, liveWork, mergeWithDefaultSalonData);
+  assert.equal(restored.salonData.services[0].name, 'Old Cut');
+  // Current live work must now sit in LAST_GOOD_KEY so restore is reversible
+  const swapped = readLastGoodSnapshot(fakeStorage);
+  assert.equal(swapped.status, 'ok');
+  assert.equal(swapped.salonData.services[0].name, 'Live Cut');
+
+  // Corrupt quarantine payload must surface named error without mutating anything
+  fakeStorage.setItem(LAST_GOOD_KEY, '{not-valid-json');
+  const corrupt = readLastGoodSnapshot(fakeStorage);
+  assert.equal(corrupt.status, 'corrupt');
+  assert.equal(corrupt.error, 'QUARANTINE_CORRUPT');
+  assert.throws(() => restoreLastGoodSnapshot(fakeStorage, liveWork, mergeWithDefaultSalonData), /corrupted/i);
+});
+
+await check('S6.5 Pre-import undo snapshot round-trips safely and rejects corrupt payloads (T-106)', () => {
+  const { writeImportUndoSnapshot, restoreImportUndoSnapshot, IMPORT_UNDO_KEY, mergeWithDefaultSalonData } = dataAccess;
+  const mem = new Map();
+  const fakeStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  };
+
+  const preImport = { services: [{ id: 's-keep', name: 'Pre-Import Cut', currentMenuPrice: 550 }], sales: [{ id: 'b-keep', total: 550 }] };
+  assert.equal(writeImportUndoSnapshot(fakeStorage, preImport), true);
+  const restored = restoreImportUndoSnapshot(fakeStorage, mergeWithDefaultSalonData);
+  assert.equal(restored.salonData.services[0].name, 'Pre-Import Cut');
+  assert.equal(restored.salonData.sales.length, 1);
+
+  fakeStorage.setItem(IMPORT_UNDO_KEY, '[]');
+  assert.throws(() => restoreImportUndoSnapshot(fakeStorage, mergeWithDefaultSalonData), /corrupted/i);
+});
+
 // ── Verdict ───────────────────────────────────────────────────────────────────
 console.log(`\n🛡️ SYNC VERDICT: ${passed} passed, ${failed} failed`);
 if (failed > 0) {

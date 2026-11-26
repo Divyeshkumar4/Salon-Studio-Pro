@@ -2,9 +2,11 @@
 // Outbox: durable retry queue persisted in localStorage salon_outbox_v1.
 // SyncState: last-write-wins comparison via updated_at ISO strings.
 // Conflict: cloud-newer detection + union-merge by id (max updated_at wins).
+import { jsonParseSecure } from './security.js';
 
 export const OUTBOX_KEY = 'salon_outbox_v1';
 export const LAST_GOOD_KEY = 'salonprice_pro_last_good';
+export const IMPORT_UNDO_KEY = 'salonprice_pro_import_undo';
 export const LAST_CLOUD_SYNC_KEY = 'salonprice_pro_last_cloud_sync';
 export const SYNC_CHANNEL = 'salon-sync';
 export const OUTBOX_MAX_RETRIES = 5;
@@ -378,3 +380,198 @@ export async function drainOutbox(storage, sender, options = {}) {
   persistOutbox(store, nextOps);
   return { sent, retried, deadLettered, skipped, remaining: nextOps.length };
 }
+
+/**
+ * Summarizes queued & dead-lettered outbox operations for Settings / Backup UI (T-402).
+ */
+export function getOutboxSummary(storage) {
+  const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return { total: 0, pending: 0, deadLetter: 0, lastError: '', items: [] };
+  const ops = loadOutbox(store);
+  const dead = ops.filter((o) => o?.deadLetter || (Number(o?.retries) || 0) >= OUTBOX_MAX_RETRIES);
+  const pending = ops.length - dead.length;
+  const lastError = String((dead[dead.length - 1] || ops[ops.length - 1])?.lastError || '');
+  return { total: ops.length, pending, deadLetter: dead.length, lastError, items: ops };
+}
+
+/**
+ * Removes dead-lettered operations after the user acknowledges or clears them (T-402).
+ */
+export function clearDeadLetterOps(storage) {
+  const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return 0;
+  const ops = loadOutbox(store);
+  const kept = ops.filter((o) => !o?.deadLetter && (Number(o?.retries) || 0) < OUTBOX_MAX_RETRIES);
+  persistOutbox(store, kept);
+  return kept.length;
+}
+
+/**
+ * Drops superseded whole-blob retry markers once a fresh saveCloudSalonData succeeds (T-402).
+ */
+export function clearPendingWholeBlobOps(storage) {
+  const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return 0;
+  const ops = loadOutbox(store);
+  const kept = ops.filter((o) => o?.table !== 'user_salons');
+  if (kept.length !== ops.length) persistOutbox(store, kept);
+  return kept.length;
+}
+
+/**
+ * Re-arms dead-lettered operations for another immediate retry pass (T-402).
+ */
+export function retryDeadLetterOps(storage) {
+  const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return 0;
+  const ops = loadOutbox(store);
+  const reset = ops.map((o) => ({ ...o, deadLetter: false, retries: 0, nextAttemptAt: 0 }));
+  persistOutbox(store, reset);
+  return reset.length;
+}
+
+// ── T-104 & T-106: Quarantine & pre-import undo snapshot seam ─────────────────
+
+function resolveStorage(storage) {
+  return storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+}
+
+function unwrapSalonEnvelope(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const candidate =
+    parsed.salonData && typeof parsed.salonData === 'object' && !Array.isArray(parsed.salonData)
+      ? parsed.salonData
+      : parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)
+      ? parsed.data
+      : parsed;
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
+  const hasKnownShape =
+    Array.isArray(candidate.services) ||
+    Array.isArray(candidate.products) ||
+    Array.isArray(candidate.expenses) ||
+    Array.isArray(candidate.sales) ||
+    (candidate.salonInfo && typeof candidate.salonInfo === 'object');
+  if (!hasKnownShape) return null;
+  return {
+    salonData: candidate,
+    quarantinedAt: typeof parsed.quarantinedAt === 'string'
+      ? parsed.quarantinedAt
+      : typeof parsed.savedAt === 'string'
+      ? parsed.savedAt
+      : '',
+  };
+}
+
+function readSnapshotSlot(storage, key, errorCode) {
+  const store = resolveStorage(storage);
+  if (!store) return { status: 'empty', salonData: null, quarantinedAt: '' };
+  let raw = null;
+  try {
+    raw = store.getItem(key);
+  } catch {
+    return { status: 'empty', salonData: null, quarantinedAt: '' };
+  }
+  if (!raw) return { status: 'empty', salonData: null, quarantinedAt: '' };
+  const parsed = jsonParseSecure(raw);
+  const unwrapped = unwrapSalonEnvelope(parsed);
+  if (!unwrapped) {
+    return {
+      status: 'corrupt',
+      error: errorCode,
+      salonData: null,
+      quarantinedAt: '',
+    };
+  }
+  return {
+    status: 'ok',
+    salonData: unwrapped.salonData,
+    quarantinedAt: unwrapped.quarantinedAt,
+  };
+}
+
+/**
+ * Reads and unwraps LAST_GOOD_KEY safely, distinguishing empty vs corrupt payloads (T-104).
+ */
+export function readLastGoodSnapshot(storage) {
+  return readSnapshotSlot(storage, LAST_GOOD_KEY, 'QUARANTINE_CORRUPT');
+}
+
+/**
+ * Persists a safety copy of salonData to LAST_GOOD_KEY (T-104).
+ */
+export function saveLastGoodSnapshot(storage, salonData, meta = {}) {
+  const store = resolveStorage(storage);
+  if (!store || !salonData || typeof salonData !== 'object') return false;
+  try {
+    store.setItem(
+      LAST_GOOD_KEY,
+      JSON.stringify({
+        salonData,
+        quarantinedAt: meta.quarantinedAt || new Date().toISOString(),
+      })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Safely restores the quarantined snapshot while backing up currentSalonData
+ * into LAST_GOOD_KEY BEFORE returning so recovery is always reversible (T-104).
+ */
+export function restoreLastGoodSnapshot(storage, currentSalonData, mergeFn) {
+  const snap = readLastGoodSnapshot(storage);
+  if (snap.status === 'empty') {
+    const err = new Error('No saved recovery snapshot is stored on this device.');
+    err.code = 'QUARANTINE_EMPTY';
+    throw err;
+  }
+  if (snap.status === 'corrupt' || !snap.salonData) {
+    const err = new Error('Saved recovery snapshot is corrupted and was rejected to protect current data.');
+    err.code = 'QUARANTINE_CORRUPT';
+    throw err;
+  }
+  const merged = typeof mergeFn === 'function' ? mergeFn(snap.salonData) : snap.salonData;
+  if (currentSalonData && typeof currentSalonData === 'object') {
+    saveLastGoodSnapshot(storage, currentSalonData);
+  }
+  return { salonData: merged, quarantinedAt: snap.quarantinedAt };
+}
+
+/**
+ * Saves a dedicated pre-import undo snapshot to IMPORT_UNDO_KEY and refreshes LAST_GOOD_KEY (T-106).
+ */
+export function writeImportUndoSnapshot(storage, salonData) {
+  const store = resolveStorage(storage);
+  if (!store || !salonData || typeof salonData !== 'object') return false;
+  const savedAt = new Date().toISOString();
+  saveLastGoodSnapshot(store, salonData, { quarantinedAt: savedAt });
+  try {
+    store.setItem(IMPORT_UNDO_KEY, JSON.stringify({ salonData, savedAt }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readImportUndoSnapshot(storage) {
+  return readSnapshotSlot(storage, IMPORT_UNDO_KEY, 'IMPORT_UNDO_CORRUPT');
+}
+
+export function restoreImportUndoSnapshot(storage, mergeFn) {
+  const snap = readImportUndoSnapshot(storage);
+  if (snap.status === 'empty') {
+    const err = new Error('No pre-import undo snapshot found.');
+    err.code = 'IMPORT_UNDO_EMPTY';
+    throw err;
+  }
+  if (snap.status === 'corrupt' || !snap.salonData) {
+    const err = new Error('Pre-import undo snapshot is corrupted and was rejected.');
+    err.code = 'IMPORT_UNDO_CORRUPT';
+    throw err;
+  }
+  const merged = typeof mergeFn === 'function' ? mergeFn(snap.salonData) : snap.salonData;
+  return { salonData: merged, savedAt: snap.quarantinedAt };
+}
+

@@ -76,9 +76,9 @@
   owners exist; also India-market cheap screens wash out hues.
 - **44px minimum touch targets** (320–430px phones) — never shrink for aesthetics.
 
-## Known defects — Phase 1 burn-down (2026-10-24 audit; fix order = ROADMAP Phase 1 Epic 1)
+## Known defects — Phase 1 burn-down (2026-10-24 audit; closed 2026-11-26)
 
-**P0 — data loss (fix FIRST, test-first law applies):**
+**P0 — data loss (all fixed):**
 - ~~**Two-tab overwrite**~~ **FIXED 2026-10-25 (`f4691be`, T-102)**: listener +
   per-entity LWW merge restored; proven live in a two-tab browser drill (both
   directions, no reload, 0 idle DOM mutations, 0 console errors). Remaining
@@ -86,88 +86,51 @@
   DELETED in one tab reappears if another tab still holds it (no tombstones);
   two tabs editing the same CONFIG object (salonInfo/capacity) concurrently →
   last saver wins the whole object.
-- **Login hydration data loss**: fresh page load ⇒ local stamp compare is always
-  null ⇒ cloud replaces newer local offline edits. Quarantine copy
-  (`salonprice_pro_last_good`) is written but NOTHING ever reads it (no restore UI).
-  Fix: real freshness compare + conflict prompt + Settings→Recover saved copy.
+- ~~**Login hydration data loss**~~ **FIXED 2026-11-26 (`aba5626` + Session 16 closeout, T-103/T-104)**:
+  3-way `resolveHydration` + conflict prompt + 120-scenario property suite (`S6.1`)
+  + envelope-unwrapping `readLastGoodSnapshot`/`restoreLastGoodSnapshot` in
+  `BackupModal` with automatic pre-restore backup and `QUARANTINE_CORRUPT` alert.
 
-**P1 — wrong money/data:**
-- `cloneArrayOrDefault` (storage.js) treats EMPTY arrays as missing ⇒ "Clear menu"
-  reload resurrects 74 demo services; deleting all staff resurrects demo staff and
-  silently changes blended labor rates. Empty ≠ missing.
-- JSON file import replaces everything instantly — no confirm, no snapshot
-  (cloud restore HAS the guard; file import doesn't).
-- Margin+commission ≥95% ⇒ engine divisor floor 0.05 ⇒ 20× cost "safe price"
-  silently applied by Fix-All; imported files bypass UI clamps entirely.
-- Package/membership SALES book full price as same-day profit AND redemptions
-  book full service profit ⇒ daily/monthly profit double-counted (Day Close, P&L).
-- ~~In-flight debounced cloud saves can interleave — stale payload can land last
-  and regress the cloud copy~~ **FIXED 2026-10-25 (`481354c`, T-101)**:
-  coalescing single-flight sequencer (`createCloudSaveSequencer`) — only the
-  newest payload is ever written; property suite pins 150 randomized
-  interleavings (see `src/utils/test-sync.js` S1).
-- Outbox ops are enqueued forever, never drained, and carry no payload; unbounded
-  growth toward localStorage quota during long offline sessions.
+**P1 — wrong money/data (all fixed):**
+- ~~`cloneArrayOrDefault` (storage.js) treats EMPTY arrays as missing~~ **FIXED 2026-11-26 (`aba5626`, T-105)**: empty arrays preserved (`test-math.js` Test 33).
+- ~~JSON file import replaces everything instantly~~ **FIXED 2026-11-26 (`aba5626` + Session 16 closeout, T-106)**: `ConfirmDialog` gate + `writeImportUndoSnapshot` (`IMPORT_UNDO_KEY`) + 10s Undo toast.
+- ~~Margin+commission ≥95% ⇒ engine divisor floor 0.05 ⇒ 20× cost~~ **FIXED 2026-11-26 (`aba5626`, T-107)**: `priceWarning: 'margin-commission-degenerate'` skips auto-apply & Fix-All.
+- ~~Package/membership SALES book full price as same-day profit~~ **FIXED 2026-11-26 (`aba5626`, T-108/T-109)**: `classifySale` / `recognizedProfitForSale` / `summarizeSalesAccounting` separate unearned deposits from recognized profit in Today Hero, Day Close & Monthly P&L.
+- ~~In-flight debounced cloud saves can interleave~~ **FIXED 2026-10-25 (`481354c`, T-101)**:
+  coalescing single-flight sequencer (`createCloudSaveSequencer`).
+- ~~Outbox ops are enqueued forever, never drained, and carry no payload~~ **FIXED 2026-11-26 (`aba5626` + Session 16 closeout, T-402)**:
+  `drainOutbox` exponential backoff + dead-letter cap + 120-op storm property suite (`S6.3`) + coalesced `whole-blob-<userId>` ops + Settings/Backup dead-letter UI.
 
-**P2/P3 — UX correctness:**
-- UTC `toISOString().slice(0,7)` month keys are wrong 00:00–05:30 IST on the 1st
-  (GrowTeamTab attendance/purchases/P&L) — use `todayKey` from salesAnalytics.
-- Naked "F" keypress fires Fix-All repricing of every loss service (no confirm,
-  no undo).
-- Settings rounding option "No Rounding (exact paise)" actually rounds to whole
-  rupees (`case 'none': Math.round`) — label vs behavior mismatch (see FC-05).
-- `Date.now()`-based IDs (`client-`, `cm-`, `gc-`, `cp-`) can collide same-ms —
-  use `uniqueBillId` pattern (opsExtended).
-- Voiding a bill force-revives EXPIRED gift cards/packages (`status:'active'`
-  unconditionally, ignores `expiresISO`).
-- Cloud load path skips the `MAX_ARRAY_LENGTHS` caps that file import enforces.
-- Stock qty input has no upper bound (1e12 accepted).
-- `api.qrserver.com` (Day Close booking QR) leaks the salon name + fails offline
-  — generate QR locally.
-- BackupModal/Navbar `|| 74` fallbacks show "All 74 services synced" on an empty
-  menu.
-- Impure setState updaters (toasts/counters inside updaters) duplicate in
-  StrictMode dev double-invoke.
-- Dead `insertHotRow` spreads row keys as columns (id/created_at collision
-  landmine when hot tables are wired in Phase 4).
+**P2/P3 — UX correctness (all fixed or deferred by founder):**
+- ~~UTC `toISOString().slice(0,7)` month keys~~ **FIXED 2026-11-26 (`aba5626`, T-110)**: local calendar day/month keys everywhere.
+- ~~Naked "F" keypress fires Fix-All repricing~~ **FIXED 2026-11-26 (`aba5626`, T-301)**: removed F hotkey; added preview-diff confirm + 10s Undo toast.
+- ~~Settings rounding option "No Rounding (exact paise)" lies~~ **FIXED 2026-11-26 (`aba5626`, T-111)**: honest label `"Whole rupees (no paise)"`.
+- ~~`Date.now()`-based IDs can collide~~ **FIXED 2026-11-26 (`aba5626`, T-110)**: `makeUniqueId` everywhere.
+- ~~Voiding a bill force-revives EXPIRED gift cards/packages~~ **FIXED 2026-11-26 (`aba5626`)**: expiry preserved on void.
+- ~~Cloud load path skips `MAX_ARRAY_LENGTHS` caps~~ **FIXED 2026-11-26 (`aba5626`, T-111)**: `sanitizeAndCapSalonData` applied on cloud load.
+- ~~Stock qty input has no upper bound~~ **FIXED 2026-11-26 (`aba5626`, T-111)**: clamped `[0, 1,000,000]` with warning toast.
+- ~~`api.qrserver.com` leaks salon name + fails offline~~ **DEFERRED / REMOVED 2026-11-26 (T-113)**: founder chose Option C (no QR package in Phase 1); dead endpoint removed alongside legacy `GrowTeamTab.jsx`; local invoice QR remains scoped for Phase 3.
+- ~~BackupModal/Navbar `|| 74` fallbacks~~ **FIXED 2026-11-26 (`aba5626`, T-112)**: real counts only.
+- ~~Impure setState updaters~~ **FIXED 2026-11-26 (`aba5626`, T-112)**: pure updaters.
+- ~~Dead `insertHotRow` spreads row keys as columns~~ **FIXED 2026-11-26 (`aba5626`, T-404)**: `buildHotInsertRecord` SQL whitelist tested in `S5.3`.
 
 **New landmines for future agents (permanent):**
 - Any "sync works" claim must name the listener test — the poster-only
   BroadcastChannel regression is exactly how docs lie (ARCHITECTURE §5 was wrong
   about this until 2026-10-24).
-- ~494 hardcoded hex literals + 412 `html.light` substring-override rules are
-  being purged in Phase 1 Epic 2 — do NOT add new ones; the CI hex guard will
-  fail you.
-- Confetti palettes (App.jsx) and `window.open` print-document HTML strings are
-  INVISIBLE to token refactors — they must be handled in the shared print
-  template migration.
+- **CI hex guard G9 is LIVE (`T-206`)**: zero hardcoded hex/rgba literals allowed
+  in `src/components/**/*.jsx` (`scripts/design-hex-baseline.json` = `{}`). Use
+  CSS `var(--...)` tokens or `src/design/tokens.js`; `npm test` fails on any
+  new raw color literal.
+- Confetti palettes (`src/design/tokens.js`) and `window.open` print documents
+  (`src/utils/printTemplate.js`) are centralized and enforced by guard suite G9.
 
-**Session-8 audit additions (2026-10-25 — full register with file:line:
-[docs/AUDIT-2026-10-25-UIUX.md](../../docs/AUDIT-2026-10-25-UIUX.md); fix
-homes = Epic 5 cards T-501…T-512 per ADR-0010):**
-- **P1 MON-1 (→T-512)**: ~240 `Math.*` money ops in components; discount/GST/
-  commission RE-IMPLEMENTED in DailyBusinessTab (348/384/397) instead of the
-  engine — violates invariant #3; any new billing math MUST call
-  `pricingCalculations.js`, never hand-roll.
-- **P1 TRU-1 (→T-511/T-504)**: BackupModal "Reset to Master Catalog" is a
-  whole-catalog destructive replace sitting unguarded next to import/export —
-  needs type-to-confirm + auto-snapshot before anything else touches Backup.
-- **P2 TRU-5**: BusinessToolsTab writes 12 `salonprice_tools_*` localStorage
-  keys OUTSIDE the data blob — device-local, never synced/backed up, bypasses
-  the seam. Don't add more ad-hoc keys; migrate these into the blob or
-  sessionStorage during T-503.
-- **UTC month/date keys are in 9 sites, not 3** (extends the T-110 item):
-  GrowTeamTab 173/198/334, MenuCardTab:399, salesAnalytics:12, opsExtended
-  285/288 (+2 harmless filename/log). T-110's card must sweep ALL of them.
-- **`Date.now()` IDs at 10 App.jsx sites** (client/mem/cm/gc/cpn/po/pack/cp)
-  — T-110 sweep list captured in the register.
-- **`.nums-tabular` law has ZERO adoption** (26 files use `font-mono`) —
-  every new/rebuilt screen uses the class from T-509 onward.
-- **Naming drift is systemic**: 4+ schemes for the same destination
-  (Sidebar vs MobileBottomNav vs palette vs H1s) — any new surface must use
-  the five IA-v2 names ONLY (ADR-0010), never invent another synonym.
-- **0 console errors** across the full 2026-10-25 walkthrough — that's the
-  bar; a redesign session that introduces one is a regression, not a wash.
+**Session-8 audit additions (2026-10-25 — closed 2026-11-26 in Epic 5):**
+- ~~**P1 MON-1 (→T-512)**~~ **FIXED (`aba5626`)**: billing math helpers moved to `pricingCalculations.js` (guarded by G8).
+- ~~**P1 TRU-1 (→T-511/T-504)**~~ **FIXED (`aba5626`)**: `BackupModal` factory reset requires typing `RESET` + auto-snapshots first.
+- ~~**P2 TRU-5**: BusinessToolsTab writes 12 rogue keys~~ **FIXED (`aba5626`)**: legacy `BusinessToolsTab.jsx` deleted; `MenuDestination` holds the 4 tools cleanly.
+- ~~**UTC month/date keys / `Date.now()` IDs / `.nums-tabular` / Naming drift**~~ **FIXED (`aba5626`)**: 5 destinations (`Today / Menu / Money / Clients / Team`) enforced by `destinations.js` + G8.
+- **0 console errors** remains the permanent regression bar across all 5 destinations.
 
 
 ## Testing & verification

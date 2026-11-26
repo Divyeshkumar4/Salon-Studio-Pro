@@ -22,11 +22,24 @@ import ShortcutsModal from '../modals/ShortcutsModal';
 import HowItWorksModal from '../modals/HowItWorksModal';
 import HairLengthMatrixModal from '../modals/HairLengthMatrixModal';
 import ServiceEditorDrawer from '../modals/ServiceEditorDrawer';
+import BackupModal from '../modals/BackupModal';
+import SettingsModal from '../modals/SettingsModal';
 import TodayDestination from '../destinations/TodayDestination';
 import MenuDestination from '../destinations/MenuDestination';
 import MoneyDestination from '../destinations/MoneyDestination';
 import ClientsDestination from '../destinations/ClientsDestination';
 import TeamDestination from '../destinations/TeamDestination';
+import {
+  LAST_GOOD_KEY,
+  OUTBOX_KEY,
+  saveLastGoodSnapshot,
+  loadOutbox,
+  enqueueOp,
+  drainOutbox,
+  OUTBOX_MAX_RETRIES,
+} from '../../services/dataAccess.js';
+import { buildPrintDocumentHtml } from '../../utils/printTemplate.js';
+import { confettiPalette } from '../../design/tokens.js';
 
 afterEach(() => {
   cleanup();
@@ -395,5 +408,150 @@ describe('five workspace destinations render safely', () => {
       screen.getByText(new RegExp(`Updated ${remainingPlan.fixableCount} service prices\\.`))
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Review & Fix All/i })).toBeNull();
+  });
+});
+
+describe('Phase 1 closeout trust, recovery, bounds, and design token guards', () => {
+  it('T-104: BackupModal unwraps login quarantine counts, backs up live state on recovery, and flags corrupt quarantine', () => {
+    window.localStorage.clear();
+    const quarantinedSalon = {
+      ...defaultSalonData,
+      services: [defaultSalonData.services[0]],
+      sales: [{ id: 'q-bill-1', total: 500 }],
+    };
+    saveLastGoodSnapshot(window.localStorage, quarantinedSalon, {
+      quarantinedAt: '2026-11-26T10:00:00.000Z',
+    });
+
+    const onRestore = vi.fn();
+    const { rerender } = render(
+      <ToastProvider>
+        <BackupModal
+          isOpen={true}
+          onClose={() => {}}
+          salonData={defaultSalonData}
+          onRestoreData={onRestore}
+        />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/1 services, 1 bills preserved/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Recover Snapshot/i }));
+    const confirmBtns = screen.getAllByRole('button', { name: /Recover Snapshot/i });
+    fireEvent.click(confirmBtns[confirmBtns.length - 1]);
+    expect(onRestore).toHaveBeenCalledTimes(1);
+    expect(onRestore.mock.calls[0][0].services.length).toBe(1);
+
+    // Live 74-service snapshot must now sit inside LAST_GOOD_KEY so recovery is reversible
+    const swapped = JSON.parse(window.localStorage.getItem(LAST_GOOD_KEY));
+    expect(swapped.salonData.services.length).toBe(74);
+
+    // Corrupt quarantine key must show named rejection banner
+    window.localStorage.setItem(LAST_GOOD_KEY, '{corrupt');
+    rerender(
+      <ToastProvider>
+        <BackupModal isOpen={false} onClose={() => {}} salonData={defaultSalonData} />
+      </ToastProvider>
+    );
+    rerender(
+      <ToastProvider>
+        <BackupModal isOpen={true} onClose={() => {}} salonData={defaultSalonData} />
+      </ToastProvider>
+    );
+    expect(screen.getByText(/QUARANTINE_CORRUPT/i)).toBeTruthy();
+  });
+
+  it('T-106: BackupModal gates JSON import behind confirm and offers 10s Undo toast restoring previous state', async () => {
+    window.localStorage.clear();
+    const onRestore = vi.fn();
+    const { container } = render(
+      <ToastProvider>
+        <BackupModal
+          isOpen={true}
+          onClose={() => {}}
+          salonData={defaultSalonData}
+          onRestoreData={onRestore}
+        />
+      </ToastProvider>
+    );
+
+    const payload = JSON.stringify({
+      salonInfo: defaultSalonData.salonInfo,
+      services: [defaultSalonData.services[0], defaultSalonData.services[1]],
+      sales: [],
+    });
+    const file = new File([payload], 'salon-backup.json', { type: 'application/json' });
+    const fileInput = container.querySelector('input[type="file"]');
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    const confirmBtn = await screen.findByRole('button', { name: /Restore Backup/i });
+    fireEvent.click(confirmBtn);
+    expect(onRestore).toHaveBeenCalledTimes(1);
+    expect(onRestore.mock.calls[0][0].services.length).toBe(2);
+
+    const undoBtn = await screen.findByRole('button', { name: /^Undo$/i });
+    fireEvent.click(undoBtn);
+    expect(onRestore).toHaveBeenCalledTimes(2);
+    expect(onRestore.mock.calls[1][0].services.length).toBe(74);
+  });
+
+  it('T-402 & T-111: SettingsModal shows dead-letter outbox warning and honest whole-rupee rounding label', async () => {
+    window.localStorage.clear();
+    enqueueOp(window.localStorage, {
+      opId: 'dead-1',
+      table: 'user_sales',
+      row: { id: 'b1' },
+      userId: 'u1',
+    });
+    let t = 10000;
+    for (let i = 0; i < OUTBOX_MAX_RETRIES; i++) {
+      await drainOutbox(window.localStorage, async () => { throw new Error('timeout'); }, { now: t });
+      t += 60000;
+    }
+
+    render(
+      <SettingsModal
+        isOpen={true}
+        onClose={() => {}}
+        salonData={defaultSalonData}
+        onSaveSettings={() => {}}
+      />
+    );
+    expect(screen.getByText(/1 offline sync change parked after max retries/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Dismiss$/i }));
+    expect(loadOutbox(window.localStorage).length).toBe(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Pricing & Tax/i }));
+    expect(screen.getByText(/Whole rupees \(no paise\)/i)).toBeTruthy();
+  });
+
+  it('T-111: MoneyDestination caps shelf stock input at 1,000,000 with visible warning toast', () => {
+    const onUpdateProductStock = vi.fn();
+    const analytics = calculateSalonAnalytics(defaultSalonData);
+    render(
+      <ToastProvider>
+        <MoneyDestination
+          salonData={defaultSalonData}
+          analytics={analytics}
+          initialSubTab="stock"
+          onUpdateProductStock={onUpdateProductStock}
+        />
+      </ToastProvider>
+    );
+    const firstProduct = defaultSalonData.products[0];
+    const stockInput = screen.getByLabelText(new RegExp(`Shelf stock for ${firstProduct.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i'));
+    fireEvent.change(stockInput, { target: { value: '99999999' } });
+    expect(onUpdateProductStock).toHaveBeenCalledWith(firstProduct.id, { stockQty: 1000000 });
+    expect(screen.getByText(/Shelf stock capped at 10,00,000/i)).toBeTruthy();
+  });
+
+  it('T-207: Shared printTemplate escapes titles and confettiPalette exposes v2 indigo/semantic colors', () => {
+    const html = buildPrintDocumentHtml({
+      title: '<script>alert(1)</script>',
+      bodyHtml: '<p>Receipt</p>',
+      compact: true,
+    });
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(confettiPalette()).toEqual(['#5e6ad2', '#4cb782', '#f7f8f8']);
   });
 });

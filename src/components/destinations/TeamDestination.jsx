@@ -13,6 +13,7 @@ import {
   downloadCSV,
   escapeHtml,
 } from '../../utils/opsExtended';
+import { openPrintDocument } from '../../utils/printTemplate';
 import { Button, MoneyText, EmptyState } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
@@ -131,19 +132,23 @@ export default function TeamDestination({
       toastError('No payable balance yet — mark attendance or record sales first.');
       return;
     }
-    try {
-      const w = window.open('', '_blank', 'width=420,height=540');
-      if (!w) {
-        toastError('Pop-up blocked — allow pop-ups in your browser to print payslips.');
-        return;
-      }
-      w.opener = null;
-      w.document.write(
-        `<html><head><title>Payslip — ${escapeHtml(r.staff.name)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin:16px 0}td{padding:8px 4px;border-bottom:1px dashed #ccc;font-size:13px}.r{text-align:right;font-weight:600}</style></head><body><h2>${escapeHtml(salonInfo.name || 'Salon')} — Payslip (${escapeHtml(payMonth)})</h2><p>${escapeHtml(r.staff.name)} (${escapeHtml(r.staff.role)})</p><table><tr><td>Payable days (${r.payableDays} of ${r.workingDays})</td><td class="r">${escapeHtml(curr)}${r.proratedSalary}</td></tr><tr><td>Commission (${r.comm.pct}% on ${escapeHtml(curr)}${Math.round(r.comm.revenue)})</td><td class="r">${escapeHtml(curr)}${r.comm.due}</td></tr><tr><td><strong>Total payout</strong></td><td class="r"><strong>${escapeHtml(curr)}${r.totalPayable}</strong></td></tr></table><script>window.onload=function(){window.print();}</script></body></html>`
-      );
-      w.document.close();
-    } catch {
-      toastError('Unable to open print window — check browser pop-up permissions.');
+    const bodyHtml =
+      `<h2>${escapeHtml(salonInfo.name || 'Salon')} — Payslip (${escapeHtml(payMonth)})</h2>` +
+      `<p>${escapeHtml(r.staff.name)} (${escapeHtml(r.staff.role)})</p>` +
+      `<table>` +
+      `<tr><td>Payable days (${r.payableDays} of ${r.workingDays})</td><td class="r">${escapeHtml(curr)}${r.proratedSalary}</td></tr>` +
+      `<tr><td>Commission (${r.comm.pct}% on ${escapeHtml(curr)}${Math.round(r.comm.revenue)})</td><td class="r">${escapeHtml(curr)}${r.comm.due}</td></tr>` +
+      `<tr><td><strong>Total payout</strong></td><td class="r"><strong>${escapeHtml(curr)}${r.totalPayable}</strong></td></tr>` +
+      `</table>`;
+    const opened = openPrintDocument({
+      title: `Payslip — ${r.staff.name}`,
+      bodyHtml,
+      width: 420,
+      height: 540,
+      onBlocked: 'return-false',
+    });
+    if (!opened) {
+      toastError('Pop-up blocked — allow pop-ups in your browser to print payslips.');
     }
   };
 

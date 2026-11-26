@@ -31,6 +31,7 @@ export {
 
 // ── Cloud replica (Supabase) ─────────────────────────────────────────────────
 export {
+  SUPABASE_TABLE_SETUP_SQL,
   loadCloudSalonData,
   saveCloudSalonData,
   estimateCloudPayloadBytes,
@@ -47,6 +48,7 @@ export {
 export {
   OUTBOX_KEY,
   LAST_GOOD_KEY,
+  IMPORT_UNDO_KEY,
   LAST_CLOUD_SYNC_KEY,
   SYNC_CHANNEL,
   OUTBOX_MAX_RETRIES,
@@ -56,6 +58,10 @@ export {
   persistOutbox,
   enqueueOp,
   drainOutbox,
+  getOutboxSummary,
+  clearDeadLetterOps,
+  clearPendingWholeBlobOps,
+  retryDeadLetterOps,
   backoffForAttempt,
   isCloudNewer,
   unionById,
@@ -68,6 +74,12 @@ export {
   clearLastCloudSync,
   stableSalonFingerprint,
   resolveHydration,
+  readLastGoodSnapshot,
+  saveLastGoodSnapshot,
+  restoreLastGoodSnapshot,
+  writeImportUndoSnapshot,
+  readImportUndoSnapshot,
+  restoreImportUndoSnapshot,
 } from '../utils/phase2Sync.js';
 
 // ── Parse-boundary safety helpers (every untrusted JSON entry point) ─────────

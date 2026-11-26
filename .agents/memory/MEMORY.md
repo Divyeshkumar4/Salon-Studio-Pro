@@ -10,62 +10,61 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**ROADMAP v2 · Phase 1 — "Trust & Craft"** is the active phase (ADR-0008),
-decomposed into **43 task cards** (ADR-0009 + **ADR-0010 redesign**, session
-8). T-101/T-102 DONE; **Epic 5 "App Redesign IA v2" added 2026-10-25 after a
-founder-mandated full audit** (43 = 31 original + 12 redesign cards
-T-501…T-512). Working with the board:
-1. No specific founder request? **Do the top READY task from
-   [TASK-BOARD](../../docs/TASK-BOARD.md) NEXT UP** — that's **T-103 (login
-   hydration, P0)**. Epic 5 starts with **T-201 (token alias) → T-501
-   (nav shell)** after the P0/P1 data-trust cards. Read the card file fully
-   first; follow [rule 04](../../.agents/rules/04-task-execution.md).
-1b. ⚠️ **Parallel track "Saturn" (founder-approved 2026-10-25, ADR-S04)**:
-   a **brand-new separate app** (own repo, own AGENTS.md, zero code sharing
-   with this app). The Saturn kit folder was **relocated by the founder to
-   the Desktop as a standalone kit** (self-contained; all cross-refs
-   relative; 41 files) — it is no longer inside this repo. It does NOT
-   affect v1 in any way; v1 work continues exactly as below.
-2. Emergency request ("data gone" / "app broken" / "tests failing") →
-   [PLAYBOOKS](../../docs/PLAYBOOKS.md), matching runbook.
-3. Every card is self-contained (anchors, recipe, stop conditions) — small
-   models follow literally, stop at first surprise. Test-first law on every fix.
-4. ⚠️ **One approval pending**: T-113 (local QR) needs the founder's A/B/C
-   choice — ask whenever convenient (decision box inside the card).
+**ROADMAP v2 · Phase 0 & Phase 1 ("Trust & Craft") are engineered, verified, and closed (`2026-11-26`, Session 16)** — all 40 active cards are `DONE`, `T-302`/`T-303` are `SUPERSEDED` by `T-508`, and `T-113` was `DEFERRED` per founder **Option C** (`api.qrserver.com` removed with legacy `GrowTeamTab.jsx`).
+1. **Only manual Phase 1 gate remaining:** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
+2. **Next build phase = Phase 2 ("One Salon, Whole Team"):** first task is decomposing Phase 2 epics into cards ([template](../../docs/tasks/_TEMPLATE.md)) and drafting the multi-user Supabase schema + RLS policies **on paper for founder approval** before any SQL runs (`Shiv Unisex` protection).
+3. ⚠️ **Parallel track "Saturn" (`ADR-S04`)**: standalone kit/app on Desktop (`Desktop/Saturn`, `Desktop/saturn-app`). The stale untracked `Saturn/` copy inside this repo was permanently removed in Session 16 with explicit founder approval.
+4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
 
 ⚠️ **Supabase schema changes remain risky actions** — Phase 2 (tenancy) needs
-founder approval first; Phase 1 touches NO schema. The founder's salon
+founder approval first; Phase 0/1 touched NO schema. The founder's salon
 (Shiv Unisex) data is production data — never test migrations against it.
 
 **Guardrails while working**: `npm test` → `npm run build` → `npm run test:budget`
 (+ `npm run test:ui` for components) before ANY "done", with PASTED receipts.
-Docs-only edits still run `npm test` (guards G6/G7 assert document contents).
-Design: v2 tokens only (rule 03); the CI hex guard arrives with T-206.
+Docs-only edits still run `npm test` (guards G6/G7/G9 assert document & design contracts).
+Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/rgba in `src/components/**/*.jsx`).
 
 ---
 
 ## CURRENT STATE (update every session)
 
-- **Phase**: ROADMAP **v2 Phase 1 — Trust & Craft** active (2026-10-24,
-  ADR-0008), decomposed 2026-10-25 into 31 task cards (ADR-0009, FC-19) on
-  [TASK-BOARD](../../docs/TASK-BOARD.md) — execution law = rule 04. Phase 0
-  complete; old Phase 1 (tenancy) is Phase 2. **Execution started session 7:
-  T-101 + T-102 DONE (first two data-trust repairs).**
-- **App health**: ALL gates green THIS session (2026-11-26, session 15) — `npm test` (`32 suites / 325 assertions` math · `4441/4441` fuzz · `33/33` guards G1–G8 · `27/27` sync) + `npm run test:ui` (`2 files / 20/20 passed`) + `npm run build` (`798ms`) + `npm run test:budget` (`entry 74.1/200KB`, `initial 198/380KB`, `total 252/900KB`, `8 lazy chunks max 13.5KB`). Sessions 12–14 code committed on `main` as `aba5626` (pushed to `origin/main` in session 15).
-- **Design**: **v2 "Graphite/Paper"** (Linear-derived, `#5e6ad2` indigo action accent, `--text-on-brand: #ffffff`, ink `.nums-tabular whitespace-nowrap` money numbers — FC-17, ADR-0007) now LIVE in `index.html`, `src/index.css`, `src/components/kit/*`, shared modals, `SmartPriceApply`, `InlinePriceInput`, `MenuCardTab`, and all 5 v2 workspace destinations (`Today / Menu / Money / Clients / Team`, ADR-0010).
-- **Open WIP note (RULE 04):** Combined Sessions 12–14 updates (`T-103…T-112`, `T-201`, `T-202`, `T-205`, `T-301`, `T-304…T-306`, `T-401…T-404`, `T-501…T-512`) committed on `main` (`aba5626`); cards remain `IN PROGRESS` until individual per-card Prove-it closeouts and legacy-tab/modal pruning (`AddEditServiceModal.jsx`, superseded tabs, `T-206`, `T-207`) are finished. Leftover untracked `Saturn/` copy on disk was intentionally excluded from `main` per `ADR-S04` isolation (Desktop `Saturn` + `saturn-app` already exist separately).
+- **Phase**: ROADMAP **v2 Phase 0 COMPLETE (`2026-10-23`) · Phase 1 "Trust & Craft" CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 next**. [TASK-BOARD](../../docs/TASK-BOARD.md): `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)` · `0 READY` · `0 IN PROGRESS`.
+- **App health**: ALL gates green THIS session (`2026-11-26`, session 16) — `npm test` (`32 suites / 325 assertions` math · `4441/4441` fuzz · `37/37` guards G1–G9 · `32/32` sync incl. 150 two-tab + 120 login-hydration + 120 outbox storm) + `npm run test:ui` (`2 files / 25/25 passed`) + `npm run build` (`597ms`) + `npm run test:budget` (`entry 76.2/200KB`, `initial 200/380KB`, `total 255/900KB`, `9 lazy chunks max 13.5KB`) + live `http://localhost:4173/` browser QA (`30/30` destination × viewport × theme PASS, `0` console errors, `0` horizontal overflow).
+- **Design**: **v2 "Graphite/Paper"** (Linear-derived, `#5e6ad2` indigo action accent, `--text-on-brand: #ffffff`, ink `.nums-tabular` money numbers — FC-17, ADR-0007) live across `index.html`, `src/index.css` (1 `.light` root block), `src/design/tokens.js`, `src/utils/printTemplate.js`, `src/components/kit/*`, shared modals, `MenuCardTab`, and all 5 v2 destinations (`Today / Menu / Money / Clients / Team`, ADR-0010). `0` hardcoded hex/rgba in `src/components/**/*.jsx` enforced by `G9`.
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
-1. **Per-card closeout & legacy pruning** for the `IN PROGRESS` cards shipped in `aba5626` (verify remaining card Prove-it items such as `AddEditServiceModal.jsx` removal for `T-508`, `T-510` 5-destination screenshot matrix archive, and `T-202` zero-hex closeout).
-2. **Founder approval wanted (anytime)**: T-113 local-QR A/B/C choice, and confirm removing the leftover untracked `Saturn/` folder inside this workspace (newer standalone `Saturn` and `saturn-app` already live on Desktop).
-3. **Remaining Epic 2 cleanup cards**: **T-206** (CI hex guard on active JSX), **T-207** (shared HTML print template across destinations), and pruning superseded legacy tabs once founder is ready.
-4. **Phase 2 (tenancy) design work** on paper only during Phase 1 — schema unchanged until founder approves.
-5. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4.
+1. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — only manual checkbox left in Phase 1.
+2. **Phase 2 kickoff (on paper first)**: decompose Phase 2 epics into `docs/tasks/` cards and draft multi-user `salons` / `salon_members` SQL + RLS contract for explicit founder approval before any database migration.
+3. **Commit/push decision**: Session 16 closeout changes are verified locally; commit/push to `origin/main` when founder requests.
+4. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C deferred).
 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-11-26 · Session 16 · Phase 0 & Phase 1 Cross-Verification, Gap Closure, Legacy Cleanup & Closeout
+- **Tool**: Antigravity · **Human**: Founder ("1. Option C, 2. Remove it. Yes start closing out Phase 1. Must cross verify Phase 1 and Phase 0 done perfectly without anything left and without any bugs and errors.")
+- **Changed**:
+  - **Founder-approved cleanups**: Deleted stale untracked `Saturn/` folder (47 old files; standalone `Desktop/Saturn` + `Desktop/saturn-app` preserved per `ADR-S04`). Pruned 11 zero-reference legacy v1 files (`OverviewTab.jsx`, `ServicesTab.jsx`, `ExpensesTab.jsx`, `StaffTab.jsx`, `ProductsTab.jsx`, `FormulasTab.jsx`, `BusinessToolsTab.jsx`, `DailyBusinessTab.jsx`, `GrowTeamTab.jsx` incl. the lone dead `api.qrserver.com` call, `MobileSalonDock.jsx`, and `AddEditServiceModal.jsx` per `T-508`). Recorded `T-113` Option C in `DECISIONS.md` (`D-12`, `D-13`).
+  - **Phase 1 trust/sync gaps closed (`T-104`, `T-106`, `T-401`, `T-402`, `T-403`)**:
+    - `phase2Sync.js` + `dataAccess.js`: added `readLastGoodSnapshot` (unwraps `{ salonData, quarantinedAt }` so login-quarantined backups display real service/bill counts instead of `0`, and flags `QUARANTINE_CORRUPT`), `saveLastGoodSnapshot`, `restoreLastGoodSnapshot` (automatically backs up current live state before restoring), `writeImportUndoSnapshot`/`restoreImportUndoSnapshot` (`IMPORT_UNDO_KEY = 'salonprice_pro_import_undo'`), and `getOutboxSummary`/`clearDeadLetterOps`/`clearPendingWholeBlobOps`/`retryDeadLetterOps`.
+    - `BackupModal.jsx` & `SettingsModal.jsx` & `AuthModal.jsx`: moved `SUPABASE_TABLE_SETUP_SQL` import to `services/dataAccess`; added corrupt quarantine alert + pre-restore safety backup (`T-104`); added 10s Undo toast after JSON file import (`T-106`); added outbox pending/dead-letter warning banner with Retry & Dismiss actions (`T-402`).
+    - `App.jsx`: routed all 4 quarantine writes through `saveLastGoodSnapshot`, coalesced offline `user_salons` retries via deterministic `opId: 'whole-blob-<userId>'`, and cleared pending whole-blob ops on successful sync.
+  - **Tokens, shared print template & CI hex guard (`T-206`, `T-207`)**:
+    - Created `src/design/tokens.js` (`THEME_COLORS`, `BRAND_COLORS`, `SEMANTIC_COLORS`, `PRINT_NEUTRAL_PALETTE`, `confettiPalette()`) and `src/utils/printTemplate.js` (`buildPrintDocumentHtml`, `openPrintDocument`).
+    - Migrated `App.jsx` (`THEME_COLORS` + `confettiPalette()`) and all 3 `window.open` print builders (`TodayDestination.jsx`, `MoneyDestination.jsx`, `TeamDestination.jsx`) onto `printTemplate.js`.
+    - Created `scripts/design-hex-baseline.json` (`{}`) and extended `src/utils/test-guards.js` with `G8` full-UI seam enforcement + `G9` zero-hex JSX guard, `printTemplate`/confetti check, and single `.light` block check. Demonstrated `G9` failing on planted `#ff0000` in `Toast.jsx:173` (`36 passed, 1 failed`), then passing on removal.
+  - **Property & UI regression tests (`test-sync.js`, `UiKitAndDestinations.test.jsx`)**: added `Suite S6` (`S6.1` 120 randomized 3-way login hydration scenarios = 270 combined two-tab+login scenarios `>=200`; `S6.2` `±24h` client clock-skew immunity; `S6.3` 120-op outbox storm; `S6.4` quarantine unwrap/restore/corrupt; `S6.5` import-undo) and 5 Vitest integration tests covering `T-104`, `T-106`, `T-402`, `T-111`, and `T-207`.
+  - **Governance closeout**: updated `TASK-BOARD.md`, `ROADMAP.md`, `DECISIONS.md`, `EDGE-CASES.md`, and `MEMORY.md`.
+- **Tests (run THIS session after final edit)**:
+  - `npm test`: `ALL 32 SUITES (325 ASSERTIONS) COMPLETED WITH 100% PRECISION!` · `PASSED property/fuzz 4441/4441` · `🛡️ GUARD VERDICT: 37 passed, 0 failed` · `🛡️ SYNC VERDICT: 32 passed, 0 failed` (exit 0)
+  - `npm run test:ui`: `Test Files  2 passed (2)` · `Tests  25 passed (25)` (exit 0)
+  - `npm run build`: `✓ 1944 modules transformed.` · `✓ built in 597ms` (CSS `64.48 kB` / `13.18 kB` gz)
+  - `npm run test:budget`: `entry (app): 76.2KB / 200KB` · `vendor (eager): 124KB` · `initial total: 200KB / 380KB` · `all JS total: 255KB / 900KB` · `lazy chunks: 9 (largest: MenuCardTab-BYpvLrnT.js 13.5KB / 180KB)` · `✅ BUNDLE BUDGETS PASS`
+  - **Browser QA (`http://localhost:4173/` via `browser` subagent, verified against `BROWSER_HOST_FACTS`)**: `30/30` matrix PASS (`Today`/`Menu`/`Money`/`Clients`/`Team` × `1280×720`, `768×1024`, `390×844` × Dark Graphite & Light Paper), `0` console errors, `0` horizontal overflow, POS bill creation + reload persistence, `ServiceEditorDrawer` 4-stage live preview, Money `1,000,000` stock cap toast, Settings `"Whole rupees (no paise)"`, Backup modal + `Esc`. Honest sandbox limit: `setOffline` API unavailable in webview sandbox (offline storage persistence verified via reload + `S6.3` storm suite + zero third-party network dependencies).
+- **Next**: Founder tests Graphite/Paper on a real budget Android phone (daylight + night) and approves committing/pushing Session 16 closeout before starting Phase 2 decomposition.
 
 ### 2026-11-26 · Session 15 · Commit & Push Sessions 12–14 Updates to `origin/main`
 - **Tool**: Antigravity · **Human**: Founder ("We have done so many updates now push all on the main branch.")

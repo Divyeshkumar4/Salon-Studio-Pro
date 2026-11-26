@@ -17,6 +17,7 @@
 }
 
 /* ── 1. GLOBAL ROOT: DARK "GRAPHITE" (default — docs/DESIGN-SYSTEM.md §1) ── */
+/* Canonical JS twin: src/design/tokens.js (keep colors synchronized — T-207). */
 :root {
   color-scheme: dark;
   --bg-canvas: #08090a;

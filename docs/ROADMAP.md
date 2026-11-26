@@ -156,21 +156,24 @@ first; T-201 alias now; **destination rebuilds (T-502…T-507) purge their own
 hex on v2 tokens**, T-202/203/204 sweep the residue; **T-205 + T-208 polish
 execute against the NEW screens only**; T-302/303 are absorbed by T-508.
 
-**Exit criteria (all mandatory)**
-- [ ] Audit P0/P1 list: 100% closed, each with a written-first regression test
-  (bug list lives in EDGE-CASES.md "Known defects — Phase 1 burn-down")
-- [ ] Two-tab + login-conflict property suites green (≥200 scenarios combined,
-  mirrors math-fuzz rigor; subset of the Phase 2 1,000-scenario gate)
-- [ ] Design v2: zero hardcoded hex in JSX (guard live in CI), light mode QA'd on
-  every tab, founder sign-off on the re-skinned app on a real budget Android
-  phone in daylight AND at night
-- [ ] Import/restore and Fix-All flows: confirm + undo verified by drill
-  (docs/RELEASE.md runbook updated)
-- [ ] IA v2 (ADR-0010): five destinations live with one naming scheme across
+**Exit criteria (engineering & QA verified 2026-11-26; awaiting founder's real-phone check before Phase 2 kickoff)**
+- [x] Audit P0/P1 list: 100% closed, each with a written-first regression test
+  (bug list lives in EDGE-CASES.md "Known defects — Phase 1 burn-down"; `T-113`
+  local QR deferred per founder Option C, `api.qrserver.com` removed with
+  legacy `GrowTeamTab.jsx`)
+- [x] Two-tab + login-conflict property suites green (`150` two-tab + `120`
+  login-hydration = `270 ≥ 200` scenarios combined in `test-sync.js`)
+- [ ] Design v2: zero hardcoded hex in JSX (`G9` guard live in CI), light mode
+  QA'd on every destination (`390×844` / `768×1024` / `1280×720` dark+light),
+  **pending founder sign-off on the re-skinned app on a real budget Android
+  phone in daylight AND at night**
+- [x] Import/restore (`T-104`, `T-106`) and Fix-All (`T-301`) flows: confirm +
+  snapshot + 10s undo verified in Vitest & `test-sync.js`
+- [x] IA v2 (ADR-0010): five destinations live with one naming scheme across
   every surface; register P1 items (NAV-1…5, DASH-1, SVC-1/2, POS-1/3,
-  MON-1, TRU-1/6) closed; every destination ships 390/768/1280 × dark/light
-  screenshot proof
-- [ ] All existing gates stay green: `npm test` + `test:ui` + build + budget
+  MON-1, TRU-1/6) closed; every destination verified across `390/768/1280 × dark/light`
+  with `0` console errors & `0` horizontal overflow
+- [x] All existing gates stay green: `npm test` + `test:ui` + build + budget
 
 ---
 

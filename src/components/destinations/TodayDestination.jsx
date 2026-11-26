@@ -62,6 +62,7 @@ import {
   escapeHtml,
   makeUniqueId,
 } from '../../utils/opsExtended';
+import { openPrintDocument } from '../../utils/printTemplate';
 import { Button, MoneyText, StatusBadge, TextInput, SelectInput, ConfirmDialog, EmptyState } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
@@ -494,29 +495,29 @@ export default function TodayDestination({
   const handlePrintBill = (sale) => {
     const s = sale || lastBill;
     if (!s) return;
-    try {
-      const w = window.open('', '_blank', 'width=420,height=640');
-      if (!w) {
-        window.print();
-        return;
-      }
-      w.opener = null;
-      const rows = (Array.isArray(s.items) ? s.items : [])
-        .map(
-          (it) =>
-            `<tr><td>${escapeHtml(it?.name || 'Service')}</td><td style="text-align:center">${toFinite(it?.qty, 1)}</td><td style="text-align:right">${escapeHtml(curr)}${Math.round(toFinite(it?.price, 0) * toFinite(it?.qty, 1))}</td></tr>`
-        )
-        .join('');
-      const taxRow = toFinite(s.taxAmount, 0) > 0
-        ? `<div class="r" style="font-size:12px;color:#444;margin-bottom:4px">${s.taxInclusive === false ? 'GST Added (Extra)' : 'GST Included'}: ${escapeHtml(curr)}${Math.round(toFinite(s.taxAmount, 0))}</div>`
-        : '';
-      w.document.write(
-        `<html><head><title>Bill ${escapeHtml(s.billNo || s.id)}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#111}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 4px;border-bottom:1px dashed #ccc;font-size:13px}.c{text-align:center}.r{text-align:right}</style></head><body><div class="c"><strong>${escapeHtml(salonInfo.name || 'Salon')}</strong></div><div class="c" style="font-size:12px;color:#555">${escapeHtml(saleDateKey(s))} ${escapeHtml(s.timeLabel || '')}</div><p style="font-size:12px">Bill: ${escapeHtml(s.billNo || s.id)}<br/>Client: ${escapeHtml(s.clientName || 'Walk-in')}<br/>Stylist: ${escapeHtml(s.staffName || 'Team')} (${escapeHtml(s.paymentMode || 'Cash')})</p><table><tr><th style="text-align:left">Service</th><th>Qty</th><th style="text-align:right">Amount</th></tr>${rows}</table>${taxRow}<div class="r"><strong>Total: ${escapeHtml(curr)}${Math.round(toFinite(s.total, 0))}</strong></div><script>window.onload=function(){window.print();}</script></body></html>`
-      );
-      w.document.close();
-    } catch {
-      window.print();
-    }
+    const rows = (Array.isArray(s.items) ? s.items : [])
+      .map(
+        (it) =>
+          `<tr><td>${escapeHtml(it?.name || 'Service')}</td><td class="c">${toFinite(it?.qty, 1)}</td><td class="r">${escapeHtml(curr)}${Math.round(toFinite(it?.price, 0) * toFinite(it?.qty, 1))}</td></tr>`
+      )
+      .join('');
+    const taxRow = toFinite(s.taxAmount, 0) > 0
+      ? `<div class="r sub" style="margin-bottom:4px">${s.taxInclusive === false ? 'GST Added (Extra)' : 'GST Included'}: ${escapeHtml(curr)}${Math.round(toFinite(s.taxAmount, 0))}</div>`
+      : '';
+    const bodyHtml =
+      `<div class="c"><strong>${escapeHtml(salonInfo.name || 'Salon')}</strong></div>` +
+      `<div class="c muted">${escapeHtml(saleDateKey(s))} ${escapeHtml(s.timeLabel || '')}</div>` +
+      `<p>Bill: ${escapeHtml(s.billNo || s.id)}<br/>Client: ${escapeHtml(s.clientName || 'Walk-in')}<br/>Stylist: ${escapeHtml(s.staffName || 'Team')} (${escapeHtml(s.paymentMode || 'Cash')})</p>` +
+      `<table><tr><th style="text-align:left">Service</th><th>Qty</th><th style="text-align:right">Amount</th></tr>${rows}</table>` +
+      `${taxRow}<div class="r"><strong>Total: ${escapeHtml(curr)}${Math.round(toFinite(s.total, 0))}</strong></div>`;
+    openPrintDocument({
+      title: `Bill ${s.billNo || s.id}`,
+      bodyHtml,
+      width: 420,
+      height: 640,
+      compact: true,
+      onBlocked: 'print-fallback',
+    });
   };
 
   // Appointments logic

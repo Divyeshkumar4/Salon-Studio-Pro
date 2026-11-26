@@ -15,32 +15,17 @@ import {
   exportToJsonFile,
   parseBackupFile,
   mergeWithDefaultSalonData,
-  jsonParseSecure,
-  LAST_GOOD_KEY,
+  readLastGoodSnapshot,
+  saveLastGoodSnapshot,
+  restoreLastGoodSnapshot,
+  writeImportUndoSnapshot,
+  restoreImportUndoSnapshot,
+  getOutboxSummary,
+  clearDeadLetterOps,
+  retryDeadLetterOps,
 } from '../../services/dataAccess';
 import { ModalDialog, ConfirmDialog, Button, StatusBadge } from '../kit';
-
-function readLastGoodSnapshot() {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(LAST_GOOD_KEY);
-    if (!raw) return null;
-    const parsed = jsonParseSecure(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function saveLastGoodSnapshot(salonData) {
-  try {
-    if (typeof localStorage === 'undefined' || !salonData) return;
-    localStorage.setItem(LAST_GOOD_KEY, JSON.stringify(salonData));
-  } catch {
-    // Storage full — non-fatal
-  }
-}
+import { useToast } from '../Toast';
 
 export default function BackupModal({
   isOpen,
@@ -52,8 +37,10 @@ export default function BackupModal({
   syncStatus = 'synced',
   onCloudBackupNow,
   onCloudRestoreNow,
+  onRetryOutbox,
   onOpenAuth,
 }) {
+  const { success: toastSuccess, error: toastError } = useToast();
   const fileInputRef = useRef(null);
 
   const [statusBanner, setStatusBanner] = useState(null); // { type: 'success' | 'error', msg: string }
@@ -77,8 +64,15 @@ export default function BackupModal({
   }, [isOpen]);
 
   // Re-evaluate only when modal opens or snapshotRevision ticks
-  const lastGoodSnapshot = useMemo(
-    () => (isOpen ? readLastGoodSnapshot() : null),
+  const lastGoodState = useMemo(
+    () => (isOpen ? readLastGoodSnapshot() : { status: 'empty', salonData: null, quarantinedAt: '' }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOpen, snapshotRevision]
+  );
+  const lastGoodSnapshot = lastGoodState?.status === 'ok' ? lastGoodState.salonData : null;
+
+  const outboxSummary = useMemo(
+    () => (isOpen ? getOutboxSummary() : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isOpen, snapshotRevision]
   );
@@ -133,7 +127,7 @@ export default function BackupModal({
     if (!onCloudRestoreNow) return;
     setIsCloudRestoring(true);
     setStatusBanner(null);
-    saveLastGoodSnapshot(salonData);
+    saveLastGoodSnapshot(null, salonData);
     setSnapshotRevision((v) => v + 1);
     try {
       const result = await onCloudRestoreNow();
@@ -180,31 +174,62 @@ export default function BackupModal({
 
   const handleConfirmFileImport = () => {
     if (!pendingImportData) return;
-    saveLastGoodSnapshot(salonData);
+    const importedSvcCount = pendingImportData.services?.length || 0;
+    const importedBillCount = pendingImportData.sales?.length || 0;
+    writeImportUndoSnapshot(null, salonData);
     onRestoreData?.(pendingImportData);
     setStatusBanner({
       type: 'success',
-      msg: `Restored backup (${pendingImportData.services?.length || 0} services, ${pendingImportData.products?.length || 0} products, ${pendingImportData.staff?.length || 0} stylists).`,
+      msg: `Restored backup (${importedSvcCount} services, ${pendingImportData.products?.length || 0} products, ${pendingImportData.staff?.length || 0} stylists).`,
+    });
+    toastSuccess(`Imported ${importedSvcCount} services, ${importedBillCount} bills. Wrong file?`, {
+      duration: 10000,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          try {
+            const { salonData: previous } = restoreImportUndoSnapshot(null, mergeWithDefaultSalonData);
+            onRestoreData?.(previous);
+            setSnapshotRevision((v) => v + 1);
+            toastSuccess('Restored salon data from before file import.');
+          } catch (err) {
+            toastError(err?.message || 'Unable to undo import.');
+          }
+        },
+      },
     });
     setPendingImportData(null);
     setSnapshotRevision((v) => v + 1);
   };
 
   const handleConfirmSnapshotRecovery = () => {
-    if (!lastGoodSnapshot) return;
-    const merged = mergeWithDefaultSalonData(lastGoodSnapshot);
-    onRestoreData?.(merged);
-    setConfirmSnapshotRestoreOpen(false);
-    setStatusBanner({
-      type: 'success',
-      msg: `Recovered local snapshot (${merged.services?.length || 0} services, ${merged.sales?.length || 0} bills).`,
-    });
+    try {
+      const { salonData: recovered } = restoreLastGoodSnapshot(
+        null,
+        salonData,
+        mergeWithDefaultSalonData
+      );
+      onRestoreData?.(recovered);
+      setConfirmSnapshotRestoreOpen(false);
+      setSnapshotRevision((v) => v + 1);
+      setStatusBanner({
+        type: 'success',
+        msg: `Recovered local snapshot (${recovered.services?.length || 0} services, ${recovered.sales?.length || 0} bills).`,
+      });
+      toastSuccess('Recovered saved copy. Current state saved as fallback.');
+    } catch (err) {
+      setConfirmSnapshotRestoreOpen(false);
+      const msg = err?.message || 'Saved recovery snapshot could not be restored.';
+      setStatusBanner({ type: 'error', msg });
+      toastError(msg);
+    }
   };
 
   const handleConfirmFactoryReset = () => {
-    saveLastGoodSnapshot(salonData);
+    saveLastGoodSnapshot(null, salonData);
     onResetDefaults?.();
     setConfirmResetOpen(false);
+    setSnapshotRevision((v) => v + 1);
     onClose?.();
   };
 
@@ -395,6 +420,76 @@ export default function BackupModal({
             )}
           </div>
 
+          {/* Outbox sync queue / dead-letter notice (T-402) */}
+          {(outboxSummary.deadLetter > 0 || outboxSummary.pending > 0) && (
+            <div
+              role={outboxSummary.deadLetter > 0 ? 'alert' : 'status'}
+              className={`pro-panel p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+                outboxSummary.deadLetter > 0 ? 'border-[var(--warning-line)] bg-[var(--warning-soft)]' : ''
+              }`}
+            >
+              <div className="space-y-1 text-xs">
+                <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" />
+                  <span>
+                    {outboxSummary.deadLetter > 0
+                      ? `${outboxSummary.deadLetter} offline sync ${outboxSummary.deadLetter === 1 ? 'change' : 'changes'} failed after retries`
+                      : `${outboxSummary.pending} offline sync ${outboxSummary.pending === 1 ? 'change' : 'changes'} waiting to upload`}
+                  </span>
+                </div>
+                <p className="text-[var(--text-secondary)]">
+                  Your local browser copy is safe. Retry when online or dismiss stale queue warnings.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                {onRetryOutbox && currentUser && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={async () => {
+                      retryDeadLetterOps();
+                      await onRetryOutbox();
+                      setSnapshotRevision((v) => v + 1);
+                    }}
+                  >
+                    Retry sync
+                  </Button>
+                )}
+                {outboxSummary.deadLetter > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      clearDeadLetterOps();
+                      setSnapshotRevision((v) => v + 1);
+                      toastSuccess('Cleared failed outbox warnings.');
+                    }}
+                  >
+                    Dismiss failed
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Corrupt quarantine warning (T-104) */}
+          {lastGoodState?.status === 'corrupt' && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-xl border border-[var(--danger-line)] bg-[var(--danger-soft)] text-xs text-[var(--text-primary)] flex items-start gap-2.5"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--danger)] mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-semibold">
+                  Recovery snapshot rejected ({lastGoodState.error || 'QUARANTINE_CORRUPT'})
+                </div>
+                <p className="text-[var(--text-secondary)]">
+                  The previous stored recovery snapshot was corrupted and could not be loaded. Your live salon data was kept untouched.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Last-good recovery card (shown whenever a local snapshot exists) */}
           {lastGoodSnapshot && (
             <div className="pro-panel p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -405,7 +500,8 @@ export default function BackupModal({
                 </h4>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {Array.isArray(lastGoodSnapshot.services) ? lastGoodSnapshot.services.length : 0} services,{' '}
-                  {Array.isArray(lastGoodSnapshot.sales) ? lastGoodSnapshot.sales.length : 0} bills preserved prior to your last restore or reset.
+                  {Array.isArray(lastGoodSnapshot.sales) ? lastGoodSnapshot.sales.length : 0} bills preserved prior to your last restore or reset
+                  {lastGoodState?.quarantinedAt ? ` (${new Date(lastGoodState.quarantinedAt).toLocaleString('en-IN')})` : ''}.
                 </p>
               </div>
               <Button

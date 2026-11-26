@@ -15,7 +15,7 @@ import {
   Key,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../utils/supabaseClient';
-import { SUPABASE_TABLE_SETUP_SQL } from '../../utils/supabaseStorage';
+import { SUPABASE_TABLE_SETUP_SQL } from '../../services/dataAccess';
 import { ModalDialog, Button, StatusBadge } from '../kit';
 import { copyTextToClipboard } from '../../utils/opsExtended';
 import { useToast } from '../Toast';

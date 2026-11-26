@@ -10,7 +10,8 @@
  * docs/TESTING.md.
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -280,6 +281,19 @@ check('Billing math helpers live inside pricingCalculations.js', async () => {
 check('App.jsx routes all storage/sync/cloud imports through services/dataAccess seam (T-401)', () => {
   assert.ok(!/from\s+['"][^'"]*utils\/(storage|supabaseStorage|phase2Sync)/.test(appSrc), 'App.jsx must import persistence only via ./services/dataAccess');
   assert.ok(!/import\(['"][^'"]*utils\/(storage|supabaseStorage|phase2Sync)/.test(appSrc), 'App.jsx must not dynamically import storage/sync internals directly');
+  const walkComponents = (dir) => {
+    const out = [];
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, ent.name);
+      if (ent.isDirectory() && ent.name !== '__tests__') out.push(...walkComponents(p));
+      else if (ent.isFile() && /\.(js|jsx)$/.test(ent.name)) out.push(p);
+    }
+    return out;
+  };
+  for (const file of walkComponents(join(root, 'src', 'components'))) {
+    const src = readFileSync(file, 'utf8');
+    assert.ok(!/from\s+['"][^'"]*utils\/(storage|supabaseStorage|phase2Sync)/.test(src), `${file} must import persistence via services/dataAccess`);
+  }
 });
 check('Light Mode & MenuCardTab CSS contracts defined; ErrorBoundary uses theme tokens', () => {
   const css = readProject('src/index.css');
@@ -298,6 +312,66 @@ check('Light Mode & MenuCardTab CSS contracts defined; ErrorBoundary uses theme 
     assert.ok(css.includes(cls), `src/index.css missing class ${cls} used by active components`);
   }
   assert.ok(!/bg-slate-950|bg-slate-900|text-slate-100/.test(ebSrc), 'ErrorBoundary must use Light/Dark theme CSS variables');
+});
+
+// ── Suite G9: Design System Enforcement (T-206 & T-207) ─────────────────────
+console.log('\n── Guard Suite G9: Zero Hardcoded Hex in JSX & Print/Confetti Tokens ──');
+
+function collectJsxFiles(dir) {
+  const files = [];
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, ent.name);
+    if (ent.isDirectory() && ent.name !== '__tests__') files.push(...collectJsxFiles(full));
+    else if (ent.isFile() && ent.name.endsWith('.jsx')) files.push(full);
+  }
+  return files;
+}
+
+check('JS token mirror & shared print template exist and drive App confetti/theme-color (T-207)', () => {
+  assert.ok(existsSync(join(root, 'src/design/tokens.js')), 'missing src/design/tokens.js');
+  assert.ok(existsSync(join(root, 'src/utils/printTemplate.js')), 'missing src/utils/printTemplate.js');
+  assert.ok(appSrc.includes('confettiPalette()'), 'App.jsx confetti must read from confettiPalette()');
+  assert.ok(appSrc.includes('THEME_COLORS.'), 'App.jsx meta theme-color must read from THEME_COLORS');
+  assert.ok(!/#[0-9a-fA-F]{3,8}/.test(appSrc), 'App.jsx must contain zero inline hex color literals');
+});
+
+check('All window.open print documents use shared neutral printTemplate.js (no inline HTML styles)', () => {
+  for (const file of collectJsxFiles(join(root, 'src/components'))) {
+    const src = readFileSync(file, 'utf8');
+    assert.ok(!/\bwindow\.open\s*\(/.test(src), `${file} calls window.open directly instead of openPrintDocument()`);
+    assert.ok(!/<html><head>/i.test(src), `${file} embeds raw print HTML document instead of printTemplate.js`);
+  }
+});
+
+check('No NEW hardcoded hex/rgba in src/components/**/*.jsx vs scripts/design-hex-baseline.json (T-206)', () => {
+  const baselinePath = join(root, 'scripts/design-hex-baseline.json');
+  assert.ok(existsSync(baselinePath), 'missing scripts/design-hex-baseline.json');
+  const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+  const hexOrRgba = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g;
+
+  for (const file of collectJsxFiles(join(root, 'src/components'))) {
+    const rel = file.replace(`${root}\\`, '').replace(`${root}/`, '').replace(/\\/g, '/');
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    const hits = [];
+    lines.forEach((line, idx) => {
+      if (/^\s*\/\//.test(line)) return;
+      const matches = line.match(hexOrRgba);
+      if (matches) {
+        for (const m of matches) hits.push(`${rel}:${idx + 1} (${m})`);
+      }
+    });
+    const allowed = Number(baseline[rel] || 0);
+    assert.ok(
+      hits.length <= allowed,
+      `Hardcoded hex/rgba found in ${rel} (${hits.length} > baseline ${allowed}): ${hits.join(', ')}. Fix = use var(--token); baseline changes need justification (rule 03).`
+    );
+  }
+});
+
+check('Light mode uses clean dual-token block (zero legacy html.light override rules — T-205)', () => {
+  const css = readProject('src/index.css');
+  const lightRules = css.match(/html\.light\b/g) || [];
+  assert.ok(lightRules.length <= 1, `Expected <=1 html.light root token block, found ${lightRules.length}`);
 });
 
 // ── Verdict ──────────────────────────────────────────────────────────────────

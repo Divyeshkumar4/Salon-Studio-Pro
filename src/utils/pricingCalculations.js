@@ -1375,7 +1375,7 @@ export function calculateFullHairMatrix(baseService = {}, salonData = {}) {
 /**
  * Canonical Hair Length Matrix Pricing Helper
  * Computes exact 4-tier TDABC length rates for a service (Normal and Thick Density).
- * Single source of truth for ServicesTab, MenuCardTab, modals, and presets.
+ * Single source of truth for MenuDestination, MenuCardTab, modals, and presets.
  */
 export function calculateServiceLengthMatrix(baseService = {}, salonData = {}) {
   const service = baseService || {};

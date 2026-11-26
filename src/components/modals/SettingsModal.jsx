@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Settings } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Settings, AlertTriangle } from 'lucide-react';
+import { getOutboxSummary, clearDeadLetterOps, retryDeadLetterOps } from '../../services/dataAccess';
 import { ModalDialog, Button, TextInput, SelectInput, StatusBadge } from '../kit';
 
 export default function SettingsModal({
@@ -7,8 +8,15 @@ export default function SettingsModal({
   onClose,
   salonData,
   onSaveSettings,
+  onRetryOutbox,
 }) {
   const { salonInfo = {}, capacity = {} } = salonData || {};
+  const [outboxRev, setOutboxRev] = useState(0);
+  const outboxSummary = useMemo(
+    () => (isOpen ? getOutboxSummary() : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isOpen, outboxRev]
+  );
 
   const [section, setSection] = useState('identity'); // 'identity' | 'pricing' | 'capacity'
   const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
@@ -77,6 +85,7 @@ export default function SettingsModal({
     setChairUtilizationPercent(capacity?.chairUtilizationPercent || 65);
     setShowOccWizard(false);
     setFormError('');
+    setOutboxRev((v) => v + 1);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
@@ -216,6 +225,52 @@ export default function SettingsModal({
             </button>
           ))}
         </div>
+
+        {outboxSummary.deadLetter > 0 && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-line)] text-xs text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-semibold">
+                  {outboxSummary.deadLetter} offline sync {outboxSummary.deadLetter === 1 ? 'change' : 'changes'} parked after max retries
+                </div>
+                <p className="text-[var(--text-secondary)]">
+                  Local data on this device is safe. {outboxSummary.lastError ? `Last error: ${outboxSummary.lastError}` : 'Retry when connected.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {onRetryOutbox && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={async () => {
+                    retryDeadLetterOps();
+                    await onRetryOutbox();
+                    setOutboxRev((v) => v + 1);
+                  }}
+                >
+                  Retry sync
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  clearDeadLetterOps();
+                  setOutboxRev((v) => v + 1);
+                }}
+              >
+                Dismiss
+              </Button>
+            </div>
+          </div>
+        )}
 
         {formError && (
           <div
