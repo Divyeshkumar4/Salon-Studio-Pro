@@ -37,7 +37,7 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 
 1. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — only manual checkbox left in Phase 1.
 2. **Phase 2 kickoff (on paper first)**: decompose Phase 2 epics into `docs/tasks/` cards and draft multi-user `salons` / `salon_members` SQL + RLS contract for explicit founder approval before any database migration.
-3. **Commit/push decision**: Session 16 closeout changes are verified locally; commit/push to `origin/main` when founder requests.
+3. **Commit/push status**: Session 16 closeout pushed to `origin/main` (`615b6fa`, CI run `45814423374` green).
 4. **Deferred infra**: telemetry → Phase 4; PWA service worker → Phase 4; local invoice QR → Phase 3 (`T-113` Option C deferred).
 
 ---
@@ -45,7 +45,7 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
 
 ### 2026-11-26 · Session 16 · Phase 0 & Phase 1 Cross-Verification, Gap Closure, Legacy Cleanup & Closeout
-- **Tool**: Antigravity · **Human**: Founder ("1. Option C, 2. Remove it. Yes start closing out Phase 1. Must cross verify Phase 1 and Phase 0 done perfectly without anything left and without any bugs and errors.")
+- **Tool**: Antigravity · **Human**: Founder ("1. Option C, 2. Remove it. Yes start closing out Phase 1. Must cross verify Phase 1 and Phase 0 done perfectly without anything left and without any bugs and errors." + "Commit and Push")
 - **Changed**:
   - **Founder-approved cleanups**: Deleted stale untracked `Saturn/` folder (47 old files; standalone `Desktop/Saturn` + `Desktop/saturn-app` preserved per `ADR-S04`). Pruned 11 zero-reference legacy v1 files (`OverviewTab.jsx`, `ServicesTab.jsx`, `ExpensesTab.jsx`, `StaffTab.jsx`, `ProductsTab.jsx`, `FormulasTab.jsx`, `BusinessToolsTab.jsx`, `DailyBusinessTab.jsx`, `GrowTeamTab.jsx` incl. the lone dead `api.qrserver.com` call, `MobileSalonDock.jsx`, and `AddEditServiceModal.jsx` per `T-508`). Recorded `T-113` Option C in `DECISIONS.md` (`D-12`, `D-13`).
   - **Phase 1 trust/sync gaps closed (`T-104`, `T-106`, `T-401`, `T-402`, `T-403`)**:
@@ -57,7 +57,7 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
     - Migrated `App.jsx` (`THEME_COLORS` + `confettiPalette()`) and all 3 `window.open` print builders (`TodayDestination.jsx`, `MoneyDestination.jsx`, `TeamDestination.jsx`) onto `printTemplate.js`.
     - Created `scripts/design-hex-baseline.json` (`{}`) and extended `src/utils/test-guards.js` with `G8` full-UI seam enforcement + `G9` zero-hex JSX guard, `printTemplate`/confetti check, and single `.light` block check. Demonstrated `G9` failing on planted `#ff0000` in `Toast.jsx:173` (`36 passed, 1 failed`), then passing on removal.
   - **Property & UI regression tests (`test-sync.js`, `UiKitAndDestinations.test.jsx`)**: added `Suite S6` (`S6.1` 120 randomized 3-way login hydration scenarios = 270 combined two-tab+login scenarios `>=200`; `S6.2` `±24h` client clock-skew immunity; `S6.3` 120-op outbox storm; `S6.4` quarantine unwrap/restore/corrupt; `S6.5` import-undo) and 5 Vitest integration tests covering `T-104`, `T-106`, `T-402`, `T-111`, and `T-207`.
-  - **Governance closeout**: updated `TASK-BOARD.md`, `ROADMAP.md`, `DECISIONS.md`, `EDGE-CASES.md`, and `MEMORY.md`.
+  - **Governance & Push verified**: updated `TASK-BOARD.md`, `ROADMAP.md`, `DECISIONS.md`, `EDGE-CASES.md`, and `MEMORY.md`; committed and pushed `615b6fa` to `origin/main` (`9377efc..615b6fa`); GitHub Actions `Integrity, Build & Budget Verification` run `45814423374` completed `success` in `32s` (`npm test` + `Vitest` + `build` + `test:budget`).
 - **Tests (run THIS session after final edit)**:
   - `npm test`: `ALL 32 SUITES (325 ASSERTIONS) COMPLETED WITH 100% PRECISION!` · `PASSED property/fuzz 4441/4441` · `🛡️ GUARD VERDICT: 37 passed, 0 failed` · `🛡️ SYNC VERDICT: 32 passed, 0 failed` (exit 0)
   - `npm run test:ui`: `Test Files  2 passed (2)` · `Tests  25 passed (25)` (exit 0)
