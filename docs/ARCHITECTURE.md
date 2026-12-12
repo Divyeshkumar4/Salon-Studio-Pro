@@ -1,4 +1,6 @@
-# Architecture — Scaling to Millions Without Breaking
+# Architecture and capacity planning
+
+> This document includes future designs. See [current data flow](DATA-FLOW.md) for the implemented owner workflow.
 
 > Companion to [VISION.md](../VISION.md) and [ROADMAP.md](ROADMAP.md).
 > Founder decision (ADR-0004): **evolve the Supabase offline-first architecture** —
