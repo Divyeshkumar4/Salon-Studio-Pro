@@ -296,10 +296,10 @@ export default function MenuDestination({
                 <div className="font-semibold text-[var(--text-primary)]">
                   {portfolioPlan.lossCount > 0
                     ? `${portfolioPlan.lossCount} services are priced below delivery cost`
-                    : `${portfolioPlan.fixableCount} services sit below your target margin`}
+                    : `${portfolioPlan.fixableCount} services have suggested price changes`}
                 </div>
                 <div className="text-xs text-[var(--text-secondary)]">
-                  Adjusting them adds roughly <MoneyText value={portfolioPlan.totalGainPerBooking} currency={curr} className="font-semibold" /> per round of bookings.
+                  Booking each of the {portfolioPlan.fixableCount} services once at the suggested prices could add <MoneyText value={portfolioPlan.totalGainPerBooking} currency={curr} className="font-semibold" /> in profit.
                   {portfolioPlan.skippedDegenerateCount > 0 && (
                     <span className="ml-1.5 text-[var(--warning)]">
                       ({portfolioPlan.skippedDegenerateCount} skipped — target margin + commission reaches 95%+)
@@ -924,7 +924,7 @@ export default function MenuDestination({
         onClose={() => setFixAllModalOpen(false)}
         onConfirm={handleConfirmFixAll}
         title={`Update ${portfolioPlan.fixableCount} service prices?`}
-        description="Raises underpriced services to protect your target profit margin. You can undo right after saving."
+        description="This applies every suggested increase, including services that already make a profit. You can undo right after saving."
         details={portfolioPlan.items.slice(0, 12).map((item) => {
           const svc = services.find((s) => s.id === item.serviceId);
           return {
