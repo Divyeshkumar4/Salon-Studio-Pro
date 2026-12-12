@@ -17,7 +17,7 @@ The root `salonData` object MUST conform to the following schema structure:
 interface SalonData {
   salonInfo: {
     name: string;                   // e.g. "Sample Salon"
-    tagline: string;                // e.g. "Styled with Passion, Crafted with Care"
+    tagline: string;                // e.g. "Hair, colour and beauty"
     stylistName: string;            // e.g. "Lead Stylist"
     currency: string;               // e.g. "₹"
     gstEnabled: boolean;            // false by default (small salons below ₹20L exempt)

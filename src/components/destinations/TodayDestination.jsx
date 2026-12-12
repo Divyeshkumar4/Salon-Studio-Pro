@@ -1115,7 +1115,7 @@ export default function TodayDestination({
 
               {cartDetailed.length === 0 ? (
                 <p className="text-xs text-[var(--text-secondary)] py-6 text-center pro-panel">
-                  Tap services on the left to build a client bill.
+                  Choose a service to start a bill.
                 </p>
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">

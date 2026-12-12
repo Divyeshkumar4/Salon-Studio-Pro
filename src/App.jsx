@@ -30,7 +30,7 @@ import AddEditExpenseModal from './components/modals/AddEditExpenseModal';
 import AddEditStaffModal from './components/modals/AddEditStaffModal';
 import SettingsModal from './components/modals/SettingsModal';
 import BackupModal from './components/modals/BackupModal';
-import HowItWorksModal from './components/modals/HowItWorksModal';
+const HowItWorksModal = lazy(() => import('./components/modals/HowItWorksModal'));
 import AuthModal from './components/modals/AuthModal';
 import ConfirmDeleteModal from './components/modals/ConfirmDeleteModal';
 import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
@@ -150,7 +150,7 @@ function SalonStudioProApp({ initialData }) {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
-  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+  const [guideView, setGuideView] = useState(null);
   const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -1669,7 +1669,7 @@ function SalonStudioProApp({ initialData }) {
         isStaffModalOpen ||
         isSettingsOpen ||
         isBackupOpen ||
-        isHowItWorksOpen ||
+        guideView ||
         isAuthOpen ||
         selectedServiceDetail ||
         isHairLengthModalOpen ||
@@ -1736,7 +1736,7 @@ function SalonStudioProApp({ initialData }) {
     isStaffModalOpen,
     isSettingsOpen,
     isBackupOpen,
-    isHowItWorksOpen,
+    guideView,
     isAuthOpen,
     selectedServiceDetail,
     isHairLengthModalOpen,
@@ -1761,7 +1761,7 @@ function SalonStudioProApp({ initialData }) {
         setActiveTab={handleTabChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenBackup={() => setIsBackupOpen(true)}
-        onOpenHowItWorks={() => setIsHowItWorksOpen(true)}
+        onOpenHowItWorks={() => setGuideView('Pricing')}
         onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
         isEstimatorOpen={isEstimatorOpen}
         lastSavedTime={lastSaved}
@@ -1831,14 +1831,19 @@ function SalonStudioProApp({ initialData }) {
         {activeTab === 'today' && !currentUser && !storageFull && !isEstimatorOpen &&
           salonData.salonInfo?.name === defaultSalonData.salonInfo.name &&
           !salonData.sales?.length && !salonData.clients?.length && (
-            <aside aria-label="Getting started" className="no-print pro-panel mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm">
-              <p className="text-[var(--text-secondary)]">
-                <strong className="text-[var(--text-primary)]">Try the sample menu.</strong>{' '}
-                Changes stay in this browser while signed out. Use fictional client details.
-              </p>
-              <Button variant="secondary" size="sm" onClick={() => handleTabChange('menu')}>
-                View pricing
-              </Button>
+            <aside aria-label="Getting started" className="no-print pro-panel mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+              <div className="space-y-1">
+                <h2 className="font-semibold text-[var(--text-primary)]">What does a ₹500 haircut earn?</h2>
+                <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
+                  Try a fictional visit. Practice resets on exit. Bills made below stay in this browser.
+                </p>
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <Button variant="primary" aria-haspopup="dialog" onClick={() => setGuideView('Visits')}>
+                  Practice checkout
+                </Button>
+                <Button onClick={() => handleTabChange('menu')}>View pricing</Button>
+              </div>
             </aside>
           )}
 
@@ -2130,12 +2135,10 @@ function SalonStudioProApp({ initialData }) {
         />
       )}
 
-      {isHowItWorksOpen && (
-        <HowItWorksModal
-          isOpen={isHowItWorksOpen}
-          onClose={() => setIsHowItWorksOpen(false)}
-          currency={salonData.salonInfo.currency}
-        />
+      {guideView && (
+        <Suspense fallback={<span role="status" className="sr-only">Opening the sample salon</span>}>
+          <HowItWorksModal isOpen initialView={guideView} onClose={() => setGuideView(null)} />
+        </Suspense>
       )}
 
       {(isAuthOpen || recoveryPending) && (

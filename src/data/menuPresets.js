@@ -24,7 +24,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Precision haircut styled to face profile with wash & blow dry styling",
+    "description": "Wash, cut and blow-dry. The base price is for a 35-minute appointment.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -48,7 +48,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Fringe and front curtain framing",
+    "description": "Trim the fringe and shape the front sections.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
@@ -74,7 +74,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Deep cleanse clarifying shampoo & conditioning treatment",
+    "description": "Shampoo, conditioning and rinse. Styling is separate.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -87,7 +87,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-4",
     "category": "Hair",
-    "name": "Hair Wash Oily (Extra Charge)",
+    "name": "Extra Hair Wash",
     "currentMenuPrice": 50,
     "durationMinutes": 5,
     "preferredStaffId": "staff-3",
@@ -98,7 +98,7 @@ export const STARTER_SERVICES = [
         "quantity": 10
       }
     ],
-    "description": "Additional clarifying wash for excessively oily or treated scalp",
+    "description": "Add a second wash to an existing service.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
@@ -120,7 +120,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Thermal paddle / round brush straight blowout",
+    "description": "Brush and blow-dry clean, damp hair for a smooth finish.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -157,7 +157,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Express shampoo wash + conditioning + straight blow dry bundle (Save ₹50)",
+    "description": "Shampoo, condition and blow-dry with a brush.",
     "gender": "women",
     "isCombo": true,
     "comboServiceIds": [
@@ -175,7 +175,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-7",
     "category": "Hair",
-    "name": "Ironing / In-Turn / Out-Turn",
+    "name": "Hair Ironing",
     "currentMenuPrice": 200,
     "durationMinutes": 25,
     "preferredStaffId": "staff-2",
@@ -190,7 +190,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Ceramic flat iron styling, sleek straight or inwards/outwards ends",
+    "description": "Flat-iron finish with straight, turned-in or flicked-out ends.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -203,7 +203,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-8",
     "category": "Hair",
-    "name": "Ironing / In-Turn / Out-Turn (With Wash)",
+    "name": "Hair Ironing (With Wash)",
     "currentMenuPrice": 300,
     "regularPrice": 350,
     "durationMinutes": 40,
@@ -227,7 +227,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Deep hair cleanse + conditioning + ceramic flat iron styling (Save ₹50)",
+    "description": "Wash and condition before styling with a flat iron.",
     "gender": "women",
     "isCombo": true,
     "comboServiceIds": [
@@ -245,7 +245,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-9",
     "category": "Hair",
-    "name": "Steampod / Tongs",
+    "name": "Steam Styling or Curling Tongs",
     "currentMenuPrice": 250,
     "durationMinutes": 30,
     "preferredStaffId": "staff-2",
@@ -260,7 +260,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "L'Oréal Steampod steam styling or curling tongs",
+    "description": "Choose a steam-straightened finish or curls with tongs.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -273,7 +273,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-10",
     "category": "Hair",
-    "name": "Steampod / Tongs (With Wash)",
+    "name": "Steam Styling or Curling Tongs (With Wash)",
     "currentMenuPrice": 350,
     "regularPrice": 400,
     "durationMinutes": 45,
@@ -297,7 +297,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Clarifying hair wash + steampod steam glossing or curls (Save ₹50)",
+    "description": "Shampoo and condition before steam styling or curls.",
     "gender": "women",
     "isCombo": true,
     "comboServiceIds": [
@@ -315,7 +315,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-11",
     "category": "Color",
-    "name": "Root - Touch Up",
+    "name": "Root Touch-Up",
     "currentMenuPrice": 850,
     "durationMinutes": 50,
     "preferredStaffId": "staff-2",
@@ -342,7 +342,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Grey coverage / root touch up up to 1.5 inches",
+    "description": "Apply colour to regrowth, then rinse and condition.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -355,7 +355,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-12",
     "category": "Color",
-    "name": "Global Color",
+    "name": "Global Colour",
     "currentMenuPrice": 1500,
     "durationMinutes": 90,
     "preferredStaffId": "staff-1",
@@ -382,7 +382,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Full head rich global color application",
+    "description": "Apply a single shade from roots to ends. Check the length tier first.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -395,7 +395,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-13",
     "category": "Color",
-    "name": "Highlight Pen Stick",
+    "name": "Highlights per Foil",
     "currentMenuPrice": 300,
     "durationMinutes": 30,
     "preferredStaffId": "staff-2",
@@ -414,7 +414,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Per streak / pen stick highlight foil",
+    "description": "The listed price covers one foil. Confirm the number before quoting.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -450,7 +450,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Deep conditioning keratin infused hair spa",
+    "description": "A conditioning session with a keratin mask and rinse.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -482,7 +482,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Revitalizing classic hair spa with steam & scalp massage",
+    "description": "Shampoo, scalp massage and a conditioning cream with steam.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -514,7 +514,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cuticle sealing gloss treatment after chemical service",
+    "description": "A gloss finish after a colour or texture service.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -546,7 +546,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "L'Oréal Pro-Longer ends filling concentrate",
+    "description": "A conditioning treatment for the lengths and ends.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -582,7 +582,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Absolute repair intense lipidic hair recovery",
+    "description": "A longer conditioning session with a mask and rinse.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -595,7 +595,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-19",
     "category": "Hair Spa",
-    "name": "Dandruff Treatment",
+    "name": "Scalp Care Spa",
     "currentMenuPrice": 500,
     "durationMinutes": 35,
     "preferredStaffId": "staff-2",
@@ -614,7 +614,7 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Zinc pyrithione purifying scalp detox",
+    "description": "A cleansing wash and a scalp care ampoule.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -654,7 +654,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Hybrid keratin smoothening for frizz-free manageable hair",
+    "description": "A keratin smoothing service with time for processing and styling.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -690,7 +690,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Permanent sleek straight hair transformation",
+    "description": "Straightening cream, processing, neutralising and styling.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -726,7 +726,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "High-intensity structural rebonding for stubborn curls",
+    "description": "A longer straightening appointment with processing and a final style.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -758,7 +758,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Pro-Keratin intense protein infusion & shine",
+    "description": "Keratin conditioning with a smooth, heat-styled finish.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -790,7 +790,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Anti-brass toner & botox nourishment for colored hair",
+    "description": "A toning and conditioning service for coloured hair.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -803,7 +803,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-25",
     "category": "Treatments",
-    "name": "Botox",
+    "name": "Hair Botox",
     "currentMenuPrice": 4000,
     "durationMinutes": 135,
     "preferredStaffId": "staff-1",
@@ -822,7 +822,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Hair botox deep anti-aging and fiber replenishment",
+    "description": "A hair mask and smoothing finish. This is a cosmetic hair service.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -835,7 +835,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-26",
     "category": "Treatments",
-    "name": "Nano Plastia",
+    "name": "Nanoplastia",
     "currentMenuPrice": 4500,
     "durationMinutes": 160,
     "preferredStaffId": "staff-1",
@@ -854,7 +854,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Formaldehyde-free nanoplastia organic hair straightening",
+    "description": "A smoothing treatment with separate application and processing time.",
     "gender": "women",
     "hasHairLengthMatrix": true,
     "lengthTiers": {
@@ -867,7 +867,7 @@ export const STARTER_SERVICES = [
   {
     "id": "srv-27",
     "category": "Facial",
-    "name": "O3+ Cleanup",
+    "name": "Radiance Cleanup",
     "currentMenuPrice": 800,
     "durationMinutes": 35,
     "preferredStaffId": "staff-4",
@@ -882,14 +882,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "O3+ rapid skin detox, blackhead extraction & glowing cleanup",
+    "description": "A short cleanse and mask using half a radiance kit.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-28",
     "category": "Facial",
-    "name": "O3+ Facial",
+    "name": "Radiance Facial",
     "currentMenuPrice": 1500,
     "durationMinutes": 60,
     "preferredStaffId": "staff-4",
@@ -904,14 +904,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Complete 6-step bridal & luxury O3+ radiance facial",
+    "description": "A full radiance kit for cleansing, massage and a mask.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-29",
     "category": "Facial",
-    "name": "Lotus Facial",
+    "name": "Classic Facial",
     "currentMenuPrice": 1000,
     "durationMinutes": 50,
     "preferredStaffId": "staff-4",
@@ -926,14 +926,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Lotus Herbals natural botanical rejuvenation facial",
+    "description": "A full classic kit for cleansing, massage and a mask.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-30",
     "category": "Facial",
-    "name": "Lotus Cleanup",
+    "name": "Classic Cleanup",
     "currentMenuPrice": 700,
     "durationMinutes": 30,
     "preferredStaffId": "staff-4",
@@ -948,14 +948,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Lotus quick herbal purifying cleanup",
+    "description": "A shorter cleanse and mask using half a classic kit.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-31",
     "category": "D-Tan",
-    "name": "D-Tan Face",
+    "name": "D-Tan · Face",
     "currentMenuPrice": 200,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -970,14 +970,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Sun tan removal for facial skin",
+    "description": "D-Tan cream application and removal for the face.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-32",
     "category": "D-Tan",
-    "name": "D-Tan Face-Neck",
+    "name": "D-Tan · Face and Neck",
     "currentMenuPrice": 300,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -992,14 +992,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "D-Tan for face & neck neckline",
+    "description": "D-Tan cream application and removal for the face and neck.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-33",
     "category": "D-Tan",
-    "name": "D-Tan Under Arms",
+    "name": "D-Tan · Underarms",
     "currentMenuPrice": 200,
     "durationMinutes": 15,
     "preferredStaffId": "staff-4",
@@ -1014,14 +1014,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Underarm pigmentation lightening",
+    "description": "D-Tan cream application and removal for the underarms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-34",
     "category": "D-Tan",
-    "name": "D-Tan Half Arms",
+    "name": "D-Tan · Half Arms",
     "currentMenuPrice": 275,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1036,14 +1036,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Half arms elbow tan clearing",
+    "description": "D-Tan cream application and removal for the half arms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-35",
     "category": "D-Tan",
-    "name": "D-Tan Full Arms",
+    "name": "D-Tan · Full Arms",
     "currentMenuPrice": 550,
     "durationMinutes": 35,
     "preferredStaffId": "staff-4",
@@ -1058,14 +1058,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Full arms de-tan therapy",
+    "description": "D-Tan cream application and removal for the full arms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-36",
     "category": "D-Tan",
-    "name": "D-Tan Half Legs",
+    "name": "D-Tan · Half Legs",
     "currentMenuPrice": 350,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -1080,14 +1080,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Half legs de-tan",
+    "description": "D-Tan cream application and removal for the half legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-37",
     "category": "D-Tan",
-    "name": "D-Tan Full Legs",
+    "name": "D-Tan · Full Legs",
     "currentMenuPrice": 700,
     "durationMinutes": 45,
     "preferredStaffId": "staff-4",
@@ -1102,14 +1102,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Complete full legs de-tan",
+    "description": "D-Tan cream application and removal for the full legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-38",
     "category": "D-Tan",
-    "name": "D-Tan Half Back",
+    "name": "D-Tan · Upper Back",
     "currentMenuPrice": 200,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1124,14 +1124,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Upper back de-tan",
+    "description": "D-Tan cream application and removal for the upper back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-39",
     "category": "D-Tan",
-    "name": "D-Tan Full Back",
+    "name": "D-Tan · Full Back",
     "currentMenuPrice": 400,
     "durationMinutes": 30,
     "preferredStaffId": "staff-4",
@@ -1146,14 +1146,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Full back tan removal",
+    "description": "D-Tan cream application and removal for the full back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-40",
     "category": "D-Tan",
-    "name": "D-Tan Full Body",
+    "name": "D-Tan · Full Body",
     "currentMenuPrice": 3000,
     "durationMinutes": 90,
     "preferredStaffId": "staff-4",
@@ -1168,14 +1168,14 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Comprehensive head-to-toe full body de-tan",
+    "description": "D-Tan cream application and removal for the full body.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-41",
     "category": "D-Tan",
-    "name": "D-Tan Stomach",
+    "name": "D-Tan · Stomach",
     "currentMenuPrice": 200,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1190,14 +1190,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Midriff / stomach tan removal",
+    "description": "D-Tan cream application and removal for the stomach.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-42",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Upper Lips",
+    "name": "Hard Wax · Upper Lip",
     "currentMenuPrice": 50,
     "durationMinutes": 8,
     "preferredStaffId": "staff-4",
@@ -1212,14 +1212,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Gentle hard wax for upper lips",
+    "description": "Peel-off wax for the upper lip.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-43",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Chin",
+    "name": "Hard Wax · Chin",
     "currentMenuPrice": 50,
     "durationMinutes": 8,
     "preferredStaffId": "staff-4",
@@ -1234,14 +1234,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Chin waxing with Brazilian peel-off wax",
+    "description": "Peel-off wax for the chin.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-44",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Fore Head",
+    "name": "Hard Wax · Forehead",
     "currentMenuPrice": 70,
     "durationMinutes": 10,
     "preferredStaffId": "staff-4",
@@ -1256,14 +1256,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Forehead waxing",
+    "description": "Peel-off wax for the forehead.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-45",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Side Locks",
+    "name": "Hard Wax · Sides of Face",
     "currentMenuPrice": 80,
     "durationMinutes": 12,
     "preferredStaffId": "staff-4",
@@ -1278,14 +1278,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Side locks waxing",
+    "description": "Peel-off wax for the sides of face.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-46",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Jaw Lines",
+    "name": "Hard Wax · Jawline",
     "currentMenuPrice": 80,
     "durationMinutes": 12,
     "preferredStaffId": "staff-4",
@@ -1300,14 +1300,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Jawline shaping wax",
+    "description": "Peel-off wax for the jawline.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-47",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Under Arms",
+    "name": "Hard Wax · Underarms",
     "currentMenuPrice": 150,
     "durationMinutes": 15,
     "preferredStaffId": "staff-4",
@@ -1322,14 +1322,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Underarm Brazilian hard wax",
+    "description": "Peel-off wax for the underarms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-48",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Bikini",
+    "name": "Hard Wax · Bikini",
     "currentMenuPrice": 1500,
     "durationMinutes": 45,
     "preferredStaffId": "staff-4",
@@ -1344,14 +1344,14 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Full bikini intimate Brazilian waxing",
+    "description": "Peel-off wax for the bikini area.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-49",
     "category": "Brazilian Wax",
-    "name": "Brazilian Wax Full Face",
+    "name": "Hard Wax · Full Face",
     "currentMenuPrice": 300,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -1366,14 +1366,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Full face Brazilian peel-off wax",
+    "description": "Peel-off wax for the full face.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-50",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Under Arms",
+    "name": "Lipo Wax · Underarms",
     "currentMenuPrice": 100,
     "durationMinutes": 12,
     "preferredStaffId": "staff-4",
@@ -1388,14 +1388,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Rica lipo underarms wax",
+    "description": "Liposoluble wax for the underarms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-51",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Full Arms",
+    "name": "Lipo Wax · Full Arms",
     "currentMenuPrice": 250,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -1410,14 +1410,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Rica lipo full arms wax",
+    "description": "Liposoluble wax for the full arms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-52",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Stomach",
+    "name": "Lipo Wax · Stomach",
     "currentMenuPrice": 300,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1432,14 +1432,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Lipo wax stomach",
+    "description": "Liposoluble wax for the stomach.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-53",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Half Front / Back",
+    "name": "Lipo Wax · Half Front or Back",
     "currentMenuPrice": 200,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1454,14 +1454,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Half front or back lipo wax",
+    "description": "Liposoluble wax for the half front or back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-54",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Full Front / Back",
+    "name": "Lipo Wax · Full Front or Back",
     "currentMenuPrice": 400,
     "durationMinutes": 35,
     "preferredStaffId": "staff-4",
@@ -1476,14 +1476,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Full front or full back lipo wax",
+    "description": "Liposoluble wax for the full front or back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-55",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Half Legs",
+    "name": "Lipo Wax · Half Legs",
     "currentMenuPrice": 250,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -1498,14 +1498,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Half legs lipo wax",
+    "description": "Liposoluble wax for the half legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-56",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Full Legs",
+    "name": "Lipo Wax · Full Legs",
     "currentMenuPrice": 500,
     "durationMinutes": 40,
     "preferredStaffId": "staff-4",
@@ -1520,14 +1520,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Full legs lipo wax",
+    "description": "Liposoluble wax for the full legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-57",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Bikini",
+    "name": "Lipo Wax · Bikini",
     "currentMenuPrice": 1000,
     "durationMinutes": 35,
     "preferredStaffId": "staff-4",
@@ -1542,14 +1542,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Lipo wax bikini",
+    "description": "Liposoluble wax for the bikini area.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-58",
     "category": "Lipo Wax",
-    "name": "Lipo Wax Full Body (Face & Bikini Not Included)",
+    "name": "Lipo Wax · Full Body",
     "currentMenuPrice": 2000,
     "durationMinutes": 75,
     "preferredStaffId": "staff-4",
@@ -1564,14 +1564,14 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Full body waxing with lipo wax (excludes face & bikini)",
+    "description": "Liposoluble wax for the body, excluding the face and bikini area.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-59",
     "category": "Cream Wax",
-    "name": "Cream Wax Under Arms",
+    "name": "Cream Wax · Underarms",
     "currentMenuPrice": 50,
     "durationMinutes": 10,
     "preferredStaffId": "staff-4",
@@ -1586,14 +1586,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Normal honey/cream wax underarms",
+    "description": "Cream wax for the underarms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-60",
     "category": "Cream Wax",
-    "name": "Cream Wax Full Arms",
+    "name": "Cream Wax · Full Arms",
     "currentMenuPrice": 150,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1608,14 +1608,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax full arms",
+    "description": "Cream wax for the full arms.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-61",
     "category": "Cream Wax",
-    "name": "Cream Wax Stomach",
+    "name": "Cream Wax · Stomach",
     "currentMenuPrice": 200,
     "durationMinutes": 18,
     "preferredStaffId": "staff-4",
@@ -1630,14 +1630,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax stomach",
+    "description": "Cream wax for the stomach.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-62",
     "category": "Cream Wax",
-    "name": "Cream Wax Half Front / Back",
+    "name": "Cream Wax · Half Front or Back",
     "currentMenuPrice": 150,
     "durationMinutes": 18,
     "preferredStaffId": "staff-4",
@@ -1652,14 +1652,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax half front/back",
+    "description": "Cream wax for the half front or back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-63",
     "category": "Cream Wax",
-    "name": "Cream Wax Full Front / Back",
+    "name": "Cream Wax · Full Front or Back",
     "currentMenuPrice": 300,
     "durationMinutes": 30,
     "preferredStaffId": "staff-4",
@@ -1674,14 +1674,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax full front/back",
+    "description": "Cream wax for the full front or back.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-64",
     "category": "Cream Wax",
-    "name": "Cream Wax Half Legs",
+    "name": "Cream Wax · Half Legs",
     "currentMenuPrice": 150,
     "durationMinutes": 20,
     "preferredStaffId": "staff-4",
@@ -1696,14 +1696,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax half legs",
+    "description": "Cream wax for the half legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-65",
     "category": "Cream Wax",
-    "name": "Cream Wax Full Legs",
+    "name": "Cream Wax · Full Legs",
     "currentMenuPrice": 300,
     "durationMinutes": 35,
     "preferredStaffId": "staff-4",
@@ -1718,14 +1718,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax full legs",
+    "description": "Cream wax for the full legs.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-66",
     "category": "Cream Wax",
-    "name": "Cream Wax Bikini",
+    "name": "Cream Wax · Bikini",
     "currentMenuPrice": 700,
     "durationMinutes": 30,
     "preferredStaffId": "staff-4",
@@ -1740,14 +1740,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Cream wax bikini",
+    "description": "Cream wax for the bikini area.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-67",
     "category": "Cream Wax",
-    "name": "Cream Wax Full Body (Face & Bikini Not Included)",
+    "name": "Cream Wax · Full Body",
     "currentMenuPrice": 1500,
     "durationMinutes": 70,
     "preferredStaffId": "staff-4",
@@ -1762,14 +1762,14 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Cream wax full body (excludes face & bikini)",
+    "description": "Cream wax for the body, excluding the face and bikini area.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-68",
     "category": "Threading",
-    "name": "Threading Upper Lips",
+    "name": "Threading · Upper Lip",
     "currentMenuPrice": 20,
     "durationMinutes": 5,
     "preferredStaffId": "staff-4",
@@ -1780,14 +1780,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Precise cotton threading for upper lips",
+    "description": "Cotton threading for the upper lip.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-69",
     "category": "Threading",
-    "name": "Threading Chin",
+    "name": "Threading · Chin",
     "currentMenuPrice": 20,
     "durationMinutes": 5,
     "preferredStaffId": "staff-4",
@@ -1798,14 +1798,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Chin threading",
+    "description": "Cotton threading for the chin.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-70",
     "category": "Threading",
-    "name": "Threading Fore Head",
+    "name": "Threading · Forehead",
     "currentMenuPrice": 30,
     "durationMinutes": 8,
     "preferredStaffId": "staff-4",
@@ -1816,14 +1816,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Forehead hairline threading",
+    "description": "Cotton threading for the forehead.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-71",
     "category": "Threading",
-    "name": "Threading Side Locks",
+    "name": "Threading · Sides of Face",
     "currentMenuPrice": 40,
     "durationMinutes": 10,
     "preferredStaffId": "staff-4",
@@ -1834,14 +1834,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Side locks threading",
+    "description": "Cotton threading for the sides of face.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-72",
     "category": "Threading",
-    "name": "Threading Jaw Lines",
+    "name": "Threading · Jawline",
     "currentMenuPrice": 50,
     "durationMinutes": 10,
     "preferredStaffId": "staff-4",
@@ -1852,14 +1852,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Jawline threading",
+    "description": "Cotton threading for the jawline.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-73",
     "category": "Threading",
-    "name": "Threading Eye-Brows",
+    "name": "Threading · Eyebrows",
     "currentMenuPrice": 50,
     "durationMinutes": 10,
     "preferredStaffId": "staff-4",
@@ -1870,14 +1870,14 @@ export const STARTER_SERVICES = [
         "quantity": 1
       }
     ],
-    "description": "Arch definition eyebrow shaping",
+    "description": "Cotton threading for the eyebrows.",
     "gender": "women",
     "hasHairLengthMatrix": false
   },
   {
     "id": "srv-74",
     "category": "Threading",
-    "name": "Threading Full Face",
+    "name": "Threading · Full Face",
     "currentMenuPrice": 200,
     "durationMinutes": 25,
     "preferredStaffId": "staff-4",
@@ -1888,7 +1888,7 @@ export const STARTER_SERVICES = [
         "quantity": 2
       }
     ],
-    "description": "Full face hair removal by threading",
+    "description": "Cotton threading for the full face.",
     "gender": "women",
     "hasHairLengthMatrix": false
   }
@@ -1897,31 +1897,31 @@ export const STARTER_SERVICES = [
 export const MENU_PRESETS = Object.freeze({
   'shiv-official': Object.freeze({
     id: 'shiv-official',
-    title: 'Sample Salon',
-    seasonTag: 'Starter menu',
+    title: "Sample Salon",
+    seasonTag: "Starter menu",
     badgeColor: 'gold',
     icon: 'Sparkles',
     author: 'Salon Studio Pro',
-    description: 'A 74-service menu with hair length pricing, wash options, treatments, waxing and beauty services.',
-    targetMarket: "Women's Luxury Hair, Skin & Body Salon",
+    description: "74 services across hair, colour, facials, waxing and threading. Includes length options and recipes.",
+    targetMarket: "Everyday salon visits",
     services: STARTER_SERVICES,
   }),
 
   'indian-wedding-festive': Object.freeze({
     id: 'indian-wedding-festive',
-    title: 'Indian Wedding & Festive Luxury Menu',
-    seasonTag: 'Wedding & Festive Rush',
+    title: "Wedding and occasion services",
+    seasonTag: "Wedding season",
     badgeColor: 'rose',
     icon: 'Award',
     author: 'Salon Studio Pro',
-    description: 'High-ticket bridal & groom luxury packages, O3+ Bridal Glow facial, Global Balayage, Kera-Smooth luxury treatments, and full-body D-Tan polishing.',
-    targetMarket: 'Premium Bridal, Groom & Festive Clients',
+    description: "Services from ₹500 plus a bridal facial, balayage and a body treatment.",
+    targetMarket: "Bridal and occasion bookings",
     services: [
       ...STARTER_SERVICES.filter((s) => s.currentMenuPrice >= 500),
       {
         id: 'festive-1',
         category: 'Facial',
-        name: 'O3+ Bridal Glow Luxury Treatment',
+        name: "Bridal Radiance Facial",
         currentMenuPrice: 2800,
         durationMinutes: 75,
         handsOnMinutes: 65,
@@ -1930,12 +1930,12 @@ export const MENU_PRESETS = Object.freeze({
         gender: 'women',
         hasHairLengthMatrix: false,
         materials: [{ productId: 'prod-13', quantity: 1 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Intense oxygenating multi-step whitening & 24K gold radiance bridal treatment',
+        description: "A 75-minute facial with cleansing, massage and a mask.",
       },
       {
         id: 'festive-2',
         category: 'Hair',
-        name: 'Bridal Hair Balayage & Gloss Finish',
+        name: "Bridal Balayage and Gloss",
         currentMenuPrice: 3800,
         durationMinutes: 120,
         handsOnMinutes: 90,
@@ -1945,12 +1945,12 @@ export const MENU_PRESETS = Object.freeze({
         hasHairLengthMatrix: true,
         lengthTiers: { short: 3000, medium: 3800, long: 5100, extraLong: 6400 },
         materials: [{ productId: 'prod-4', quantity: 90 }, { productId: 'prod-5', quantity: 90 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Dimensional French balayage blending with acid-shine gloss glaze (* hair length matters)',
+        description: "Hand-painted colour with a gloss finish. Select a length before quoting.",
       },
       {
         id: 'festive-3',
         category: 'D-Tan',
-        name: 'Pre-Bridal Full Body Polishing + D-Tan Combo',
+        name: "Bridal Body Polish and D-Tan",
         currentMenuPrice: 4500,
         durationMinutes: 110,
         handsOnMinutes: 95,
@@ -1961,26 +1961,26 @@ export const MENU_PRESETS = Object.freeze({
         comboServiceIds: ['srv-40'],
         hasHairLengthMatrix: false,
         materials: [{ productId: 'prod-15', quantity: 300 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Full body walnut scrub exfoliation + Sara de-tan pack + aroma hydrator',
+        description: "Body polishing followed by a D-Tan application.",
       },
     ],
   }),
 
   'summer-tan-defense': Object.freeze({
     id: 'summer-tan-defense',
-    title: 'Summer Sun & Tan-Defense Menu',
-    seasonTag: 'Summer Special',
+    title: "Summer skin and hair care",
+    seasonTag: "Summer",
     badgeColor: 'amber',
     icon: 'Sun',
     author: 'Salon Studio Pro',
-    description: 'Optimized for high summer footfall (April–July). Focuses on intensive Raaga/Sara D-Tan packs, Lotus Tan Clear facials, cooling stripless waxing, and mint ice scalp detox spas.',
-    targetMarket: 'Sun Protection & Rapid Tan Reversal',
+    description: "Facials, D-Tan and waxing, plus a conditioning service and a face, neck and arms combination.",
+    targetMarket: "Seasonal skin and hair appointments",
     services: [
       ...STARTER_SERVICES.filter((s) => s.category === 'D-Tan' || s.category === 'Facial' || s.category.includes('Wax')),
       {
         id: 'summer-1',
         category: 'Hair Spa',
-        name: 'Ice-Cool Mint Scalp Detox Spa',
+        name: "Summer Smoothing Treatment",
         currentMenuPrice: 750,
         durationMinutes: 40,
         handsOnMinutes: 30,
@@ -1989,12 +1989,12 @@ export const MENU_PRESETS = Object.freeze({
         gender: 'women',
         hasHairLengthMatrix: false,
         materials: [{ productId: 'prod-7', quantity: 35 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Menthol-infused anti-sweat scalp clarifying bath with ice towel therapy',
+        description: "A short conditioning service with a smoothing finish.",
       },
       {
         id: 'summer-2',
         category: 'D-Tan',
-        name: 'Summer Tan Buster (Face + Arms + Neck)',
+        name: "D-Tan · Face, Neck and Arms",
         currentMenuPrice: 900,
         durationMinutes: 50,
         handsOnMinutes: 40,
@@ -2005,26 +2005,28 @@ export const MENU_PRESETS = Object.freeze({
         comboServiceIds: ['srv-32', 'srv-35'],
         hasHairLengthMatrix: false,
         materials: [{ productId: 'prod-15', quantity: 90 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Express sun tan recovery for exposed face, neck, and arms (Save ₹200)',
+        description: "One appointment covering the face, neck and full arms.",
       },
     ],
   }),
 
   'monsoon-scalp-repair': Object.freeze({
     id: 'monsoon-scalp-repair',
-    title: 'Monsoon Scalp Repair & Anti-Frizz Menu',
-    seasonTag: 'Monsoon Special',
+    title: "Monsoon hair care",
+    seasonTag: "Monsoon",
     badgeColor: 'blue',
     icon: 'CloudRain',
     author: 'Salon Studio Pro',
-    description: 'Tackles monsoon humidity, scalp buildup, and hair frizz. Highlights Anti-Dandruff intensive scrubs, Nanoplastia anti-frizz smoothing, Hair Fall defense, and quick blowout bundles.',
-    targetMarket: 'Scalp Health & Humidity Anti-Frizz',
+    description: "Washes, blow-dries and longer treatments, plus two 45-minute appointments.",
+    targetMarket: "Hair care in humid weather",
     services: [
-      ...STARTER_SERVICES.filter((s) => s.category === 'Treatments' || s.category === 'Hair Spa' || s.name.includes('Wash') || s.name.includes('Blow Dry')),
+      // Include the standalone styling services used in the wash bundles.
+      ...STARTER_SERVICES.filter(s => ['Treatments', 'Hair Spa'].includes(s.category) ||
+        (s.category === 'Hair' && !['srv-1', 'srv-2'].includes(s.id))),
       {
         id: 'monsoon-1',
         category: 'Hair Spa',
-        name: 'Monsoon Anti-Fungal Scalp Scrub & Shield',
+        name: "Monsoon Scalp Cleanse",
         currentMenuPrice: 950,
         durationMinutes: 45,
         handsOnMinutes: 35,
@@ -2033,12 +2035,12 @@ export const MENU_PRESETS = Object.freeze({
         gender: 'women',
         hasHairLengthMatrix: false,
         materials: [{ productId: 'prod-1', quantity: 25 }, { productId: 'prod-8', quantity: 1 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Tea tree & salicylic acid clarifying scalp exfoliation with ozone steamer',
+        description: "A shampoo and conditioning treatment with a rinse.",
       },
       {
         id: 'monsoon-2',
         category: 'Treatments',
-        name: 'Express Anti-Frizz Humidity Shield Blowout',
+        name: "Express Smoothing Blow Dry",
         currentMenuPrice: 850,
         durationMinutes: 45,
         handsOnMinutes: 40,
@@ -2048,20 +2050,20 @@ export const MENU_PRESETS = Object.freeze({
         hasHairLengthMatrix: true,
         lengthTiers: { short: 710, medium: 850, long: 1110, extraLong: 1350 },
         materials: [{ productId: 'prod-3', quantity: 4 }, { productId: 'prod-20', quantity: 1 }],
-        description: 'Waterproof polymer heat sealing blow dry lasting up to 3 hair washes',
+        description: "A serum finish and blow-dry priced by hair length.",
       },
     ],
   }),
 
   'metro-everyday-value': Object.freeze({
     id: 'metro-everyday-value',
-    title: 'Metro Everyday Value Menu',
-    seasonTag: 'Everyday Standard',
+    title: "Everyday essentials",
+    seasonTag: "Walk-ins",
     badgeColor: 'emerald',
     icon: 'Scissors',
     author: 'Salon Studio Pro',
-    description: 'Engineered for high chair velocity and fast seat turnover in Indian cities. Classic cuts, express cleanups, root touch-ups, threading, and strip waxing.',
-    targetMarket: 'High-Turnover Daily Walk-ins & Regulars',
+    description: "Starter services priced at ₹1,500 or less, including cuts, root touch-ups and threading.",
+    targetMarket: "Walk-ins and regular visits",
     services: [
       ...STARTER_SERVICES.filter((s) => s.currentMenuPrice <= 1500),
     ],

@@ -16,6 +16,8 @@ import {
 } from '../../utils/pricingCalculations.js';
 import App from '../../App.jsx';
 import { defaultSalonData } from '../../data/defaultSalonData.js';
+import { completePracticeVisit, createPracticeDay, restockPracticeProduct } from '../../data/practiceDay.js';
+import { MENU_PRESETS } from '../../data/menuPresets.js';
 import { ToastProvider } from '../Toast';
 import { ConfirmDialog, MoneyText, StatusBadge } from '../kit';
 import ShortcutsModal from '../modals/ShortcutsModal';
@@ -48,6 +50,63 @@ import AddEditStaffModal from '../modals/AddEditStaffModal';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe('Sample salon', () => {
+  it('keeps the five menus linked to staff and products without seeding actual records', () => {
+    expect(Object.keys(MENU_PRESETS)).toHaveLength(5);
+    expect(defaultSalonData.services).toHaveLength(74);
+    const staff = new Set(defaultSalonData.staff.map(s => s.id));
+    const products = new Set(defaultSalonData.products.map(p => p.id));
+    for (const preset of Object.values(MENU_PRESETS)) {
+      const ids = new Set(preset.services.map(s => s.id));
+      expect(ids.size).toBe(preset.services.length);
+      for (const s of preset.services) {
+        expect(s.description.trim().length).toBeGreaterThan(10);
+        expect(staff.has(s.preferredStaffId)).toBe(true);
+        expect(s.materials.every(m => products.has(m.productId) && m.quantity > 0)).toBe(true);
+        expect((s.comboServiceIds || []).every(id => ids.has(id))).toBe(true);
+      }
+    }
+    for (const field of ['appointments', 'clients', 'sales', 'purchases', 'activityLog', 'payouts']) {
+      expect(defaultSalonData[field]).toEqual([]);
+    }
+    expect(defaultSalonData.products.every(p => p.stockQty == null)).toBe(true);
+  });
+
+  it('counts each checkout and restock once, with no change to the source recipes', () => {
+    const original = JSON.stringify(defaultSalonData);
+    const start = createPracticeDay();
+    const shampoo = day => day.products.find(p => p.id === 'prod-1').stockQty;
+    expect(shampoo(start)).toBe(110);
+    expect(completePracticeVisit(start, '12:00', 'UPI')).toBe(start);
+    expect(completePracticeVisit(start, '11:15', 'Invalid')).toBe(start);
+    const paid = completePracticeVisit(start, '11:15', 'Cash');
+    expect(completePracticeVisit(paid, '11:15', 'UPI')).toBe(paid);
+    expect(shampoo(paid)).toBe(95);
+    const stocked = restockPracticeProduct(paid, 'prod-1');
+    expect(shampoo(restockPracticeProduct(stocked, 'prod-1'))).toBe(5095);
+    const done = completePracticeVisit(completePracticeVisit(stocked, '12:00', 'UPI'), '12:20', 'Card');
+    expect(done.visits.filter(v => v.paidBy)).toHaveLength(6);
+    expect(shampoo(done)).toBe(5070);
+    expect(createPracticeDay()).toEqual(start);
+    expect(JSON.stringify(defaultSalonData)).toBe(original);
+  });
+
+  it('discards changes to both the appointment and the comparison on restart', () => {
+    render(<HowItWorksModal isOpen onClose={() => {}} />);
+    const wait = () => screen.getByLabelText(/15 minutes of waiting/);
+    fireEvent.click(wait());
+    expect(wait().checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    expect(wait().checked).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check out Mira' }));
+    expect(screen.getByText('₹2,300')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
+    expect(screen.getByText('₹1,800')).toBeTruthy();
+  });
 });
 
 describe('v2 destinations & route resolution', () => {
@@ -335,7 +394,8 @@ describe('five workspace destinations render safely', () => {
   it('Review & Fix All updates all fixable services (including thin/nudge when lossCount=0) and Undo restores them', async () => {
     window.localStorage?.clear?.();
     const starterPlan = calculatePortfolioPricePlan(defaultSalonData);
-    const waxSvc = defaultSalonData.services.find((s) => /Cream Wax Under Arms/i.test(s.name));
+    const waxSvc = defaultSalonData.services.find((s) => s.id === 'srv-59');
+    expect(waxSvc.name).toBe('Cream Wax · Underarms');
     const expectedTarget = starterPlan.items.find((it) => it.serviceId === waxSvc?.id)?.targetPrice;
     expect(expectedTarget).toBeGreaterThan(waxSvc.currentMenuPrice);
 
@@ -345,7 +405,7 @@ describe('five workspace destinations render safely', () => {
     const fixBtn = await screen.findByRole('button', { name: /Review & Fix All \(45\)/i });
 
     const searchInput = screen.getByLabelText('Search services');
-    fireEvent.change(searchInput, { target: { value: 'Cream Wax Under Arms' } });
+    fireEvent.change(searchInput, { target: { value: waxSvc.name } });
     expect(screen.getByText(`₹${waxSvc.currentMenuPrice}`)).toBeTruthy();
 
     fireEvent.click(fixBtn);
