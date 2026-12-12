@@ -1,12 +1,11 @@
-// Default Initial Dataset for Shiv Unisex Salon
-// Modeled with industry-standard cost baselines & actual service list from the provided rate card
-import { SHIV_OFFICIAL_SERVICES, DEFAULT_PRESET_ID } from './menuPresets.js';
+// Example cost assumptions for exploring the starter menu. Saved values take precedence.
+import { STARTER_SERVICES, DEFAULT_PRESET_ID } from './menuPresets.js';
 
 export const defaultSalonData = {
   salonInfo: {
-    name: "SHIV UNISEX SALON",
+    name: "Sample Salon",
     tagline: "Styled with Passion, Crafted with Care",
-    stylistName: "Paresh Sharma (Hair Dresser)",
+    stylistName: "Lead Stylist",
     phone: "",
     address: "",
     gstin: "",
@@ -57,7 +56,7 @@ export const defaultSalonData = {
   staff: [
     {
       id: "staff-1",
-      name: "Paresh Sharma",
+      name: "Lead Stylist",
       role: "Master Hair Stylist & Director",
       monthlyBaseSalary: 35000,
       commissionPercent: 10,
@@ -325,8 +324,8 @@ export const defaultSalonData = {
     },
   ],
 
-  // Official Verified Menu for Shiv Unisex Salon (Recreated from Rate Card PDF)
-  services: SHIV_OFFICIAL_SERVICES,
+  // Starter services from the original rate card
+  services: STARTER_SERVICES,
 
   // ── Daily Business Hub (operations layer) ──
   // Empty by default; filled as the salon records real bills, clients & bookings.

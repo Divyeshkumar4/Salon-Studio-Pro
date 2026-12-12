@@ -1,7 +1,7 @@
-// Menu Presets Engine & Indian Salon Industry Benchmark Catalogs
-// Specialized for Shiv Unisex Salon & Professional Indian Salon Operators
+// Starter and seasonal service menus
+// The original preset ID remains stable for existing menus and backups.
 
-export const SHIV_OFFICIAL_SERVICES = [
+export const STARTER_SERVICES = [
   {
     "id": "srv-1",
     "category": "Hair",
@@ -1897,14 +1897,14 @@ export const SHIV_OFFICIAL_SERVICES = [
 export const MENU_PRESETS = Object.freeze({
   'shiv-official': Object.freeze({
     id: 'shiv-official',
-    title: 'Shiv Unisex Salon (Official Rate Card 2026)',
-    seasonTag: 'Official Rate Card',
+    title: 'Sample Salon',
+    seasonTag: 'Starter menu',
     badgeColor: 'gold',
     icon: 'Sparkles',
-    author: 'Paresh Sharma (Lead Hair Dresser)',
-    description: 'Exact verified recreation of official Shiv Unisex Salon rate card. Features hair length matrix pricing (*), With Wash combos, chemical treatments, waxing, and beauty services.',
+    author: 'Salon Studio Pro',
+    description: 'A 74-service menu with hair length pricing, wash options, treatments, waxing and beauty services.',
     targetMarket: "Women's Luxury Hair, Skin & Body Salon",
-    services: SHIV_OFFICIAL_SERVICES,
+    services: STARTER_SERVICES,
   }),
 
   'indian-wedding-festive': Object.freeze({
@@ -1913,11 +1913,11 @@ export const MENU_PRESETS = Object.freeze({
     seasonTag: 'Wedding & Festive Rush',
     badgeColor: 'rose',
     icon: 'Award',
-    author: 'Indian Salon Expert Network',
+    author: 'Salon Studio Pro',
     description: 'High-ticket bridal & groom luxury packages, O3+ Bridal Glow facial, Global Balayage, Kera-Smooth luxury treatments, and full-body D-Tan polishing.',
     targetMarket: 'Premium Bridal, Groom & Festive Clients',
     services: [
-      ...SHIV_OFFICIAL_SERVICES.filter((s) => s.currentMenuPrice >= 500),
+      ...STARTER_SERVICES.filter((s) => s.currentMenuPrice >= 500),
       {
         id: 'festive-1',
         category: 'Facial',
@@ -1972,11 +1972,11 @@ export const MENU_PRESETS = Object.freeze({
     seasonTag: 'Summer Special',
     badgeColor: 'amber',
     icon: 'Sun',
-    author: 'Indian Salon Expert Network',
+    author: 'Salon Studio Pro',
     description: 'Optimized for high summer footfall (April–July). Focuses on intensive Raaga/Sara D-Tan packs, Lotus Tan Clear facials, cooling stripless waxing, and mint ice scalp detox spas.',
     targetMarket: 'Sun Protection & Rapid Tan Reversal',
     services: [
-      ...SHIV_OFFICIAL_SERVICES.filter((s) => s.category === 'D-Tan' || s.category === 'Facial' || s.category.includes('Wax')),
+      ...STARTER_SERVICES.filter((s) => s.category === 'D-Tan' || s.category === 'Facial' || s.category.includes('Wax')),
       {
         id: 'summer-1',
         category: 'Hair Spa',
@@ -2016,11 +2016,11 @@ export const MENU_PRESETS = Object.freeze({
     seasonTag: 'Monsoon Special',
     badgeColor: 'blue',
     icon: 'CloudRain',
-    author: 'Indian Salon Expert Network',
+    author: 'Salon Studio Pro',
     description: 'Tackles monsoon humidity, scalp buildup, and hair frizz. Highlights Anti-Dandruff intensive scrubs, Nanoplastia anti-frizz smoothing, Hair Fall defense, and quick blowout bundles.',
     targetMarket: 'Scalp Health & Humidity Anti-Frizz',
     services: [
-      ...SHIV_OFFICIAL_SERVICES.filter((s) => s.category === 'Treatments' || s.category === 'Hair Spa' || s.name.includes('Wash') || s.name.includes('Blow Dry')),
+      ...STARTER_SERVICES.filter((s) => s.category === 'Treatments' || s.category === 'Hair Spa' || s.name.includes('Wash') || s.name.includes('Blow Dry')),
       {
         id: 'monsoon-1',
         category: 'Hair Spa',
@@ -2059,11 +2059,11 @@ export const MENU_PRESETS = Object.freeze({
     seasonTag: 'Everyday Standard',
     badgeColor: 'emerald',
     icon: 'Scissors',
-    author: 'Indian Salon Expert Network',
+    author: 'Salon Studio Pro',
     description: 'Engineered for high chair velocity and fast seat turnover in Indian cities. Classic cuts, express cleanups, root touch-ups, threading, and strip waxing.',
     targetMarket: 'High-Turnover Daily Walk-ins & Regulars',
     services: [
-      ...SHIV_OFFICIAL_SERVICES.filter((s) => s.currentMenuPrice <= 1500),
+      ...STARTER_SERVICES.filter((s) => s.currentMenuPrice <= 1500),
     ],
   }),
 });
