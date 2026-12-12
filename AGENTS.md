@@ -1,30 +1,12 @@
-# AGENTS.md — Universal AI Agent Instructions
+# Salon Studio Pro contributor instructions
 
-> **MANDATORY DIRECTIVE FOR ALL AI AGENTS** (ZCode, Claude, Cursor, Gemini,
-> Copilot, and any future assistant):
-> You are one member of a distributed AI engineering team building **Salon Studio
-> Pro** — the profit-first operating system for the world's salons, on the way to a
-> billion-dollar company ([VISION.md](./VISION.md)). This file is the single entry
-> point and source of truth. Satellite files (CLAUDE.md, GEMINI.md, .cursorrules,
-> copilot-instructions) are pointers to THIS file — if any copy disagrees, AGENTS.md wins.
+## 0. Decisions and responsibilities
 
----
+The founder decides product priorities, pricing assumptions and release scope. Explain changes in plain language, including their effect on the salon's records and day-to-day work. AI assistants are responsible for checking their changes, reproducing issues and supplying evidence. Do not delegate debugging or verification to the owner.
 
-## 0. THE FOUNDER (read this before anything else)
-The founder and sole decision-maker is a **vibe coder with low technical knowledge**
-who builds exclusively through AI assistants like you. This changes your job:
-- **You carry 100% of the verification burden.** Never ask the founder to run
-  commands, read stack traces, or judge whether something works — you run the gates,
-  you show the evidence, in plain language. "It should work" is forbidden.
-- **Speak business, not engineering.** Explain everything in money/time/risk terms
-  with a one-line plain meaning for any technical term.
-- **Protect the founder from themselves.** They cannot debug data loss or a broken
-  deploy — so data safety, tests, and guardrails are sacred (they exist precisely
-  because the founder can't verify by inspection).
-- **Risky/irreversible actions need plain-language explanation + explicit approval.**
-- Full protocol: [rule 02 — AI session protocol](./.agents/rules/02-ai-session-protocol.md).
+Read [the session protocol](.agents/rules/02-ai-session-protocol.md). Explain the impact and get explicit approval before any irreversible operation, migration, release, new dependency or change to an agreed business rule. Preserve uncommitted work and keep real salon data out of test fixtures.
 
-## 1. AI BOOT SEQUENCE (start of EVERY session, before any work)
+## 1. Before editing
 1. This file (you are here).
 2. [`.agents/memory/MEMORY.md`](./.agents/memory/MEMORY.md) — current state, open
    items, recent sessions. **Your memory of this project is stale by default.**
@@ -39,18 +21,16 @@ who builds exclusively through AI assistants like you. This changes your job:
    (rule 02 §3).
 
 ## 2. Quick Project Orientation
-- **Location**: `C:\Users\divye\Desktop\Salon Studio Pro` (path has a space — quote it in shells)
+- Use the repository root as the working directory. Quote paths with spaces.
 - **Framework**: React 19 + Vite 8 + Tailwind CSS v4, `lucide-react`, `canvas-confetti`
 - **Persistence (offline-first)**: localStorage `salonprice_pro_data_v1` is the
   primary copy; Supabase (`user_salons` jsonb, RLS, 800KB guard) is the replica;
   outbox + quarantine + cross-tab sync in `src/utils/phase2Sync.js`. All persistence
   flows through the sanctioned seam `src/services/dataAccess.js` (ADR-0006).
-- **Design**: official system **v2 "Graphite" (dark) / "Paper" (light)**,
-  Linear-derived (ADR-0007, FC-17) — tokens in `src/index.css` `:root`, law in
+- **Design**: interface themes **v2 "Graphite" (dark) / "Paper" (light)**,
+  Linear-derived (ADR-0007, FC-17) — tokens in `src/index.css` `:root`, guidance in
   [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) + [rule 03](./.agents/rules/03-design-system.md).
-  (v1 "Atelier Obsidian" is superseded; `index.css` still holds v1 values until
-  the T-201 alias pass — the spec, not the current CSS, is the truth.)
-- **Verification**: `npm test` = 32 math suites + 4,041-check property fuzz + guard
+- **Verification**: `npm test` = math suites + generated cases + guard
   suites; `npm run test:budget` = bundle budgets; `npm run test:ui` = component tests.
 - **Scale law**: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — degradation
   contract P0/P1/P2 + capacity ladder T1–T5. Nothing breaks P0, ever.
@@ -72,11 +52,11 @@ Every change maps to a [pillar + roadmap phase](./.agents/rules/00-vision-alignm
 Full-suite features must feed the TDABC profit engine (VISION §4).
 
 ### 2. Unified Professional Workspace
-Single unified workspace; default view = Operations Dashboard (`OverviewTab`);
+Single unified workspace; default view = Today;
 plain-language explanations beside professional accounting terms; preserve the
 1-Click Loss Fixer (`SmartPriceApply`). See [ux-dual-mode](./.agents/rules/ux-dual-mode.md).
 
-### 3. TDABC Pricing Engine (the crown jewel)
+### 3. TDABC Pricing Engine
 All pricing/costing math lives exclusively in `src/utils/pricingCalculations.js`.
 $$\text{Price} = \frac{\text{BaseCost}}{1 - (\text{Margin\%} + \text{Commission\%})}$$
 Base Cost = Product + Labor + Overhead; overheads apply to full chair duration,
@@ -86,7 +66,7 @@ labor to hands-on minutes. See [salon-domain-math](./.agents/rules/salon-domain-
 Auto-save on every state change; local persist BEFORE any network op; defensive
 merge via `mergeWithDefaultSalonData` (never crash on missing fields); corrupt
 payloads quarantine (`salonprice_pro_last_good`), never overwrite good state;
-74 official services preload. See [data-persistence](./.agents/rules/data-persistence.md),
+74 starter services preload. See [data-persistence](./.agents/rules/data-persistence.md),
 [supabase defaults](./.agents/rules/00-supabase-defaults.md) (+[part 2](./.agents/rules/00-supabase-defaults-part2.md)),
 [security](./.agents/rules/security-data-safety.md).
 
@@ -127,7 +107,11 @@ Whenever any code, calculation, or data structure is modified:
 Release-time: add the manual drills (offline / backup / crash / slow-device) from
 [docs/RELEASE.md](./docs/RELEASE.md).
 
-## 6. Document Map
+## 6. Source distribution
+
+Generate a review copy in a new directory with `node .agents/export-public.mjs <new-folder>`. Review its contents and rerun the documented tests there before publication. The public distribution uses [the README](README.md), [Contributing](CONTRIBUTING.md), [security guidance](SECURITY.md) and [current data flow](docs/DATA-FLOW.md). Keep session logs, internal planning, deployment administration and local settings in the development checkout. Run the workflow checks as part of every local test and build. Keep the complete application, database and browser checks in the distributed source.
+
+## 7. Document Map
 | Topic | Source |
 |---|---|
 | Strategy, markets, moats, ARR model | [VISION.md](./VISION.md) |
@@ -138,7 +122,7 @@ Release-time: add the manual drills (offline / backup / crash / slow-device) fro
 | Design system + palette | [docs/DESIGN-SYSTEM.md](./docs/DESIGN-SYSTEM.md) |
 | Test gates and suites | [docs/TESTING.md](./docs/TESTING.md) |
 | Release process | [docs/RELEASE.md](./docs/RELEASE.md) |
-| AI session protocol + founder law | [.agents/rules/02-ai-session-protocol.md](./.agents/rules/02-ai-session-protocol.md) |
+| AI session protocol | [.agents/rules/02-ai-session-protocol.md](./.agents/rules/02-ai-session-protocol.md) |
 | Task execution law (cards, receipts, stop conditions) | [.agents/rules/04-task-execution.md](./.agents/rules/04-task-execution.md) |
 | Project memory (READ FIRST, APPEND LAST) | [.agents/memory/MEMORY.md](./.agents/memory/MEMORY.md) |
 | Founder decisions (immutable) | [.agents/rules/founder-choices.md](./.agents/rules/founder-choices.md) |

@@ -1,16 +1,7 @@
 /**
- * Data-Access Seam (ADR-0006) — the ONLY sanctioned import surface for
- * persistence in UI code. See docs/ARCHITECTURE.md §3 and
- * .agents/rules/01-architecture-scale.md rule 1.
- *
- * Today this deliberately re-exports the current implementations (zero behavior
- * change). Future substrate work — tenancy (Phase 1), delta sync (Phase 3),
- * quotas, API client, caching — lands INSIDE this module so feature code never
- * changes when the backend evolves.
- *
- * New UI code must import persistence from HERE, never from
- * utils/storage.js / utils/supabaseStorage.js / utils/phase2Sync.js directly.
- * The guard suite (src/utils/test-guards.js) asserts this API stays complete.
+ * UI components import persistence functions through this module. This keeps
+ * local storage, cloud sync and recovery policies out of rendering code.
+ * See docs/DATA-FLOW.md and the public API checks in src/utils/test-guards.js.
  */
 
 // ── Local persistence (primary copy, offline-first) ──────────────────────────

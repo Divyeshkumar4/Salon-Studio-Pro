@@ -11,7 +11,7 @@ export const DESTINATIONS = [
     label: 'Today',
     shortcut: '1',
     icon: Sun,
-    hint: 'Day cockpit, POS billing, appointments, reports & day close',
+    hint: 'Billing, appointments, reports and day close',
     absorbs: ['today', 'overview', 'daily'],
   },
   {

@@ -78,8 +78,7 @@ class ErrorBoundary extends React.Component {
           </div>
           {this.state.backupError && <p role="status" className="text-sm text-[var(--danger)]">{this.state.backupError}</p>}
           <p className="text-[11px] text-[var(--text-muted)] pt-1">
-            If this keeps happening, export the backup and contact support with the
-            message below.
+            Keep your backup private. Remove any personal details from the message below before reporting a problem.
           </p>
           <pre className="text-left text-[10px] text-[var(--text-secondary)] bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] rounded-lg p-3 overflow-x-auto max-h-28">
             {String(this.state.error?.message || this.state.error).slice(0, 500)}

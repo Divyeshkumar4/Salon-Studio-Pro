@@ -9,9 +9,7 @@
 > ("Trust & Craft") now precedes team features; old phases 1–5 are now 2–6. Design
 > System v2 (Linear-derived) per [ADR-0007](./adr/0007-design-system-v2-linear.md).
 
-**Operating cadence**: weekly release train (Thursday), ADR for every architectural
-bet, Shiv Unisex Salon = salon-zero design partner (every feature dogfooded there
-before public release), India ships first every phase, US entry gated at Phase 5.
+**Planning assumptions** include weekly releases, an architecture decision record for significant changes, a trial with the design partner and an India-first rollout. US entry is gated at Phase 5. See the [README](../README.md) for current capabilities.
 
 ---
 

@@ -118,18 +118,8 @@ function SalonStudioProApp({ initialData }) {
   }, []);
   const [lastSaved, setLastSaved] = useState(Date.now());
 
-  // Single product brand across every device surface (browser tab, PWA,
-  // history, screenshots): "Salon Studio Pro — {Salon} | Pricing & Profitability".
-  // NOTE: must stay AFTER the salonData useState above — referencing salonData
-  // in the deps before its declaration throws a TDZ ReferenceError and blanks the app.
-  const salonNameForTitle = salonData?.salonInfo?.name || 'Shiv Unisex Salon';
-  useEffect(() => {
-    try {
-      document.title = `Salon Studio Pro — ${salonNameForTitle} | Pricing & Profitability`;
-    } catch (e) {
-      // Non-critical: static index.html title remains as fallback.
-    }
-  }, [salonNameForTitle]);
+  // Keep salon identity inside the workspace, out of browser history and tab previews.
+  const workspaceName = salonData?.salonInfo?.name || defaultSalonData.salonInfo.name;
 
   // 2. Active Destination Navigation (v2 IA: Today / Menu / Money / Clients / Team)
   const [activeTab, setActiveTab] = useState('today');
@@ -1762,7 +1752,7 @@ function SalonStudioProApp({ initialData }) {
         lossCount={analytics.lossCount}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onOpenPalette={() => setIsPaletteOpen(true)}
-        salonName={salonNameForTitle}
+        salonName={workspaceName}
       />
       <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
       <Navbar
@@ -1837,6 +1827,20 @@ function SalonStudioProApp({ initialData }) {
             </div>
           </div>
         )}
+
+        {activeTab === 'today' && !currentUser && !storageFull && !isEstimatorOpen &&
+          salonData.salonInfo?.name === defaultSalonData.salonInfo.name &&
+          !salonData.sales?.length && !salonData.clients?.length && (
+            <aside aria-label="Getting started" className="no-print pro-panel mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm">
+              <p className="text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">Try the sample menu.</strong>{' '}
+                Changes stay in this browser while signed out. Use fictional client details.
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => handleTabChange('menu')}>
+                View pricing
+              </Button>
+            </aside>
+          )}
 
         {isEstimatorOpen && (
           <div id="quick-estimator" className="mb-6 no-print scroll-mt-24">
@@ -1981,10 +1985,10 @@ function SalonStudioProApp({ initialData }) {
         {/* Calm non-overlapping footer inside scroll flow */}
         <footer className="mt-10 pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-1.5 no-print">
           <span>
-            Salon Studio Pro · {salonNameForTitle}
+            Salon Studio Pro · {workspaceName}
           </span>
           <span>
-            Unit Economics &amp; Profit Protection
+            Service pricing and billing
           </span>
         </footer>
         </div>

@@ -710,7 +710,7 @@ export function calculateServiceEconomics(service = {}, salonData = {}) {
   const recommendedNetProfit = netRevenue - totalRecommendedCost;
   const recommendedNetMarginPercent = netRevenue > 0 ? (recommendedNetProfit / netRevenue) * 100 : 0;
 
-  // Analysis of Current Menu Price (from Shiv Unisex Salon card)
+  // Analysis of Current Menu Price
   const currentMenuPrice = Number(s.currentMenuPrice) || 0;
   let currentNetRevenue = currentMenuPrice;
   let currentTaxAmount = 0;

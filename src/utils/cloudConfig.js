@@ -24,7 +24,7 @@ export function readSupabaseConfiguration(settings) {
   } catch { return null; }
 }
 
-// The original production deployment has no Vite environment variables.
+// The original production deployment has no explicit Supabase settings.
 // Retain its public browser settings only on the canonical HTTPS origin.
 // Local builds, forks and previews must never inherit a live session.
 export function configurationForOrigin(settings, origin) {
@@ -39,6 +39,18 @@ export function configurationForOrigin(settings, origin) {
 }
 
 export function validateCloudBuild(env) {
+  // Vercel injects deployment and Git metadata into Vite's resolved env.
+  // Strip it before Vite builds import.meta.env. The app needs none of it.
+  for (const name of Object.keys(env)) {
+    if (name.startsWith('VITE_VERCEL_')) delete env[name];
+  }
+  // Vite exposes every VITE_ setting to the browser, including in development.
+  const allowed = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']);
+  for (const [name, value] of Object.entries(env)) {
+    if (name.startsWith('VITE_') && value && !allowed.has(name)) {
+      throw new Error('Unexpected public environment variable. Only the two documented Supabase settings are supported.');
+    }
+  }
   if (!env.VITE_SUPABASE_URL && !env.VITE_SUPABASE_ANON_KEY) return;
   if (!readSupabaseConfiguration(env)) {
     throw new Error('Invalid browser cloud configuration. Supply the Supabase project URL and a public key, or omit both for a device-only build.');

@@ -407,7 +407,7 @@ export default function MenuCardTab({
   };
 
   const isLight = printTheme === 'light';
-  const salonName = salonInfo.name || 'SHIV UNISEX SALON';
+  const salonName = salonInfo.name || 'Salon Studio Pro';
   const tagline = salonInfo.tagline?.trim();
   const stylist = salonInfo.stylistName?.trim();
   const phone = String(salonInfo.phone || '').trim();

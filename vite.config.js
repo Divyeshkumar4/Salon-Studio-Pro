@@ -24,12 +24,14 @@ export default defineConfig({
     },
   ],
   server: {
-    host: true,
+    host: 'localhost',
+    strictPort: true,
     port: 3000,
     open: false
   },
   preview: {
-    host: true,
+    host: 'localhost',
+    strictPort: true,
     port: 4173
   },
   build: {

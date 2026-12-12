@@ -1,13 +1,13 @@
 {
-  "name": "Salon Studio Pro — Pricing & Profitability",
+  "name": "Salon Studio Pro",
   "short_name": "Salon Studio",
-  "description": "Precision salon pricing, TDABC unit economics, checkout billing, and stylist team profitability for Shiv Unisex Salon.",
+  "description": "Price salon services using product costs, stylist time and chair time. Create bills, track stock and review daily sales, even when the connection drops.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#060b16",
-  "theme_color": "#060911",
+  "background_color": "#08090a",
+  "theme_color": "#08090a",
   "icons": [
     {
       "src": "/icon.svg",

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   MENU_PRESETS,
+  DEFAULT_PRESET_ID,
   loadCustomPresets,
   saveCustomPreset,
   deleteCustomPreset,
@@ -37,7 +38,7 @@ export default function MenuPresetsModal({
   const { error: toastError, success: toastSuccess } = useToast();
   const { salonInfo = {}, services = [] } = salonData || {};
   const curr = salonInfo.currency || '₹';
-  const activePresetId = salonInfo.activePresetId || 'shiv-official';
+  const activePresetId = salonInfo.activePresetId || DEFAULT_PRESET_ID;
 
   const [customPresets, setCustomPresets] = useState(() => loadCustomPresets());
   const [isSavingPreset, setIsSavingPreset] = useState(false);

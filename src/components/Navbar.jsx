@@ -374,7 +374,7 @@ export default function Navbar({
                       className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] flex items-center gap-2.5 focus-ring cursor-pointer"
                     >
                       <LogOut className="w-4 h-4" strokeWidth={1.5} />
-                      <span>Sign out</span>
+                      <span>Sign out<span className="block text-[var(--text-secondary)] font-normal">Records stay in this browser</span></span>
                     </button>
                   </>
                 )}

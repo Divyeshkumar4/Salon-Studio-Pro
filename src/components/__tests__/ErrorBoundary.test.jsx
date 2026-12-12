@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Component layer (L2, docs/TESTING.md). The error boundary is the reliability
+ * Component layer (docs/VERIFICATION.md). The error boundary is the reliability
  * floor of Phase 0: a render crash must show the safe fallback with the backup
  * CTA — never a white screen. Guard suite G3 pins its wiring; this proves the
  * actual render behavior.

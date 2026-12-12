@@ -207,8 +207,8 @@ export default function AuthModal({
       title={recoveryPending ? 'Reset your password' : 'Cloud Account & Sync'}
       subtitle={
         recoveryPending ? 'Salon sync is paused while you reset your password.' : currentUser
-          ? 'Manage cloud synchronization and active session'
-          : 'Back up and sync your menu, staff rates, and bills across devices'
+          ? 'Signing out leaves your salon records in this browser.'
+          : 'Use a trusted device. Signing out leaves your salon records in this browser.'
       }
       icon={Cloud}
       size="sm"
@@ -266,7 +266,7 @@ export default function AuthModal({
             </div>
 
             <p className="text-xs text-[var(--text-muted)] text-center">
-              All changes continue saving automatically to this browser&apos;s storage.
+              This device uses browser storage. Download a JSON backup before clearing site data.
             </p>
           </div>
         )}
@@ -401,7 +401,7 @@ export default function AuthModal({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="owner@yoursalon.com"
+                      placeholder="owner@example.com"
                       className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm rounded-lg focus-ring"
                     />
                   </div>
@@ -478,7 +478,7 @@ export default function AuthModal({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="owner@yoursalon.com"
+                      placeholder="owner@example.com"
                       className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm rounded-lg focus-ring"
                     />
                   </div>

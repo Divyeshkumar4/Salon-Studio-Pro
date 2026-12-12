@@ -90,18 +90,18 @@ assert(Math.abs(overheads.hourlyRate - 106.98) < 0.05, 'Overheads Hourly Rate (�
 assert(Math.abs(overheads.minuteRate - 1.78) < 0.05, 'Overheads Minute Rate (₹1.78/min)');
 
 // -------------------------------------------------------------
-// Test 2: Staff labor rate verification (Paresh Sharma)
+// Test 2: Staff labor rate verification (Lead Stylist)
 // -------------------------------------------------------------
 console.log('\n--- TEST 2: STAFF DIRECT LABOR RATE ---');
-const paresh = defaultSalonData.staff[0];
-const pareshLabor = calculateStaffLaborRate(paresh, defaultSalonData.capacity);
-console.log(`Paresh Sharma Labor: Billable Hours = ${pareshLabor.billableHours.toFixed(1)}, Hourly Rate = ₹${pareshLabor.hourlyRate.toFixed(2)}, Minute Rate = ₹${pareshLabor.minuteRate.toFixed(2)}`);
+const leadStylist = defaultSalonData.staff[0];
+const leadStylistLabor = calculateStaffLaborRate(leadStylist, defaultSalonData.capacity);
+console.log(`Lead Stylist Labor: Billable Hours = ${leadStylistLabor.billableHours.toFixed(1)}, Hourly Rate = ₹${leadStylistLabor.hourlyRate.toFixed(2)}, Minute Rate = ₹${leadStylistLabor.minuteRate.toFixed(2)}`);
 
-assert(paresh && paresh.name === 'Paresh Sharma', 'Lead Stylist Identified as Paresh Sharma');
-assert(Math.abs(pareshLabor.billableHours - 195.0) < 0.1, 'Paresh Sharma Billable Chair Hours (195.0 hrs)');
-assert(Math.abs(pareshLabor.hourlyRate - 179.49) < 0.05, 'Paresh Sharma Hourly Rate (₹179.49/hr)');
-assert(pareshLabor.minuteRate > 0 && Math.abs(pareshLabor.minuteRate - 2.99) < 0.05, 'Paresh Sharma Minute Rate (₹2.99/min)');
-assert(pareshLabor.commissionPercent === 10, 'Paresh Sharma Commission Rate (10%)');
+assert(leadStylist && leadStylist.name === 'Lead Stylist', 'Starter staff record uses a role label');
+assert(Math.abs(leadStylistLabor.billableHours - 195.0) < 0.1, 'Lead Stylist Billable Chair Hours (195.0 hrs)');
+assert(Math.abs(leadStylistLabor.hourlyRate - 179.49) < 0.05, 'Lead Stylist Hourly Rate (₹179.49/hr)');
+assert(leadStylistLabor.minuteRate > 0 && Math.abs(leadStylistLabor.minuteRate - 2.99) < 0.05, 'Lead Stylist Minute Rate (₹2.99/min)');
+assert(leadStylistLabor.commissionPercent === 10, 'Lead Stylist Commission Rate (10%)');
 
 // Blended team labor rate assertion
 const blendedLabor = calculateBlendedSalonLaborRate(defaultSalonData.staff, defaultSalonData.capacity);
@@ -983,7 +983,7 @@ console.log('\n--- TEST 32: CYBERSECURITY, INJECTION DEFENSE & RESILIENCE ---');
 const xssPayload = '<script>alert("XSS")</script>';
 assert(escapeHtml(xssPayload) === '&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;', 'XSS script tags & quotes are safely escaped to HTML entities');
 assert(escapeHtml('Hello & World') === 'Hello &amp; World', 'Ampersands are correctly escaped to &amp;');
-assert(escapeHtml("It's Paresh's Salon") === 'It&#39;s Paresh&#39;s Salon', 'Single quotes are safely escaped to &#39;');
+assert(escapeHtml("It's Alex's Salon") === 'It&#39;s Alex&#39;s Salon', 'Single quotes are safely escaped to &#39;');
 assert(escapeHtml(null) === '' && escapeHtml(undefined) === '', 'Null and undefined inputs safely produce empty string');
 assert(escapeHtml(450) === '450', 'Numeric values convert safely to string without corruption');
 
@@ -1406,6 +1406,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 35 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`35 suites passed (${totalAssertions} assertions)`);
   console.log('=============================================================');
 }

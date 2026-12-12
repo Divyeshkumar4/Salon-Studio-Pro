@@ -1,4 +1,6 @@
-# Testing Strategy — How We Prove It Works
+# Testing strategy
+
+> Use [Verification](VERIFICATION.md) for the current commands. Historical suite sizes below describe earlier versions.
 
 > Companion to [ARCHITECTURE.md](ARCHITECTURE.md). The core law: **nothing ships
 > unless every gate is green.** Gates run in CI on every PR

@@ -784,7 +784,7 @@ describe('Founder Audit fixes — Attendance blocking, Payout settlement, Loyalt
         <TodayDestination salonData={defaultSalonData} analytics={analytics} />
         <MenuDestination salonData={defaultSalonData} analytics={analytics} initialSubTab="tools" />
         <MoneyDestination salonData={defaultSalonData} analytics={analytics} initialSubTab="planner" />
-        <Navbar salonName="Shiv Unisex Salon" isLight={false} onToggleTheme={() => {}} />
+        <Navbar salonName="Sample Salon" isLight={false} onToggleTheme={() => {}} />
       </ToastProvider>
     );
 

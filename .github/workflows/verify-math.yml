@@ -6,28 +6,33 @@ on:
   pull_request:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          # Node 24: vitest 5's bundled undici crashes at worker startup on
-          # Node 20 (decompress.js "Cannot read properties of undefined
-          # (reading 'bind')") — CI was silently red on test:ui since vitest
-          # landed. Keep this >= the version local dev uses.
           node-version: 24
           cache: 'npm'
 
       - name: Install Dependencies
         run: npm ci
 
-      - name: Verify Math Engine + Property Fuzz + Guard Suites (npm test)
+      - name: Check dependencies for high or critical advisories
+        run: npm audit --audit-level=high
+
+      - name: Verify pricing, application contracts and sync
         run: npm test
 
       - name: Component Tests (Vitest)
@@ -44,6 +49,7 @@ jobs:
 
       - name: Verify checkout and offline startup in Chrome
         run: |
+          npm run test:public
           npm run test:registers
           npm run test:offline
 

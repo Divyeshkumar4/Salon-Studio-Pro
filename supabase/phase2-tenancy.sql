@@ -2,7 +2,7 @@
 -- Phase 2 Multi-User Tenancy, Role-Safe Cost Split & Atomic Bill Sequence
 -- STATUS: DRAFT ON PAPER FOR STAGING DRY-RUN & FOUNDER SIGN-OFF (ADR-0011)
 -- SAFETY LAW:
---   1. DO NOT run against live Shiv Unisex production before backing up
+--   1. DO NOT run against the production database before backing up
 --      user_salons and running a full staging dry-run.
 --   2. Additive only: public.user_salons stays untouched as fallback until
 --      100% of active owners are verified migrated.

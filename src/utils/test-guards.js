@@ -7,7 +7,7 @@
  *   - bundle budgets are silently loosened (ADR-0005),
  *   - pinned persistence keys/constants drift.
  * Math law lives in test-math.js; fuzz in test-properties.js; strategy in
- * docs/TESTING.md.
+ * docs/VERIFICATION.md.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -142,37 +142,34 @@ check('Cloud table contract remains user_salons', () => {
   assert.ok(src.includes('salon_data'));
 });
 
-// ── Suite G6: AI Onboarding Integrity (rule 02, memory vault) ────────────────
-console.log('\n── Guard Suite G6: AI Onboarding Integrity (rule 02) ──');
+// ── Suite G6: Documentation and browser policy ────────────────
+console.log('\n── Guard Suite G6: Documentation and browser policy ──');
 
-check('Memory vault exists: MEMORY, DECISIONS, EDGE-CASES, SESSION-TEMPLATE', () => {
-  for (const f of ['MEMORY.md', 'DECISIONS.md', 'EDGE-CASES.md', 'SESSION-TEMPLATE.md']) {
-    assert.ok(readProject(`.agents/memory/${f}`).length > 100, `.agents/memory/${f} missing or empty`);
-  }
-});
-check('MEMORY.md carries CURRENT STATE + SESSION LOG + OPEN ITEMS sections', () => {
-  const mem = readProject('.agents/memory/MEMORY.md');
-  assert.ok(mem.includes('## CURRENT STATE'), 'missing CURRENT STATE');
-  assert.ok(mem.includes('## SESSION LOG'), 'missing SESSION LOG');
-  assert.ok(mem.includes('## OPEN ITEMS'), 'missing OPEN ITEMS');
-});
-check('AGENTS.md carries founder profile (vibe coder) + boot sequence', () => {
-  const agents = readProject('AGENTS.md');
-  assert.ok(/vibe coder/i.test(agents), 'founder profile section missing');
-  assert.ok(agents.includes('.agents/memory/MEMORY.md'), 'boot sequence must point to MEMORY.md');
-});
-check('All satellite AI files point to AGENTS.md (no drift)', () => {
-  for (const f of ['CLAUDE.md', 'GEMINI.md', '.cursorrules', '.github/copilot-instructions.md']) {
-    const src = readProject(f);
-    assert.ok(src.includes('AGENTS.md'), `${f} must point to AGENTS.md`);
-    assert.ok(src.length < 4000, `${f} must stay a thin pointer (<4KB), not a rule copy`);
-  }
-});
-check('README has founder quickstart with AI starter prompt', () => {
+check('README includes the walkthrough, setup, verification, safety and development notes', () => {
   const readme = readProject('README.md');
-  assert.ok(readme.includes('Founder quickstart'), 'founder quickstart section missing');
-  assert.ok(readme.includes('AGENTS.md'), 'README must route AI assistants to AGENTS.md');
+  for (const term of ['Hair Cut', 'npm ci', 'npm run dev', 'npm test', 'SECURITY.md', 'AI']) {
+    assert.ok(readme.includes(term), 'README must explain ' + term);
+  }
+  for (const [, path] of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
+    assert.ok(existsSync(join(root, path)), 'Missing README target: ' + path);
+  }
 });
+
+check('Browser and deployment policies agree and keep private data out of page metadata', () => {
+  const html = readProject('index.html');
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const headers = JSON.parse(readProject('vercel.json')).headers.find(row => row.source === '/(.*)').headers;
+  const header = name => headers.find(h => h.key === name)?.value;
+  assert.equal(header('Content-Security-Policy'), policy + " frame-ancestors 'none';");
+  for (const directive of ["script-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"]) {
+    assert.ok(policy.split('; ').includes(directive), directive);
+  }
+  assert.equal(header('Referrer-Policy'), 'no-referrer');
+  assert.equal(header('X-Content-Type-Options'), 'nosniff');
+  assert.doesNotMatch(appSrc, /document\.title\s*=/);
+  assert.equal(JSON.parse(readProject('public/manifest.webmanifest')).name, 'Salon Studio Pro');
+});
+
 check('Design tokens present in index.css: focus ring, touch target, chart ramp', () => {
   const css = readProject('src/index.css');
   assert.ok(css.includes('--focus-ring'), 'missing --focus-ring token');
@@ -193,46 +190,10 @@ check('DESIGN-SYSTEM.md is canonical palette source (v2 Graphite/Paper, indigo #
   assert.ok(/Supersedes v1/i.test(ds), 'v1 supersession note missing');
 });
 
-// ── Suite G7: Execution System Integrity (rule 04, ADR-0009) ─────────────────
-console.log('\n── Guard Suite G7: Execution System (rule 04, ADR-0009) ──');
-
-const taskFiles = readdirSync(`${root}/docs/tasks`).filter(f => /^T-\d{3}-/.test(f));
-
-check('TASK-BOARD exists with NEXT UP queue, statuses, and lifecycle law', () => {
-  const board = readProject('docs/TASK-BOARD.md');
-  assert.ok(board.includes('## ▶ NEXT UP'), 'missing NEXT UP queue');
-  assert.ok(/READY/.test(board) && /BLOCKED/.test(board) && /DONE/.test(board), 'missing status legend');
-  assert.ok(board.includes('Card lifecycle'), 'missing lifecycle law');
-});
-check('Rule 04, PLAYBOOKS, card template, and ADR-0009 exist', () => {
-  assert.ok(readProject('.agents/rules/04-task-execution.md').includes('TASK-BOARD'), 'rule 04 missing/broken');
-  const pb = readProject('docs/PLAYBOOKS.md');
-  assert.ok((pb.match(/^## /gm) || []).length >= 8, 'PLAYBOOKS must keep ≥8 runbooks');
-  assert.ok(readProject('docs/tasks/_TEMPLATE.md').includes('## Prove it'), 'card template missing/broken');
-  assert.ok(readProject('docs/adr/0009-executable-task-system.md').length > 500, 'ADR-0009 missing');
-});
-check('Every task card carries the mandatory sections (Why / Prove it / Stop conditions)', () => {
-  assert.ok(taskFiles.length >= 25, `expected ≥25 cards in docs/tasks/, found ${taskFiles.length}`);
-  for (const f of taskFiles) {
-    const src = readFileSync(`${root}/docs/tasks/${f}`, 'utf8');
-    assert.ok(src.includes('## Why'), `${f}: missing ## Why`);
-    assert.ok(src.includes('## Prove it'), `${f}: missing ## Prove it`);
-    assert.ok(src.includes('## Stop conditions'), `${f}: missing ## Stop conditions`);
-  }
-});
-check('Every card ID referenced on the board resolves to a card file (no dangling work orders)', () => {
-  const board = readProject('docs/TASK-BOARD.md');
-  const ids = new Set([...board.matchAll(/\bT-\d{3}\b/g)].map(m => m[0]));
-  assert.ok(ids.size >= 25, `board references only ${ids.size} card IDs`);
-  for (const id of ids) {
-    assert.ok(taskFiles.some(f => f.startsWith(`${id}-`)), `${id} referenced on board but no card file exists`);
-  }
-});
-
 // ── Suite G8: v2 UI/UX Hygiene, Destinations & Truth-in-Copy ────────────────
 console.log('\n── Guard Suite G8: UI/UX Hygiene & v2 Navigation ──');
-check('destinations.js defines the canonical 5 v2 destinations', async () => {
-  const nav = await import('../navigation/destinations.js');
+const nav = await import('../navigation/destinations.js');
+check('destinations.js defines the canonical 5 v2 destinations', () => {
   assert.equal(nav.DESTINATIONS.length, 5);
   assert.deepEqual(
     nav.DESTINATIONS.map((d) => d.id),
@@ -272,8 +233,8 @@ check('Active shell, modals, and destinations avoid window.confirm/alert and ove
     assert.ok(!/88 salon services/i.test(src), `${file} contains stale count "88 salon services"`);
   }
 });
-check('Billing math helpers live inside pricingCalculations.js', async () => {
-  const pricing = await import('./pricingCalculations.js');
+const pricing = await import('./pricingCalculations.js');
+check('Billing math helpers live inside pricingCalculations.js', () => {
   for (const fn of ['applyBillDiscount', 'backOutInclusiveTax', 'splitStylistCommission', 'classifySale', 'recognizedProfitForSale', 'summarizeSalesAccounting']) {
     assert.equal(typeof pricing[fn], 'function', `pricingCalculations.${fn} must be a function`);
   }

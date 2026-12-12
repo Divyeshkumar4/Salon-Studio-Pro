@@ -500,7 +500,7 @@ await check('S6.1 Property: 120 randomized 3-way login hydration scenarios prote
   const { resolveHydration, stableSalonFingerprint } = dataAccess;
   const rng = mulberry32(2026);
   const makeSalon = (price, bills) => ({
-    salonInfo: { name: 'Shiv Unisex' },
+    salonInfo: { name: 'Sample Salon' },
     services: [{ id: 's1', name: 'Hair Cut', currentMenuPrice: price }],
     sales: Array.from({ length: bills }, (_, i) => ({ id: `b-${i}`, total: price })),
   });
@@ -829,7 +829,7 @@ await check('S7.5 mergeConfigObjects keeps disjoint edits from both devices and 
   const { mergeConfigObjects, mergeRemoteSalonData } = dataAccess;
   assert.equal(typeof mergeConfigObjects, 'function', 'dataAccess.mergeConfigObjects must be exported');
 
-  const base = { name: 'Shiv Unisex Salon', phone: '9999900000', gstEnabled: false, defaultTargetMargin: 35 };
+  const base = { name: 'Sample Salon', phone: '9999900000', gstEnabled: false, defaultTargetMargin: 35 };
   const devAInfo = { ...base, phone: '9876543210' }; // A changed phone only
   const devBInfo = { ...base, gstEnabled: true }; // B changed GST only
 
@@ -1149,17 +1149,17 @@ await check(`S7.7 Property Risk Gate: ${PHASE2_SCENARIOS} randomized multi-devic
 await check('S7.8 Same-millisecond concurrent ties stay commutative via deviceId and surface conflictsOut (T-602)', () => {
   const { mergeRemoteSalonData } = dataAccess;
   const base = {
-    salonInfo: { defaultTargetMargin: 35, name: 'Shiv Unisex' },
+    salonInfo: { defaultTargetMargin: 35, name: 'Sample Salon' },
     capacity: { hairStations: 4 },
   };
   const devA = {
     services: [{ id: 's1', name: 'A Cut', updatedAt: '2026-11-26T12:00:00.000Z', deviceId: 'dev-a' }],
-    salonInfo: { defaultTargetMargin: 40, name: 'Shiv Unisex' },
+    salonInfo: { defaultTargetMargin: 40, name: 'Sample Salon' },
     configStamps: { salonInfo: { defaultTargetMargin: '2026-11-26T12:00:00.000Z' } },
   };
   const devB = {
     services: [{ id: 's1', name: 'B Cut', updatedAt: '2026-11-26T12:00:00.000Z', deviceId: 'dev-b' }],
-    salonInfo: { defaultTargetMargin: 45, name: 'Shiv Unisex' },
+    salonInfo: { defaultTargetMargin: 45, name: 'Sample Salon' },
     configStamps: { salonInfo: { defaultTargetMargin: '2026-11-26T12:00:00.000Z' } },
   };
 
@@ -1258,4 +1258,4 @@ if (failed > 0) {
   console.error('❌ SYNC SUITES FAILED — sequencing/merge contracts violated, see failures above.');
   process.exit(1);
 }
-console.log('🎉 ALL SYNC SUITES PASSED — newest save always wins at the cloud.');
+console.log('All sync suites passed.');

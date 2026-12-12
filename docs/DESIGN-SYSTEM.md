@@ -1,32 +1,10 @@
-# Design System v2 — "Graphite" (dark) / "Paper" (light) · Linear-derived
+# Interface guidelines
 
-> The official UI/UX law of Salon Studio Pro. Tokens live in `src/index.css`
-> (`:root` + `.light`). Engineering rule: [`.agents/rules/03-design-system.md`](../.agents/rules/03-design-system.md).
-> **Origin**: faithful translation of Linear's color system, picked by the founder
-> (2026-10-24) after two comparison rounds — see [ADR-0007](./adr/0007-design-system-v2-linear.md).
-> Supersedes v1 "Atelier Obsidian/Alabaster" (gold-on-dark).
+The default theme is Graphite. Paper is the light theme. Both use the same semantic variables defined in [index.css](../src/index.css). This palette takes inspiration from Linear. It replaces the older gold accents.
 
----
+**Version 2** · Supersedes v1.
 
-## 0. The DNA (what makes it top-5 — non-negotiable)
-
-1. **Quiet chrome, loud data.** Surfaces are near-neutral graphite/paper. Money and
-   KPI numbers are set in `--text-primary` ink — **never in brand color**. The hero
-   number on a screen is the loudest thing on it, by typography, not hue.
-2. **One accent, for actions only.** Indigo `--brand` marks primary buttons, active
-   states, links, and selection. It never means success, never decorates panels,
-   never tints large areas.
-3. **Semantics are a separate fixed family** (§3): green = healthy, amber = caution,
-   red = loss/error — identical meaning in both modes, tuned per mode for contrast.
-   Status is always **icon + word**, never color alone.
-4. **Depth from layers, not color**: canvas → card → panel → raised → overlay, each
-   one hairline border + subtle shadow apart. No new hues for hierarchy.
-5. **Hairlines everywhere**: 1px `--border-subtle` on every card/row; `--border-strong`
-   for dividers and hovered states. Crisp edges are the craft.
-6. **Restraint in motion**: 150/200/300ms, snappy easing, nothing decorative moves
-   more than once, `prefers-reduced-motion` respected.
-
----
+Use the same meaning for colours in both themes. Pair a status colour with a label or icon. Reserve indigo for the selected item or a primary action. Give money columns tabular figures and a consistent alignment.
 
 ## 1. Colour tokens — DARK "Graphite" (default, `:root`)
 
@@ -103,18 +81,16 @@ Light is a **first-class mode** (not an override sheet): both modes are generate
 from the same token names; no `html.light` substring-override rules may be added,
 ever (see §7 migration).
 
-**Default mode**: dark (founder's pick, continuity). One token flip changes the
-default if design-partner daylight feedback demands it.
+The app starts in dark mode and remembers the selected theme in this browser.
 
 ---
 
-## 3. Semantic law (both modes)
+## 3. Status colours
 
 - Meaning is fixed: **green = good, amber = caution, red = error/loss, grey = info**.
   The brand indigo NEVER carries one of these meanings.
 - Each mode uses its own tuned pair: dark fills `#4cb782/#f2c94c/#eb5757` on dark
-  surfaces; light uses darkened text `#2e9e68/#a77e0c/#d64545` on white so text
-  passes AA. Same hue family, same meaning, adjusted for the surface.
+  surfaces; light uses darkened text `#2e9e68/#a77e0c/#d64545` on white. Check the actual foreground and background together.
 - Status display = **soft tinted pill + darker same-hue text + icon + word**
   (e.g. `◆ Narrow`, `✓ Healthy`, `✕ Loss`). Never a raw color block, never color alone.
 - Menu health mapping: healthy → success, narrow margin → warning, loss-making →
@@ -135,7 +111,7 @@ default if design-partner daylight feedback demands it.
 - **Z-index ladder**: `--z-nav 40 · --z-overlay 60 · --z-modal 80 · --z-toast 100`.
 - **Touch**: `--touch-target: 44px` minimum on every interactive element (320px phones).
 
-## 6. Component standards (what "done" looks like)
+## 6. Components
 - **Buttons**: primary = brand fill (white text) · secondary = `--bg-surface-1` +
   `--border-strong` · ghost = text-only · destructive = `--danger` fill.
   Sizes: sm 36 / md 40 / lg 44. All carry `.focus-ring`. ONE primary per view.
@@ -153,24 +129,12 @@ default if design-partner daylight feedback demands it.
 - **Charts**: 5-color ramp only; direct labels beat legends; tabular numbers;
   grid lines thin and neutral.
 - **Print**: `.no-print` survives every change; print documents use their own
-  fixed neutral palette from a shared template module (migrated off inline
-  `window.open` HTML strings — ROADMAP Phase 1 Epic 3).
+  fixed neutral palette from a shared template module.
 
-## 7. Accessibility floor
-WCAG AA in BOTH modes: body ≥4.5:1, status icon+word, 44px targets, `.focus-ring`
-on every interactive, `prefers-reduced-motion` respected. All v2 token pairs are
-pre-verified; any new token ships with its contrast note in this file.
+## 7. Accessibility checks
 
-## 8. Migration (v1 → v2, ROADMAP Phase 1 Epic 2) — additive, never big-bang
-1. **Alias pass**: old token names (`--brand` gold, surfaces, semantics) re-pointed
-   to v2 values in `index.css`; app is instantly re-skinned, zero JSX changes.
-2. **Purge pass**: eliminate the ~494 hardcoded hex/rgba literals across 29 JSX
-   files (top offenders: AddEditServiceModal 56, GrowTeamTab 51, SettingsModal 31,
-   FormulasTab 31) onto tokens; confetti palettes + print-document strings move to
-   shared modules. Guard test extended: **new hardcoded hex in JSX fails CI**.
-3. **Light-mode rebuild**: delete the 412 `html.light` substring-override rules;
-   `.light` becomes a clean token block (§2). Light-mode QA in every release note.
-4. **Per-tab polish**: each tab gets a v2 pass against §6 with before/after
-   screenshots in the release notes.
-5. **Guard**: no hardcoded hex in components (rule 03); this file is the only place
-   raw hex values are written down.
+Aim for a contrast ratio of at least 4.5:1 for body text in both themes. Give controls a visible focus ring, pair icons with text, check 44px touch targets and respect reduced motion. Test each new colour pair on the surface where it appears.
+
+## 8. Checking a change
+
+Run the [interface tests](VERIFICATION.md) and check the screen at a narrow width in both themes. Check keyboard focus, touch targets and the print preview where relevant. Changes to the token definitions should be reflected in this guide.

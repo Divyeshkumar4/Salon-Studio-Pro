@@ -211,11 +211,11 @@ export function saveSalonData(data) {
   }
 }
 
-export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_salon_backup.json') {
+export function exportToJsonFile(data, filename = 'salon_studio_pro_backup.json') {
   // Comprehensive, all-inclusive snapshot
   const exportPayload = {
     app: 'Salon Studio Pro',
-    appEdition: 'Shiv Unisex Salon Precision Edition',
+    appEdition: 'Salon Studio Pro',
     exportVersion: '2.0',
     schemaVersion: SALON_DATA_SCHEMA_VERSION,
     exportTimestamp: new Date().toISOString(),
