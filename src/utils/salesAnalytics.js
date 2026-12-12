@@ -241,7 +241,7 @@ export function uniqueBillId() {
 export function buildBillText({ salonName, sale, salonInfo }) {
   const info = salonInfo || {};
   const curr = info.currency || '₹';
-  const name = salonName || info.name || 'Shiv Unisex Salon';
+  const name = salonName || info.name || 'Salon Studio Pro';
   const lines = [];
   const provisional = isProvisionalBill(sale);
   lines.push(`${name} — ${provisional ? 'Provisional receipt' : 'Service Receipt & Tax Invoice'}`);

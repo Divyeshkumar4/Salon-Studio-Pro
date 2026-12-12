@@ -78,6 +78,11 @@ export async function checkTeamPrivacy(check) {
     const legacy = role => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.test';
     assert.equal(cloud.readSupabaseConfiguration(env)?.url, env.VITE_SUPABASE_URL);
     assert.doesNotThrow(() => validateCloudBuild({}));
+    assert.doesNotThrow(() => validateCloudBuild({ ...env, MODE: 'production' }));
+    for (const settings of [{}, env]) {
+      assert.throws(() => validateCloudBuild({ ...settings, VITE_PRIVATE_KEY: 'test-only' }),
+        error => /Unexpected public/.test(error.message) && !error.message.includes('test-only'));
+    }
     assert.doesNotThrow(() => validateCloudBuild({ ...env, VITE_SUPABASE_ANON_KEY: legacy('anon') }));
     for (const key of ['', 'sb_secret_dummy0000000000000', legacy('service_role'), 'local-invoice-fixture']) {
       assert.throws(() => validateCloudBuild({ ...env, VITE_SUPABASE_ANON_KEY: key }), /Invalid browser/);

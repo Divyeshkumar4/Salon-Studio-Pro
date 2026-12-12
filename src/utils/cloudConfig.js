@@ -39,6 +39,13 @@ export function configurationForOrigin(settings, origin) {
 }
 
 export function validateCloudBuild(env) {
+  // Vite exposes every VITE_ setting to the browser, including in development.
+  const allowed = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']);
+  for (const [name, value] of Object.entries(env)) {
+    if (name.startsWith('VITE_') && value && !allowed.has(name)) {
+      throw new Error('Unexpected public environment variable. Only the two documented Supabase settings are supported.');
+    }
+  }
   if (!env.VITE_SUPABASE_URL && !env.VITE_SUPABASE_ANON_KEY) return;
   if (!readSupabaseConfiguration(env)) {
     throw new Error('Invalid browser cloud configuration. Supply the Supabase project URL and a public key, or omit both for a device-only build.');
