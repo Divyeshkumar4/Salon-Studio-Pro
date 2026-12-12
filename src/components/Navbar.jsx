@@ -308,7 +308,7 @@ export default function Navbar({
                   <BookOpen className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">How Pricing Works</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Plain-English service cost guide</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Try sample prices and checkout</div>
                   </div>
                 </button>
 
