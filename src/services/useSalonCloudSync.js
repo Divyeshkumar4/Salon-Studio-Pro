@@ -10,7 +10,8 @@ import {
   stableSalonFingerprint,
 } from './dataAccess.js';
 
-export function useSalonCloudSync(salonData, setSalonData, persistLocal, warn) {
+export function useSalonCloudSync(snapshot, setSalonData, persistLocal, warn, sample = false) {
+  const salonData = sample ? defaultSalonData : snapshot;
   const [currentUser, setCurrentUser] = useState(null);
   const [recoveryPending, setRecoveryPending] = useState(() => isSupabaseConfigured && Boolean(recoveryLanding() || recoveryAccount()));
   const verifiedRecoveryId = useRef(null);
@@ -147,7 +148,7 @@ export function useSalonCloudSync(salonData, setSalonData, persistLocal, warn) {
     return true;
   }, [markReady, persistLocal, remember, setSalonData]);
 
-  const userId = recoveryPending ? null : currentUser?.id;
+  const userId = sample || recoveryPending ? null : currentUser?.id;
   const billingSalonId = userId ? billingSalonFor(currentUser) : null;
   useEffect(() => {
     if (!userId) return;

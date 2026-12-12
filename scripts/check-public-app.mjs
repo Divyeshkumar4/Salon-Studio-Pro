@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
-import { mergeWithDefaultSalonData, STORAGE_KEY } from '../src/utils/storage.js';
+import { STORAGE_KEY } from '../src/utils/storage.js';
 import { defaultSalonData } from '../src/data/defaultSalonData.js';
 
 const dist = resolve('dist');
@@ -31,103 +31,129 @@ try {
       await route.fulfill({ path: file, headers });
     });
     const page = await context.newPage();
-    if (width === 390) {
-      await page.addInitScript(({ key, data }) => {
-        localStorage.setItem(key, JSON.stringify(data));
-        localStorage.setItem('salon_theme', 'light');
-      }, { key: STORAGE_KEY, data: { ...defaultSalonData, invoiceSeq: 27 } });
-    }
-    page.setDefaultTimeout(8000);
-    await page.goto(origin);
-    const start = page.getByRole('button', { name: 'View pricing', exact: true });
-    await start.waitFor();
-    assert.match(await page.title(), /^Salon Studio Pro/);
-    assert.ok(!(await page.title()).includes(defaultSalonData.salonInfo.name));
-    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    assert.ok(await fits());
+
+    page.setDefaultTimeout(6000);
     const stored = () => page.evaluate(key => localStorage.getItem(key), STORAGE_KEY);
-    const before = await stored();
-    const practice = page.getByRole('button', { name: 'Practice checkout', exact: true });
-    await practice.click();
-    const guide = page.getByRole('dialog', { name: /Practice day/ });
-    const button = name => guide.getByRole('button', { name, exact: true });
-    await guide.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    const noOverflow = async () => {
-      assert.ok(await fits());
-      assert.ok(await guide.evaluate(dialog => [dialog, ...dialog.querySelectorAll('div, section, li')]
-        .every(el => el.scrollWidth <= el.clientWidth + 1)), 'Practice content at ' + width + 'px');
+    const button = name => page.getByRole('button', { name, exact: true }).first();
+    const tab = name => page.getByRole('tab', { name, exact: true }).first();
+    const nav = page.getByRole('navigation', { name: width < 768 ? 'Mobile navigation' : 'Primary destinations' });
+    const heading = name => page.getByRole('heading', { name, level: 1, exact: true }).waitFor();
+    const visit = async (label, title) => {
+      await nav.getByRole('button', { name: new RegExp(label) }).first().click();
+      await heading(title);
     };
-    await noOverflow();
-    assert.match(await guide.innerText(), /₹1,800/);
-    if (width === 1280 && process.argv.includes('--capture')) {
-      await page.screenshot({ path: 'docs/practice.png', animations: 'disabled' });
+    const checkPage = async label => {
+      await page.evaluate(() => document.fonts.ready);
+      const panel = page.getByRole('tabpanel').first();
+      assert.doesNotMatch(await panel.innerText(), /NaN|undefined|Invalid Date|Infinity|Practice checkout|11 losing services/);
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ' overflows at ' + width);
+
+      if (width === 1280 && process.argv.includes('--capture') && ['today', 'menu'].includes(label)) {
+        await page.screenshot({ path: 'docs/' + (label === 'today' ? 'practice' : label) + '.png', animations: 'disabled' });
+      }
+    };
+    await page.goto(origin);
+    await heading('Today at a glance');
+    assert.match(await page.title(), /^Salon Studio Pro/);
+    assert.equal(await stored(), null);
+    await checkPage('today');
+    for (const [label, title] of [['Menu','Menu & Pricing'],['Money','Money & Stock'],['Clients','Clients'],['Team','Team & Pay']]) {
+      await visit(label, title);
+      await checkPage(label.toLowerCase());
+      const sections = page.locator('.studio-heading [role="tab"]');
+      for (let i = 1; i < await sections.count(); i++) {
+        await sections.nth(i).click();
+        assert.doesNotMatch(await page.locator('main').innerText(), /NaN|undefined|Invalid Date|Infinity/);
+      }
+      await sections.first().click();
+      if (label === 'Menu') {
+        await page.getByRole('textbox', { name: 'Search services' }).fill('Haircut');
+        await button('Haircut & finish').click();
+        const dialog = page.getByRole('dialog');
+        assert.match(await dialog.innerText(), /Haircut & finish/);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+      }
     }
-    await button('See how this price works').click();
-    assert.match(await guide.innerText(), /₹250\.57/);
-    await page.getByLabel('Add 15 minutes of waiting time').check();
-    assert.match(await guide.innerText(), /₹26\.75/);
-    await page.getByLabel('Sample service').selectOption('srv-11');
-    assert.match(await guide.innerText(), /Stylist time · 30 min/);
-    assert.match(await guide.innerText(), /Chair overhead · 50 min/);
-    await noOverflow();
-    await button('Visits').click();
-    await page.getByLabel('Practice payment').selectOption('Card');
-    await button('Check out Mira').click();
-    assert.match(await guide.innerText(), /₹2,300/);
-    await button('Check stock').click();
-    assert.match(await guide.innerText(), /95 ml/);
-    await noOverflow();
-    await button('Add 5,000 ml pack').click();
-    assert.match(await guide.innerText(), /5,095 ml/);
-    await button('Team').click();
-    await noOverflow();
-    assert.match(await guide.innerText(), /₹50\.00 commission/);
-    await button('Restart').click();
-    assert.match(await guide.innerText(), /₹1,800/);
-    await button('Check out Mira').click();
-    await button('Exit practice').click();
-    await practice.click();
-    await button('Check out Mira').waitFor();
-    assert.match(await guide.innerText(), /₹1,800/);
-    await page.keyboard.press('Escape');
-    await guide.waitFor({ state: 'hidden' });
-    assert.equal(await stored(), before);
-    console.log('PASS: temporary checkout, pricing, stock, team and storage isolation at ' + width + 'px');
-    await start.click();
-    const cut = page.getByRole('button', { name: 'Hair Cut', exact: true });
-    const search = page.getByRole('textbox', { name: 'Search services' });
-    await search.waitFor();
-    assert.ok(await fits());
-    await page.evaluate(() => document.fonts.ready);
-    if (width === 1280 && process.argv.includes('--capture')) {
-      await page.screenshot({ path: 'docs/menu.png', animations: 'disabled' });
+    await visit('Today', 'Today at a glance');
+    await tab('New Bill').click();
+    await page.getByRole('button', { name: /^Haircut & finish .*min/i }).first().click();
+    await page.getByRole('button', { name: /Complete Bill/i }).click();
+    await page.getByText(/SAMPLE-/).first().waitFor();
+    assert.equal(await stored(), null);
+    await page.reload();
+    await heading('Today at a glance');
+    const other = await context.newPage();
+    await other.goto(origin);
+    await other.getByRole('heading', { name: 'Today at a glance' }).waitFor();
+    await button('Start my salon').click();
+    const setup = page.getByRole('dialog');
+    await setup.getByLabel('Salon name').fill('   ');
+    assert.ok(await button('Create salon').isDisabled());
+    await setup.getByLabel('Salon name').fill('Rose Studio');
+    const keep = width === 390;
+    if (keep) await setup.getByText(/Keep 16/).click();
+    if (width === 1280) {
+      const input = setup.locator('input[type=file]');
+      const restore = data => input.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+      await restore({ sales: [] });
+      await setup.getByRole('alert').waitFor();
+      assert.equal(await stored(), null);
+      const saved = structuredClone(defaultSalonData);
+      saved.salonInfo.name = 'Existing workspace';
+      saved.staff[0].name = 'Custom staff name';
+      saved.services[0].currentMenuPrice = 571;
+      await restore({ salonData: saved });
+    } else {
+      if (width === 320) {
+        await page.evaluate(key => {
+          const write = Storage.prototype.setItem;
+          Storage.prototype.setItem = function(k, value) {
+            if (k === key) {
+              Storage.prototype.setItem = write;
+              throw new DOMException('Storage full', 'QuotaExceededError');
+            }
+            return write.call(this, k, value);
+          };
+        }, STORAGE_KEY);
+        await button('Create salon').click();
+        await setup.getByRole('alert').waitFor();
+        assert.equal(await stored(), null);
+      }
+      await button('Create salon').click();
     }
-    await search.fill('Hair Cut');
-    await cut.click();
-    const details = page.getByRole('dialog');
-    await details.waitFor();
-    const text = await details.innerText();
-    assert.match(text, /Hair Cut/);
-    assert.match(text, /₹249/);
-    assert.match(text, /₹251/);
-    assert.match(text, /₹400/);
-    assert.match(text, /500/);
-    assert.ok(await fits());
+    await heading('New Bill');
+    await other.getByRole('heading', { name: 'New Bill', level: 1 }).waitFor({ timeout: 6000 });
+    await other.close();
+    await page.reload();
+    await heading('New Bill');
+    const salon = JSON.parse(await stored());
+    if (width === 1280) {
+      assert.equal(salon.salonInfo.name, 'Existing workspace');
+      assert.equal(salon.staff[0].name, 'Custom staff name');
+      assert.equal(salon.services[0].currentMenuPrice, 571);
+    } else {
+      assert.equal(salon.salonInfo.name, 'Rose Studio');
+      assert.equal(salon.services.length, keep ? 16 : 0);
+      assert.equal(salon.sales.length + salon.staff.length + salon.clients.length, 0);
+    }
+    assert.equal(await button('Start my salon').count(), 0);
+    if (keep) {
+      // An owner working alone has no team commission to assign.
+      await page.getByRole('button', { name: /^Haircut & finish .*min/i }).first().click();
+      await page.getByRole('button', { name: /Complete Bill/i }).click();
+      await page.getByText(/^Saved INV-/).first().waitFor();
+      await page.reload();
+      await heading('New Bill');
+      const [bill] = JSON.parse(await stored()).sales;
+      assert.equal(bill.total, 650);
+      assert.equal(bill.commissionAmount, 0);
+      assert.match(bill.billNo, /^INV-/);
+    }
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('PASS: signed-out pricing walkthrough at ' + width + 'px');
+    console.log('PASS: first visit, checkout, clean start, second tab and reload at ' + width + 'px');
   }
-
-  const saved = structuredClone(defaultSalonData);
-  saved.salonInfo.name = 'Existing workspace';
-  saved.staff[0].name = 'Custom staff name';
-  saved.services[0].currentMenuPrice = 571;
-  const actual = mergeWithDefaultSalonData(saved);
-  assert.equal(actual.salonInfo.name, saved.salonInfo.name);
-  assert.equal(actual.staff[0].name, saved.staff[0].name);
-  assert.equal(actual.services[0].currentMenuPrice, 571);
-  console.log('PASS: existing names and prices survive loading into the new defaults');
 } finally {
   await browser.close();
 }

@@ -1,6 +1,6 @@
 // Apply the saved colors before the first paint.
 try {
-  const light = localStorage.getItem('salon_theme') === 'light';
+  const light = localStorage.getItem('salon_theme') !== 'dark';
   const root = document.documentElement;
   root.classList.toggle('light', light);
   root.classList.toggle('dark', !light);

@@ -1,3 +1,4 @@
+import { defaultSalonData } from '../src/data/defaultSalonData.js';
 // Real HTTP server and browser cache. No request interception or external API.
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
@@ -35,6 +36,10 @@ try {
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false, latency: 400, downloadThroughput: 500000 / 8, uploadThroughput: 250000 / 8,
   });
+  // Exercise a returning salon with the original catalogue, even on a cold boot.
+  await page.addInitScript(([key, salon]) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(salon));
+  }, [STORAGE_KEY, defaultSalonData]);
   const start = Date.now();
   await page.goto(origin, { waitUntil: 'commit' });
   const service = page.getByRole('button', { name: /^Hair Cut .*min/i }).first();

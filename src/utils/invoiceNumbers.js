@@ -49,7 +49,16 @@ export function createInvoiceRegister() {
     // the latest on-disk balances before checkout.
     checkout(commit) {
       if (!globalThis.navigator?.locks?.request) return commit(globalThis.localStorage, false);
-      return navigator.locks.request('salon-local-checkout', () => commit(globalThis.localStorage, true));
+      return navigator.locks.request('salon-local-checkout', async () => {
+        // The lock and localStorage use separate browser services. Give queued
+        // storage notifications a turn before reading another tab's register.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        const result = commit(globalThis.localStorage, true);
+        // Keep the lock through the committing task so the next tab doesn't
+        // see the reserved invoice counter ahead of its associated sale.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        return result;
+      });
     },
     issue(snapshot, provisional, storage) {
       const kind = provisional ? 'OFF' : 'INV';

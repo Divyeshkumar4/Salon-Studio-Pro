@@ -16,7 +16,8 @@ import {
 } from '../../utils/pricingCalculations.js';
 import App from '../../App.jsx';
 import { defaultSalonData } from '../../data/defaultSalonData.js';
-import { completePracticeVisit, createPracticeDay, restockPracticeProduct } from '../../data/practiceDay.js';
+import { createSampleSalon, newSalon } from '../../data/sampleSalon.js';
+import { STORAGE_KEY } from '../../utils/storage.js';
 import { MENU_PRESETS } from '../../data/menuPresets.js';
 import { ToastProvider } from '../Toast';
 import { ConfirmDialog, MoneyText, StatusBadge } from '../kit';
@@ -74,38 +75,48 @@ describe('Sample salon', () => {
     expect(defaultSalonData.products.every(p => p.stockQty == null)).toBe(true);
   });
 
-  it('counts each checkout and restock once, with no change to the source recipes', () => {
+  it('keeps a compact, profitable menu and linked visits at month boundaries', () => {
     const original = JSON.stringify(defaultSalonData);
-    const start = createPracticeDay();
-    const shampoo = day => day.products.find(p => p.id === 'prod-1').stockQty;
-    expect(shampoo(start)).toBe(110);
-    expect(completePracticeVisit(start, '12:00', 'UPI')).toBe(start);
-    expect(completePracticeVisit(start, '11:15', 'Invalid')).toBe(start);
-    const paid = completePracticeVisit(start, '11:15', 'Cash');
-    expect(completePracticeVisit(paid, '11:15', 'UPI')).toBe(paid);
-    expect(shampoo(paid)).toBe(95);
-    const stocked = restockPracticeProduct(paid, 'prod-1');
-    expect(shampoo(restockPracticeProduct(stocked, 'prod-1'))).toBe(5095);
-    const done = completePracticeVisit(completePracticeVisit(stocked, '12:00', 'UPI'), '12:20', 'Card');
-    expect(done.visits.filter(v => v.paidBy)).toHaveLength(6);
-    expect(shampoo(done)).toBe(5070);
-    expect(createPracticeDay()).toEqual(start);
+    for (const date of [new Date(2028, 1, 29), new Date(2027, 0, 1)]) {
+      const salon = createSampleSalon(date);
+      expect(calculateSalonAnalytics(salon).healthyCount).toBe(16);
+      expect(calculatePortfolioPricePlan(salon).fixableCount).toBe(0);
+      const ids = new Set(salon.appointments.map(a => a.id));
+      expect(ids.size).toBe(salon.appointments.length);
+      expect(salon.sales.every(s => ids.has(s.linkedAppointmentId))).toBe(true);
+      expect(salon.sales.filter(s => s.localDate === todayKey(date))).toHaveLength(9);
+      expect(salon.clients.reduce((n, c) => n + c.visits, 0)).toBe(salon.sales.length);
+      for (const staff of salon.staff) {
+        const visits = salon.appointments.filter(a => a.staffId === staff.id);
+        let end = 0;
+        for (const visit of visits) {
+          const start = Date.parse(visit.dateISO + 'T' + visit.time);
+          expect(start).toBeGreaterThanOrEqual(end);
+          end = start + visit.durationMinutes * 60000;
+        }
+      }
+    }
     expect(JSON.stringify(defaultSalonData)).toBe(original);
   });
 
-  it('discards changes to both the appointment and the comparison on restart', () => {
-    render(<HowItWorksModal isOpen onClose={() => {}} />);
-    const wait = () => screen.getByLabelText(/15 minutes of waiting/);
-    fireEvent.click(wait());
-    expect(wait().checked).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    expect(wait().checked).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Check out Mira' }));
-    expect(screen.getByText('₹2,300')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
-    expect(screen.getByText('₹1,800')).toBeTruthy();
+  it('only carries the chosen menu and its ingredients into a new salon', () => {
+    for (const keep of [true, false]) {
+      const data = newSalon(' My studio ', keep);
+      expect(data.salonInfo.name).toBe('My studio');
+      expect(data.services.length).toBe(keep ? 16 : 0);
+      expect(data.products.every(p => p.stockQty == null)).toBe(true);
+      for (const key of ['staff', 'expenses', 'sales', 'clients', 'appointments', 'activityLog', 'payouts', 'attendance', 'purchases', 'giftCards', 'clientPackages', 'clientMemberships']) {
+        expect(data[key]).toEqual([]);
+      }
+    }
+  });
+
+  it('explains current prices and works with an empty menu', () => {
+    const { rerender } = render(<HowItWorksModal isOpen salonData={createSampleSalon()} onClose={() => {}} />);
+    fireEvent.click(screen.getByLabelText(/15 minutes of waiting/));
+    expect(screen.getByText(/Extra chair cost/)).toBeTruthy();
+    rerender(<HowItWorksModal isOpen salonData={newSalon('My salon')} onClose={() => {}} />);
+    expect(screen.getByText(/Add a service to see/)).toBeTruthy();
   });
 });
 
@@ -213,7 +224,7 @@ describe('five workspace destinations render safely', () => {
     expect(screen.getByText(/Menu & Pricing/i)).toBeTruthy();
     expect(screen.getByText(/Money & Stock/i)).toBeTruthy();
     expect(screen.getByText(/Team & Pay/i)).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1, name: /Today's salon pulse/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /^New Bill$/i })).toBeTruthy();
     expect(container.textContent).not.toContain('NaN%');
   });
 
@@ -399,6 +410,7 @@ describe('five workspace destinations render safely', () => {
     const expectedTarget = starterPlan.items.find((it) => it.serviceId === waxSvc?.id)?.targetPrice;
     expect(expectedTarget).toBeGreaterThan(waxSvc.currentMenuPrice);
 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSalonData));
     render(<App />);
 
     fireEvent.click(screen.getAllByRole('button', { name: /Menu/i })[0]);
