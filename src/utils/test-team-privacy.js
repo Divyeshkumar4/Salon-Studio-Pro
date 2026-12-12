@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import * as access from '../services/dataAccess.js';
 import * as cloud from './supabaseClient.js';
-import { validateCloudBuild } from './cloudConfig.js';
+import { configurationForOrigin, validateCloudBuild } from './cloudConfig.js';
 import * as cloudStore from './supabaseStorage.js';
 
 export async function checkTeamPrivacy(check) {
@@ -85,6 +85,18 @@ export async function checkTeamPrivacy(check) {
     for (const url of ['', 'http://example.supabase.co', 'https://name@example.supabase.co', 'https://example.supabase.co/path']) {
       assert.throws(() => validateCloudBuild({ ...env, VITE_SUPABASE_URL: url }), /Invalid browser/);
     }
+  });
+  await check('S8.5a The existing production site stays connected without leaking live defaults to previews', () => {
+    const site = 'https://salon-studio-pro.vercel.app';
+    const production = configurationForOrigin({}, site);
+    assert.equal(production?.url, 'https://dqmawlztbooqdcxosndl.supabase.co');
+    assert.ok(production?.key.startsWith('sb_publishable_'));
+    for (const origin of [undefined, 'http://localhost:4173', site + '.invalid', 'https://preview.vercel.app', site.replace('https:', 'http:')]) {
+      assert.equal(configurationForOrigin({}, origin), null);
+    }
+    assert.equal(configurationForOrigin({ VITE_SUPABASE_ANON_KEY: 'invalid' }, site), null);
+    const local = { VITE_SUPABASE_URL: 'http://127.0.0.1:4318', VITE_SUPABASE_ANON_KEY: 'local-invoice-fixture' };
+    assert.equal(configurationForOrigin(local, site)?.url, local.VITE_SUPABASE_URL);
   });
   await check('S8.6 Cloud hydration rejects incomplete and oversized records without dropping rows', () => {
     assert.throws(() => cloudStore.validateCloudSnapshot({ sales: [] }));

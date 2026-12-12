@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { rememberRecovery } from './passwordRecovery.js';
 
-import { readSupabaseConfiguration } from './cloudConfig.js';
-export { readSupabaseConfiguration };
+import { configurationForOrigin } from './cloudConfig.js';
+export { readSupabaseConfiguration } from './cloudConfig.js';
 
-const configuration = readSupabaseConfiguration({
+const configuration = configurationForOrigin({
   VITE_SUPABASE_URL: import.meta.env?.VITE_SUPABASE_URL,
   VITE_SUPABASE_ANON_KEY: import.meta.env?.VITE_SUPABASE_ANON_KEY,
-});
+}, globalThis.location?.origin);
 export const isSupabaseConfigured = Boolean(configuration);
 
 function initializeSupabaseClient() {

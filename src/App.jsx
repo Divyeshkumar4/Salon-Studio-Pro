@@ -318,18 +318,49 @@ function SalonStudioProApp({ initialData }) {
   }, [scheduleCrossTabBroadcast]);
 
   useEffect(() => {
-    const flush = () => persistLocal(salonDataRef.current);
+    // Opening a tab is a read. Flushing the initial copy on a timer or on
+    // pagehide can otherwise erase a bill saved by another tab in the meantime.
+    if (salonData === initialData) return;
+    let live = true;
+    const flush = () => {
+      const current = salonDataRef.current;
+      if (!live || current !== salonData) return;
+      try {
+        const serialized = JSON.stringify(current);
+        if (serialized === lastSavedLocalStrRef.current) return;
+        const disk = localStorage.getItem(STORAGE_KEY);
+        if (disk && disk !== lastSavedLocalStrRef.current && disk !== serialized) {
+          const stored = loadSalonData();
+          if (lastSavedLocalStrRef.current || JSON.stringify(stored) !== JSON.stringify(initialData)) {
+            const merged = mergeRemoteSalonData(current, stored);
+            if (JSON.stringify(merged) !== serialized) {
+              if (persistLocal(merged)) {
+                salonDataRef.current = merged;
+                acceptSalonSnapshot(merged);
+              }
+              return;
+            }
+          }
+        }
+        persistLocal(current);
+      } catch { setStorageFull(true); }
+    };
     const hidden = () => { if (document.visibilityState === 'hidden') flush(); };
     const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-    const timer = setTimeout(flush, coarse ? 1000 : 300);
+    const timer = setTimeout(() => {
+      if (navigator.locks?.request) {
+        navigator.locks.request('salon-local-checkout', flush).catch(() => { if (live) setStorageFull(true); });
+      } else flush();
+    }, coarse ? 1000 : 300);
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', hidden);
     return () => {
+      live = false;
       clearTimeout(timer);
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', hidden);
     };
-  }, [salonData, persistLocal]);
+  }, [salonData, initialData, persistLocal]);
 
   const {
     currentUser, billingSalonId, syncStatus, syncConflict, chooseCopy, dismissConflict, handleForceSync,

@@ -490,7 +490,7 @@ let _idSeq = 0;
 export function makeUniqueId(prefix = 'id') {
   try {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+      return `${prefix}-${crypto.randomUUID()}`;
     }
   } catch {}
   _idSeq = (_idSeq + 1) % 100000;

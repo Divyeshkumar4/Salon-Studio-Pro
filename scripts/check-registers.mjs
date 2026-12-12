@@ -60,10 +60,10 @@ try {
   await Promise.all([a.setOffline(true), b.setOffline(true)]);
   await Promise.all(pages.map(complete));
   const labels = await Promise.all(pages.map(saved));
+  assert.equal(new Set(labels).size, 3, 'Each completed sale must receive a different receipt number');
   const receipts = (await snapshot(pages[0])).sales;
-  assert.equal(receipts.length, 2);
+  assert.equal(receipts.length, 2, 'Both committed sales must survive even without cross-tab events: ' + labels.join(', '));
   assert.equal(new Set(receipts.map(s => s.id)).size, 2);
-  assert.equal(new Set(labels).size, 3);
   assert.equal(receipts[0].billNo.replace(/0001$/, '0002'), receipts[1].billNo);
   assert.equal(await pages[2].evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await a.setOffline(false);

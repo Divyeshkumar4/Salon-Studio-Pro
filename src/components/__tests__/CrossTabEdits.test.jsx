@@ -9,6 +9,29 @@ import * as dataAccess from '../../services/dataAccess';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 
+it('does not let an untouched tab flush its initial copy over a newer sale', () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSalonData));
+  render(<App />);
+  const next = { ...defaultSalonData, sales: [{ id: 'other-tab', billNo: 'INV-OTHER01-0001', total: 400 }] };
+  // The storage notification hasn't arrived when this tab is hidden.
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  fireEvent(window, new Event('pagehide'));
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).sales).toEqual(next.sales);
+});
+
+it('preserves an unseen bill when another tab flushes its own edits', () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSalonData));
+  render(<App />);
+  const edited = { ...defaultSalonData, clients: [{ id: 'client-1', name: 'New client' }] };
+  fireEvent(window, new StorageEvent('storage', { key: STORAGE_KEY, newValue: JSON.stringify(edited) }));
+  const sale = { id: 'other-tab', billNo: 'INV-OTHER01-0001', total: 400 };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...defaultSalonData, sales: [sale] }));
+  fireEvent(window, new Event('pagehide'));
+  const result = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  expect(result.sales).toEqual([sale]);
+  expect(result.clients[0].name).toBe('New client');
+});
+
 it('keeps a voided bill out of Reports when an older open tab saves', async () => {
   const seed = {
     ...defaultSalonData,

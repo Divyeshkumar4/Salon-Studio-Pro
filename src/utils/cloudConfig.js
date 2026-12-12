@@ -24,6 +24,20 @@ export function readSupabaseConfiguration(settings) {
   } catch { return null; }
 }
 
+// The original production deployment has no Vite environment variables.
+// Retain its public browser settings only on the canonical HTTPS origin.
+// Local builds, forks and previews must never inherit a live session.
+export function configurationForOrigin(settings, origin) {
+  if (!settings?.VITE_SUPABASE_URL && !settings?.VITE_SUPABASE_ANON_KEY &&
+      origin === 'https://salon-studio-pro.vercel.app') {
+    return readSupabaseConfiguration({
+      VITE_SUPABASE_URL: 'https://dqmawlztbooqdcxosndl.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhAI',
+    });
+  }
+  return readSupabaseConfiguration(settings);
+}
+
 export function validateCloudBuild(env) {
   if (!env.VITE_SUPABASE_URL && !env.VITE_SUPABASE_ANON_KEY) return;
   if (!readSupabaseConfiguration(env)) {
