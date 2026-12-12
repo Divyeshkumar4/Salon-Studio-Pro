@@ -5,7 +5,6 @@ import {
   Wallet,
   Users,
   UserCheck,
-  Search,
   Keyboard,
 } from 'lucide-react';
 import { DESTINATIONS, resolveDestination } from '../navigation/destinations.js';
@@ -25,7 +24,6 @@ export default function Sidebar({
   collapsed = false,
   lossCount = 0,
   onOpenShortcuts,
-  onOpenPalette,
   salonName = 'Salon Studio Pro',
 }) {
   const activeDest = resolveDestination(activeTab);
@@ -50,22 +48,7 @@ export default function Sidebar({
         />
       </div>
 
-      {/* Quick command search trigger (expanded only; topbar also has it) */}
-      {!collapsed && (
-        <div className="px-3 pt-3 pb-1 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            className="w-full min-h-[38px] px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-between gap-2 focus-ring cursor-pointer"
-          >
-            <span className="flex items-center gap-2 min-w-0">
-              <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-              <span className="truncate">Search services, pages</span>
-            </span>
-            <kbd className="pro-kbd shrink-0">⌘K</kbd>
-          </button>
-        </div>
-      )}
+      {!collapsed && <p className="nav-group">Workspace</p>}
 
       {/* Five destinations */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1" aria-label="Primary destinations">

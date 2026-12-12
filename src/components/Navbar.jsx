@@ -30,6 +30,7 @@ import {
 import { useToast } from './Toast.jsx';
 
 export default function Navbar({
+  sample,
   salonData,
   activeTab,
   setActiveTab,
@@ -93,7 +94,7 @@ export default function Navbar({
   const syncLabel = storageFull
     ? 'Device save failed'
     : !currentUser
-    ? 'On this device'
+    ? (sample ? 'Sign in' : 'On this device')
     : syncStatus === 'syncing'
     ? 'Syncing'
     : syncStatus === 'error'
@@ -190,7 +191,7 @@ export default function Navbar({
             onClick={onOpenAuth}
             aria-label={syncLabel}
             className="min-h-[36px] px-2.5 lg:px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 focus-ring cursor-pointer"
-            title={currentUser?.email ? `Signed in as ${currentUser.email}` : 'Device backup & optional cloud sync'}
+            title={sample ? 'Sign in to your account' : currentUser?.email ? `Signed in as ${currentUser.email}` : 'Device backup & optional cloud sync'}
           >
             <SyncIcon
               className={`w-3.5 h-3.5 shrink-0 ${
@@ -308,7 +309,7 @@ export default function Navbar({
                   <BookOpen className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)]">How Pricing Works</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Try sample prices and checkout</div>
+                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">See how time and costs affect profit</div>
                   </div>
                 </button>
 
