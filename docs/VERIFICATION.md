@@ -10,11 +10,11 @@ Use Node.js 24 and a clean installation from `npm ci`. The browser checks use Go
 | `npm run test:database` | Owner policies, experimental roles and invoice replay in a disposable database |
 | `npm run build` | Repeats the core tests and creates the production build in `dist/` |
 | `npm run test:budget` | Compressed entry, initial, lazy and total JavaScript sizes |
-| `npm run test:public` | The signed-out pricing example on desktop and mobile widths |
+| `npm run test:public` | Practice checkout, pricing, stock, team totals and unchanged browser records at 320, 390 and 1,280 pixels |
 | `npm run test:registers` | Competing tabs, backup rollback, gift redemption and a failed save |
 | `npm run test:offline` | Cold startup without a network, checkout, reload and receipt lookup |
 
-Build before running the budget and browser checks. To refresh the README screenshot from a fresh test profile, run `node scripts/check-public-app.mjs --capture` after the build. Review the result before committing it.
+Build before running the budget and browser checks. To refresh the two README screenshots from a fresh test profile, run `node scripts/check-public-app.mjs --capture` after the build. Review both images before committing them.
 
 The [verification workflow](../.github/workflows/verify-math.yml) also builds with a loopback-only cloud fixture and checks retries against a [local service](../scripts/check-invoice-sync.mjs). It does not require a live salon account.
 

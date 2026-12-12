@@ -1,5 +1,11 @@
 # How a service becomes a sale
 
+## Practice is separate from the register
+
+The [practice day](../src/data/practiceDay.js) starts with six fictional appointments. Three are already paid. The guide uses the same pricing and stock functions as checkout, with its own opening stock, reorder points and an example processing interval for the root touch-up. React holds the exercise in memory. It never calls the invoice allocator, writes a sale or receives the owner's records. Restarting or closing the guide discards its state.
+
+The examples draw on [Indian salon menu categories](https://www.enrichbeauty.com/stores/surat/lal-bungalow), [Square's explanation of processing time](https://squareup.com/help/us/en/article/6756-add-gap-times-to-your-square-appointments-services) and [Fresha's stock controls](https://www.fresha.com/help-center/knowledge-base/inventory/101332-track-and-manage-your-stock). The rupee amounts, timings and stock levels are illustrative. Enter the salon's own costs and supplier quantities before quoting customers.
+
 ## Prices are estimates
 
 The [starter menu](../src/data/menuPresets.js) supplies service durations, product quantities and prices. [Salon settings](../src/data/defaultSalonData.js) provide working hours, paid time, overheads and commission assumptions. The [pricing engine](../src/utils/pricingCalculations.js) combines them whenever a service changes.
