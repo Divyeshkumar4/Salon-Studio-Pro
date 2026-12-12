@@ -36,3 +36,18 @@ Thumbs.db
 
 # AI security-scan artifacts (Mimosa local cache)
 .mimosa/
+
+# Device exports, local databases and browser test artifacts
+*.csv
+*_backup*.json
+salon_device_recovery*.json
+*.sql.gz
+*.dump
+*.sqlite*
+*.p12
+*.pem
+*.key
+*.pgpass
+coverage/
+playwright-report/
+test-results/

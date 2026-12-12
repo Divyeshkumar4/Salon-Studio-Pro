@@ -1,17 +1,21 @@
 {
   "name": "salon-studio-pro",
   "version": "1.0.0",
-  "description": "Salon Studio Pro — Pricing & Profitability Workspace (Shiv Unisex Salon Edition)",
+  "private": true,
+  "description": "Offline-first salon pricing, billing and stock management for owner-operated salons.",
+  "engines": { "node": ">=24" },
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node src/utils/test-math.js && node src/utils/test-properties.js && node src/utils/test-guards.js && node src/utils/test-sync.js",
+    "pretest": "node .agents/check-workflow.mjs",
+    "prebuild": "node .agents/check-workflow.mjs && node src/utils/test-math.js && node src/utils/test-properties.js && node src/utils/test-guards.js && node src/utils/test-sync.js",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node src/utils/test-math.js && node src/utils/test-properties.js && node src/utils/test-guards.js && node src/utils/test-sync.js",
     "test:ui": "vitest run",
     "test:database": "node scripts/check-team-database.mjs",
     "test:registers": "node scripts/check-registers.mjs",
+    "test:public": "node scripts/check-public-app.mjs",
     "test:offline": "node scripts/check-offline.mjs",
     "test:budget": "node scripts/check-bundle-budget.js"
   },

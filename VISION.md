@@ -1,7 +1,6 @@
 # Salon Studio Pro — Company Vision
 
-> **The profit-first operating system for the world's salons.**
-> Run your whole salon. Know your true profit. Never lose a day.
+> Internal strategy and planning assumptions. For the current product and verified workflows, see the [README](README.md) and [data flow](docs/DATA-FLOW.md). Targets in this document are projections.
 
 **Status**: Locked founder strategy (2026-10-23) · **Owner**: Founder + AI Engineering Pod
 **Supersedes**: all prior positioning. **Companion docs**: [ROADMAP](docs/ROADMAP.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [TESTING](docs/TESTING.md)
@@ -33,8 +32,7 @@ and closes at 9 PM — and the only one that tells the owner the truth about mon
 - A day-operations core already in product: sales/billing, clients, appointments
   (DailyBusinessTab), memberships, packages, gift cards, coupons, attendance, purchases
   (GrowTeamTab). "Full suite" means *finishing and deepening* — not starting from zero.
-- A living design partner: Shiv Unisex Salon (Paresh Sharma) — a real salon whose
-  74-service official menu ships as the product's default content.
+- A salon rate card informed the 74-service starter menu. New workspaces use example identity labels.
 - Distribution seeds in two markets: India (founder network, WhatsApp economy) and
   the US (registered product identity).
 
