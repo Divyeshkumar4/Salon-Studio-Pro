@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import confetti from 'canvas-confetti';
 import { THEME_COLORS, confettiPalette } from './design/tokens';
+import { createSampleSalon, newSalon } from './data/sampleSalon';
 import { defaultSalonData } from './data/defaultSalonData';
 import {
   calculateSalonAnalytics,
@@ -94,7 +95,7 @@ function TabLoadFallback() {
   );
 }
 
-function SalonStudioProApp({ initialData }) {
+function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
   const { success: toastSuccess, info: toastInfo, warning: toastWarning } = useToast();
   useEffect(() => {
     const warn = () => toastWarning('Offline setup failed. Keep this tab open until your connection returns.');
@@ -128,11 +129,11 @@ function SalonStudioProApp({ initialData }) {
   const [pendingQuoteDraft, setPendingQuoteDraft] = useState(null);
 
   const handleTabChange = useCallback((tab) => {
-    const resolved = resolveRoute(tab);
+    const resolved = resolveRoute(sample && tab === 'today' ? 'overview' : tab);
     setActiveTab(resolved.destination);
     setSubTabHint(resolved.subTab || null);
     setIsEstimatorOpen(false);
-  }, []);
+  }, [sample]);
 
   // 3. Modals State
   const [selectedServiceDetail, setSelectedServiceDetail] = useState(null);
@@ -177,7 +178,7 @@ function SalonStudioProApp({ initialData }) {
   // Light / Dark theme (presentation only — default obsidian dark).
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('salon_theme') || 'dark';
+      return localStorage.getItem('salon_theme') || 'light';
     } catch {
       return 'dark';
     }
@@ -209,11 +210,11 @@ function SalonStudioProApp({ initialData }) {
   }, [toastInfo, theme]);
 
   const handleSidebarSelect = useCallback((tabId) => {
-    const resolved = resolveRoute(tabId);
+    const resolved = resolveRoute(sample && tabId === 'today' ? 'overview' : tabId);
     setActiveTab(resolved.destination);
     setSubTabHint(resolved.subTab || null);
     setIsEstimatorOpen(false);
-  }, []);
+  }, [sample]);
 
   const shellBreadcrumb = useMemo(() => {
     const meta = getDestinationMeta(resolveDestination(activeTab));
@@ -292,6 +293,7 @@ function SalonStudioProApp({ initialData }) {
   }, []);
 
   const persistLocal = useCallback((snapshot) => {
+    if (sample) return true;
     try {
       const serialized = JSON.stringify(snapshot);
       if (serialized === lastSavedLocalStrRef.current) return true;
@@ -305,12 +307,12 @@ function SalonStudioProApp({ initialData }) {
     } catch { /* Show a storage warning on quota and serialization failures. */ }
     setStorageFull(true);
     return false;
-  }, [scheduleCrossTabBroadcast]);
+  }, [sample, scheduleCrossTabBroadcast]);
 
   useEffect(() => {
     // Opening a tab is a read. Flushing the initial copy on a timer or on
     // pagehide can otherwise erase a bill saved by another tab in the meantime.
-    if (salonData === initialData) return;
+    if (sample || salonData === initialData) return;
     let live = true;
     const flush = () => {
       const current = salonDataRef.current;
@@ -350,13 +352,16 @@ function SalonStudioProApp({ initialData }) {
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', hidden);
     };
-  }, [salonData, initialData, persistLocal]);
+  }, [sample, salonData, initialData, persistLocal]);
 
   const {
     currentUser, billingSalonId, syncStatus, syncConflict, chooseCopy, dismissConflict, handleForceSync,
     recoveryPending, recoveryVerified, finishPasswordRecovery, cancelPasswordRecovery,
     handleCloudBackupNow, handleCloudRestoreNow, handleRetryOutbox, handleSignOut: signOut,
-  } = useSalonCloudSync(salonData, acceptSalonSnapshot, persistLocal, toastWarning);
+  } = useSalonCloudSync(salonData, acceptSalonSnapshot, persistLocal, toastWarning, sample);
+  useEffect(() => {
+    if (sample && (currentUser || recoveryPending)) openOwner();
+  }, [sample, currentUser, recoveryPending, openOwner]);
   const handleSignOut = async () => { if (await signOut()) setIsAuthOpen(false); };
 
   // 4.05 Cross-tab sync (T-102): broadcast every persisted local save
@@ -366,7 +371,7 @@ function SalonStudioProApp({ initialData }) {
   // same state object so React skips the re-render (no re-save, no
   // re-broadcast); a payload we just received is never echoed back out.
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (sample || typeof window === 'undefined') return undefined;
 
     const applyRemoteSalonData = (remoteSalonData, rawReceivedStr) => {
       if (!remoteSalonData || typeof remoteSalonData !== 'object' || Array.isArray(remoteSalonData)) return;
@@ -421,7 +426,7 @@ function SalonStudioProApp({ initialData }) {
       } catch {}
       syncChannelRef.current = null;
     };
-  }, []);
+  }, [sample]);
 
   // 5. Global Mathematical Analytics & Invariant Verification
   const analytics = useMemo(() => {
@@ -881,7 +886,10 @@ function SalonStudioProApp({ initialData }) {
     return list;
   };
 
-  const [invoiceRegister] = useState(createInvoiceRegister);
+  const [invoiceRegister] = useState(() => sample ? {
+    checkout: commit => commit(null, false),
+    issue: () => 'SAMPLE-' + makeUniqueId('bill').slice(-8),
+  } : createInvoiceRegister());
 
   const handleCreateSale = useCallback((sale, opts = {}) => {
     if (!sale?.id) throw new Error('Missing bill details. Please review this sale.');
@@ -1649,8 +1657,8 @@ function SalonStudioProApp({ initialData }) {
     { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log rent, utilities, or overhead bills', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
     { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Set salary and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
     { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST, loyalty & chairs', run: () => setIsSettingsOpen(true) },
-    { id: 'backup', label: 'Backup & Recovery', hint: 'Export JSON archive or restore snapshot', run: () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, handleSidebarSelect, theme, toggleTheme]);
+    { id: 'backup', label: 'Backup & Recovery', hint: 'Export JSON archive or restore snapshot', run: sample ? openSetup : () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, handleSidebarSelect, theme, toggleTheme, sample, openSetup]);
 
   // Global keyboard shortcuts (1–5 destinations, Q, T, /, ?)
   useEffect(() => {
@@ -1744,23 +1752,23 @@ function SalonStudioProApp({ initialData }) {
   ]);
 
   return (
-    <div className="h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]" style={{ height: '100dvh' }}>
+    <div className="studio-shell h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]" style={{ height: '100dvh' }}>
       <Sidebar
         activeTab={activeTab}
         onSelect={handleSidebarSelect}
         collapsed={sidebarCollapsed}
         lossCount={analytics.lossCount}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
-        onOpenPalette={() => setIsPaletteOpen(true)}
         salonName={workspaceName}
       />
       <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
       <Navbar
+        sample={sample}
         salonData={salonData}
         activeTab={activeTab}
         setActiveTab={handleTabChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenBackup={() => setIsBackupOpen(true)}
+        onOpenBackup={sample ? openSetup : () => setIsBackupOpen(true)}
         onOpenHowItWorks={() => setGuideView('Pricing')}
         onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
         isEstimatorOpen={isEstimatorOpen}
@@ -1783,8 +1791,15 @@ function SalonStudioProApp({ initialData }) {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
+      {sample && (
+        <aside className="sample-ribbon no-print" aria-label="Fictional sample salon">
+          <span><strong>Sample salon</strong><span className="hidden sm:inline"> · Willow &amp; Co. is fictional.</span> Edits reset on reload.</span>
+          <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Start my salon <span aria-hidden="true">→</span></button>
+        </aside>
+      )}
+
       {/* Sole content scroll container — footer sits cleanly at bottom of scroll flow */}
-      <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+      <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
         <div className="max-w-7xl w-full mx-auto px-3 py-4 md:px-8 md:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col min-h-full">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-line)] text-sm text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1821,31 +1836,12 @@ function SalonStudioProApp({ initialData }) {
                   Free up space ({archiveCandidates(salonData.sales, 6).length} old bills)
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={() => setIsBackupOpen(true)}>
+              <Button variant="secondary" size="sm" onClick={sample ? openSetup : () => setIsBackupOpen(true)}>
                 Open Backup &amp; Recovery
               </Button>
             </div>
           </div>
         )}
-
-        {activeTab === 'today' && !currentUser && !storageFull && !isEstimatorOpen &&
-          salonData.salonInfo?.name === defaultSalonData.salonInfo.name &&
-          !salonData.sales?.length && !salonData.clients?.length && (
-            <aside aria-label="Getting started" className="no-print pro-panel mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-              <div className="space-y-1">
-                <h2 className="font-semibold text-[var(--text-primary)]">What does a ₹500 haircut earn?</h2>
-                <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
-                  Try a fictional visit. Practice resets on exit. Bills made below stay in this browser.
-                </p>
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                <Button variant="primary" aria-haspopup="dialog" onClick={() => setGuideView('Visits')}>
-                  Practice checkout
-                </Button>
-                <Button onClick={() => handleTabChange('menu')}>View pricing</Button>
-              </div>
-            </aside>
-          )}
 
         {isEstimatorOpen && (
           <div id="quick-estimator" className="mb-6 no-print scroll-mt-24">
@@ -1868,7 +1864,7 @@ function SalonStudioProApp({ initialData }) {
             <TodayDestination
               salonData={salonData}
               analytics={analytics}
-              initialSubTab={subTabHint}
+              initialSubTab={subTabHint || (sample ? 'overview' : 'bill')}
               pendingQuoteDraft={pendingQuoteDraft}
               onClearQuoteDraft={() => setPendingQuoteDraft(null)}
               onCreateSale={handleCreateSale}
@@ -1880,6 +1876,7 @@ function SalonStudioProApp({ initialData }) {
               onSaveSettings={handleSaveSettings}
               onArchiveOldSales={handleArchiveOldSales}
               onUpdateSaleStaff={handleUpdateSaleStaff}
+              onFirstService={() => { setServiceToEdit(null); setIsServiceModalOpen(true); }}
               onNavigateToMenu={() => handleNavigateToServices('loss', 'menu')}
             />
           )}
@@ -1906,7 +1903,7 @@ function SalonStudioProApp({ initialData }) {
                 setIsServiceModalOpen(true);
               }}
               onDeleteService={handleDeleteService}
-              onOpenMenuPresetsModal={() => setIsMenuPresetsOpen(true)}
+              onOpenMenuPresetsModal={sample ? undefined : () => setIsMenuPresetsOpen(true)}
               onApplyComboAsService={handleApplyComboAsService}
               onRestoreSnapshot={handleRestoreData}
             />
@@ -2136,8 +2133,8 @@ function SalonStudioProApp({ initialData }) {
       )}
 
       {guideView && (
-        <Suspense fallback={<span role="status" className="sr-only">Opening the sample salon</span>}>
-          <HowItWorksModal isOpen initialView={guideView} onClose={() => setGuideView(null)} />
+        <Suspense fallback={<span role="status" className="sr-only">Opening the pricing guide</span>}>
+          <HowItWorksModal isOpen salonData={salonData} onClose={() => setGuideView(null)} />
         </Suspense>
       )}
 
@@ -2269,11 +2266,78 @@ function SalonStudioProApp({ initialData }) {
 
 export default function App() {
   const [boot, setBoot] = useState(() => {
-    try { return { data: loadSalonData() }; }
+    try {
+      const data = loadSalonData();
+      return localStorage.getItem(STORAGE_KEY) === null ? { sample: true, data: createSampleSalon() } : { data };
+    }
     catch (error) { return { error: error.message }; }
   });
   const [message, setMessage] = useState('');
-  if (boot.data) return <ToastProvider><SalonStudioProApp initialData={boot.data} /></ToastProvider>;
+  const [setup, setSetup] = useState(false);
+  const [name, setName] = useState('');
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const openOwner = useCallback(() => {
+    setSetup(false);
+    setMessage('');
+    try { setBoot({ data: loadSalonData() }); }
+    catch (error) { setBoot({ error: error.message }); }
+  }, []);
+  useEffect(() => {
+    if (!boot.sample) return;
+    const changed = event => {
+      if (event.key === STORAGE_KEY && event.newValue) openOwner();
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [boot.sample, openOwner]);
+  const begin = async file => {
+    if (busy || (!file && !name.trim())) return;
+    setBusy(true);
+    try {
+      const data = file ? await parseBackupFile(file) : newSalon(name, menu);
+      const create = () => {
+        if (localStorage.getItem(STORAGE_KEY) === null && !saveSalonData(data)) {
+          throw new Error('Could not save your salon. Check browser storage and try again.');
+        }
+        openOwner();
+      };
+      if (navigator.locks?.request) await navigator.locks.request('salon-local-checkout', create);
+      else create();
+    } catch (error) { setMessage(error.message); }
+    finally { setBusy(false); }
+  };
+  if (boot.data) return <ToastProvider>
+    <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample}
+      openOwner={openOwner} openSetup={() => { setMessage(''); setSetup(true); }} />
+    {boot.sample && setup && (
+      <ModalDialog isOpen title="Start my salon" onClose={() => setSetup(false)} size="md"
+        subtitle="Your salon will be saved in this browser. Sample visits, staff and finances stay behind.">
+        <form className="space-y-5 text-sm" onSubmit={e => { e.preventDefault(); begin(); }}>
+          <label className="block font-medium">Salon name
+            <input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Enter your salon name"
+              className="focus-ring w-full pro-panel min-h-11 block px-3 mt-2" />
+          </label>
+          <fieldset className="space-y-2">
+            <legend className="font-medium mb-1">Service menu</legend>
+            {[false, true].map(keep => (
+              <label className="flex gap-3 items-center cursor-pointer pro-panel p-3" key={String(keep)}>
+                <input type="radio" name="menu" checked={menu === keep} onChange={() => setMenu(keep)} />
+                <span>{keep ? 'Keep 16 editable services and their product costs' : 'Start blank and add my own services'}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="text-[var(--text-secondary)]">Add staff, overheads and opening stock before you rely on margins.</p>
+          <Button type="submit" variant="primary" disabled={!name.trim() || busy}>Create salon</Button>
+          <label className="block border-t border-[var(--border-subtle)] pt-4">Or restore a salon from a backup
+            <input type="file" accept=".json,application/json" disabled={busy} className="focus-ring mt-2 block w-full min-h-11"
+              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) begin(file); }} />
+          </label>
+          {message && <p role="alert" className="text-[var(--danger)]">{message}</p>}
+        </form>
+      </ModalDialog>
+    )}
+  </ToastProvider>;
 
   const recover = (data) => {
     try { setBoot({ data: recoverDeviceData(data) }); }
