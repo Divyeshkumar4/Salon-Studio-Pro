@@ -80,7 +80,11 @@ export async function checkTeamPrivacy(check) {
     assert.doesNotThrow(() => validateCloudBuild({}));
     assert.doesNotThrow(() => validateCloudBuild({ ...env, MODE: 'production' }));
     for (const settings of [{}, env]) {
-      assert.throws(() => validateCloudBuild({ ...settings, VITE_PRIVATE_KEY: 'test-only' }),
+      const hosted = { ...settings, MODE: 'production', VITE_VERCEL_ENV: 'preview',
+        VITE_VERCEL_URL: 'example.vercel.app', VITE_VERCEL_GIT_COMMIT_MESSAGE: 'build metadata' };
+      validateCloudBuild(hosted);
+      assert.deepEqual(hosted, { ...settings, MODE: 'production' });
+      assert.throws(() => validateCloudBuild({ ...settings, VITE_VERCEL_ENV: 'production', VITE_PRIVATE_KEY: 'test-only' }),
         error => /Unexpected public/.test(error.message) && !error.message.includes('test-only'));
     }
     assert.doesNotThrow(() => validateCloudBuild({ ...env, VITE_SUPABASE_ANON_KEY: legacy('anon') }));
