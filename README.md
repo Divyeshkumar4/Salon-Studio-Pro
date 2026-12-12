@@ -4,15 +4,27 @@
 
 A ₹500 haircut takes 35 minutes. After products, stylist time, overhead and commission, how much does the salon keep? Salon Studio Pro puts that calculation alongside the menu, checkout and daily sales report.
 
-The workspace is designed for an owner-operated salon. It starts with 74 services and example costs. You can explore the menu and create a bill without an account. **Use a fresh browser profile and fictional details when trying it out.** Changes are saved in that browser.
+The workspace is designed for an owner-operated salon. It starts with 74 services, 20 products, 13 monthly expenses and four staff roles. Prices and costs are examples in Indian rupees. No account is needed.
 
-![The service menu showing prices, estimated costs and the services priced below cost](docs/menu.png)
+## Try a checkout
+
+On **Today**, select **Practice checkout**. If you already use the app, open **How Pricing Works** in the Studio menu and choose **Visits**.
+
+1. Three clients have paid ₹1,800 in total. Select **Check out Mira** to add a ₹500 haircut.
+2. Open **Check stock**. The haircut used 15 ml of shampoo, bringing the balance from 110 ml to 95 ml. Try adding a pack.
+3. Open **Team** to check the commission, then **Pricing** to see how much the salon earned. Select **Root Touch-Up** to compare chair time with hands-on work.
+
+![A practice checkout with three paid visits and a haircut ready to bill](docs/practice.png)
+
+**Exit practice** discards the exercise. Nothing is charged, synced or added to the register. Outside practice, edits and bills are saved in the browser. Use fictional details when exploring and review the sample costs, offers and settings before using the workspace for real bookings.
 
 ## Check a service price
 
 1. Open **Menu → Services** and search for **Hair Cut**.
 2. Select the service name to see the cost breakdown. The list price is ₹500. The starter settings put the cost at about ₹249, leaving an estimated ₹251.
 3. Change the chair duration in the preview. Compare the new overhead with the original, then choose **Close** to leave the menu unchanged.
+
+![The service menu showing prices, estimated costs and the services priced below cost](docs/menu.png)
 
 The distinction between **chair time** and **hands-on time** matters during colour treatments. While colour develops, the chair is occupied even if the stylist can help another client. The [pricing calculation](src/utils/pricingCalculations.js) charges overhead for the full appointment and labour for the time the stylist works.
 
