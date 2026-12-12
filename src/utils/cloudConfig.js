@@ -1,0 +1,32 @@
+// Validate the browser's public key before Vite can include it in an asset.
+// Legacy anon tokens are checked for type only. Supabase authenticates them.
+function publicKey(key) {
+  if (/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key)) return true;
+  if (!/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)) return false;
+  try {
+    const payload = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).role === 'anon';
+  } catch { return false; }
+}
+
+export function readSupabaseConfiguration(settings) {
+  const url = settings?.VITE_SUPABASE_URL?.trim();
+  const key = settings?.VITE_SUPABASE_ANON_KEY?.trim();
+  if (!url || !key || /[\s\\?#@]/.test(url)) return null;
+  try {
+    const endpoint = new URL(url);
+    if (endpoint.pathname !== '/' || endpoint.username || endpoint.password) return null;
+    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname);
+    const hosted = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) && !url.includes('your-project');
+    if (!hosted && !(local && /^https?:$/.test(endpoint.protocol))) return null;
+    if (!publicKey(key) && !(local && key === 'local-invoice-fixture')) return null;
+    return { url: endpoint.origin, key };
+  } catch { return null; }
+}
+
+export function validateCloudBuild(env) {
+  if (!env.VITE_SUPABASE_URL && !env.VITE_SUPABASE_ANON_KEY) return;
+  if (!readSupabaseConfiguration(env)) {
+    throw new Error('Invalid browser cloud configuration. Supply the Supabase project URL and a public key, or omit both for a device-only build.');
+  }
+}

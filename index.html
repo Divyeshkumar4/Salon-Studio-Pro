@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.qrserver.com; object-src 'none'; base-uri 'self';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self';" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -11,26 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#08090a" id="theme-color-meta" />
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem('salon_theme') || 'dark';
-          var root = document.documentElement;
-          var meta = document.getElementById('theme-color-meta');
-          if (t === 'light') {
-            root.classList.remove('dark');
-            root.classList.add('light');
-            root.style.colorScheme = 'light';
-            if (meta) meta.setAttribute('content', '#f7f7f8');
-          } else {
-            root.classList.remove('light');
-            root.classList.add('dark');
-            root.style.colorScheme = 'dark';
-            if (meta) meta.setAttribute('content', '#08090a');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -42,9 +23,6 @@
     />
     <meta name="robots" content="index, follow" />
     <title>Salon Studio Pro — Salon Pricing &amp; Profitability | Shiv Unisex Salon</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body class="min-h-screen antialiased">
     <div id="root"></div>

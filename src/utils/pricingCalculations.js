@@ -13,6 +13,8 @@
 // - Guard rails: finite-number coercion, 0-100% clamps on rates, divisor floor
 //   MIN_MARGIN_DIVISOR, hands-on <= duration. Never throw on partial data.
 
+import { localDayKey } from './calendar.js';
+
 /**
  * Centralized guard-rail constants. Do NOT inline magic numbers elsewhere.
  */
@@ -1678,51 +1680,34 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
  * Professional Salon Business Management: Profit & Revenue Goal Planner (CVP Model)
  * Derives required revenue and client footfall from target net profit
  */
-export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 125000, avgTicketSize = 650) {
+export function calculateMonthlyTargetPlan(salonData = {}, targetOwnerProfit = 125000, avgTicketSize = 650, serviceEconomics = null) {
   const data = salonData || {};
   const capacity = data.capacity || {};
   const { totalCommitment } = calculateMonthlyFixedCommitment(data);
 
-  const desiredProfit = Math.max(0, Number(targetOwnerProfit) || 0);
-  const ticketSize = Math.max(1, Number(avgTicketSize) || 650);
+  const desiredProfit = Math.max(0, toFiniteNumber(targetOwnerProfit, 0));
+  const ticketSize = Math.max(1, toFiniteNumber(avgTicketSize, 650));
 
   // Variable cost ratio (Product COGS + Stylist Commission on revenue)
   // Derive dynamically from catalog if available, or fall back to industry benchmark 18% (10% COGS + 8% commission)
-  let variableCostRatio = 0.18;
-  if (Array.isArray(data.services) && data.services.length > 0) {
-    const taxRate = getEffectiveTaxRate(data.salonInfo);
-    const isTaxInclusive = data.salonInfo?.taxInclusive !== false;
-    const totalRev = data.services.reduce((sum, s) => {
-      const price = Number(s.currentMenuPrice) || 0;
-      const net = (taxRate > 0 && isTaxInclusive) ? price / (1 + taxRate / 100) : price;
-      return sum + net;
-    }, 0);
-    const totalMatCost = data.services.reduce((sum, s) => {
-      const pCost = calculateProductCost(s.materials, data.products).totalProductCost;
-      return sum + pCost;
-    }, 0);
-    const avgComm = Array.isArray(data.staff) && data.staff.length > 0
-      ? (data.staff.reduce((sum, st) => sum + (Number(st.commissionPercent) || 0), 0) / data.staff.length) / 100
-      : 0.08;
-    if (totalRev > 0) {
-      const derivedRatio = (totalMatCost / totalRev) + avgComm;
-      if (Number.isFinite(derivedRatio)) {
-        variableCostRatio = Math.max(0.02, Math.min(0.85, derivedRatio));
-      }
-    }
-  }
-
-  const contributionMarginRatio = Math.max(0.1, 1 - variableCostRatio);
-  const requiredRevenue = (totalCommitment + desiredProfit) / contributionMarginRatio;
+  const catalog = serviceEconomics ?? (Array.isArray(data.services) ? data.services.map((s) => calculateServiceEconomics(s, data)) : []);
+  const netSales = catalog.reduce((sum, service) => sum + service.currentNetRevenue, 0);
+  const variableCosts = catalog.reduce((sum, service) => sum + service.productCost + service.currentCommissionAmt, 0);
+  const variableCostRatio = catalog.length === 0 ? 0.18 : netSales > 0 ? variableCosts / netSales : 1;
+  const contributionMarginRatio = 1 - variableCostRatio;
+  const goal = totalCommitment + desiredProfit;
+  const isAchievable = goal === 0 || contributionMarginRatio > 0;
+  const requiredRevenue = goal === 0 ? 0 : isAchievable ? goal / contributionMarginRatio : null;
   const workingDays = Math.max(1, Number(capacity.workingDaysPerMonth) || 26);
-  const dailyRevenue = requiredRevenue / workingDays;
-  const totalClientsMonth = Math.ceil(requiredRevenue / ticketSize);
-  const dailyClients = Math.ceil(totalClientsMonth / workingDays);
+  const dailyRevenue = isAchievable ? requiredRevenue / workingDays : null;
+  const totalClientsMonth = isAchievable ? Math.ceil(requiredRevenue / ticketSize) : null;
+  const dailyClients = isAchievable ? Math.ceil(totalClientsMonth / workingDays) : null;
   const totalStations = Math.max(1, (Number(capacity.hairStations) || 0) + (Number(capacity.treatmentRooms) || 0));
-  const clientsPerChairDay = Number((dailyClients / totalStations).toFixed(1));
+  const clientsPerChairDay = isAchievable ? Number((dailyClients / totalStations).toFixed(1)) : null;
 
   return {
     monthlyFixedCommitment: totalCommitment,
+    isAchievable,
     variableCostRatio,
     contributionMarginRatio,
     requiredRevenue,
@@ -1827,7 +1812,7 @@ export function verifyMathematicalIntegrity(salonData) {
 
   // Check 6: CVP Target Planner
   const targetPlan = calculateMonthlyTargetPlan(salonData);
-  if (!Number.isFinite(targetPlan.requiredRevenue) || targetPlan.requiredRevenue < targetPlan.monthlyFixedCommitment) {
+  if (targetPlan.isAchievable && (!Number.isFinite(targetPlan.requiredRevenue) || targetPlan.requiredRevenue < targetPlan.monthlyFixedCommitment)) {
     errors.push(`Target planner required revenue ${targetPlan.requiredRevenue} is lower than fixed bills`);
   }
 
@@ -2560,10 +2545,13 @@ export function splitStylistCommission(
 
 // ── T-108: Prepaid vs Service Revenue & Liability Accounting ─────────────────
 
-function localDateStamp(d = new Date()) {
-  const dt = d instanceof Date ? d : new Date(d);
-  if (Number.isNaN(dt.getTime())) return '';
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+export function saleTenderAmounts(sale) {
+  const total = Math.max(0, toFiniteNumber(sale?.total, 0));
+  const gift = Math.max(0, Math.min(total, toFiniteNumber(sale?.giftAmount, 0)));
+  const pack = Math.max(0, Math.min(total - gift, toFiniteNumber(sale?.packageRedeemed, 0)));
+  const remainder = total - gift - pack;
+  const pending = String(sale?.paymentMode || '').toLowerCase() === 'pending' ? remainder : 0;
+  return { total, gift, pack, pending, received: remainder - pending };
 }
 
 function isPrepaidItemId(serviceId) {
@@ -2609,11 +2597,12 @@ export function recognizedProfitForSale(sale = {}) {
 export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = new Date()) {
   const list = Array.isArray(sales) ? sales : [];
   const data = salonData || {};
-  const todayStamp = localDateStamp(refDate);
+  const todayStamp = localDayKey(refDate);
   const servicesList = Array.isArray(data.services) ? data.services : [];
   const servicesById = new Map(servicesList.map((svc) => [svc?.id, svc]));
 
-  let cashCollected = 0;
+  let cashCollected = 0; // Historical API: settled bill value including prepaid redemptions.
+  let receiptsCollected = 0;
   let billedTotal = 0;
   let pendingAmount = 0;
   let serviceBilledExclExtraTax = 0;
@@ -2630,18 +2619,14 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
   for (const s of list) {
     const kind = classifySale(s);
     if (kind === 'void') continue;
-    const total = Math.max(0, toFiniteNumber(s?.total, 0));
-    const isPending = String(s?.paymentMode || '').toLowerCase() === 'pending';
-    const gift = Math.max(0, Math.min(total, toFiniteNumber(s?.giftAmount, 0)));
-    const pack = Math.max(0, Math.min(total - gift, toFiniteNumber(s?.packageRedeemed, 0)));
-    const unpaid = isPending ? Math.max(0, total - gift - pack) : 0;
-    const cashPaidOnBill = Math.max(0, total - unpaid);
+    const { total, received, pending } = saleTenderAmounts(s);
     billedTotal += total;
-    pendingAmount += unpaid;
-    cashCollected += cashPaidOnBill;
+    pendingAmount += pending;
+    cashCollected += total - pending;
+    receiptsCollected += received;
     bills += 1;
     if (kind === 'prepaid-sale') {
-      prepaidSold += cashPaidOnBill;
+      prepaidSold += received;
       prepaidBills += 1;
     } else {
       serviceRevenue += total;
@@ -2689,7 +2674,7 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
   }
   const serviceContribution = serviceNetRevenue - serviceProductCost - serviceCommission;
   const serviceKeepRatio = serviceBills > 0
-    ? (serviceRevenue > 0 ? serviceContribution / serviceRevenue : 0)
+    ? (serviceBilledExclExtraTax > 0 ? serviceContribution / serviceBilledExclExtraTax : 0)
     : null;
 
   let outstandingGiftLiability = 0;
@@ -2697,7 +2682,7 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
     if (!g || typeof g !== 'object') continue;
     if (g.status === 'expired' || g.status === 'void' || g.status === 'redeemed') continue;
     if (g.expiresISO) {
-      const exp = localDateStamp(new Date(g.expiresISO));
+      const exp = localDayKey(g.expiresISO);
       if (exp && todayStamp && exp < todayStamp) continue;
     }
     outstandingGiftLiability += Math.max(0, toFiniteNumber(g.balance, 0));
@@ -2709,7 +2694,7 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
     const status = p.status || 'active';
     if (status !== 'active') continue;
     if (p.endsISO) {
-      const exp = localDateStamp(new Date(p.endsISO));
+      const exp = localDayKey(p.endsISO);
       if (exp && todayStamp && exp < todayStamp) continue;
     }
     outstandingPackageLiability += Math.max(0, toFiniteNumber(p.balance, 0));
@@ -2717,6 +2702,7 @@ export function summarizeSalesAccounting(sales = [], salonData = {}, refDate = n
 
   return {
     cashCollected,
+    receiptsCollected,
     billedTotal,
     pendingAmount,
     serviceBilledExclExtraTax,

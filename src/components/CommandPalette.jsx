@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Scissors,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { DESTINATIONS } from '../navigation/destinations.js';
 import { MoneyText, StatusBadge } from './kit';
+import WorkspaceOverlay from './kit/WorkspaceOverlay';
 
 export default function CommandPalette({
   open,
@@ -23,16 +24,12 @@ export default function CommandPalette({
 }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef(null);
+  const resultsRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return undefined;
     setQuery('');
     setActiveIndex(0);
-    const t = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 10);
-    return () => clearTimeout(t);
   }, [open]);
 
   const effectiveTabs = useMemo(() => {
@@ -117,63 +114,42 @@ export default function CommandPalette({
     return list;
   }, [query, effectiveTabs, actions, services, onClose, onSelectService]);
 
-  useEffect(() => {
+  const changeQuery = (value) => {
+    setQuery(value);
     setActiveIndex(0);
-  }, [query, open]);
+    if (resultsRef.current) resultsRef.current.scrollTop = 0;
+  };
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose?.();
-        return;
-      }
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setActiveIndex((prev) =>
-          filteredItems.length === 0 ? 0 : (prev + 1) % filteredItems.length
-        );
-        return;
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setActiveIndex((prev) =>
-          filteredItems.length === 0
-            ? 0
-            : (prev - 1 + filteredItems.length) % filteredItems.length
-        );
-        return;
-      }
-      if (e.key === 'Enter' && filteredItems[activeIndex]) {
-        e.preventDefault();
-        filteredItems[activeIndex].run();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, filteredItems, activeIndex, onClose]);
+  const handleSearchKey = (e) => {
+    if (e.nativeEvent.isComposing || filteredItems.length === 0) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const next = (activeIndex + delta + filteredItems.length) % filteredItems.length;
+      setActiveIndex(next);
+      resultsRef.current?.children[next]?.scrollIntoView?.({ block: 'nearest' });
+    } else if (e.key === 'Enter' && filteredItems[activeIndex]) {
+      e.preventDefault();
+      filteredItems[activeIndex].run();
+    }
+  };
 
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command Search"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-      className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center pt-[10vh] px-3 sm:px-4 bg-[var(--bg-overlay)] overscroll-contain no-print"
+    <WorkspaceOverlay
+      label="Command Search"
+      onClose={onClose}
+      className="flex items-start justify-center pt-[10vh] px-3 sm:px-4"
     >
       <div className="w-full max-w-xl rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] overflow-hidden animate-fade-up">
         <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-3">
           <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" strokeWidth={1.75} />
           <input
-            ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleSearchKey}
+            onChange={(e) => changeQuery(e.target.value)}
             placeholder="Jump to destination, service, or quick action..."
             aria-label="Search destinations, services, and actions"
             className="unstyled-input flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[36px]"
@@ -181,7 +157,7 @@ export default function CommandPalette({
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => changeQuery('')}
               aria-label="Clear search"
               className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
@@ -198,7 +174,7 @@ export default function CommandPalette({
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 space-y-1">
+        <div ref={resultsRef} className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="py-10 text-center text-sm text-[var(--text-secondary)]">
               No matching pages, actions, or services found.
@@ -216,7 +192,8 @@ export default function CommandPalette({
                 <button
                   key={item.key}
                   type="button"
-                  onMouseEnter={() => setActiveIndex(idx)}
+                  onMouseMove={() => setActiveIndex(idx)}
+                  onFocus={() => setActiveIndex(idx)}
                   onClick={item.run}
                   className={`w-full min-h-[44px] px-3 py-2 rounded-lg text-left flex items-center justify-between gap-3 cursor-pointer transition-colors duration-150 ${
                     isSelected
@@ -288,6 +265,6 @@ export default function CommandPalette({
           </button>
         </div>
       </div>
-    </div>
+    </WorkspaceOverlay>
   );
 }

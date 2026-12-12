@@ -1,6 +1,6 @@
-name: Supabase Database Keep-Alive
+name: Supabase Authentication Health
 
-# Automatically pings Supabase every 3 days so the Free Tier project never auto-pauses
+# Surface service failures. A successful health request cannot guarantee uptime.
 on:
   schedule:
     - cron: '0 6 */3 * *' # Every 3 days at 06:00 UTC
@@ -12,6 +12,6 @@ jobs:
     steps:
       - name: Ping Supabase Health Endpoint
         run: |
-          curl -s -f -H "apikey: sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhAI" \
-            "https://dqmawlztbooqdcxosndl.supabase.co/auth/v1/health" || true
-          echo "Supabase keep-alive ping dispatched successfully."
+          curl --fail --silent --show-error --retry 2 --max-time 15 --output /dev/null -H "apikey: sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhAI" \
+            "https://dqmawlztbooqdcxosndl.supabase.co/auth/v1/health"
+          echo "Supabase authentication health check passed."

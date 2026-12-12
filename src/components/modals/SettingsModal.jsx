@@ -8,20 +8,21 @@ export default function SettingsModal({
   onClose,
   salonData,
   onSaveSettings,
+  currentUser,
   onRetryOutbox,
 }) {
   const { salonInfo = {}, capacity = {} } = salonData || {};
   const [outboxRev, setOutboxRev] = useState(0);
   const outboxSummary = useMemo(
-    () => (isOpen ? getOutboxSummary() : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
+    () => (isOpen ? getOutboxSummary(null, currentUser?.id) : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isOpen, outboxRev]
+    [isOpen, outboxRev, currentUser?.id]
   );
 
   const [section, setSection] = useState('identity'); // 'identity' | 'pricing' | 'capacity'
   const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
-  const [tagline, setTagline] = useState(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
-  const [stylistName, setStylistName] = useState(salonInfo.stylistName || 'Paresh Sharma');
+  const [tagline, setTagline] = useState(salonInfo.tagline ?? 'Styled with Passion, Crafted with Care');
+  const [stylistName, setStylistName] = useState(salonInfo.stylistName ?? 'Paresh Sharma');
   const [phone, setPhone] = useState(salonInfo.phone || '');
   const [address, setAddress] = useState(salonInfo.address || '');
   const [gstin, setGstin] = useState(salonInfo.gstin || '');
@@ -60,8 +61,8 @@ export default function SettingsModal({
   useEffect(() => {
     if (!isOpen) return;
     setName(salonInfo.name || 'SHIV UNISEX SALON');
-    setTagline(salonInfo.tagline || 'Styled with Passion, Crafted with Care');
-    setStylistName(salonInfo.stylistName || 'Paresh Sharma');
+    setTagline(salonInfo.tagline ?? 'Styled with Passion, Crafted with Care');
+    setStylistName(salonInfo.stylistName ?? 'Paresh Sharma');
     setPhone(salonInfo.phone || '');
     setAddress(salonInfo.address || '');
     setGstin(salonInfo.gstin || '');
@@ -206,7 +207,7 @@ export default function SettingsModal({
       capacity: {
         ...capacity,
         hairStations: safeHairStations,
-        washStations: Number(washStations) || 1,
+        washStations: wash,
         treatmentRooms: parsedRooms,
         workingDaysPerMonth: Number(workingDaysPerMonth) || 26,
         operatingHoursPerDay: Number(operatingHoursPerDay) || 10,
@@ -292,7 +293,7 @@ export default function SettingsModal({
                   variant="secondary"
                   size="sm"
                   onClick={async () => {
-                    retryDeadLetterOps();
+                    retryDeadLetterOps(null, currentUser?.id);
                     await onRetryOutbox();
                     setOutboxRev((v) => v + 1);
                   }}
@@ -305,7 +306,7 @@ export default function SettingsModal({
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  clearDeadLetterOps();
+                  clearDeadLetterOps(null, currentUser?.id);
                   setOutboxRev((v) => v + 1);
                 }}
               >

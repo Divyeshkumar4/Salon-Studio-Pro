@@ -3,6 +3,8 @@
 // SyncState: last-write-wins comparison via updated_at ISO strings.
 // Conflict: cloud-newer detection + union-merge by id (max updated_at wins).
 import { jsonParseSecure } from './security.js';
+import { localDayKey } from './calendar.js';
+import { isProvisionalBill } from './invoiceNumbers.js';
 
 export const OUTBOX_KEY = 'salon_outbox_v1';
 export const LAST_GOOD_KEY = 'salonprice_pro_last_good';
@@ -45,6 +47,58 @@ function deepValEqual(a, b) {
   } catch {
     return false;
   }
+}
+
+// Stamp only the rows and settings touched by a local user action. Incoming
+// sync snapshots keep their original stamps, even when they arrive much later.
+export function stampLocalSalonChanges(previous, next, now, deviceId) {
+  if (previous === next) return previous;
+  const result = { ...next };
+  const tombstones = previous.tombstones === next.tombstones
+    ? previous.tombstones : mergeTombstones(previous.tombstones, next.tombstones);
+  const removed = Object.create(null);
+  const stampAfter = (...seen) => new Date(Math.max(now, ...seen.map(ms => Number.isFinite(ms) ? ms + 1 : 0))).toISOString();
+  const rowKey = row => row?.id ?? row?.billNo ?? row?.code;
+
+  for (const key of Object.keys(next)) {
+    const rows = next[key];
+    if (!Array.isArray(rows) || rows === previous[key] || POISON_KEYS.has(key)) continue;
+    const old = new Map((previous[key] || []).map(row => [rowKey(row), row]));
+    const bucket = tombstones?.[key];
+    result[key] = rows.map(row => {
+      const id = rowKey(row);
+      const prior = old.get(id);
+      old.delete(id);
+      if (id == null || POISON_KEYS.has(String(id))) return row;
+      const deletion = parseFiniteStampMs(bucket?.[id]);
+      if (deepValEqual(prior, row) && !(entityEditMs(row) <= deletion)) return row;
+      return { ...row, updatedAt: stampAfter(entityEditMs(prior), entityEditMs(row), deletion), deviceId };
+    });
+    for (const [id, row] of old) {
+      if (id == null || POISON_KEYS.has(String(id))) continue;
+      removed[key] ??= Object.create(null);
+      removed[key][id] = stampAfter(entityEditMs(row), parseFiniteStampMs(bucket?.[id]));
+    }
+  }
+  if (Object.keys(removed).length) result.tombstones = mergeTombstones(tombstones, removed);
+  else if (tombstones && Object.keys(tombstones).length) result.tombstones = tombstones;
+
+  for (const section of CONFIG_OBJECT_KEYS) {
+    if (!next[section] || next[section] === previous[section]) continue;
+    const stamps = { ...next.configStamps?.[section] };
+    for (const field of Object.keys(next[section])) {
+      if (POISON_KEYS.has(field)) continue;
+      const priorStamp = parseFiniteStampMs(previous.configStamps?.[section]?.[field]);
+      const incomingStamp = parseFiniteStampMs(stamps[field]);
+      if (!deepValEqual(previous[section]?.[field], next[section][field])) {
+        stamps[field] = stampAfter(priorStamp, incomingStamp);
+      } else if (Number.isFinite(priorStamp) && !(incomingStamp >= priorStamp)) {
+        stamps[field] = new Date(priorStamp).toISOString();
+      }
+    }
+    if (Object.keys(stamps).length) result.configStamps = { ...result.configStamps, [section]: stamps };
+  }
+  return result;
 }
 
 export function isPhase2HotTablesOn(env) {
@@ -122,6 +176,13 @@ export function unionById(localRows, cloudRows) {
           map.set(id, r);
         }
       }
+    }
+    // Finalization is independent of edits like accepting payment in another tab.
+    const winner = map.get(id);
+    const other = winner === r ? prev : r;
+    if (isProvisionalBill(winner) && winner.billNo === other.provisionalBillNo &&
+        /^INV-\d+$/.test(other.billNo) && winner.invoiceSalonId === other.invoiceSalonId) {
+      map.set(id, { ...winner, billNo: other.billNo, provisionalBillNo: winner.billNo });
     }
   }
   return [...map.values()];
@@ -304,7 +365,8 @@ export function mergeConfigObjects(localConfig, remoteConfig, options = {}) {
         merged[key] = rv;
         fieldStamps[key] = new Date(rMs).toISOString();
       } else {
-        merged[key] = rv !== undefined ? rv : lv;
+        // Simultaneous edits of one field need the same answer in both tabs.
+        merged[key] = (JSON.stringify(lv) ?? '') > (JSON.stringify(rv) ?? '') ? lv : rv;
         fieldStamps[key] = new Date(rMs).toISOString();
         conflicts.push({
           section: String(options.section || ''),
@@ -389,9 +451,8 @@ export function createCloudSaveSequencer(performWrite) {
 // incoming side wins — the last tab to save owns the tie). invoiceSeq and
 // schemaVersion take the max (monotonic counters). Every other non-array field
 // adopts the incoming value only when it actually differs (last saver wins for
-// config objects; concurrent two-tab config edits are Phase 2 conflict-UX
-// work). Known limitation: an entity deleted in one tab reappears if another
-// tab still holds it (tombstones are Phase 2).
+// config objects on legacy saves). Current saves carry per-field config stamps
+// and deletion markers so an old tab cannot reintroduce a removed row.
 // The result is built from the LOCAL object, so a tab's JSON key order never
 // changes across merges — converged states compare string-equal, which is what
 // kills re-save/re-broadcast loops. Pure: never mutates inputs; on any
@@ -488,11 +549,21 @@ export function paginate(rows, page = 1, limit = 50) {
 }
 
 export function archiveCandidates(sales, monthsOld = 6, refNow = Date.now()) {
-  const cutoff = refNow - monthsOld * 30 * 86400000;
+  const cutoff = new Date(refNow);
+  const originalDay = cutoff.getDate();
+  cutoff.setDate(1);
+  cutoff.setMonth(cutoff.getMonth() - Math.max(1, Math.floor(monthsOld) || 6));
+  const lastDay = new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate();
+  cutoff.setDate(Math.min(originalDay, lastDay));
+  const cutoffDay = localDayKey(cutoff);
   return (Array.isArray(sales) ? sales : []).filter((s) => {
     try {
-      const t = new Date(s?.dateISO || s?.localDate || s?.createdAt || 0).getTime();
-      return Number.isFinite(t) && t < cutoff;
+      if (isProvisionalBill(s) || String(s?.paymentMode).trim().toLowerCase() === 'pending') return false;
+      const raw = s?.localDate || s?.dateISO || s?.createdAt;
+      const day = raw && localDayKey(raw);
+      const payment = s?.paymentReceivedDate || s?.paymentReceivedAt;
+      if (payment && (!Number.isFinite(Date.parse(payment)) || localDayKey(payment) >= cutoffDay)) return false;
+      return Boolean(day && day < cutoffDay && Number.isFinite(Date.parse(raw)));
     } catch { return false; }
   });
 }
@@ -519,18 +590,34 @@ function fnv1aHash(str) {
  * Computes a deterministic compact content fingerprint of salon entities
  * (ignoring transient updatedAt clock fields).
  */
-export function stableSalonFingerprint(salonData) {
+function fingerprint(salonData, legacy = false) {
   if (!salonData || typeof salonData !== 'object') return 'empty';
   const picked = {};
-  for (const key of FINGERPRINT_ENTITY_KEYS) {
+  const keys = legacy ? FINGERPRINT_ENTITY_KEYS : Object.keys(salonData).filter((key) => !['updatedAt', 'updated_at', 'schemaVersion'].includes(key));
+  for (const key of keys) {
     if (salonData[key] !== undefined) picked[key] = salonData[key];
   }
   try {
-    const raw = JSON.stringify(picked);
-    return `${raw.length}:${fnv1aHash(raw)}`;
+    const raw = JSON.stringify(picked, legacy ? undefined : (_key, value) => {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+      return Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]));
+    });
+    return `${legacy ? '' : 'v2:'}${raw.length}:${fnv1aHash(raw)}`;
   } catch {
     return 'unserializable';
   }
+}
+
+export function stableSalonFingerprint(salonData) {
+  return fingerprint(salonData);
+}
+
+function matchesAnchor(data, current, anchor) {
+  if (current === anchor) return true;
+  // A legacy anchor has no information about new fields such as deletion markers.
+  if (anchor.startsWith('v2:') || Object.keys(data).some((key) =>
+    !FINGERPRINT_ENTITY_KEYS.includes(key) && !['schemaVersion', 'updatedAt', 'updated_at'].includes(key))) return false;
+  return fingerprint(data, true) === anchor;
 }
 
 export function loadLastCloudSync(storage, userId = null) {
@@ -595,13 +682,13 @@ export function resolveHydration({ localData, defaultData = null, lastSync = nul
 
   const defaultFp = defaultData ? stableSalonFingerprint(defaultData) : null;
   const localMatchesDefault = Boolean(defaultFp && localFp === defaultFp);
-  if (localMatchesDefault) {
+  if (localMatchesDefault && !lastSync?.fingerprint) {
     return { action: 'accept-cloud', reason: 'fresh-local-install', localFingerprint: localFp, cloudFingerprint: cloudFp };
   }
 
-  if (lastSync && typeof lastSync === 'object' && lastSync.fingerprint) {
-    const localEdited = localFp !== lastSync.fingerprint;
-    const cloudEdited = cloudFp !== lastSync.fingerprint
+  if (typeof lastSync?.fingerprint === 'string' && lastSync.fingerprint) {
+    const localEdited = !matchesAnchor(localData, localFp, lastSync.fingerprint);
+    const cloudEdited = !matchesAnchor(cloudData, cloudFp, lastSync.fingerprint)
       || (cloudRecord.updatedAt && lastSync.updatedAt && isCloudNewer(lastSync.updatedAt, cloudRecord.updatedAt));
     if (!localEdited && cloudEdited) {
       return { action: 'accept-cloud', reason: 'only-cloud-changed', localFingerprint: localFp, cloudFingerprint: cloudFp };
@@ -623,11 +710,26 @@ export function resolveHydration({ localData, defaultData = null, lastSync = nul
  * Respects per-op backoff windows and promotes ops reaching OUTBOX_MAX_RETRIES
  * to deadLetter rather than retrying endlessly or dropping silently.
  */
+const activeDrains = new WeakMap();
+
 export async function drainOutbox(storage, sender, options = {}) {
   const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  if (!store) return { sent: 0, retried: 0, deadLettered: 0, skipped: 0, remaining: 0 };
+  const run = () => drainStoredOps(store, sender, options);
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request(OUTBOX_KEY, run);
+  }
+  const previous = activeDrains.get(store) || Promise.resolve();
+  const pending = previous.catch(() => {}).then(run);
+  activeDrains.set(store, pending);
+  try { return await pending; }
+  finally { if (activeDrains.get(store) === pending) activeDrains.delete(store); }
+}
+
+async function drainStoredOps(store, sender, options) {
   const now = Number.isFinite(Number(options.now)) ? Number(options.now) : safeNow();
   const maxRetries = Math.max(1, Number(options.maxRetries) || OUTBOX_MAX_RETRIES);
-  const ops = loadOutbox(store);
+  const ops = loadOutbox(store).filter((op) => !options.userId || op.userId === options.userId);
   if (!ops.length) {
     return { sent: 0, retried: 0, deadLettered: 0, skipped: 0, remaining: 0 };
   }
@@ -682,17 +784,26 @@ export async function drainOutbox(storage, sender, options = {}) {
     }
   }
 
-  persistOutbox(store, nextOps);
-  return { sent, retried, deadLettered, skipped, remaining: nextOps.length };
+  // Merge just this batch's outcomes into the latest queue. An edit may have
+  // enqueued another operation (or reset a failed one) during the network wait.
+  const originals = new Map(ops.map((op) => [op.opId, op]));
+  const retries = new Map(nextOps.map((op) => [op.opId, op]));
+  const remaining = loadOutbox(store).flatMap((op) => {
+    const original = originals.get(op.opId);
+    if (!original || !deepValEqual(original, op)) return [op];
+    return retries.has(op.opId) ? [retries.get(op.opId)] : [];
+  });
+  if (!persistOutbox(store, remaining)) throw new Error('Device storage could not save the offline queue.');
+  return { sent, retried, deadLettered, skipped, remaining: remaining.length };
 }
 
 /**
  * Summarizes queued & dead-lettered outbox operations for Settings / Backup UI (T-402).
  */
-export function getOutboxSummary(storage) {
+export function getOutboxSummary(storage, userId) {
   const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
   if (!store) return { total: 0, pending: 0, deadLetter: 0, lastError: '', items: [] };
-  const ops = loadOutbox(store);
+  const ops = loadOutbox(store).filter((op) => !userId || op.userId === userId);
   const dead = ops.filter((o) => o?.deadLetter || (Number(o?.retries) || 0) >= OUTBOX_MAX_RETRIES);
   const pending = ops.length - dead.length;
   const lastError = String((dead[dead.length - 1] || ops[ops.length - 1])?.lastError || '');
@@ -702,11 +813,11 @@ export function getOutboxSummary(storage) {
 /**
  * Removes dead-lettered operations after the user acknowledges or clears them (T-402).
  */
-export function clearDeadLetterOps(storage) {
+export function clearDeadLetterOps(storage, userId) {
   const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
   if (!store) return 0;
   const ops = loadOutbox(store);
-  const kept = ops.filter((o) => !o?.deadLetter && (Number(o?.retries) || 0) < OUTBOX_MAX_RETRIES);
+  const kept = ops.filter((o) => (userId && userId !== o.userId) || (!o?.deadLetter && (Number(o?.retries) || 0) < OUTBOX_MAX_RETRIES));
   persistOutbox(store, kept);
   return kept.length;
 }
@@ -714,11 +825,11 @@ export function clearDeadLetterOps(storage) {
 /**
  * Drops superseded whole-blob retry markers once a fresh saveCloudSalonData succeeds (T-402).
  */
-export function clearPendingWholeBlobOps(storage) {
+export function clearPendingWholeBlobOps(storage, userId) {
   const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
   if (!store) return 0;
   const ops = loadOutbox(store);
-  const kept = ops.filter((o) => o?.table !== 'user_salons');
+  const kept = ops.filter((o) => o?.table !== 'user_salons' || (userId && o.userId !== userId));
   if (kept.length !== ops.length) persistOutbox(store, kept);
   return kept.length;
 }
@@ -726,11 +837,11 @@ export function clearPendingWholeBlobOps(storage) {
 /**
  * Re-arms dead-lettered operations for another immediate retry pass (T-402).
  */
-export function retryDeadLetterOps(storage) {
+export function retryDeadLetterOps(storage, userId) {
   const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
   if (!store) return 0;
   const ops = loadOutbox(store);
-  const reset = ops.map((o) => ({ ...o, deadLetter: false, retries: 0, nextAttemptAt: 0 }));
+  const reset = ops.map((o) => userId && o.userId !== userId ? o : { ...o, deadLetter: false, retries: 0, nextAttemptAt: 0 });
   persistOutbox(store, reset);
   return reset.length;
 }
@@ -738,7 +849,8 @@ export function retryDeadLetterOps(storage) {
 // ── T-104 & T-106: Quarantine & pre-import undo snapshot seam ─────────────────
 
 function resolveStorage(storage) {
-  return storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  try { return storage || (typeof localStorage !== 'undefined' ? localStorage : null); }
+  catch { return null; }
 }
 
 function unwrapSalonEnvelope(parsed) {
@@ -838,8 +950,8 @@ export function restoreLastGoodSnapshot(storage, currentSalonData, mergeFn) {
     throw err;
   }
   const merged = typeof mergeFn === 'function' ? mergeFn(snap.salonData) : snap.salonData;
-  if (currentSalonData && typeof currentSalonData === 'object') {
-    saveLastGoodSnapshot(storage, currentSalonData);
+  if (currentSalonData && !saveLastGoodSnapshot(storage, currentSalonData)) {
+    throw new Error('The recovery copy could not be saved. Free space on this device and try again.');
   }
   return { salonData: merged, quarantinedAt: snap.quarantinedAt };
 }
@@ -851,10 +963,14 @@ export function writeImportUndoSnapshot(storage, salonData) {
   const store = resolveStorage(storage);
   if (!store || !salonData || typeof salonData !== 'object') return false;
   const savedAt = new Date().toISOString();
-  saveLastGoodSnapshot(store, salonData, { quarantinedAt: savedAt });
   try {
+    const previousUndo = store.getItem(IMPORT_UNDO_KEY);
     store.setItem(IMPORT_UNDO_KEY, JSON.stringify({ salonData, savedAt }));
-    return true;
+    if (saveLastGoodSnapshot(store, salonData, { quarantinedAt: savedAt })) return true;
+    // The two slots are one promise to the owner. Keep the previous undo if the second write fails.
+    if (previousUndo === null) store.removeItem(IMPORT_UNDO_KEY);
+    else store.setItem(IMPORT_UNDO_KEY, previousUndo);
+    return false;
   } catch {
     return false;
   }

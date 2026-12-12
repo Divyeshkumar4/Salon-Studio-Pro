@@ -1,3 +1,7 @@
+import { classifySale, saleTenderAmounts } from './pricingCalculations.js';
+import { localDayKey } from './calendar.js';
+export { localDayKey };
+
 // Sprint 2 — Grow & Team pure helpers. No TDABC formulas here; only ops aggregation.
 // Loyalty policy (single source): 1 point per Rs.100, 1 point = Rs.1, redeem max 20% of bill.
 export const LOYALTY = Object.freeze({ pointsPerRs: 100, rupeePerPoint: 1, maxRedeemPercent: 20 });
@@ -61,7 +65,7 @@ export function activeMembershipFor(clientMemberships, client) {
     const sameName = (!phone || !recPhone) && (m?.clientName || '').trim().toLowerCase() === name && name && name !== 'walk-in';
     if (!samePhone && !sameName) return false;
     try {
-      if (m?.endsISO && localDayKey(new Date(m.endsISO)) < nowDay) return false;
+      if (m?.endsISO && localDayKey(m.endsISO) < nowDay) return false;
     } catch {}
     return true;
   });
@@ -90,27 +94,14 @@ export function findCoupon(coupons, code) {
   return listOf({ coupons }, 'coupons').find((k) => String(k?.code || '').trim().toUpperCase() === c) || null;
 }
 
-export function localDayKey(d) {
-  try {
-    const dt = d instanceof Date ? d : new Date(d);
-    if (Number.isNaN(dt.getTime())) return '';
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const day = String(dt.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  } catch { return ''; }
-}
-
 export function validateCoupon(coupon, subtotal, refDate = new Date()) {
   if (!coupon) return { ok: false, reason: 'Promotional code not found. Please verify the code.' };
   if (coupon.active === false) return { ok: false, reason: 'This promotional code is currently inactive.' };
   try {
     if (coupon.expiresISO) {
-      const exp = new Date(coupon.expiresISO);
-      const now = refDate instanceof Date ? refDate : new Date();
-      // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
-      if (!Number.isNaN(exp.getTime()) && localDayKey(exp) < localDayKey(now)) {
-        return { ok: false, reason: `This promotional code expired on ${localDayKey(exp)}.` };
+      const expiry = localDayKey(coupon.expiresISO);
+      if (expiry && expiry < localDayKey(refDate)) {
+        return { ok: false, reason: `This promotional code expired on ${expiry}.` };
       }
     }
   } catch {}
@@ -236,7 +227,7 @@ export function activePackagesFor(clientPackages, client) {
       if (!samePhone && !sameName) return false;
       try {
         // Day-granular like gifts/coupons: a pack valid "till today" works all day IST.
-        if (p?.endsISO && localDayKey(new Date(p.endsISO)) < nowDay) return false;
+        if (p?.endsISO && localDayKey(p.endsISO) < nowDay) return false;
       } catch {}
       return true;
     })
@@ -255,12 +246,9 @@ export function packageOutstanding(clientPackages) {
 export function giftExpiryStatus(g, refDate = new Date()) {
   try {
     if (!g?.expiresISO) return { expired: false, label: '' };
-    const exp = new Date(g.expiresISO);
-    if (Number.isNaN(exp.getTime())) return { expired: false, label: '' };
-    const now = refDate instanceof Date ? refDate : new Date();
-    // Local-day compare: UTC slicing shifts expiry by a day for IST evenings.
-    const expDay = localDayKey(exp);
-    const sameDay = expDay >= localDayKey(now);
+    const expDay = localDayKey(g.expiresISO);
+    if (!expDay) return { expired: false, label: '' };
+    const sameDay = expDay >= localDayKey(refDate);
     if (sameDay) return { expired: false, label: `Valid through ${expDay}` };
     return { expired: true, label: `Expired on ${expDay}` };
   } catch {
@@ -298,19 +286,14 @@ export function monthPurchases(purchases, mKey) {
 // disclose them (net of any gift card or prepaid package applied) cleanly.
 export function pendingTotalFor(sales) {
   return (Array.isArray(sales) ? sales : [])
-    .filter((s) => s?.voided !== true && s?.kind !== 'void' && String(s?.paymentMode || '').toLowerCase() === 'pending')
-    .reduce((sum, s) => {
-      const total = Math.max(0, toNum(s?.total, 0));
-      const gift = Math.max(0, Math.min(total, toNum(s?.giftAmount, 0)));
-      const pack = Math.max(0, Math.min(total - gift, toNum(s?.packageRedeemed, 0)));
-      return sum + Math.max(0, total - gift - pack);
-    }, 0);
+    .filter((s) => classifySale(s) !== 'void')
+    .reduce((sum, s) => sum + saleTenderAmounts(s).pending, 0);
 }
 
 export function billTaxAmount(sale, taxRate, taxInclusive) {
   // Stored-first: POS bills since the tax-hardening sprint carry their exact
   // taxAmount. Older bills fall back to estimation so history still reports.
-  if (sale && Number.isFinite(Number(sale.taxAmount)) && Number(sale.taxAmount) >= 0) {
+  if (sale?.taxAmount != null && Number.isFinite(Number(sale.taxAmount)) && Number(sale.taxAmount) >= 0) {
     return Number(sale.taxAmount);
   }
   const r = Math.max(0, toNum(taxRate, 0));
@@ -322,7 +305,6 @@ export function billTaxAmount(sale, taxRate, taxInclusive) {
 
 export function gstEstimateFor(sales, taxRate, taxInclusive) {
   const r = Math.max(0, toNum(taxRate, 0));
-  if (r <= 0) return 0;
   let tax = 0;
   for (const s of Array.isArray(sales) ? sales : []) {
     if (s?.voided === true || s?.kind === 'void') continue;
@@ -341,17 +323,7 @@ export function computeBillTax(total, taxRate, taxInclusive) {
 
 // ── Attendance / payroll ──
 export function monthKey(dateISO) {
-  try {
-    const d = new Date(dateISO);
-    if (Number.isNaN(d.getTime())) {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    }
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  } catch {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  }
+  return (localDayKey(dateISO) || localDayKey(new Date())).slice(0, 7);
 }
 
 export function attendanceStatusForDate(attendance, staffId, dateKey) {
@@ -391,14 +363,7 @@ export function commissionDueFor(sales, staffId, staffList, mKey) {
   const staffRateFallback = pct;
   let revenue = 0, bills = 0;
   for (const s of Array.isArray(sales) ? sales : []) {
-    if (s?.voided === true || s?.kind === 'void') continue;
-    const sKind = String(s?.kind || '').toLowerCase();
-    const sItems = Array.isArray(s?.items) ? s.items : [];
-    const allPrepaidItems = sItems.length > 0 && sItems.every((it) => {
-      const sid = String(it?.serviceId || '');
-      return sid.startsWith('mem-') || sid.startsWith('package-') || sid.startsWith('gift-') || String(it?.kind || '').toLowerCase() === 'prepaid';
-    });
-    if (sKind === 'prepaid-sale' || sKind === 'membership-sale' || sKind === 'package-sale' || sKind === 'gift-card-sale' || allPrepaidItems) continue;
+    if (classifySale(s) !== 'service') continue;
     const hasSplits = Array.isArray(s?.staffSplits) && s.staffSplits.length > 0;
     const spEntry = hasSplits ? s.staffSplits.find((sp) => sp?.staffId === staffId) : null;
     if (hasSplits ? !spEntry : s?.staffId !== staffId) continue;
@@ -414,7 +379,10 @@ export function commissionDueFor(sales, staffId, staffList, mKey) {
         ? Math.max(0, toNum(s?.total, 0) - toNum(s.taxAmount, 0))
         : Math.max(0, toNum(s?.total, 0));
       revenue += rev;
-      dueExact += rev * (staffRateFallback / 100);
+      const recorded = s?.commissionAmount;
+      dueExact += recorded != null && Number.isFinite(Number(recorded))
+        ? Math.max(0, Number(recorded))
+        : rev * (staffRateFallback / 100);
     }
     bills++;
   }

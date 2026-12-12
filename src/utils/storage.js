@@ -148,18 +148,54 @@ export function mergeWithDefaultSalonData(data) {
   };
 }
 
-export function loadSalonData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return deepCloneSalonValue(defaultSalonData, defaultSalonData);
-    }
-    const parsed = jsonParseSecure(raw);
-    return mergeWithDefaultSalonData(parsed);
-  } catch (err) {
-    console.error('Failed to load salon data from localStorage:', err);
-    return deepCloneSalonValue(defaultSalonData, defaultSalonData);
+// Check a complete backup before defaults can fill in missing business records.
+// Older device saves can omit newer collections and settings.
+export function assertCompleteSalonSnapshot(data, { legacyDevice = false } = {}) {
+  const candidate = data && Object.hasOwn(data, 'salonData') ? data.salonData
+    : data && Object.hasOwn(data, 'data') ? data.data : data;
+  const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (!isRecord(candidate)) throw new Error('The saved salon is not a valid database.');
+  const core = ['services', 'products', 'expenses'];
+  const legacy = legacyDevice && !candidate.schemaVersion;
+  if (legacy ? !core.some((key) => Array.isArray(candidate[key])) : !core.every((key) => Array.isArray(candidate[key]))) {
+    throw new Error('The saved salon is missing its services, products or expenses list.');
   }
+  for (const key of ['salonInfo', 'capacity']) {
+    if (candidate[key] !== undefined && !isRecord(candidate[key])) throw new Error(`Invalid salon record: ${key}.`);
+  }
+  for (const [key, limit] of Object.entries(MAX_ARRAY_LENGTHS)) {
+    const rows = candidate[key];
+    if (rows === undefined) continue;
+    if (!Array.isArray(rows) || rows.some((row) => !isRecord(row))) throw new Error(`Invalid records in the ${key} list.`);
+    if (!legacyDevice && rows.length > limit) throw new Error(`The ${key} list exceeds its limit of ${limit} entries.`);
+  }
+  return candidate;
+}
+
+export function loadSalonData() {
+  let raw;
+  try {
+    raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(STORAGE_KEY);
+  } catch {
+    throw new Error('This browser cannot read the saved salon. Allow site storage and reopen the app.');
+  }
+  if (raw === null) return deepCloneSalonValue(defaultSalonData, defaultSalonData);
+  const parsed = assertCompleteSalonSnapshot(jsonParseSecure(raw), { legacyDevice: true });
+  return mergeWithDefaultSalonData(parsed);
+}
+
+export function recoverDeviceData(data) {
+  const restored = mergeWithDefaultSalonData(assertCompleteSalonSnapshot(data, { legacyDevice: true }));
+  const original = localStorage.getItem(STORAGE_KEY);
+  if (original !== null) localStorage.setItem(`${STORAGE_KEY}_unreadable`, original);
+  if (!saveSalonData(restored)) throw new Error('The device could not save the recovered salon. Free some browser storage and try again.');
+  return restored;
+}
+
+export function downloadDeviceCopy() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) throw new Error('This browser has no stored salon copy to download.');
+  downloadJson(raw, 'salon_device_recovery.json');
 }
 
 export function saveSalonData(data) {
@@ -210,7 +246,10 @@ export function exportToJsonFile(data, filename = 'salon_studio_pro_shiv_unisex_
     .replace(/[^a-zA-Z0-9_\-\.]/g, '_')
     .replace(/\.{2,}/g, '.');
 
-  const jsonStr = JSON.stringify(exportPayload, null, 2);
+  downloadJson(JSON.stringify(exportPayload, null, 2), safeFilename);
+}
+
+function downloadJson(jsonStr, safeFilename) {
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -249,22 +288,7 @@ export function parseBackupFile(file) {
         if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
           throw new Error('Invalid backup file format: payload is not a valid salon object.');
         }
-        if (!candidate.expenses && !candidate.services && !candidate.products && !candidate.salonInfo) {
-          throw new Error('Invalid backup file format: missing salon database entities.');
-        }
-        // Shape + DoS guards: present arrays must actually be arrays within sane bounds.
-        for (const key of ['services', 'products', 'expenses', 'staff', 'sales', 'clients', 'appointments', 'membershipPlans', 'clientMemberships', 'giftCards', 'coupons', 'attendance', 'payouts', 'purchases', 'packagePlans', 'clientPackages', 'activityLog']) {
-          if (candidate[key] !== undefined) {
-            if (!Array.isArray(candidate[key])) {
-              throw new Error(`Invalid backup file format: '${key}' must be an array.`);
-            }
-            if (candidate[key].length > MAX_ARRAY_LENGTHS[key]) {
-              throw new Error(`Invalid backup file: '${key}' has ${candidate[key].length} entries (limit ${MAX_ARRAY_LENGTHS[key]}).`);
-            }
-          }
-        }
-
-        const merged = mergeWithDefaultSalonData(candidate);
+        const merged = mergeWithDefaultSalonData(assertCompleteSalonSnapshot(candidate));
         resolve(merged);
       } catch (err) {
         reject(err);

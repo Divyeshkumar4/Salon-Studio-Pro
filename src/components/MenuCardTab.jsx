@@ -408,8 +408,8 @@ export default function MenuCardTab({
 
   const isLight = printTheme === 'light';
   const salonName = salonInfo.name || 'SHIV UNISEX SALON';
-  const tagline = salonInfo.tagline || 'Styled with Passion, Crafted with Care.';
-  const stylist = salonInfo.stylistName || 'Paresh Sharma';
+  const tagline = salonInfo.tagline?.trim();
+  const stylist = salonInfo.stylistName?.trim();
   const phone = String(salonInfo.phone || '').trim();
   const address = String(salonInfo.address || '').trim();
   const todayTag = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -556,8 +556,8 @@ export default function MenuCardTab({
               </p>
               <h1 className="ratecard-brand">{salonName}</h1>
               <div className="ratecard-rule" aria-hidden="true"><span className="ratecard-diamond" /></div>
-              <p className="ratecard-tagline">“{tagline}”</p>
-              <p className="ratecard-stylist">{stylist} • Master Hair Dresser</p>
+              {tagline && <p className="ratecard-tagline">“{tagline}”</p>}
+              {stylist && <p className="ratecard-stylist">{stylist}</p>}
               {(phone || address) && (
                 <p className="ratecard-contact">
                   {phone && <span className="ratecard-contact-item"><Phone className="w-3 h-3" aria-hidden="true" />{phone}</span>}
@@ -691,7 +691,7 @@ export default function MenuCardTab({
 
             {/* Footer — contact, GST, terms */}
             <footer className="ratecard-footer print-service-item print-border-light">
-              <p className="ratecard-footer-line">Styled with passion, crafted with care.</p>
+              {tagline && <p className="ratecard-footer-line">{tagline}</p>}
               <div className="ratecard-footer-meta">
                 <span className="ratecard-footer-terms">Terms &amp; conditions apply</span>
                 <span className="ratecard-footer-note">
@@ -790,7 +790,7 @@ export default function MenuCardTab({
                 </div>
                 <aside className="ratecard-legend print-service-item">
                   <p className="ratecard-legend-title"><Info className="w-3.5 h-3.5" aria-hidden="true" /> Please consult your stylist before billing</p>
-                  <p className="ratecard-legend-body">Final price depends on measured length, density and extra product used. Medium length is the base rate · {stylist}.</p>
+                  <p className="ratecard-legend-body">Final price depends on measured length, density and extra product used. Medium length is the base rate{stylist ? ` · ${stylist}` : ''}.</p>
                 </aside>
               </div>
             )}

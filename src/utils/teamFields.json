@@ -1,0 +1,17 @@
+{
+  "_": "invoiceSeq",
+  "salonInfo": {"_":"name tagline stylistName phone address gstin currency gstEnabled taxRatePercent taxInclusive maxManualDiscount loyaltyEnabled loyaltyPointsPerRs loyaltyRupeePerPoint loyaltyMaxRedeemPercent loyaltyMinPoints"},
+  "staff": [{"_":"id name role avatarColor updatedAt deviceId"}],
+  "services": [{"_":"id name category description gender currentMenuPrice durationMinutes handsOnMinutes preferredStaffId hasHairLengthMatrix updatedAt deviceId","lengthTiers":{"_":"short medium long extraLong"}}],
+  "appointments": [{"_":"id dateISO time clientName clientPhone serviceId serviceName staffId staffName status linkedBillId updatedAt deviceId"}],
+  "clients": [{"_":"id name phone notes hairFormula preferences visits totalSpend points lastVisitISO lastVisitDate allowSharedPhone updatedAt deviceId"}],
+  "sales": [{"_":"id billNo provisionalBillNo invoiceSalonId kind linkedPrepaidType linkedPrepaidId dateISO localDate timeLabel clientName clientPhone selectedClientId linkedAppointmentId subtotal discountPercent manualDiscount memberDiscountApplied couponCode loyaltyRedeemed loyaltyPointsUsed loyaltyEarned pendingLoyaltyEarned giftCardCode giftAmount packageId packageRedeemed total taxAmount taxInclusive taxRatePercent paymentMode paymentReceivedAt paymentReceivedDate staffId staffName updatedAt deviceId","items":[{"_":"id serviceId kind name price qty lengthKey densityKey staffId"}],"staffSplits":[{"_":"staffId staffName sharePercent"}]}],
+  "membershipPlans": [{"_":"id name price discountPercent validityDays description updatedAt deviceId"}],
+  "clientMemberships": [{"_":"id clientName phone planId planName discountPercent paid startsISO endsISO status updatedAt deviceId"}],
+  "giftCards": [{"_":"id code issuedTo phone amount balance issuedISO expiresISO status updatedAt deviceId"}],
+  "coupons": [{"_":"id code percent minBill active description startsISO expiresISO updatedAt deviceId"}],
+  "attendance": [{"_":"id dateISO staffId status updatedAt deviceId"}],
+  "packagePlans": [{"_":"id name price value validityDays description updatedAt deviceId"}],
+  "clientPackages": [{"_":"id clientName phone planId name paid initialValue balance startsISO endsISO status updatedAt deviceId"}],
+  "tombstones": {"staff":"stamps","services":"stamps","appointments":"stamps","clients":"stamps","sales":"stamps","membershipPlans":"stamps","clientMemberships":"stamps","giftCards":"stamps","coupons":"stamps","attendance":"stamps","packagePlans":"stamps","clientPackages":"stamps"}
+}

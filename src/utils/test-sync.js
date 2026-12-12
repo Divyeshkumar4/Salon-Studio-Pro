@@ -191,12 +191,12 @@ await check('S2.2 supabaseStorage routes saveCloudSalonData through createCloudS
   );
 });
 
-await check('S2.3 App.jsx imports cloud persistence through the dataAccess seam, not utils/supabaseStorage', () => {
+await check('S2.3 The app sync hook uses the dataAccess seam for cloud persistence', () => {
   const appSrc = readProject('src/App.jsx');
-  assert.ok(
-    /import\s*\{[^}]*saveCloudSalonData[^}]*\}\s*from\s*['"]\.\/services\/dataAccess['"]/.test(appSrc),
-    'App.jsx must import saveCloudSalonData from the seam (rule 01 / ADR-0006)',
-  );
+  const hook = readProject('src/services/useSalonCloudSync.js');
+  assert.match(appSrc, /useSalonCloudSync\(salonData,/);
+  assert.match(hook, /import\s*\{[^}]*saveCloudSalonData[^}]*\}\s*from\s*['"]\.\/dataAccess\.js['"]/);
+  assert.doesNotMatch(hook, /from\s*['"][^'"]*utils\/supabaseStorage/);
   assert.ok(!/from\s*['"]\.\/utils\/supabaseStorage['"]/.test(appSrc), 'App.jsx must not import utils/supabaseStorage directly');
 });
 
@@ -1173,6 +1173,84 @@ await check('S7.8 Same-millisecond concurrent ties stay commutative via deviceId
   assert.equal(conflictsBA.length, 1);
   assert.equal(conflictsAB[0].key, 'defaultTargetMargin');
 });
+
+await check('Cloud comparison tolerates reordered JSON keys and sees deletion-only updates', () => {
+  const local = { services: [{ id: 's', name: 'Cut' }] };
+  const fromDatabase = { services: [{ name: 'Cut', id: 's' }] };
+  const anchor = { fingerprint: dataAccess.stableSalonFingerprint(local) };
+  assert.equal(dataAccess.resolveHydration({ localData: local, cloudRecord: { salonData: fromDatabase } }).action, 'in-sync');
+  const withDeletion = { ...local, tombstones: { clients: { c: '2026-07-01T00:00:00Z' } } };
+  assert.equal(dataAccess.resolveHydration({ localData: withDeletion, lastSync: anchor, cloudRecord: { salonData: fromDatabase } }).action, 'push-local');
+  assert.equal(dataAccess.resolveHydration({ localData: local, defaultData: local, lastSync: { fingerprint: 'other' }, cloudRecord: { salonData: withDeletion } }).action, 'conflict');
+});
+
+await check('Account-scoped replay keeps other users and new operations added during a send', async () => {
+  const values = new Map();
+  const store = { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) };
+  const op = (opId, userId) => ({ opId, userId, table: 'user_salons' });
+  dataAccess.enqueueOp(store, op('a', 'alice'));
+  dataAccess.enqueueOp(store, op('b', 'beth'));
+  const sent = [];
+  await dataAccess.drainOutbox(store, async (entry) => {
+    sent.push(entry.opId);
+    dataAccess.enqueueOp(store, op('late', 'alice'));
+  }, { userId: 'alice' });
+  assert.deepEqual(sent, ['a']);
+  assert.deepEqual(dataAccess.loadOutbox(store).map((entry) => entry.opId), ['b', 'late']);
+  dataAccess.clearPendingWholeBlobOps(store, 'alice');
+  assert.deepEqual(dataAccess.loadOutbox(store).map((entry) => entry.opId), ['b']);
+});
+
+await check('Archiving leaves unpaid and undated bills in the register', () => {
+  const dateISO = '2024-01-01';
+  const sale = { id: 'paid', dateISO, paymentMode: 'Cash' };
+  const settledRecently = { ...sale, paymentReceivedDate: '2025-12-01' };
+  assert.deepEqual(dataAccess.archiveCandidates([sale, settledRecently, { ...sale, paymentMode: 'Pending' }, { id: 'unknown' }], 6, Date.UTC(2025, 11, 31)), [sale]);
+});
+
+await check('Separate local registers and provisional receipts do not reuse a number after rollback', () => {
+  const makeStore = () => {
+    const values = new Map();
+    return { getItem: k => values.get(k), setItem: (k, v) => values.set(k, v) };
+  };
+  const store = makeStore();
+  const a = dataAccess.createInvoiceRegister();
+  const b = dataAccess.createInvoiceRegister();
+  const other = dataAccess.createInvoiceRegister();
+  const first = a.issue({}, false, store);
+  assert.match(first, /^INV-[A-Z0-9]{7}-0001$/);
+  assert.equal(first.split('-')[1], dataAccess.getOrCreateDeviceTag(store));
+  assert.notEqual(first, b.issue({}, false, makeStore()));
+  assert.notEqual(a.issue({}, false), b.issue({}, false));
+  assert.notEqual(a.issue({}, true), b.issue({}, true));
+  assert.equal(other.issue({}, false, store), first.replace(/0001$/, '0002'));
+  assert.equal(other.issue({ sales: [{ billNo: first.replace(/0001$/, '0100') }] }, false, store), first.replace(/0001$/, '0101'));
+  assert.equal(other.issue({}, false, store), first.replace(/0001$/, '0102'));
+  assert.notEqual(dataAccess.formatOfflineBillNo('ABCD', 1), dataAccess.formatOfflineBillNo('WXYZ', 1));
+  assert.equal(dataAccess.formatOfflineBillNo('ABCD', 1), 'OFF-ABCD-0001');
+});
+
+await check('A pending receipt upgrades once, keeps the lookup reference and never revives a void', () => {
+  const pending = { id: 'sale1', billNo: 'OFF-ABCD-0001', dateISO: '2020-01-01', paymentMode: 'Cash' };
+  const sales = [pending, { id: 'sale2', billNo: 'INV-0001' }];
+  const upgrade = dataAccess.reconcileAllocatedBillNo;
+  assert.equal(upgrade(sales, pending.id, 'INV-0001', 1), sales);
+  assert.equal(upgrade(sales, pending.id, 'INV-0002', 3), sales);
+  assert.equal(upgrade(sales, 'removed', 'INV-0002', 2), sales);
+  const updated = upgrade(sales, pending.id, 'INV-10000', 10000);
+  assert.deepEqual(updated[0], { ...pending, billNo: 'INV-10000', provisionalBillNo: pending.billNo });
+  assert.equal(upgrade(updated, pending.id, 'INV-10001', 10001), updated);
+  assert.equal(dataAccess.archiveCandidates(sales).length, 0);
+  assert.equal(dataAccess.archiveCandidates(updated).length, 1);
+  const paid = { ...pending, paymentMode: 'UPI', updatedAt: '2026-01-01' };
+  for (const pair of [[[paid], updated], [updated, [paid]]]) {
+    const merged = dataAccess.unionById(...pair).find(row => row.id === pending.id);
+    assert.equal(merged.paymentMode, 'UPI');
+    assert.equal(merged.billNo, 'INV-10000');
+  }
+});
+
+await (await import('./test-team-privacy.js')).checkTeamPrivacy(check);
 
 // ── Verdict ───────────────────────────────────────────────────────────────────
 console.log(`\n🛡️ SYNC VERDICT: ${passed} passed, ${failed} failed`);

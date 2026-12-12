@@ -24,8 +24,7 @@ export function buildPrintDocumentHtml({ title = 'Salon Print', bodyHtml = '', c
     `th{font-weight:600;color:${muted};}` +
     `.c{text-align:center;}.r{text-align:right;font-weight:600;}.muted{font-size:12px;color:${subtle};}.sub{font-size:12px;color:${muted};}` +
     `@media print{body{padding:0;}}` +
-    `</style></head><body>${bodyHtml}` +
-    `<script>window.onload=function(){window.print();};</script></body></html>`
+    `</style></head><body>${bodyHtml}</body></html>`
   );
 }
 
@@ -55,6 +54,7 @@ export function openPrintDocument({
     w.opener = null;
     w.document.open();
     w.document.write(buildPrintDocumentHtml({ title, bodyHtml, compact }));
+    w.addEventListener('load', () => w.print(), { once: true });
     w.document.close();
     return true;
   } catch {

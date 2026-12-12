@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, Download } from 'lucide-react';
-import { loadSalonData, exportToJsonFile } from '../services/dataAccess';
+import { downloadDeviceCopy } from '../services/dataAccess';
 
 /**
  * Root error boundary (ROADMAP Phase 0, ADR-0005 era). A render crash must never
@@ -11,7 +11,7 @@ import { loadSalonData, exportToJsonFile } from '../services/dataAccess';
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { error: null };
+    this.state = { error: null, backupError: '' };
   }
 
   static getDerivedStateFromError(error) {
@@ -25,11 +25,12 @@ class ErrorBoundary extends React.Component {
 
   handleDownloadBackup = () => {
     try {
-      const data = loadSalonData();
-      const day = new Date().toISOString().slice(0, 10);
-      exportToJsonFile(data, `salon_backup_emergency_${day}.json`);
+      // Preserve the last stored bytes, even if damaged. Never substitute
+      // starter data or run the failing parser again during an emergency.
+      downloadDeviceCopy();
+      this.setState({ backupError: '' });
     } catch (err) {
-      console.error('[ErrorBoundary] Emergency backup export failed:', err);
+      this.setState({ backupError: err?.message || 'Backup download failed. Keep this tab open and check browser storage.' });
     }
   };
 
@@ -55,8 +56,7 @@ class ErrorBoundary extends React.Component {
             <h1 className="text-lg font-semibold">Something went wrong</h1>
           </div>
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-            An unexpected error interrupted the app. <strong className="text-[var(--text-primary)]">Your salon data is safe</strong> —
-            it is saved on this device and was not affected by this crash.
+            Download the last copy saved on this device before reloading. Recent edits may be missing.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
             <button
@@ -76,6 +76,7 @@ class ErrorBoundary extends React.Component {
               Download data backup
             </button>
           </div>
+          {this.state.backupError && <p role="status" className="text-sm text-[var(--danger)]">{this.state.backupError}</p>}
           <p className="text-[11px] text-[var(--text-muted)] pt-1">
             If this keeps happening, export the backup and contact support with the
             message below.

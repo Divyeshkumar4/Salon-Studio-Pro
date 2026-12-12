@@ -1,0 +1,40 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// Only files produced by this build can enter the application cache.
+export function offlineBuild() {
+  return {
+    name: 'salon-offline-build',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        for (const font of ['inter', 'jetbrains-mono']) {
+          this.emitFile({
+            type: 'asset', fileName: 'licenses/' + font + '.txt',
+            source: readFileSync(new URL('../node_modules/@fontsource-variable/' + font + '/LICENSE', import.meta.url)),
+          });
+        }
+        const hash = createHash('sha256');
+        const files = Object.keys(bundle).filter(file =>
+          file === 'index.html' || /^assets\/[\w.-]+\.(js|css|woff2)$/.test(file)).sort();
+        if (!files.includes('index.html')) this.error('Offline shell is missing its start page.');
+        for (const name of files) {
+          const item = bundle[name];
+          hash.update(name).update(item.type === 'chunk' ? item.code : item.source);
+        }
+        for (const name of ['theme-init.js', 'manifest.webmanifest', 'icon.svg']) {
+          files.push(name);
+          hash.update(name).update(readFileSync(new URL('../public/' + name, import.meta.url)));
+        }
+        const worker = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8');
+        const version = hash.update(worker).digest('hex').slice(0, 24);
+        this.emitFile({
+          type: 'asset', fileName: 'sw.js',
+          source: worker.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files.map(name => '/' + name))),
+        });
+      },
+    },
+  };
+}

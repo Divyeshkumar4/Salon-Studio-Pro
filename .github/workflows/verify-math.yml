@@ -33,8 +33,24 @@ jobs:
       - name: Component Tests (Vitest)
         run: npm run test:ui
 
+      - name: Verify owner records and role boundaries in a disposable database
+        run: npm run test:database
+
       - name: Verify Production Bundle Build
         run: npm run build
 
       - name: Enforce Bundle Budgets (ADR-0005)
         run: npm run test:budget
+
+      - name: Verify checkout and offline startup in Chrome
+        run: |
+          npm run test:registers
+          npm run test:offline
+
+      - name: Check invoice retries against a local service
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:4318
+          VITE_SUPABASE_ANON_KEY: local-invoice-fixture
+        run: |
+          node node_modules/vite/bin/vite.js build --outDir "$RUNNER_TEMP/salon-fixture"
+          node scripts/check-invoice-sync.mjs . "$RUNNER_TEMP/salon-fixture"

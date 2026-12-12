@@ -1,12 +1,27 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { offlineBuild } from './scripts/offline-build.js';
+import { validateCloudBuild } from './src/utils/cloudConfig.js';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    offlineBuild(),
+    {
+      name: 'check-public-cloud-configuration',
+      configResolved(config) { validateCloudBuild(config.env); },
+    },
+    {
+      name: 'development-refresh-policy',
+      apply: 'serve',
+      // Vite injects its inline React refresh preamble only during development.
+      transformIndexHtml(html) {
+        return html.replace("script-src 'self';", "script-src 'self' 'unsafe-inline';");
+      },
+    },
   ],
   server: {
     host: true,

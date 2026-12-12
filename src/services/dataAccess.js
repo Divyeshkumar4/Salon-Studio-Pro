@@ -16,6 +16,8 @@
 // ── Local persistence (primary copy, offline-first) ──────────────────────────
 export {
   loadSalonData,
+  recoverDeviceData,
+  downloadDeviceCopy,
   saveSalonData,
   mergeWithDefaultSalonData,
   deepCloneSalonValue,
@@ -32,6 +34,8 @@ export {
 // ── Cloud replica (Supabase) ─────────────────────────────────────────────────
 export {
   SUPABASE_TABLE_SETUP_SQL,
+  allocateSalonBillNo,
+  billingSalonFor,
   loadCloudSalonData,
   saveCloudSalonData,
   estimateCloudPayloadBytes,
@@ -73,6 +77,7 @@ export {
   mergeConfigObjects,
   createCloudSaveSequencer,
   mergeRemoteSalonData,
+  stampLocalSalonChanges,
   paginate,
   archiveCandidates,
   loadLastCloudSync,
@@ -90,3 +95,7 @@ export {
 
 // ── Parse-boundary safety helpers (every untrusted JSON entry point) ─────────
 export { jsonParseSecure, sanitizeObjectTree } from '../utils/security.js';
+export { partitionSalonPayloadForTeam, recombineOwnerSalonData } from '../utils/roleSplit.js';
+export {
+  createInvoiceRegister, formatOfflineBillNo, getOrCreateDeviceTag, isProvisionalBill, reconcileAllocatedBillNo,
+} from '../utils/invoiceNumbers.js';

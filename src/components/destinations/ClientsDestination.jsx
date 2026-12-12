@@ -19,6 +19,7 @@ import {
   buildWhatsAppLink,
   todayKey,
   saleDateKey,
+  uniqueBillId,
   toFinite,
 } from '../../utils/salesAnalytics';
 import {
@@ -254,7 +255,20 @@ export default function ClientsDestination({
     toastSuccess('Membership plan added.');
   };
 
-  const handleSellMembership = (e) => {
+  const savingPrepaid = React.useRef(false);
+  const recordPrepaid = async (sale, prepaid) => {
+    if (savingPrepaid.current) return false;
+    savingPrepaid.current = true;
+    try {
+      await onCreateSale(sale, { silentToast: true, prepaid });
+      return true;
+    } catch (error) {
+      toastError(error.message || 'The sale could not be saved. Please retry.');
+      return false;
+    } finally { savingPrepaid.current = false; }
+  };
+
+  const handleSellMembership = async (e) => {
     e.preventDefault();
     const plan = membershipPlans.find((p) => p.id === sellMemPlanId) || membershipPlans[0];
     if (!plan) {
@@ -267,7 +281,7 @@ export default function ClientsDestination({
     }
     const now = new Date();
     const memId = makeUniqueId('cm');
-    onAssignMembership?.({
+    const membership = {
       id: memId,
       clientName: sellMemClient.trim(),
       phone: sellMemPhone.trim(),
@@ -278,14 +292,14 @@ export default function ClientsDestination({
       startsISO: now.toISOString(),
       endsISO: membershipEndsISO(now.toISOString(), plan.validityDays),
       status: 'active',
-    });
+    };
     const basePrice = Math.round(toNum(plan.price, 0));
     const memTax = computeBillTax(basePrice, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
     const memBilledTotal = salonInfo.taxInclusive !== false ? basePrice : basePrice + memTax;
     const recordedBill = memBilledTotal > 0 && onCreateSale;
     if (recordedBill) {
-      onCreateSale({
-        id: makeUniqueId('bill'),
+      if (!await recordPrepaid({
+        id: uniqueBillId(),
         kind: 'prepaid-sale',
         linkedPrepaidType: 'membership',
         linkedPrepaidId: memId,
@@ -303,8 +317,8 @@ export default function ClientsDestination({
         paymentMode: sellMemPayMode || 'UPI',
         staffId: 'blended',
         staffName: 'Team',
-      }, { silentToast: true });
-    }
+      }, membership)) return;
+    } else onAssignMembership?.(membership);
     setSellMemClient('');
     setSellMemPhone('');
     toastSuccess(recordedBill ? 'Membership assigned & bill recorded.' : 'Membership assigned.');
@@ -331,7 +345,7 @@ export default function ClientsDestination({
     toastSuccess('Prepaid package created.');
   };
 
-  const handleSellPackage = (e) => {
+  const handleSellPackage = async (e) => {
     e.preventDefault();
     const plan = packagePlans.find((p) => p.id === sellPackId) || packagePlans[0];
     if (!plan) {
@@ -345,7 +359,7 @@ export default function ClientsDestination({
     const now = new Date();
     const cpId = makeCode('cp');
     const packWorth = toNum(plan.value, plan.price);
-    onSellPackage?.({
+    const pack = {
       id: cpId,
       clientName: sellPackClient.trim(),
       phone: sellPackPhone.trim(),
@@ -357,13 +371,13 @@ export default function ClientsDestination({
       startsISO: now.toISOString(),
       endsISO: membershipEndsISO(now.toISOString(), plan.validityDays),
       status: 'active',
-    });
+    };
     const basePackPrice = Math.round(toNum(plan.price, 0));
     const packTax = computeBillTax(basePackPrice, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
     const packBilledTotal = salonInfo.taxInclusive !== false ? basePackPrice : basePackPrice + packTax;
     if (onCreateSale) {
-      onCreateSale({
-        id: makeUniqueId('bill'),
+      if (!await recordPrepaid({
+        id: uniqueBillId(),
         kind: 'prepaid-sale',
         linkedPrepaidType: 'package',
         linkedPrepaidId: cpId,
@@ -389,14 +403,14 @@ export default function ClientsDestination({
         paymentMode: sellPackPayMode || 'UPI',
         staffId: 'blended',
         staffName: 'Team',
-      }, { silentToast: true });
-    }
+      }, pack)) return;
+    } else onSellPackage?.(pack);
     setSellPackClient('');
     setSellPackPhone('');
     toastSuccess(onCreateSale ? 'Prepaid package sold & bill recorded.' : 'Prepaid package sold.');
   };
 
-  const handleIssueGift = (e) => {
+  const handleIssueGift = async (e) => {
     e.preventDefault();
     const amt = Math.max(50, Math.round(Number(giftAmt) || 0));
     if (!giftTo.trim()) {
@@ -407,7 +421,7 @@ export default function ClientsDestination({
     const now = new Date();
     const code = makeCode('GIFT');
     const gcId = makeUniqueId('gc');
-    onIssueGiftCard({
+    const gift = {
       id: gcId,
       code,
       issuedTo: giftTo.trim(),
@@ -416,12 +430,12 @@ export default function ClientsDestination({
       balance: amt,
       issuedISO: now.toISOString(),
       expiresISO: giftExpiryISO(now, giftDays),
-    });
+    };
     if (!giftComplimentary && onCreateSale) {
       const gTax = computeBillTax(amt, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
       const gTotal = salonInfo.taxInclusive !== false ? amt : amt + gTax;
-      onCreateSale({
-        id: makeUniqueId('bill'),
+      if (!await recordPrepaid({
+        id: uniqueBillId(),
         kind: 'prepaid-sale',
         linkedPrepaidType: 'giftCard',
         linkedPrepaidId: gcId,
@@ -439,8 +453,8 @@ export default function ClientsDestination({
         paymentMode: giftPayMode || 'UPI',
         staffId: 'blended',
         staffName: 'Team',
-      }, { silentToast: true });
-    }
+      }, gift)) return;
+    } else onIssueGiftCard(gift);
     setGiftTo('');
     setGiftPhone('');
     setGiftComplimentary(false);
@@ -732,7 +746,7 @@ export default function ClientsDestination({
                 <div key={m.id} className="pro-panel p-2.5 flex items-center justify-between text-xs">
                   <div>
                     <strong className="text-[var(--text-primary)]">{m.clientName}</strong> · {m.planName} ({m.discountPercent}%)
-                    <div className="text-[var(--text-muted)]">Valid thru {localDayKey(m.endsISO) || '—'}</div>
+                    <div className="text-[var(--text-muted)]">{m.status === 'void' ? 'Voided' : `Valid thru ${localDayKey(m.endsISO) || '—'}`}</div>
                   </div>
                   <ConfirmDeleteButton onConfirm={() => onDeleteClientMembership?.(m.id)} label="Remove" />
                 </div>
@@ -801,7 +815,7 @@ export default function ClientsDestination({
                   <div>
                     <strong className="text-[var(--text-primary)]">{cp.clientName}</strong> · {cp.name}
                     <div className="text-[var(--text-muted)]">
-                      Balance: <MoneyText value={cp.balance} currency={curr} className="font-semibold" /> · Expires {localDayKey(cp.endsISO) || '—'}
+                      Balance: <MoneyText value={cp.balance} currency={curr} className="font-semibold" /> · {cp.status === 'void' ? 'Voided' : `Expires ${localDayKey(cp.endsISO) || '—'}`}
                     </div>
                   </div>
                   <ConfirmDeleteButton onConfirm={() => onDeleteClientPackage?.(cp.id)} label="Delete" />
@@ -857,7 +871,7 @@ export default function ClientsDestination({
                       <div>
                         <span className="font-mono font-semibold text-[var(--text-primary)]">{g.code}</span> — {g.issuedTo}
                         <div className="text-[var(--text-muted)]">
-                          Balance <MoneyText value={giftBalance(g)} currency={curr} className="font-semibold" /> of {curr}{g.amount} · {exp.label || 'No expiry'}
+                          Balance <MoneyText value={giftBalance(g)} currency={curr} className="font-semibold" /> of {curr}{g.amount} · {g.status === 'void' ? 'Voided' : exp.label || 'No expiry'}
                         </div>
                       </div>
                       <ConfirmDeleteButton onConfirm={() => onDeleteGiftCard?.(g.id)} label="Remove" />

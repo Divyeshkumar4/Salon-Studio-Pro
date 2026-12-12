@@ -1,7 +1,9 @@
 // Daily Business Hub — pure sales / client / appointment analytics.
 // Uses pure sale classification from pricingCalculations.js so prepaid package
 // and membership sales stay liabilities until actually redeemed.
-import { classifySale, recognizedProfitForSale } from './pricingCalculations.js';
+import { classifySale, recognizedProfitForSale, saleTenderAmounts, summarizeSalesAccounting } from './pricingCalculations.js';
+import { localDayKey } from './calendar.js';
+import { isProvisionalBill } from './invoiceNumbers.js';
 
 export function toFinite(value, fallback = 0) {
   const n = Number(value);
@@ -9,12 +11,7 @@ export function toFinite(value, fallback = 0) {
 }
 
 export function todayKey(date = new Date()) {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return localDayKey(date) || localDayKey(new Date());
 }
 
 export function saleDateKey(sale) {
@@ -35,6 +32,38 @@ export function saleDateKey(sale) {
 
 export function saleMonthKey(sale) {
   return saleDateKey(sale).slice(0, 7);
+}
+
+// Period is a local calendar day (YYYY-MM-DD) or accounting month (YYYY-MM).
+// Old records without a settlement date retain their billing-day attribution.
+export function summarizeSalesPeriod(sales, period, salonData) {
+  const billedSales = [];
+  const entries = [];
+  let receiptsCollected = 0, drawerReceipts = 0, receiptCount = 0, prepaidCollected = 0, pendingAtClose = 0;
+  for (const sale of Array.isArray(sales) ? sales : []) {
+    if (!period || !sale || classifySale(sale) === 'void') continue;
+    const billDay = saleDateKey(sale);
+    const billed = billDay.startsWith(period);
+    const receiptDay = (typeof sale.paymentReceivedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sale.paymentReceivedDate) && sale.paymentReceivedDate)
+      || (typeof sale.paymentReceivedAt === 'string' && localDayKey(sale.paymentReceivedAt)) || billDay;
+    const tender = saleTenderAmounts(sale);
+    const received = receiptDay.startsWith(period) ? tender.received : 0;
+    if (!billed && received === 0) continue;
+    if (billed) {
+      billedSales.push(sale);
+      pendingAtClose += tender.pending;
+      if (receiptDay.slice(0, period.length) > period) pendingAtClose += tender.received;
+    }
+    if (received > 0) {
+      receiptsCollected += received;
+      receiptCount++;
+      if (String(sale.paymentMode || 'Cash').toLowerCase() === 'cash') drawerReceipts += received;
+      if (classifySale(sale) === 'prepaid-sale') prepaidCollected += received;
+    }
+    entries.push({ sale, billed, receiptDay, received });
+  }
+  const accounting = summarizeSalesAccounting(billedSales, salonData);
+  return { ...accounting, billedSales, entries, receiptsCollected, receiptCount, prepaidCollected, drawerReceipts, pendingAtClose };
 }
 
 export function getSalesList(salonData) {
@@ -58,6 +87,7 @@ export function sumSales(sales) {
       return {
         revenue: acc.revenue + total,
         serviceRevenue: acc.serviceRevenue + (isPrepaid ? 0 : total),
+        serviceNetRevenue: acc.serviceNetRevenue + (isPrepaid ? 0 : Math.max(0, total - toFinite(s?.taxAmount, 0))),
         prepaidSold: acc.prepaidSold + (isPrepaid ? total : 0),
         profit: acc.profit + recProfit,
         recognizedProfit: acc.recognizedProfit + recProfit,
@@ -66,7 +96,7 @@ export function sumSales(sales) {
         prepaidBills: acc.prepaidBills + (isPrepaid ? 1 : 0),
       };
     },
-    { revenue: 0, serviceRevenue: 0, prepaidSold: 0, profit: 0, recognizedProfit: 0, bills: 0, serviceBills: 0, prepaidBills: 0 }
+    { revenue: 0, serviceRevenue: 0, serviceNetRevenue: 0, prepaidSold: 0, profit: 0, recognizedProfit: 0, bills: 0, serviceBills: 0, prepaidBills: 0 }
   );
 }
 
@@ -91,20 +121,17 @@ export function getLast7DaysSeries(salonData, refDate = new Date()) {
 
 export function getPaymentSplit(sales) {
   // Split-tender aware: gift/package portions are tendered separately, Pending is unpaid balance.
-  const map = {};
+  const map = Object.create(null);
   for (const s of Array.isArray(sales) ? sales : []) {
     if (classifySale(s) === 'void') continue;
-    const total = Math.max(0, toFinite(s?.total, 0));
-    const gift = Math.max(0, Math.min(total, toFinite(s?.giftAmount, 0)));
-    const pack = Math.max(0, Math.min(total - gift, toFinite(s?.packageRedeemed, 0)));
-    const cash = Math.max(0, total - gift - pack);
+    const { total, gift, pack, received, pending } = saleTenderAmounts(s);
     const mode = (s?.paymentMode || 'Cash').toString();
     if (gift > 0) map['Gift Card'] = (map['Gift Card'] || 0) + gift;
     if (pack > 0) map['Package'] = (map['Package'] || 0) + pack;
     if (mode.toLowerCase() === 'pending') {
-      if (cash > 0) map['Pending (owed)'] = (map['Pending (owed)'] || 0) + cash;
-    } else if (cash > 0 || (gift === 0 && pack === 0 && total === 0)) {
-      map[mode] = (map[mode] || 0) + cash;
+      if (pending > 0) map['Pending (owed)'] = (map['Pending (owed)'] || 0) + pending;
+    } else if (received > 0 || (gift === 0 && pack === 0 && total === 0)) {
+      map[mode] = (map[mode] || 0) + received;
     }
   }
   return Object.entries(map)
@@ -113,7 +140,7 @@ export function getPaymentSplit(sales) {
 }
 
 export function getStaffLeaderboard(sales, staffList = []) {
-  const map = {};
+  const map = Object.create(null);
   for (const s of Array.isArray(sales) ? sales : []) {
     const saleKind = classifySale(s);
     if (saleKind === 'void' || saleKind === 'prepaid-sale') continue;
@@ -150,13 +177,18 @@ export function getStaffLeaderboard(sales, staffList = []) {
 }
 
 export function getTopServices(sales, limit = 5) {
-  const map = {};
+  const map = Object.create(null);
   for (const s of Array.isArray(sales) ? sales : []) {
-    for (const it of Array.isArray(s?.items) ? s.items : []) {
+    if (classifySale(s) !== 'service') continue;
+    const items = Array.isArray(s?.items) ? s.items : [];
+    const lineValue = (it) => Math.max(0, toFinite(it?.price, 0)) * Math.max(0, toFinite(it?.qty ?? 1, 1));
+    const subtotal = items.reduce((sum, it) => sum + lineValue(it), 0);
+    const earned = Math.max(0, toFinite(s?.total ?? subtotal, subtotal) - toFinite(s?.taxAmount, 0));
+    for (const it of items) {
       const key = it?.serviceId || it?.name || 'unknown';
       if (!map[key]) map[key] = { name: it?.name || 'Service', qty: 0, revenue: 0 };
-      map[key].qty += toFinite(it?.qty, 1) || 1;
-      map[key].revenue += toFinite(it?.price, 0) * (toFinite(it?.qty, 1) || 1);
+      map[key].qty += Math.max(0, toFinite(it?.qty ?? 1, 1));
+      map[key].revenue += subtotal > 0 ? earned * lineValue(it) / subtotal : 0;
     }
   }
   return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, limit);
@@ -201,25 +233,22 @@ export function getAppointmentsForDate(salonData, dateKey) {
 }
 
 export function uniqueBillId() {
-  let rand = '';
-  try {
-    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-      rand = crypto.randomUUID().slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
-    }
-  } catch {}
-  if (!rand) {
-    rand = Math.random().toString(36).slice(2, 8).toUpperCase();
-  }
-  return `sale-${Date.now().toString(36).toUpperCase()}${rand}`;
+  if (globalThis.crypto.randomUUID) return 'sale-' + crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return 'sale-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function buildBillText({ salonName, sale, salonInfo }) {
   const info = salonInfo || {};
+  const curr = info.currency || '₹';
+  const name = salonName || info.name || 'Shiv Unisex Salon';
   const lines = [];
-  lines.push(`${salonName || 'Shiv Unisex Salon'} — Service Receipt & Tax Invoice`);
+  const provisional = isProvisionalBill(sale);
+  lines.push(`${name} — ${provisional ? 'Provisional receipt' : 'Service Receipt & Tax Invoice'}`);
   if (info.phone || info.address) lines.push(`${info.phone || ''}${info.phone && info.address ? ' • ' : ''}${info.address || ''}`);
   if (info.gstin) lines.push(`GSTIN: ${info.gstin}`);
-  lines.push(`Invoice No: ${sale?.billNo || sale?.id || ''} | Date: ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
+  lines.push(`${provisional ? 'Invoice number pending. Receipt' : 'Invoice No'}: ${sale?.billNo || sale?.id || ''} | Date: ${saleDateKey(sale)} ${sale?.timeLabel || ''}`);
+  if (sale?.provisionalBillNo) lines.push(`Original receipt: ${sale.provisionalBillNo}`);
   if (sale?.clientName) lines.push(`Client: ${sale.clientName}${sale?.clientPhone ? ` (${sale.clientPhone})` : ''}`);
   if (Array.isArray(sale?.staffSplits) && sale.staffSplits.length > 1) {
     lines.push(`Attending Stylists (Split): ${sale.staffSplits.map((sp) => `${sp.staffName} (${Math.round(toFinite(sp.sharePercent, 0))}%)`).join(', ')}`);
@@ -229,27 +258,28 @@ export function buildBillText({ salonName, sale, salonInfo }) {
   lines.push('------------------------------');
   for (const it of Array.isArray(sale?.items) ? sale.items : []) {
     const qty = toFinite(it?.qty, 1) || 1;
-    lines.push(`${it?.name || 'Service'} (Qty: ${qty}) — ₹${Math.round(toFinite(it?.price, 0) * qty)}`);
+    lines.push(`${it?.name || 'Service'} (Qty: ${qty}) — ${curr}${Math.round(toFinite(it?.price, 0) * qty)}`);
   }
   lines.push('------------------------------');
-  lines.push(`Service Subtotal: ₹${Math.round(toFinite(sale?.subtotal, sale?.total))}`);
+  lines.push(`Service Subtotal: ${curr}${Math.round(toFinite(sale?.subtotal, sale?.total))}`);
   if (toFinite(sale?.discountPercent, 0) > 0) {
     lines.push(`Privilege Discount: ${toFinite(sale?.discountPercent, 0)}%${sale?.couponCode ? ` (Promo: ${sale.couponCode})` : ''}${sale?.memberDiscountApplied > 0 ? ' [Membership Benefit]' : ''}`);
   }
-  if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Rewards Redeemed: -₹${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
-  if (toFinite(sale?.giftAmount, 0) > 0) lines.push(`Gift Card Applied (${sale.giftCardCode || ''}): -₹${Math.round(toFinite(sale.giftAmount, 0))}`);
-  if (toFinite(sale?.packageRedeemed, 0) > 0) lines.push(`Prepaid Package Applied: -₹${Math.round(toFinite(sale.packageRedeemed, 0))}`);
+  if (toFinite(sale?.loyaltyRedeemed, 0) > 0) lines.push(`Rewards Redeemed: -${curr}${Math.round(toFinite(sale.loyaltyRedeemed, 0))}`);
+  const { total, gift, pack, received, pending } = saleTenderAmounts(sale);
+  if (gift > 0) lines.push(`Gift card applied (${sale.giftCardCode || ''}): ${curr}${Math.round(gift)}`);
+  if (pack > 0) lines.push(`Prepaid package applied: ${curr}${Math.round(pack)}`);
   if (toFinite(sale?.taxAmount, 0) > 0) {
     lines.push(sale?.taxInclusive === false
-      ? `Statutory GST Added (Extra): ₹${Math.round(toFinite(sale.taxAmount, 0))}`
-      : `Statutory GST Included: ₹${Math.round(toFinite(sale.taxAmount, 0))}`);
+      ? `Statutory GST Added (Extra): ${curr}${Math.round(toFinite(sale.taxAmount, 0))}`
+      : `Statutory GST Included: ${curr}${Math.round(toFinite(sale.taxAmount, 0))}`);
   }
   const isPendingBill = String(sale?.paymentMode || '').toLowerCase() === 'pending';
-  lines.push(isPendingBill
-    ? `Bill Total (Pending / Due): ₹${Math.round(toFinite(sale?.total, 0))}`
-    : `Total Amount Paid: ₹${Math.round(toFinite(sale?.total, 0))} via ${sale?.paymentMode || 'Cash'}`);
+  lines.push(`Bill total: ${curr}${Math.round(total)}`);
+  if (isPendingBill) lines.push(`Balance due: ${curr}${Math.round(pending)}`);
+  else if (received > 0) lines.push(`Paid via ${sale?.paymentMode || 'Cash'}: ${curr}${Math.round(received)}`);
   if (toFinite(sale?.loyaltyEarned, 0) > 0) lines.push(`Rewards Earned Today: +${Math.floor(toFinite(sale.loyaltyEarned, 0))} Points`);
-  lines.push('Thank you for choosing Shiv Unisex Salon! We look forward to welcoming you again.');
+  lines.push(`Thank you for choosing ${name}!`);
   return lines.join('\n');
 }
 

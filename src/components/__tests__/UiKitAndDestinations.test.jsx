@@ -249,9 +249,10 @@ describe('five workspace destinations render safely', () => {
         <TodayDestination salonData={testData} analytics={analytics} initialSubTab="close" />
       </ToastProvider>
     );
-    expect(screen.getByText('Recognized service profit')).toBeTruthy();
-    expect(screen.getByText(/Deposits count toward cash drawer only/i)).toBeTruthy();
-    expect(screen.getAllByText(/prepaid liability/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Recognized service profit').nextElementSibling.textContent).toBe('₹0');
+    expect(screen.getByText('Expected physical cash in drawer').nextElementSibling.textContent).toBe('₹0');
+    expect(screen.getByText(/Prepaid & Gift Liability/i).parentElement.textContent).toContain('₹5,000');
+    expect(screen.getByText('Collected total').nextElementSibling.textContent).toBe('₹5,000');
   });
 
   it('copies bill summary with clipboard fallback feedback and routes bill creation without double toast', async () => {
@@ -283,7 +284,7 @@ describe('five workspace destinations render safely', () => {
     });
   });
 
-  it('passes silentToast when selling a membership in ClientsDestination so only one toast shows', () => {
+  it('saves paid membership and bill together, with only one success toast', async () => {
     const onAssign = vi.fn();
     const onCreateSale = vi.fn(() => 'INV-0100');
     const dataWithPlan = {
@@ -303,9 +304,11 @@ describe('five workspace destinations render safely', () => {
     const clientInputs = screen.getAllByLabelText(/Client name/i);
     fireEvent.change(clientInputs[0], { target: { value: 'Neha Verma' } });
     fireEvent.click(screen.getByRole('button', { name: /Activate Membership/i }));
-    expect(onAssign).toHaveBeenCalledTimes(1);
-    expect(onCreateSale).toHaveBeenCalledWith(expect.any(Object), { silentToast: true });
-    expect(screen.getByText(/Membership assigned & bill recorded/i)).toBeTruthy();
+    expect(onAssign).not.toHaveBeenCalled();
+    const [sale, options] = onCreateSale.mock.calls[0];
+    expect(options.silentToast).toBe(true);
+    expect(options.prepaid).toMatchObject({ id: sale.linkedPrepaidId, clientName: 'Neha Verma', paid: 999 });
+    expect(await screen.findByText(/Membership assigned & bill recorded/i)).toBeTruthy();
   });
 
   it('validates staged ServiceEditorDrawer across steps and saves complete service payload', () => {
@@ -479,6 +482,7 @@ describe('Phase 1 closeout trust, recovery, bounds, and design token guards', ()
     );
 
     const payload = JSON.stringify({
+      ...defaultSalonData,
       salonInfo: defaultSalonData.salonInfo,
       services: [defaultSalonData.services[0], defaultSalonData.services[1]],
       sales: [],

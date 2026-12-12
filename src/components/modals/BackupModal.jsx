@@ -27,8 +27,14 @@ import {
 import { ModalDialog, ConfirmDialog, Button, StatusBadge } from '../kit';
 import { useToast } from '../Toast';
 
+const recoveryWriteError = {
+  type: 'error',
+  msg: 'The recovery copy could not be saved. Free space on this device and try again.',
+};
+
 export default function BackupModal({
   isOpen,
+  storageFull = false,
   onClose,
   salonData,
   onRestoreData,
@@ -72,9 +78,9 @@ export default function BackupModal({
   const lastGoodSnapshot = lastGoodState?.status === 'ok' ? lastGoodState.salonData : null;
 
   const outboxSummary = useMemo(
-    () => (isOpen ? getOutboxSummary() : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
+    () => (isOpen ? getOutboxSummary(null, currentUser?.id) : { total: 0, pending: 0, deadLetter: 0, lastError: '' }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isOpen, snapshotRevision]
+    [isOpen, snapshotRevision, currentUser?.id]
   );
 
   const serviceCount = Array.isArray(salonData?.services) ? salonData.services.length : 0;
@@ -127,11 +133,10 @@ export default function BackupModal({
     if (!onCloudRestoreNow) return;
     setIsCloudRestoring(true);
     setStatusBanner(null);
-    saveLastGoodSnapshot(null, salonData);
-    setSnapshotRevision((v) => v + 1);
     try {
       const result = await onCloudRestoreNow();
       if (result) {
+        setSnapshotRevision((v) => v + 1);
         setStatusBanner({
           type: 'success',
           msg: 'Restored salon data from cloud storage. A copy of your previous local data was kept in last-good recovery.',
@@ -176,8 +181,18 @@ export default function BackupModal({
     if (!pendingImportData) return;
     const importedSvcCount = pendingImportData.services?.length || 0;
     const importedBillCount = pendingImportData.sales?.length || 0;
-    writeImportUndoSnapshot(null, salonData);
-    onRestoreData?.(pendingImportData);
+    if (!writeImportUndoSnapshot(null, salonData)) {
+      setPendingImportData(null);
+      setStatusBanner(recoveryWriteError);
+      return;
+    }
+    try {
+      onRestoreData?.(pendingImportData);
+    } catch (error) {
+      setPendingImportData(null);
+      setStatusBanner({ type: 'error', msg: error.message });
+      return;
+    }
     setStatusBanner({
       type: 'success',
       msg: `Restored backup (${importedSvcCount} services, ${pendingImportData.products?.length || 0} products, ${pendingImportData.staff?.length || 0} stylists).`,
@@ -200,6 +215,7 @@ export default function BackupModal({
     });
     setPendingImportData(null);
     setSnapshotRevision((v) => v + 1);
+    onClose?.(); // The Undo notification must be accessible outside the native modal.
   };
 
   const handleConfirmSnapshotRecovery = () => {
@@ -226,8 +242,18 @@ export default function BackupModal({
   };
 
   const handleConfirmFactoryReset = () => {
-    saveLastGoodSnapshot(null, salonData);
-    onResetDefaults?.();
+    if (!saveLastGoodSnapshot(null, salonData)) {
+      setConfirmResetOpen(false);
+      setStatusBanner(recoveryWriteError);
+      return;
+    }
+    try {
+      onResetDefaults?.();
+    } catch (error) {
+      setConfirmResetOpen(false);
+      setStatusBanner({ type: 'error', msg: error.message });
+      return;
+    }
     setConfirmResetOpen(false);
     setSnapshotRevision((v) => v + 1);
     onClose?.();
@@ -271,13 +297,15 @@ export default function BackupModal({
 
           {/* Local persistence truth banner */}
           <div className="pro-panel p-4 flex items-start gap-3">
-            <HardDrive className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" strokeWidth={1.75} />
+            <HardDrive className={`w-4 h-4 shrink-0 mt-0.5 ${storageFull ? 'text-[var(--danger)]' : 'text-[var(--success)]'}`} strokeWidth={1.75} />
             <div className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
               <div className="font-semibold text-[var(--text-primary)]">
-                Automatic device storage is active
+                {storageFull ? 'Device save failed' : 'Automatic device storage is active'}
               </div>
               <p>
-                Every change saves immediately to this browser&apos;s storage. Clearing browser site data removes local copies, so keep periodic JSON backups or enable cloud sync.
+                {storageFull
+                  ? 'Download a JSON backup before leaving this page. Free space on your device and retry any failed bills.'
+                  : 'Changes save in this browser. Clearing site data removes local copies, so keep regular JSON backups or enable cloud sync.'}
               </p>
             </div>
           </div>
@@ -447,7 +475,7 @@ export default function BackupModal({
                     variant="secondary"
                     size="sm"
                     onClick={async () => {
-                      retryDeadLetterOps();
+                      retryDeadLetterOps(null, currentUser?.id);
                       await onRetryOutbox();
                       setSnapshotRevision((v) => v + 1);
                     }}
@@ -460,7 +488,7 @@ export default function BackupModal({
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      clearDeadLetterOps();
+                      clearDeadLetterOps(null, currentUser?.id);
                       setSnapshotRevision((v) => v + 1);
                       toastSuccess('Cleared failed outbox warnings.');
                     }}

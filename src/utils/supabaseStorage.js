@@ -1,9 +1,10 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient.js';
-import { mergeWithDefaultSalonData, sanitizeAndCapSalonData } from './storage.js';
+import { assertCompleteSalonSnapshot, sanitizeAndCapSalonData } from './storage.js';
 import { createCloudSaveSequencer, enqueueOp } from './phase2Sync.js';
 
 export const SUPABASE_TABLE_SETUP_SQL = `-- Run this in your Supabase SQL Editor (supabase.com -> SQL Editor):
 
+begin;
 create table if not exists public.user_salons (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade not null unique,
@@ -15,27 +16,62 @@ create table if not exists public.user_salons (
 
 -- Enable Row Level Security (RLS)
 alter table public.user_salons enable row level security;
+revoke all on public.user_salons from public, anon, authenticated;
+grant select, insert, update on public.user_salons to authenticated;
 
 -- Policies for strictly private user salon access
 create policy "Users can view own salon"
   on public.user_salons for select
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 create policy "Users can insert own salon"
   on public.user_salons for insert
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 create policy "Users can update own salon"
   on public.user_salons for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
-create policy "Users can delete own salon"
-  on public.user_salons for delete
-  using (auth.uid() = user_id);
+commit;
 `;
 
 export const CLOUD_PAYLOAD_MAX_BYTES = 800 * 1024;
+
+// This opt-in belongs to the authenticated account, never a salon import,
+// editable user_metadata, or a guessed first membership. Postgres checks the
+// active membership and role again for every allocation.
+export function billingSalonFor(user) {
+  const id = user?.app_metadata?.billing_salon_id;
+  return user?.id && typeof id === 'string' && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+    ? id.toLowerCase() : null;
+}
+
+export async function allocateSalonBillNo(salonId, clientBillId, userId) {
+  if (!isSupabaseConfigured || !supabase || !salonId || !clientBillId || !userId ||
+      globalThis.navigator?.onLine === false) return null;
+  const controller = new AbortController();
+  let timer;
+  const request = async () => {
+    const { data } = await supabase.auth.getSession();
+    const user = data?.session?.user;
+    if (controller.signal.aborted || user?.id !== userId || billingSalonFor(user) !== salonId) return null;
+    const result = await supabase.rpc('allocate_salon_bill_no', {
+      p_salon_id: salonId, p_client_bill_id: clientBillId,
+    }).abortSignal(controller.signal).single();
+    if (result.error || !result.data) return null;
+    return { billNo: result.data.bill_no, seqNum: Number(result.data.seq_num) };
+  };
+  try {
+    return await Promise.race([request(), new Promise(resolve => {
+      timer = setTimeout(() => { controller.abort(); resolve(null); }, 8000);
+    })]);
+  } catch {
+    return null; // The saved OFF receipt remains queued for the next sync.
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function estimateCloudPayloadBytes(payload) {
   try {
@@ -53,6 +89,14 @@ export function estimateCloudPayloadBytes(payload) {
  * Loads the user's salon data and preference from Supabase cloud database.
  * Returns null if no record exists yet (e.g. brand new user).
  */
+export function validateCloudSnapshot(data) {
+  const { salonData, truncated } = sanitizeAndCapSalonData(assertCompleteSalonSnapshot(data));
+  if (truncated.length) {
+    throw Object.assign(new Error('Cloud copy exceeds the supported record limit. Your local copy is preserved.'), { code: 'SUPABASE_SNAPSHOT_LIMIT' });
+  }
+  return salonData;
+}
+
 export async function loadCloudSalonData(userId) {
   if (!isSupabaseConfigured || !supabase || !userId) {
     return null;
@@ -70,14 +114,13 @@ export async function loadCloudSalonData(userId) {
       throw error;
     }
 
-    if (!data || !data.salon_data) {
+    if (!data) {
       return null;
     }
 
-    const capped = sanitizeAndCapSalonData(data.salon_data);
     return {
-      salonData: capped.salonData,
-      capWarnings: capped.truncated,
+      salonData: validateCloudSnapshot(data.salon_data),
+      capWarnings: [],
       userMode: data.user_mode || 'pro',
       updatedAt: data.updated_at,
     };
@@ -88,8 +131,9 @@ export async function loadCloudSalonData(userId) {
 }
 
 let _lastCloudWriteUpdatedAt = '';
-export function getLastCloudWriteUpdatedAt() {
-  return _lastCloudWriteUpdatedAt;
+const lastWriteByUser = new Map();
+export function getLastCloudWriteUpdatedAt(userId) {
+  return userId ? lastWriteByUser.get(userId) || '' : _lastCloudWriteUpdatedAt;
 }
 
 /**
@@ -98,14 +142,10 @@ export function getLastCloudWriteUpdatedAt() {
  * Single-flight sequenced (T-101): only the newest payload is ever written; an
  * older save can never land after a newer one (see createCloudSaveSequencer).
  */
-async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) {
+async function performCloudWrite({ userId, salonData, userMode, expected }, isSuperseded) {
   if (!isSupabaseConfigured || !supabase || !userId) {
     return false;
   }
-  if (!salonData || typeof salonData !== 'object' || Array.isArray(salonData)) {
-    return false;
-  }
-
   try {
     const { data: { session } = {} } = await supabase.auth.getSession();
     if (!session || !session.user || session.user.id !== userId) {
@@ -157,26 +197,35 @@ async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) 
     // preparing — the newer flight carries this data, so never write stale.
     if (isSuperseded()) return true;
 
-    const { error } = await supabase
-      .from('user_salons')
-      .upsert(payload, { onConflict: 'user_id' });
+    const table = supabase.from('user_salons');
+    let query;
+    if (expected?.exists) {
+      // Equal clocks must still produce distinct revisions for subsequent edits.
+      const previousMs = Date.parse(expected.updatedAt);
+      if (Number.isFinite(previousMs)) payload.updated_at = new Date(Math.max(Date.now(), previousMs + 1)).toISOString();
+      const update = table.update(payload).eq('user_id', userId);
+      query = expected.updatedAt == null ? update.is('updated_at', null) : update.eq('updated_at', expected.updatedAt);
+    } else if (expected) {
+      query = table.insert(payload);
+    } else {
+      query = table.upsert(payload, { onConflict: 'user_id' });
+    }
+    const result = query.select('updated_at');
+    const { data: saved, error } = expected ? await result.maybeSingle() : await result.single();
+    if (expected && ((!saved && !error) || (!expected.exists && error?.code === '23505'))) {
+      throw Object.assign(new Error('The cloud copy changed on another device. Compare both copies before saving.'), {
+        code: 'SALON_CLOUD_CHANGED',
+      });
+    }
 
     if (error) {
       console.error('Error saving salon data to Supabase:', error);
       throw error;
     }
 
-    // T-403: adopt server DB updated_at if readable so LWW clock skew cannot break next login.
-    let recordedTs = payload.updated_at;
-    try {
-      const readback = await supabase
-        .from('user_salons')
-        .select('updated_at')
-        .eq('user_id', userId)
-        .maybeSingle();
-      if (readback?.data?.updated_at) recordedTs = readback.data.updated_at;
-    } catch {}
-    _lastCloudWriteUpdatedAt = recordedTs;
+    // Read the stamp from this write. A later SELECT could observe another device's save.
+    _lastCloudWriteUpdatedAt = saved?.updated_at || payload.updated_at;
+    lastWriteByUser.set(userId, _lastCloudWriteUpdatedAt);
 
     return true;
   } catch (err) {
@@ -185,10 +234,14 @@ async function performCloudWrite({ userId, salonData, userMode }, isSuperseded) 
   }
 }
 
-const cloudSaveQueue = createCloudSaveSequencer(performCloudWrite);
+const cloudSaveQueues = new Map();
 
-export function saveCloudSalonData(userId, salonData, userMode = 'pro') {
-  return cloudSaveQueue.save({ userId, salonData, userMode });
+export async function saveCloudSalonData(userId, salonData, userMode = 'pro', expected) {
+  if (!userId || !salonData || typeof salonData !== 'object' || Array.isArray(salonData)) return false;
+  // An invalid snapshot must never displace a valid pending save.
+  const fullSalon = assertCompleteSalonSnapshot(salonData);
+  if (!cloudSaveQueues.has(userId)) cloudSaveQueues.set(userId, createCloudSaveSequencer(performCloudWrite));
+  return cloudSaveQueues.get(userId).save({ userId, salonData: fullSalon, userMode, expected });
 }
 
 export const HOT_TABLE_NAMES = ['user_sales', 'user_appointments', 'user_clients', 'user_purchases', 'user_attendance', 'user_activity_log'];
@@ -221,18 +274,18 @@ export function buildHotInsertRecord(table, row, userId) {
   return { user_id: uid, payload: safeRow };
 }
 
-export async function insertHotRow(table, row, userId) {
+export async function insertHotRow(table, row, userId, { enqueueOnFailure = true } = {}) {
   if (!HOT_TABLE_NAMES.includes(table)) throw new Error(`Unknown HOT table ${table}`);
   const record = buildHotInsertRecord(table, row, userId);
   if (!isSupabaseConfigured || !supabase || !userId) {
-    enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
+    if (enqueueOnFailure) enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
     return { queued: true };
   }
   const { data: { session } = {} } = await supabase.auth.getSession();
   if (!session || session.user.id !== userId) throw Object.assign(new Error('Session mismatch'), { code: 'SUPABASE_SESSION_MISMATCH' });
   const { error } = await supabase.from(table).insert(record);
   if (error) {
-    enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
+    if (enqueueOnFailure) enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, { table, row, userId });
     throw error;
   }
   return { queued: false };

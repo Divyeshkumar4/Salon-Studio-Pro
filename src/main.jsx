@@ -20,3 +20,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </React.StrictMode>,
 );
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Let the first screen finish loading before fetching the other destinations.
+  const install = () => navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    .catch(() => window.dispatchEvent(new Event('salon-offline-unavailable')));
+  if (document.readyState === 'complete') install();
+  else window.addEventListener('load', install, { once: true });
+}

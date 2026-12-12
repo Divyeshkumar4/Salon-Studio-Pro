@@ -15,12 +15,11 @@ import {
   calculateHourlyOverheadRate,
   calculateMonthlyTargetPlan,
   getEffectiveTaxRate,
-  summarizeSalesAccounting,
+  recognizedProfitForSale,
 } from '../../utils/pricingCalculations';
 import { clampStockQty, MAX_STOCK_QTY } from '../../services/dataAccess';
-import { todayKey, saleDateKey, sumSales } from '../../utils/salesAnalytics';
+import { todayKey, saleDateKey, sumSales, summarizeSalesPeriod } from '../../utils/salesAnalytics';
 import {
-  monthSales,
   monthPurchases,
   gstEstimateFor,
   purchasesTotal,
@@ -89,15 +88,16 @@ export default function MoneyDestination({
   // Monthly profit goal planner state (moved from Menu -> Money where financial planning belongs)
   const [targetProfit, setTargetProfit] = useState('100000');
   const [customAvgTicket, setCustomAvgTicket] = useState('');
-  const liveAvgTicket = useMemo(() => {
-    const s = sumSales(salonData?.sales || []);
-    if (s.bills > 0 && s.revenue > 0) return Math.max(100, Math.round(s.revenue / s.bills));
-    return Math.max(250, Math.round(analytics?.avgCurrentPrice || 650));
-  }, [salonData?.sales, analytics?.avgCurrentPrice]);
+  const serviceTickets = useMemo(() => sumSales(salonData?.sales), [salonData?.sales]);
+  const menu = analytics?.serviceEconomics;
+  const menuTicket = menu?.length ? menu.reduce((sum, service) => sum + service.currentNetRevenue, 0) / menu.length : 650;
+  const liveAvgTicket = Math.max(1, Math.round(serviceTickets.serviceBills > 0
+    ? serviceTickets.serviceNetRevenue / serviceTickets.serviceBills
+    : menuTicket));
   const effAvgTicket = Number(customAvgTicket) > 0 ? Number(customAvgTicket) : liveAvgTicket;
   const targetPlan = useMemo(
-    () => calculateMonthlyTargetPlan(salonData, Math.max(0, Number(targetProfit) || 0), effAvgTicket),
-    [salonData, targetProfit, effAvgTicket]
+    () => calculateMonthlyTargetPlan(salonData, Math.max(0, Number(targetProfit) || 0), effAvgTicket, menu),
+    [salonData, targetProfit, effAvgTicket, menu]
   );
 
   // Products & Stock state
@@ -115,14 +115,12 @@ export default function MoneyDestination({
   }, [products, poProductId]);
 
   // P&L computations (T-108/T-109: separate earned service revenue/profit from prepaid liability inflows)
-  const plSales = useMemo(
-    () => monthSales(salonData?.sales, plMonth),
-    [salonData?.sales, plMonth]
-  );
   const plAccounting = useMemo(
-    () => summarizeSalesAccounting(plSales, salonData),
-    [plSales, salonData]
+    () => summarizeSalesPeriod(salonData?.sales, plMonth, salonData),
+    [salonData, plMonth]
   );
+  const plSales = plAccounting.billedSales;
+  const receiptLabel = `${plAccounting.receiptCount} ${plAccounting.receiptCount === 1 ? 'payment' : 'payments'}`;
   const plPurchases = useMemo(
     () => monthPurchases(purchases, plMonth),
     [purchases, plMonth]
@@ -144,7 +142,7 @@ export default function MoneyDestination({
       ),
     [plSales]
   );
-  const plCashNet = Math.round(plAccounting.cashCollected - plPurchTotal - plOverheads - plPayroll - plCommissions);
+  const plCashNet = Math.round(plAccounting.receiptsCollected - plPurchTotal - plOverheads - plPayroll - plCommissions);
   const plGst = useMemo(() => {
     try {
       return gstEstimateFor(plSales, getEffectiveTaxRate(salonInfo), salonInfo.taxInclusive);
@@ -154,17 +152,19 @@ export default function MoneyDestination({
   }, [plSales, salonInfo]);
 
   const handleExportPlCsv = () => {
-    const rows = plSales.map((s) => [
+    const rows = plAccounting.entries.map(({ sale: s, billed, receiptDay, received }) => [
       saleDateKey(s),
       s?.clientName || '',
-      s?.total ?? 0,
-      s?.profit ?? 0,
+      billed ? s.total : 0,
+      billed ? recognizedProfitForSale(s) : 0,
       s?.paymentMode || '',
       s?.staffName || '',
+      received > 0 ? receiptDay : '',
+      received,
     ]);
     const ok = downloadCSV(
       `monthly_pnl_${plMonth}.csv`,
-      toCSV(rows, ['Date', 'Client', 'Total', 'Profit', 'Payment', 'Stylist'])
+      toCSV(rows, ['Bill date', 'Client', 'Billed in period', 'Profit', 'Payment', 'Stylist', 'Receipt date', 'Amount received'])
     );
     if (!ok) {
       toastError('Download blocked — allow downloads in browser settings.');
@@ -177,15 +177,15 @@ export default function MoneyDestination({
     const bodyHtml =
       `<h2>${escapeHtml(salonInfo.name || 'Salon')} — Monthly P&amp;L (${escapeHtml(plMonth)})</h2>` +
       `<table>` +
-      `<tr><td>Service revenue (${plAccounting.serviceBills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.serviceRevenue)}</td></tr>` +
+      `<tr><td>Service revenue (${plAccounting.serviceBills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.serviceNetRevenue)}</td></tr>` +
       `<tr><td>Prepaid sold (unearned deposit)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.prepaidSold)}</td></tr>` +
-      `<tr><td>Total cash collected (${plAccounting.bills} bills)</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.cashCollected)}</td></tr>` +
+      `<tr><td>Total cash collected (${receiptLabel})</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.receiptsCollected)}</td></tr>` +
       `<tr><td>Recognized service profit</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.recognizedProfit)}</td></tr>` +
       `<tr><td>Stock orders</td><td class="r">${escapeHtml(curr)}${Math.round(plPurchTotal)}</td></tr>` +
       `<tr><td>Fixed facility overheads</td><td class="r">${escapeHtml(curr)}${plOverheads}</td></tr>` +
       `<tr><td>Base staff salaries</td><td class="r">${escapeHtml(curr)}${plPayroll}</td></tr>` +
       `<tr><td>Staff commissions</td><td class="r">${escapeHtml(curr)}${plCommissions}</td></tr>` +
-      `<tr><td><strong>Net cash flow</strong></td><td class="r"><strong>${escapeHtml(curr)}${plCashNet}</strong></td></tr>` +
+      `<tr><td><strong>Estimated cash after commitments</strong></td><td class="r"><strong>${escapeHtml(curr)}${plCashNet}</strong></td></tr>` +
       `<tr><td>Outstanding prepaid &amp; gift liability</td><td class="r">${escapeHtml(curr)}${Math.round(plAccounting.outstandingPrepaidLiability)}</td></tr>` +
       `<tr><td>GST component</td><td class="r">${escapeHtml(curr)}${plGst}</td></tr>` +
       `</table>`;
@@ -359,7 +359,7 @@ export default function MoneyDestination({
             </div>
           </div>
 
-          {plAccounting.bills === 0 && (
+          {plAccounting.bills === 0 && plAccounting.receiptCount === 0 && (
             <div className="p-3.5 rounded-xl bg-[var(--info-soft)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
               <strong className="text-[var(--text-primary)]">No bills recorded in {plMonth}. </strong>
               Rent and base salaries below still reflect your ongoing monthly commitments. Record sales in Today to see live cash flow.
@@ -369,7 +369,7 @@ export default function MoneyDestination({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="pro-panel p-4">
               <div className="text-xs text-[var(--text-muted)]">Service revenue (earned)</div>
-              <MoneyText value={plAccounting.serviceRevenue} currency={curr} className="kpi-hero-sm mt-1 block" />
+              <MoneyText value={plAccounting.serviceNetRevenue} currency={curr} className="kpi-hero-sm mt-1 block" />
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                 {plAccounting.serviceBills} {plAccounting.serviceBills === 1 ? 'bill' : 'bills'}
                 {plAccounting.prepaidSold > 0 && (
@@ -402,7 +402,7 @@ export default function MoneyDestination({
               )}
             </div>
             <div className="pro-panel p-4">
-              <div className="text-xs text-[var(--text-muted)]">Net operating cash</div>
+              <div className="text-xs text-[var(--text-muted)]">Estimated cash after commitments</div>
               <MoneyText
                 value={plCashNet}
                 currency={curr}
@@ -418,7 +418,7 @@ export default function MoneyDestination({
             </div>
           </div>
 
-          {(plAccounting.prepaidSold > 0 || plAccounting.outstandingPrepaidLiability > 0) && (
+          {(plAccounting.prepaidSold > 0 || plAccounting.outstandingPrepaidLiability > 0 || plAccounting.receiptCount > 0) && (
             <div className="p-3.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-3">
               <span>
                 <strong className="text-[var(--text-primary)]">Prepaid &amp; Gift Card Liability:</strong>{' '}
@@ -427,8 +427,8 @@ export default function MoneyDestination({
                 <MoneyText value={plAccounting.outstandingPrepaidLiability} currency={curr} className="font-semibold" />
               </span>
               <span className="text-[var(--text-muted)]">
-                Total cash collected ({plAccounting.bills} bills):{' '}
-                <MoneyText value={plAccounting.cashCollected} currency={curr} className="font-semibold" />
+                Total cash collected ({receiptLabel}):{' '}
+                <MoneyText value={plAccounting.receiptsCollected} currency={curr} className="font-semibold" />
               </span>
             </div>
           )}
@@ -447,10 +447,10 @@ export default function MoneyDestination({
                 Set your desired monthly take-home profit after rent, salaries, products, and commissions
               </p>
             </div>
-            {plAccounting.serviceRevenue > 0 && targetPlan.requiredRevenue > 0 && (
+            {plAccounting.serviceNetRevenue > 0 && targetPlan.requiredRevenue > 0 && (
               <StatusBadge
-                tone={plAccounting.serviceRevenue >= targetPlan.requiredRevenue ? 'healthy' : 'info'}
-                label={`${Math.min(100, Math.round((plAccounting.serviceRevenue / targetPlan.requiredRevenue) * 100))}% of ${plMonth} sales goal`}
+                tone={plAccounting.serviceNetRevenue >= targetPlan.requiredRevenue ? 'healthy' : 'info'}
+                label={`${Math.min(100, Math.round((plAccounting.serviceNetRevenue / targetPlan.requiredRevenue) * 100))}% of ${plMonth} sales goal`}
               />
             )}
           </div>
@@ -466,22 +466,26 @@ export default function MoneyDestination({
               onChange={(e) => setTargetProfit(e.target.value)}
             />
             <TextInput
-              label="Average bill value"
+              label="Average service bill before tax"
               hint={
-                (salonData?.sales || []).length > 0
+                serviceTickets.serviceBills > 0
                   ? `Defaults to your live bill average (${curr}${liveAvgTicket})`
                   : `Defaults to your menu average (${curr}${liveAvgTicket})`
               }
               prefix={curr}
               type="number"
-              min="50"
+              min="1"
               value={customAvgTicket}
               placeholder={String(liveAvgTicket)}
               onChange={(e) => setCustomAvgTicket(e.target.value)}
             />
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          {!targetPlan.isAchievable ? (
+            <p role="status" className="pro-panel p-4 text-sm text-[var(--text-primary)]">
+              This goal is unreachable at your current prices. Products and commissions use all service revenue. Review prices or delivery costs in Menu.
+            </p>
+          ) : <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="pro-panel p-4">
               <div className="text-[var(--text-muted)]">Required monthly sales</div>
               <MoneyText value={targetPlan.requiredRevenue} currency={curr} className="text-base font-semibold mt-1 block" />
@@ -514,7 +518,7 @@ export default function MoneyDestination({
                 Across {targetPlan.totalStations} active stations
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       )}
 

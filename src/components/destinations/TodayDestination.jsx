@@ -26,7 +26,8 @@ import {
   applyBillDiscount,
   backOutInclusiveTax,
   splitStylistCommission,
-  summarizeSalesAccounting,
+  saleTenderAmounts,
+  recognizedProfitForSale,
   HAIR_LENGTH_TIERS,
   isHairVariableService,
   getServiceLengthTiers,
@@ -36,8 +37,7 @@ import {
   todayKey,
   saleDateKey,
   getSalesList,
-  getTodaySales,
-  sumSales,
+  summarizeSalesPeriod,
   getLast7DaysSeries,
   getPaymentSplit,
   getStaffLeaderboard,
@@ -62,13 +62,11 @@ import {
   normalizePhoneKey,
   activePackagesFor,
   giftExpiryStatus,
-  computeBillTax,
   purchasesForDate,
   cashPurchaseTotalForDate,
   cashPayoutTotalForDate,
   attendanceStatusForDate,
   isStaffUnavailableOnDate,
-  pendingTotalFor,
   toCSV,
   downloadCSV,
   copyTextToClipboard,
@@ -76,6 +74,7 @@ import {
   makeUniqueId,
 } from '../../utils/opsExtended';
 import { openPrintDocument } from '../../utils/printTemplate';
+import { archiveCandidates, isProvisionalBill } from '../../services/dataAccess';
 import { Button, MoneyText, StatusBadge, TextInput, SelectInput, ConfirmDialog, EmptyState } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
@@ -152,7 +151,8 @@ export default function TodayDestination({
   const [showTenders, setShowTenders] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveArmed, setSaveArmed] = useState('');
-  const [lastBill, setLastBill] = useState(null);
+  const [savedReceipt, setSavedReceipt] = useState(null);
+  const [receiptSearch, setReceiptSearch] = useState('');
   const [copiedBillId, setCopiedBillId] = useState('');
 
   // Appointments state
@@ -199,7 +199,7 @@ export default function TodayDestination({
 
   // Reports pagination & void confirm
   const [visibleBillsCount, setVisibleBillsCount] = useState(BILLS_PAGE_SIZE);
-  const [archiveConfirmCount, setArchiveConfirmCount] = useState(0);
+  const [archiveSelection, setArchiveSelection] = useState([]);
 
   // Day close state
   const [closeDate, setCloseDate] = useState(() => todayKey());
@@ -235,11 +235,20 @@ export default function TodayDestination({
   // Live Sales KPIs (Local date)
   const todayStr = todayKey();
   const allSales = useMemo(() => getSalesList(salonData), [salonData]);
-  const todaySales = useMemo(() => getTodaySales(salonData, todayStr), [salonData, todayStr]);
-  const todaySummary = useMemo(() => sumSales(todaySales), [todaySales]);
+  const lastBill = savedReceipt && (allSales.find(s => s.id === savedReceipt.id) ||
+    (savedReceipt.source === allSales ? savedReceipt.sale : null));
+  useEffect(() => {
+    // Keep just the ID after the parent publishes the save. A void, account
+    // change or restore must remove the old customer's receipt and phone.
+    setSavedReceipt(current => {
+      if (!current || current.source === allSales) return current;
+      if (!allSales.some(s => s.id === current.id)) return null;
+      return current.source ? { id: current.id } : current;
+    });
+  }, [allSales, savedReceipt?.source]);
   const todayAccounting = useMemo(
-    () => summarizeSalesAccounting(todaySales, salonData),
-    [todaySales, salonData]
+    () => summarizeSalesPeriod(allSales, todayStr, salonData),
+    [allSales, todayStr, salonData]
   );
   const sensitivity = useMemo(
     () => calculateBreakEvenSensitivity(salonData, analytics),
@@ -254,7 +263,7 @@ export default function TodayDestination({
   const todayKeepPct = hasTodayServiceSales
     ? Math.round(todayAccounting.serviceKeepRatio * 100)
     : menuKeepPct;
-  const breakEvenEarned = Math.round(todaySummary.serviceRevenue || 0);
+  const breakEvenEarned = Math.round(todayAccounting.serviceBilledExclExtraTax);
   const breakEvenPct = !breakEvenAchievable
     ? 0
     : breakEvenTarget > 0
@@ -302,7 +311,7 @@ export default function TodayDestination({
         };
       })
       .filter(Boolean);
-  }, [cart, serviceById]);
+  }, [cart, serviceById, salonData]);
 
   const billSubtotal = useMemo(
     () => cartDetailed.reduce((sum, c) => sum + c.lineTotal, 0),
@@ -370,12 +379,12 @@ export default function TodayDestination({
   }, [salonData?.coupons, couponInput, billSubtotal]);
 
   const discountCap = Math.max(0, Math.min(90, toFinite(salonInfo.maxManualDiscount, 40)));
-  const effDiscount = useMemo(() => {
-    const manual = Math.max(0, Math.min(90, Math.min(Number(billDiscount) || 0, discountCap)));
-    const mem = memberDeal ? Math.max(0, Math.min(50, toFinite(memberDeal.discountPercent, 0))) : 0;
-    const cpn = couponDeal?.ok ? Math.max(0, Math.min(60, toFinite(couponDeal.percent, 0))) : 0;
-    return Math.max(manual, mem, cpn);
-  }, [billDiscount, discountCap, memberDeal, couponDeal]);
+  const manual = Math.max(0, Math.min(Number(billDiscount) || 0, discountCap));
+  const membershipPercent = Math.max(0, Math.min(50, toFinite(memberDeal?.discountPercent, 0)));
+  const couponPercent = couponDeal?.ok ? Math.max(0, Math.min(60, toFinite(couponDeal.percent, 0))) : 0;
+  const effDiscount = Math.max(manual, membershipPercent, couponPercent);
+  const usesMembership = membershipPercent > Math.max(manual, couponPercent);
+  const usesCoupon = !usesMembership && couponPercent > manual;
 
   // PricingCalculations: Discount -> Loyalty -> Tax -> Commission split
   const discountResult = useMemo(
@@ -409,8 +418,8 @@ export default function TodayDestination({
         reason: giftInput.trim() ? 'Gift card not found.' : '',
       };
     }
-    if (giftExpiryStatus(g).expired) {
-      return { ok: false, amount: 0, reason: 'Card has expired.' };
+    if ((g.status || 'active') !== 'active' || giftExpiryStatus(g).expired) {
+      return { ok: false, amount: 0, reason: 'Card is expired, used or void.' };
     }
     const bal = giftBalance(g);
     if (bal <= 0) return { ok: false, amount: 0, reason: 'Card balance is zero.' };
@@ -529,8 +538,18 @@ export default function TodayDestination({
     setBillSplitPercents(nextPcts);
   };
 
-  const handleSaveBill = () => {
+  const handleSaveBill = async () => {
     if (cartDetailed.length === 0 || !onCreateSale || saving) return;
+    if (couponDeal?.ok === false) {
+      setShowTenders(true);
+      toastError(`${couponDeal.reason} Correct or clear the coupon before billing.`);
+      return;
+    }
+    if (giftTender?.ok === false) {
+      setShowTenders(true);
+      toastError(`${giftTender.reason} Correct or clear the gift code before billing.`);
+      return;
+    }
     if (phoneConflict) {
       toastError(`Phone matches "${phoneConflict.name}". Pick an option above to avoid overwriting the client profile.`);
       return;
@@ -570,7 +589,6 @@ export default function TodayDestination({
     }
     setSaveArmed('');
     setSaving(true);
-    setTimeout(() => setSaving(false), 1200);
 
     const now = new Date();
     const staffName =
@@ -619,9 +637,10 @@ export default function TodayDestination({
       })),
       subtotal: Math.round(billSubtotal),
       discountPercent: effDiscount,
-      manualDiscount: Math.max(0, Math.min(90, Number(billDiscount) || 0)),
-      memberDiscountApplied: memberDeal ? toFinite(memberDeal.discountPercent, 0) : 0,
-      couponCode: couponDeal?.ok ? couponDeal.code : '',
+      manualDiscount: manual,
+      memberDiscountApplied: usesMembership ? membershipPercent : 0,
+      ...(usesMembership && memberDeal?.id ? { membershipId: memberDeal.id } : {}),
+      couponCode: usesCoupon ? couponDeal.code : '',
       loyaltyRedeemed: loyaltyUse,
       loyaltyPointsUsed: loyaltyPtsUsed,
       loyaltyEarned: isPending ? 0 : earnedPts,
@@ -646,8 +665,17 @@ export default function TodayDestination({
       commissionAmount: Math.round(billSplitResult.commissionSum || 0),
     };
 
-    const billNo = onCreateSale(sale) || sale.billNo || '';
-    setLastBill({ ...sale, billNo });
+    let billNo;
+    try {
+      const result = onCreateSale(sale);
+      billNo = result?.then ? await result : result;
+    } catch (error) {
+      setSaving(false);
+      toastError(error.message || 'The sale could not be saved. Your cart is still available.');
+      return;
+    }
+    setSaving(false);
+    setSavedReceipt({ id: sale.id, source: allSales, sale: { ...sale, billNo } });
     setCart([]);
     setBillClient('');
     setBillPhone('');
@@ -703,6 +731,10 @@ export default function TodayDestination({
       ? s.staffSplits.map((sp) => `${sp.staffName} (${Math.round(toFinite(sp.sharePercent, 0))}%)`).join(', ')
       : (s.staffName || 'Team');
     const isPendingPrint = String(s.paymentMode || '').toLowerCase() === 'pending';
+    const { total, pending, received } = saleTenderAmounts(s);
+    const paymentRow = isPendingPrint
+      ? `<div class="r"><strong>Balance due: ${escapeHtml(curr)}${Math.round(pending)}</strong></div>`
+      : received > 0 ? `<div class="r sub">Paid via ${escapeHtml(s.paymentMode || 'Cash')}: ${escapeHtml(curr)}${Math.round(received)}</div>` : '';
     const earnedRow = toFinite(s.loyaltyEarned, 0) > 0
       ? `<div class="c muted" style="margin-top:6px">Loyalty Earned: +${Math.floor(toFinite(s.loyaltyEarned, 0))} pts</div>`
       : '';
@@ -710,10 +742,12 @@ export default function TodayDestination({
       `<div class="c"><strong>${escapeHtml(salonInfo.name || 'Salon')}</strong></div>` +
       (salonInfo.gstin ? `<div class="c muted">GSTIN: ${escapeHtml(salonInfo.gstin)}</div>` : '') +
       `<div class="c muted">${escapeHtml(saleDateKey(s))} ${escapeHtml(s.timeLabel || '')}</div>` +
-      `<p>Bill: ${escapeHtml(s.billNo || s.id)}<br/>Client: ${escapeHtml(s.clientName || 'Walk-in')}${s.clientPhone ? ` (${escapeHtml(s.clientPhone)})` : ''}<br/>Stylist: ${escapeHtml(stylistText)} (${escapeHtml(s.paymentMode || 'Cash')})</p>` +
+      `<p>${isProvisionalBill(s) ? 'Provisional receipt (invoice number pending)' : 'Bill'}: ${escapeHtml(s.billNo || s.id)}` +
+      (s.provisionalBillNo ? `<br/>Original receipt: ${escapeHtml(s.provisionalBillNo)}` : '') +
+      `<br/>Client: ${escapeHtml(s.clientName || 'Walk-in')}${s.clientPhone ? ` (${escapeHtml(s.clientPhone)})` : ''}<br/>Stylist: ${escapeHtml(stylistText)} (${escapeHtml(s.paymentMode || 'Cash')})</p>` +
       `<table><tr><th style="text-align:left">Service</th><th>Qty</th><th style="text-align:right">Amount</th></tr>${rows}</table>` +
       `<div class="r sub">Subtotal: ${escapeHtml(curr)}${Math.round(toFinite(s.subtotal, s.total))}</div>` +
-      `${discountRow}${tenderRows}${taxRow}<div class="r"><strong>${isPendingPrint ? 'Balance Due (Pending)' : 'Total'}: ${escapeHtml(curr)}${Math.round(toFinite(s.total, 0))}</strong></div>${earnedRow}`;
+      `${discountRow}${taxRow}<div class="r"><strong>Bill total: ${escapeHtml(curr)}${Math.round(total)}</strong></div>${tenderRows}${paymentRow}${earnedRow}`;
     openPrintDocument({
       title: `Bill ${s.billNo || s.id}`,
       bodyHtml,
@@ -792,31 +826,24 @@ export default function TodayDestination({
   const paymentSplit = useMemo(() => getPaymentSplit(allSales), [allSales]);
   const staffBoard = useMemo(() => getStaffLeaderboard(allSales, staff), [allSales, staff]);
   const topServices = useMemo(() => getTopServices(allSales, 5), [allSales]);
-  const reversedBills = useMemo(() => [...allSales].reverse(), [allSales]);
+  const reversedBills = useMemo(() => {
+    const query = receiptSearch.trim().toLowerCase();
+    const matched = query ? allSales.filter(s => [s.billNo, s.provisionalBillNo, s.clientName, s.clientPhone, s.id]
+      .some(value => String(value || '').toLowerCase().includes(query))) : [...allSales];
+    return matched.reverse();
+  }, [allSales, receiptSearch]);
   const shownBills = useMemo(
     () => reversedBills.slice(0, visibleBillsCount),
     [reversedBills, visibleBillsCount]
   );
 
-  const sixMonthsCutoff = useMemo(() => {
-    const d = new Date();
-    d.setMonth(d.getMonth() - 6);
-    return todayKey(d);
-  }, []);
-  const oldBillsCount = useMemo(
-    () => allSales.filter((s) => saleDateKey(s) < sixMonthsCutoff).length,
-    [allSales, sixMonthsCutoff]
-  );
+  const oldBills = useMemo(() => archiveCandidates(allSales, 6), [allSales, todayStr]);
+  const oldBillsCount = oldBills.length;
 
   // Day Close calculations (local date + split-tender cash drawer safe + prepaid liability T-109)
-  const daySalesClose = useMemo(
-    () => allSales.filter((s) => saleDateKey(s) === closeDate),
-    [allSales, closeDate]
-  );
-  const dayCloseTotals = useMemo(() => sumSales(daySalesClose), [daySalesClose]);
   const dayAccounting = useMemo(
-    () => summarizeSalesAccounting(daySalesClose, salonData),
-    [daySalesClose, salonData]
+    () => closeDate === todayStr ? todayAccounting : summarizeSalesPeriod(allSales, closeDate, salonData),
+    [allSales, closeDate, salonData, todayStr, todayAccounting]
   );
   const dayPurchases = useMemo(
     () => purchasesForDate(salonData?.purchases, closeDate),
@@ -834,41 +861,36 @@ export default function TodayDestination({
     () => cashPayoutTotalForDate(salonData?.payouts, closeDate),
     [salonData?.payouts, closeDate]
   );
-  const dayPending = useMemo(() => pendingTotalFor(daySalesClose), [daySalesClose]);
-  const expectedDrawerCash = useMemo(() => {
-    let cash = 0;
-    for (const s of daySalesClose) {
-      if (s?.voided === true || s?.kind === 'void') continue;
-      if (String(s?.paymentMode || '').toLowerCase() !== 'cash') continue;
-      const tot = Math.max(0, toFinite(s?.total, 0));
-      const nonCash = Math.min(tot, toFinite(s?.giftAmount, 0) + toFinite(s?.packageRedeemed, 0));
-      cash += Math.max(0, tot - nonCash);
-    }
-    return Math.round(cash - dayCashPurchasesTotal - dayCashPayoutsTotal);
-  }, [daySalesClose, dayCashPurchasesTotal, dayCashPayoutsTotal]);
+  const dayPending = dayAccounting.pendingAtClose;
+  const expectedDrawerCash = Math.round(dayAccounting.drawerReceipts - dayCashPurchasesTotal - dayCashPayoutsTotal);
   const dailyFixedBurn = Math.round(toFinite(analytics?.dailyFixedCommitment, 0));
-  const netCashClose = Math.round(dayAccounting.cashCollected - dayCashPurchasesTotal - dayCashPayoutsTotal);
+  const netCashClose = Math.round(dayAccounting.receiptsCollected - dayCashPurchasesTotal - dayCashPayoutsTotal);
 
   const handleExportDayCloseCsv = () => {
-    const rows = daySalesClose.map((s) => [
+    const rows = dayAccounting.entries.map(({ sale: s, billed, receiptDay, received }) => [
       saleDateKey(s),
       s?.timeLabel || '',
       s?.clientName || '',
       s?.clientPhone || '',
       (s?.items || []).map((i) => `${i?.name} x${i?.qty}`).join(' | '),
-      s?.total ?? 0,
-      s?.profit ?? 0,
+      billed ? s.total : 0,
+      billed ? recognizedProfitForSale(s) : 0,
       s?.paymentMode || '',
       s?.staffName || '',
+      received > 0 ? receiptDay : '',
+      received,
+      s?.billNo || '',
+      s?.provisionalBillNo || '',
+      s?.id || '',
     ]);
     const ok = downloadCSV(
       `day_close_${closeDate}.csv`,
-      toCSV(rows, ['Date', 'Time', 'Client', 'Phone', 'Items', 'Total', 'Profit', 'Payment', 'Stylist'])
+      toCSV(rows, ['Bill date', 'Time', 'Client', 'Phone', 'Items', 'Billed in period', 'Profit', 'Payment', 'Stylist', 'Receipt date', 'Amount received', 'Bill No', 'Original receipt', 'Sale ID'])
     );
     if (!ok) {
       toastError('Download blocked — allow downloads in your browser.');
     } else {
-      toastSuccess(`Exported ${daySalesClose.length} ${daySalesClose.length === 1 ? 'bill' : 'bills'} for ${closeDate}.`);
+      toastSuccess(`Exported ${rows.length} billing and payment records for ${closeDate}.`);
     }
   };
 
@@ -882,14 +904,13 @@ export default function TodayDestination({
               Today&apos;s salon pulse · {todayStr}
             </h1>
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <MoneyText value={todayAccounting.cashCollected} currency={curr} className="kpi-hero" />
+              <MoneyText value={todayAccounting.receiptsCollected} currency={curr} className="kpi-hero" />
               <span className="text-sm text-[var(--text-secondary)]">
-                collected across <strong className="text-[var(--text-primary)] nums-tabular">{todayAccounting.bills}</strong>{' '}
-                {todayAccounting.bills === 1 ? 'bill' : 'bills'}
-                {todayAccounting.prepaidSold > 0 && (
+                collected across <strong className="text-[var(--text-primary)] nums-tabular">{todayAccounting.receiptCount}</strong>{' '}
+                {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
+                {todayAccounting.prepaidCollected > 0 && (
                   <>
-                    {' '}({curr}{Math.round(todayAccounting.serviceRevenue).toLocaleString('en-IN')} service + {curr}
-                    {Math.round(todayAccounting.prepaidSold).toLocaleString('en-IN')} prepaid liability)
+                    {' '}including {curr}{Math.round(todayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
                   </>
                 )}
               </span>
@@ -1426,7 +1447,7 @@ export default function TodayDestination({
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[var(--text-secondary)]">Discount (%)</span>
                   <span className="font-mono font-semibold text-[var(--text-primary)]">
-                    {effDiscount}%{memberDeal ? ` (${memberDeal.planName || 'Member'})` : ''}
+                    {effDiscount}%{usesMembership ? ` (${memberDeal.planName || 'Member'})` : usesCoupon ? ` (${couponDeal.code})` : ''}
                   </span>
                 </div>
                 <input
@@ -1585,10 +1606,16 @@ export default function TodayDestination({
 
             {lastBill && (
               <div className="pro-card p-4 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap gap-2 items-center justify-between" aria-live="polite">
                   <StatusBadge tone="healthy" label={`Saved ${lastBill.billNo || 'Bill'}`} />
                   <MoneyText value={lastBill.total} currency={curr} className="text-base font-semibold" />
                 </div>
+                {isProvisionalBill(lastBill) && (
+                  <p className="text-sm">Provisional receipt. The final invoice number will appear in Reports after sync.</p>
+                )}
+                {lastBill.provisionalBillNo && (
+                  <p className="text-sm">Original receipt {lastBill.provisionalBillNo}</p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" size="sm" onClick={() => handlePrintBill(lastBill)}>
                     <Printer className="w-3.5 h-3.5" />
@@ -1880,11 +1907,14 @@ export default function TodayDestination({
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Recent bills (Showing {shownBills.length} of {reversedBills.length})
               </h3>
+              <input type="search" className="pro-input w-full sm:max-w-xs text-sm"
+                aria-label="Find a bill by number, receipt or client" placeholder="Bill number, receipt or client"
+                value={receiptSearch} onChange={event => { setReceiptSearch(event.target.value); setVisibleBillsCount(BILLS_PAGE_SIZE); }} />
               {oldBillsCount > 0 && onArchiveOldSales && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => setArchiveConfirmCount(oldBillsCount)}
+                  onClick={() => setArchiveSelection(oldBills)}
                 >
                   Archive {oldBillsCount} older bills (6+ mo)
                 </Button>
@@ -1908,6 +1938,8 @@ export default function TodayDestination({
                     <tr key={s.id} className="hover:bg-[var(--bg-surface-2)]">
                       <td className="px-3 py-3 font-mono text-[var(--text-secondary)] whitespace-nowrap">
                         <div>{s.billNo || s.id.slice(-6)}</div>
+                        {isProvisionalBill(s) && <div className="font-sans">Invoice number pending</div>}
+                        {s.provisionalBillNo && <div>Receipt {s.provisionalBillNo}</div>}
                         <div className="text-[var(--text-muted)]">{saleDateKey(s)}</div>
                       </td>
                       <td className="px-3 py-3 font-medium text-[var(--text-primary)] max-w-[160px]">
@@ -1987,6 +2019,7 @@ export default function TodayDestination({
                 </tbody>
               </table>
             </div>
+            {receiptSearch.trim() && !shownBills.length && <p className="p-4 text-sm" role="status">No bills match this search.</p>}
             {reversedBills.length > visibleBillsCount && (
               <div className="p-3 border-t border-[var(--border-subtle)] flex justify-center">
                 <Button
@@ -2031,13 +2064,12 @@ export default function TodayDestination({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="pro-panel p-3.5">
               <div className="text-xs text-[var(--text-muted)]">Collected total</div>
-              <MoneyText value={dayAccounting.cashCollected} currency={curr} className="kpi-hero-sm mt-1 block" />
+              <MoneyText value={dayAccounting.receiptsCollected} currency={curr} className="kpi-hero-sm mt-1 block" />
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                {dayAccounting.bills} bills
-                {dayAccounting.prepaidSold > 0 && (
+                {dayAccounting.receiptCount} {dayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
+                {dayAccounting.prepaidCollected > 0 && (
                   <>
-                    {' '}({curr}{Math.round(dayAccounting.serviceRevenue).toLocaleString('en-IN')} service +{' '}
-                    {curr}{Math.round(dayAccounting.prepaidSold).toLocaleString('en-IN')} prepaid)
+                    {' '}including {curr}{Math.round(dayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
                   </>
                 )}
               </div>
@@ -2058,7 +2090,7 @@ export default function TodayDestination({
               </div>
             </div>
             <div className="pro-panel p-3.5">
-              <div className="text-xs text-[var(--text-muted)]">Net cash balance</div>
+              <div className="text-xs text-[var(--text-muted)]">Receipts less cash payouts &amp; stock</div>
               <MoneyText
                 value={netCashClose}
                 currency={curr}
@@ -2079,7 +2111,7 @@ export default function TodayDestination({
                 Sold on date: <MoneyText value={dayAccounting.prepaidSold} currency={curr} className="font-semibold" /> ·
                 Active balance owed: <MoneyText value={dayAccounting.outstandingPrepaidLiability} currency={curr} className="font-semibold" />
               </span>
-              <span className="text-[var(--text-muted)]">Deposits count toward cash drawer only, not profit until redeemed.</span>
+              <span className="text-[var(--text-muted)]">Cash deposits enter the drawer. Service profit is earned at redemption.</span>
             </div>
           )}
 
@@ -2122,11 +2154,13 @@ export default function TodayDestination({
       )}
 
       <ConfirmDialog
-        isOpen={archiveConfirmCount > 0}
-        onClose={() => setArchiveConfirmCount(0)}
+        isOpen={archiveSelection.length > 0}
+        onClose={() => setArchiveSelection([])}
         onConfirm={() => {
-          const old = allSales.filter((s) => saleDateKey(s) < sixMonthsCutoff);
-          const rows = old.map((s) => [
+          const rows = archiveSelection.map((s) => [
+            s?.billNo || '',
+            s?.provisionalBillNo || '',
+            s?.id || '',
             saleDateKey(s),
             s?.clientName || '',
             s?.total ?? 0,
@@ -2134,14 +2168,15 @@ export default function TodayDestination({
             s?.paymentMode || '',
           ]);
           const ok = downloadCSV(
-            `bills_archive_before_${sixMonthsCutoff}.csv`,
-            toCSV(rows, ['Date', 'Client', 'Total', 'Profit', 'Payment'])
+            `bills_archive_${todayStr}.csv`,
+            toCSV(rows, ['Bill No', 'Original receipt', 'Sale ID', 'Date', 'Client', 'Total', 'Profit', 'Payment'])
           );
-          if (ok) onArchiveOldSales?.(6);
-          setArchiveConfirmCount(0);
+          if (ok) onArchiveOldSales?.(archiveSelection);
+          else toastError('Archive download failed. Your bills are still in Reports.');
+          setArchiveSelection([]);
         }}
-        title={`Archive ${archiveConfirmCount} older bills?`}
-        description="Downloads a CSV copy of all bills older than 6 months, then clears them from active browser storage. Client profiles and loyalty points remain intact."
+        title={`Archive ${archiveSelection.length} older bills?`}
+        description="Downloads a CSV of eligible, settled bills older than six months, then removes those bills from active storage. Pending bills stay in Reports for collection."
         confirmLabel="Export CSV & Archive"
         tone="warning"
       />

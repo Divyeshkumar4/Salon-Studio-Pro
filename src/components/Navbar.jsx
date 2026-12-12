@@ -21,6 +21,7 @@ import {
   HardDrive,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo.jsx';
+import WorkspaceOverlay from './kit/WorkspaceOverlay';
 import {
   DESTINATIONS,
   getDestinationMeta,
@@ -40,6 +41,7 @@ export default function Navbar({
   integrity,
   currentUser,
   syncStatus,
+  storageFull,
   onOpenAuth,
   mobileMenuOpen,
   onToggleMobileMenu,
@@ -62,6 +64,15 @@ export default function Navbar({
   const isLight = theme === 'light';
 
   useEffect(() => {
+    if (!mobileMenuOpen || !window.matchMedia) return;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const closeOnDesktop = () => { if (desktop.matches) onToggleMobileMenu?.(false); };
+    closeOnDesktop();
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, [mobileMenuOpen, onToggleMobileMenu]);
+
+  useEffect(() => {
     if (!accountMenuOpen) return undefined;
     const onPointerDown = (e) => {
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
@@ -79,15 +90,19 @@ export default function Navbar({
     };
   }, [accountMenuOpen]);
 
-  const syncLabel = !currentUser
-    ? 'Saved on device'
+  const syncLabel = storageFull
+    ? 'Device save failed'
+    : !currentUser
+    ? 'On this device'
     : syncStatus === 'syncing'
     ? 'Syncing'
     : syncStatus === 'error'
     ? 'Sync paused'
     : 'Cloud synced';
 
-  const SyncIcon = !currentUser
+  const SyncIcon = storageFull
+    ? AlertTriangle
+    : !currentUser
     ? HardDrive
     : syncStatus === 'syncing'
     ? RefreshCw
@@ -179,7 +194,8 @@ export default function Navbar({
           >
             <SyncIcon
               className={`w-3.5 h-3.5 shrink-0 ${
-                syncStatus === 'syncing'
+                storageFull ? 'text-[var(--warning)]'
+                  : syncStatus === 'syncing'
                   ? 'animate-spin text-[var(--brand-text)]'
                   : currentUser && syncStatus !== 'error'
                   ? 'text-[var(--success)]'
@@ -414,18 +430,10 @@ export default function Navbar({
 
       {/* Mobile slide-over menu */}
       {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-[var(--z-overlay)] md:hidden bg-[var(--bg-overlay)] flex justify-end no-print"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Studio menu"
-          tabIndex={-1}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onToggleMobileMenu?.(false);
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onToggleMobileMenu?.(false);
-          }}
+        <WorkspaceOverlay
+          label="Studio menu"
+          className="flex justify-end"
+          onClose={() => onToggleMobileMenu?.(false)}
         >
           <div className="w-[86vw] max-w-xs h-full bg-[var(--bg-surface-1)] border-l border-[var(--border-strong)] flex flex-col overflow-hidden">
             <div className="h-[var(--header-height)] px-4 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
@@ -501,7 +509,7 @@ export default function Navbar({
               </div>
             </div>
           </div>
-        </div>
+        </WorkspaceOverlay>
       )}
     </>
   );

@@ -10,6 +10,8 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
+**December 12 release update.** See Session 22 and the [audit report](../../docs/AUDIT-2026-12-12.md) for the live owner controls, release tests and remaining limits. The November board describes the earlier baseline.
+
 **Phase 2 ("One Salon, Whole Team") Risk Gate `T-602` is COMPLETE (`2026-11-26`, `1d129e5`, Session 19)** — deletion tombstones, field-level config merge, and 1,200 randomized multi-device sync/7-day-outbox scenarios are green (`SYNC VERDICT: 40 passed, 0 failed`).
 1. **Top build task (`READY`): [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — Phase 2 SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard (enforces zero-row cost privacy for stylists & receptionists).
 2. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
@@ -45,6 +47,27 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-12-12 · Session 22 · Owner release and Supabase checks
+
+- Tightened production owner grants and redirect destinations. Checked the revised owner access rules in isolated PostgreSQL before applying them. The live performance advisor now has zero warnings. No salon records were modified and the draft team migration was left off.
+- Added offline installation, accurate save warnings, public-key build validation, safer recovery and automated register, offline and database checks. The owner reset email arrived. No hosted password change was performed.
+- The [audit report](../../docs/AUDIT-2026-12-12.md) records the remaining checks. External account emails require a dedicated sender. Leaked password screening needs a paid plan. A physical Android test and a hosted test account trial are outstanding.
+
+### 2026-12-12 · Session 21 · Checkout, receipt lookup and reversals
+
+- Reproduced duplicate receipt numbers on independent offline registers and on two tabs. Local checkout now uses register-specific series, an independent counter and a short Web Lock where supported. Paid benefits and bills save together. Voids use recorded stock debits and linked benefits.
+- Migrated accounts can opt into the shared sequence via trusted account metadata. Provisional receipts keep their reference after allocation. The team database draft starts above both the saved counter and historic invoices. No hosted changes were made.
+- [Verification report](../../docs/AUDIT-2026-12-12.md) covers the passing tests, Chrome fixtures, six-role database test, remaining device and hosting checks, and limits of offline coordination.
+
+### 2026-12-11 · Session 20 · Salon software audit and verified local fixes
+
+- **Business records.** Receipts show the actual balance after prepaid redemptions. New settlements record the payment date so Day Close and monthly cash reports agree. Historic bills without that detail retain their bill-date attribution. Tax reporting uses recorded tax, and the profit planner identifies targets that cannot be reached with the current contribution per sale.
+- **Device and cloud safety.** A damaged device copy opens recovery before normal saving starts. Restores and resets check the rollback copy. Local edits flush on page exit. Tabs preserve voids and independent edits. Cloud uploads wait for comparison and use a conditional database write so a later edit from another device requires a fresh choice. Offline retries and database acknowledgments are account-scoped.
+- **Security and access.** The team database draft separates private costs from shared prices. An in-memory PostgreSQL test exercises six roles, migration retry, owner recovery, retention of the original record and the invoice-number transition to 10000. The password-reset form pauses cloud sync during verified recovery. The production page restricts script execution to same-origin assets. The dependency audit reported zero known vulnerabilities.
+- **Interface.** Chrome checks covered the five destinations at 390px and 1280px in both themes, keyboard navigation, settings persistence, backup import and Undo, low-storage reset protection, and the print callback. Two-tab tests covered normal and delayed delivery. Disposable records were used throughout.
+- **Verification.** `npm test` produced 35 suites and 369 assertions, 6240/6240 property checks, 37 passed / 0 failed project guards and 49 passed / 0 failed sync checks. `npm run test:ui` produced 8 passed files and 63 passed tests. `npm run build` produced `built in 517ms`. `npm run test:budget` produced `BUNDLE BUDGETS PASS` with 211KB initial compressed JavaScript against a 380KB limit.
+- **Release limits.** The work is local. Hosted authentication, email delivery, the production database configuration, and use on a physical budget Android phone still need live or staging verification. Team SQL remains a draft. The current single-owner app still assigns invoice numbers locally, so simultaneous billing across devices remains a separate release concern.
 
 ### 2026-11-26 · Session 19 · T-602 Sync Engine v2 Risk Gate (Tombstones, Config Merge & 1,200 Scenarios)
 - **Tool**: Antigravity · **Human**: Founder ("Do the next task" → `T-602`)

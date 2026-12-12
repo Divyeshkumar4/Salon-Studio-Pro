@@ -36,7 +36,8 @@ import {
 import { defaultSalonData } from '../data/defaultSalonData.js';
 import { mergeWithDefaultSalonData, parseBackupFile, clampStockQty, sanitizeAndCapSalonData } from './storage.js';
 import { escapeHtml, sanitizeCsvCell, sanitizeObjectTree, jsonParseSecure } from './security.js';
-import { uniqueBillId, sumSales, getPaymentSplit, getStaffLeaderboard } from './salesAnalytics.js';
+import { buildBillText, getTopServices, uniqueBillId, sumSales, getPaymentSplit, getStaffLeaderboard } from './salesAnalytics.js';
+import { checkoutProblem, deductSaleStock, loyaltyPaymentChange, restoreSaleStock, undoLinkedBenefits, voidProblem } from './billEffects.js';
 import {
   pendingTotalFor,
   getLoyaltyConfig,
@@ -52,7 +53,9 @@ import {
   payoutSummaryFor,
   cashPurchaseTotalForDate,
   cashPayoutTotalForDate,
+  gstEstimateFor,
 } from './opsExtended.js';
+import { execFileSync } from 'node:child_process';
 import { SUPABASE_TABLE_SETUP_SQL, CLOUD_PAYLOAD_MAX_BYTES, estimateCloudPayloadBytes, saveCloudSalonData, HOT_TABLE_NAMES, fetchHotPage, insertHotRow, splitConfigFromHot, buildHotInsertRecord } from './supabaseStorage.js';
 import { OUTBOX_KEY, loadOutbox, persistOutbox, enqueueOp, backoffForAttempt, isCloudNewer, unionById, paginate, archiveCandidates, isPhase2HotTablesOn } from './phase2Sync.js';
 import { readFileSync as readFileSyncFs } from 'fs';
@@ -1027,12 +1030,42 @@ const id1 = uniqueBillId();
 const id2 = uniqueBillId();
 assert(id1.startsWith('sale-') && id2.startsWith('sale-') && id1 !== id2, 'uniqueBillId generates unique cryptographic bill identifiers');
 
+{
+  const product = { id: 'p', stockQty: 2.25 };
+  const recipe = { id: 'svc', materials: [{ productId: 'p', quantity: 5 }, { productId: 'untracked', quantity: 6 }] };
+  const salon = {
+    products: [product, { id: 'untracked' }], services: [recipe], clients: [],
+    sales: [], clientMemberships: [{ id: 'm', status: 'active' }], appointments: [{ id: 'a', status: 'done' }],
+    giftCards: [{ id: 'gift', code: 'G1', balance: 20, amount: 100 }],
+    clientPackages: [{ id: 'pack', initialValue: 100, balance: 0 }],
+  };
+  const bill = { items: [{ serviceId: 'svc', qty: 3 }], linkedAppointmentId: 'a', previousAppointmentStatus: 'arrived' };
+  const { products, stockDebits } = deductSaleStock(salon, bill);
+  assert(stockDebits.length === 1 && stockDebits[0].qty === 2.25 && products[0].stockQty === 0, 'A recipe cannot deduct more stock than is on hand');
+  const postSale = { ...salon, services: [], products: [{ ...product, stockQty: 10 }, { id: 'untracked', stockQty: 1 }] };
+  const returned = restoreSaleStock(postSale, { ...bill, stockDebits });
+  assert(returned[0].stockQty === 12.25 && returned[1].stockQty === 1, 'Voids reverse exact quantities after restocking and recipe removal');
+  assert(restoreSaleStock(salon, { ...bill, stockDebits: [] })[0].stockQty === 2.25, 'No phantom stock from an empty movement list');
+  assert(undoLinkedBenefits(salon, bill).appointments[0].status === 'arrived', 'Voiding an appointment bill restores its prior status');
+  const membership = { linkedPrepaidId: 'm', linkedPrepaidType: 'membership' };
+  assert(undoLinkedBenefits(salon, membership).clientMemberships[0].status === 'void', 'Voiding a new membership deactivates the discount');
+  assert(Boolean(voidProblem({ ...salon, sales: [{ membershipId: 'm' }] }, membership)), 'An already used membership cannot be silently voided');
+  assert(Boolean(voidProblem(salon, { linkedPrepaidId: 'gift', linkedPrepaidType: 'giftCard' })), 'Cannot void a partially used card sale');
+  assert(Boolean(voidProblem(salon, { linkedPrepaidId: 'pack', linkedPrepaidType: 'package' })), 'Cannot void a spent package sale');
+  assert(Boolean(checkoutProblem(salon, { giftAmount: 50, giftCardCode: 'G1' })), 'A stale register cannot spend the old gift balance');
+  assert(Boolean(checkoutProblem({ ...salon, sales: [bill] }, bill)), 'The same appointment cannot be billed twice');
+  assert(Boolean(checkoutProblem(salon, { loyaltyPointsUsed: 10 }, { points: 3 })), 'Stale loyalty balance stops checkout');
+  assert(loyaltyPaymentChange({ paymentMode: 'UPI', loyaltyEarned: 15 }, 'Pending') === -15, 'Reopening payment removes its earned points');
+  assert(loyaltyPaymentChange({ paymentMode: 'Pending', pendingLoyaltyEarned: 15 }, 'Cash') === 15, 'Resettlement awards deferred points once');
+  assert(loyaltyPaymentChange({ paymentMode: 'UPI', loyaltyEarned: 15 }, 'Cash') === 0, 'Switching between paid modes does not award points again');
+}
+
 // 5. Supabase RLS Security Policy Hardening
 assert(SUPABASE_TABLE_SETUP_SQL.includes('enable row level security'), 'Supabase RLS enables row level security');
 assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can view own salon"'), 'Supabase RLS includes private SELECT policy');
 assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can insert own salon"'), 'Supabase RLS includes private INSERT policy');
-assert(SUPABASE_TABLE_SETUP_SQL.includes('with check (auth.uid() = user_id)'), 'Supabase RLS enforces WITH CHECK on UPDATE to prevent user_id reassignment');
-assert(SUPABASE_TABLE_SETUP_SQL.includes('create policy "Users can delete own salon"'), 'Supabase RLS includes strictly scoped private DELETE policy');
+assert(SUPABASE_TABLE_SETUP_SQL.includes('for update\n  using ((select auth.uid()) = user_id)\n  with check ((select auth.uid()) = user_id)'), 'Owner checks prevent changing a salon to another account');
+assert(!SUPABASE_TABLE_SETUP_SQL.includes('for delete') && SUPABASE_TABLE_SETUP_SQL.includes('grant select, insert, update on public.user_salons to authenticated;'), 'Owner backup does not permit deletion');
 assert(SUPABASE_TABLE_SETUP_SQL.includes("user_mode text default 'pro'"), 'Supabase user_mode defaults to unified pro workspace');
 
 // 5b. Cloud payload scale guard (P0: prevents single-jsonb explosion at thousands of users)
@@ -1059,10 +1092,10 @@ let phase2sql = '';
 try { phase2sql = readFileSyncFs(new URL('../../supabase/phase2-hot-tables.sql', import.meta.url), 'utf8'); } catch { phase2sql = ''; }
 assert(phase2sql.includes('user_sales') && phase2sql.includes('user_activity_log'), 'Phase 2 SQL defines sales..activity tables');
 assert(phase2sql.includes('enable row level security'), 'Phase 2 SQL enables RLS');
-assert(phase2sql.includes('with check (auth.uid() = user_id)'), 'Phase 2 SQL WITH CHECK pins user_id');
-assert(phase2sql.includes('using (auth.uid() = user_id)'), 'Phase 2 SQL USING pins user_id');
+assert(phase2sql.split('with check ((select auth.uid()) = user_id)').length === 13, 'Phase 2 SQL checks owner on insert and update on all six tables');
+assert(phase2sql.split('using ((select auth.uid()) = user_id)').length === 19, 'Phase 2 SQL checks owner on read, update and delete on all six tables');
 assert(phase2sql.includes('create index'), 'Phase 2 SQL creates pagination indexes');
-assert(phase2sql.includes('touch_updated_at') && phase2sql.includes('pin_hot_user_id'), 'Phase 2 SQL trigger helpers present');
+assert(phase2sql.includes('from public, anon, authenticated') && !phase2sql.includes('security definer'), 'Phase 2 revokes broad grants and avoids privileged trigger helpers');
 
 // 5e. Phase 2 outbox + conflict + pagination unit contracts
 assert(OUTBOX_KEY === 'salon_outbox_v1', 'Outbox key pinned');
@@ -1311,6 +1344,61 @@ const withPrepaid34 = summarizeSalesAccounting([
 assert(Math.abs(withPrepaid34.serviceKeepRatio - 0.65) < 0.001, 'Prepaid wallet deposit sales do not distort service keep ratio');
 
 // -------------------------------------------------------------
+// Test 35: Receipt reconciliation, historical tax, and calendar boundaries
+// -------------------------------------------------------------
+console.log('\n--- TEST 35: RECEIPT AND REPORT RECONCILIATION ---');
+const receiptCases = [
+  { kind: 'prepaid-sale', total: 1000, paymentMode: 'Cash' },
+  { kind: 'service', total: 1180, taxAmount: 180, taxInclusive: false, productCost: 200, commissionAmount: 100, packageRedeemed: 1000, paymentMode: 'UPI' },
+  { kind: 'service', total: 600, giftAmount: 100, paymentMode: 'Pending' },
+];
+const receiptAccounting = summarizeSalesAccounting(receiptCases);
+const lostProfitTarget = calculateMonthlyTargetPlan(losingMenuSalon, 100000, 100);
+assert(lostProfitTarget.isAchievable === false && lostProfitTarget.requiredRevenue === null && lostProfitTarget.dailyClients === null, 'Profit Planner flags a losing service mix instead of promising an achievable sales target');
+const slimCatalog = {
+  services: [{ id: 'slim', currentMenuPrice: 100, preferredStaffId: 'high', materials: [] }],
+  staff: [{ id: 'high', commissionPercent: 97 }, { id: 'other', commissionPercent: 0 }],
+};
+const slimTarget = calculateMonthlyTargetPlan(slimCatalog, 300, 100);
+assert(Math.abs(slimTarget.requiredRevenue - 10000) < 0.01, 'A 3% contribution on the assigned stylist requires ₹10,000 of sales for ₹300 profit');
+assert(sumSales(receiptCases).serviceNetRevenue === 1600, 'The service ticket average excludes GST and prepaid funding');
+assert(receiptAccounting.receiptsCollected === 1180 && receiptAccounting.pendingAmount === 500, '₹1,000 deposit + ₹180 UPI = ₹1,180 new receipts, including no money from pending or redeemed amounts');
+assert(Math.abs(summarizeSalesAccounting([receiptCases[1]]).serviceKeepRatio - 0.7) < 0.00001, 'Add-on GST does not reduce the break-even keep rate on ₹1,000 menu revenue');
+const sharedPending = buildBillText({ salonName: 'Test Salon', sale: partPending[0], salonInfo: { currency: '$' } });
+assert(sharedPending.includes('Balance due: $400') && sharedPending.includes('Bill total: $1000') && !sharedPending.includes('₹'), 'Shared invoice uses salon currency and distinguishes the ₹400 unpaid balance from the ₹1,000 total');
+const sharedMixed = buildBillText({ salonName: 'Test Salon', sale: receiptCases[1] });
+assert(sharedMixed.includes('Paid via UPI: ₹180'), 'Split-tender receipt credits the ₹180 actually paid by UPI');
+assert(gstEstimateFor([receiptCases[1], { kind: 'void', total: 200, taxAmount: 30 }], 0, true) === 180, 'Turning off GST preserves historical tax and excludes voids');
+assert(gstEstimateFor([{ total: 1180, taxAmount: null }], 18, true) === 180, 'Missing legacy tax is estimated when a snapshot is null');
+const legacyCommissionBills = [
+  { localDate: '2026-12-09', staffId: 'sp-a', total: 1180, taxAmount: 180, commissionAmount: 220 },
+  { localDate: '2026-12-09', staffId: 'sp-a', total: 1000, items: [{ serviceId: 'pack-old' }] },
+];
+assert(commissionDueFor(legacyCommissionBills, 'sp-a', splitSalon.staff, '2026-12').due === 220, 'Historical payroll honors recorded commission and excludes legacy prepaid package funding');
+const serviceRanking = getTopServices([
+  { kind: 'service', total: 900, taxAmount: 100, items: [{ serviceId: 'cut', name: 'Cut', qty: 1, price: 750 }, { serviceId: 'wash', name: 'Wash', qty: 1, price: 250 }] },
+  { ...prepaidSale }, { kind: 'void', total: 10000, items: [{ serviceId: 'void', name: 'Voided', qty: 1, price: 10000 }] },
+]);
+assert(serviceRanking.length === 2 && serviceRanking[0].revenue === 600 && serviceRanking[1].revenue === 200, 'Best sellers show earned service revenue after discounts and tax, excluding void bills and prepaid funding');
+const calendarCheck = `
+  import { getTodaySales } from './src/utils/salesAnalytics.js';
+  import { giftExpiryStatus, validateCoupon, monthKey } from './src/utils/opsExtended.js';
+  import { summarizeSalesAccounting } from './src/utils/pricingCalculations.js';
+  const day = '2026-12-01';
+  const noon = new Date(2026, 11, 1, 12);
+  const gift = { balance: 50, expiresISO: day };
+  console.log(JSON.stringify([
+    getTodaySales({sales: [{ localDate: day }]}, day).length,
+    monthKey(day), giftExpiryStatus(gift, noon).expired,
+    validateCoupon({ expiresISO: day }, 100, noon).ok,
+    summarizeSalesAccounting([], {giftCards: [gift]}, noon).outstandingGiftLiability,
+  ]));
+`;
+for (const timeZone of ['America/Los_Angeles', 'Asia/Kolkata']) {
+  const result = execFileSync(process.execPath, ['--input-type=module', '-e', calendarCheck], { env: { ...process.env, TZ: timeZone }, encoding: 'utf8' }).trim();
+  assert(result === '[1,"2026-12",false,true,50]', `Sales, payroll month and expiry include the entered calendar date in ${timeZone}`);
+}
+
 // Final Verdict
 // -------------------------------------------------------------
 if (failureCount > 0) {
@@ -1318,6 +1406,6 @@ if (failureCount > 0) {
   process.exit(1);
 } else {
   console.log('\n=============================================================');
-  console.log(`🎉 ALL 33 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
+  console.log(`🎉 ALL 35 SUITES (${totalAssertions} ASSERTIONS) COMPLETED WITH 100% PRECISION!`);
   console.log('=============================================================');
 }

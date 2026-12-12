@@ -9,9 +9,8 @@ import {
   verifyMathematicalIntegrity,
   calculateServiceLengthMatrix,
   getServiceLengthTiers,
-  HAIR_LENGTH_TIERS,
-  HAIR_DENSITY_TIERS,
   splitStylistCommission,
+  saleTenderAmounts,
 } from './utils/pricingCalculations';
 import { DESTINATIONS, resolveDestination, resolveRoute, getDestinationMeta } from './navigation/destinations.js';
 
@@ -43,32 +42,26 @@ import QuickPriceEstimator from './components/QuickPriceEstimator';
 import MobileBottomNav from './components/MobileBottomNav';
 import Sidebar from './components/Sidebar';
 import CommandPalette from './components/CommandPalette';
-import { supabase, isSupabaseConfigured } from './utils/supabaseClient';
+import { useSalonCloudSync } from './services/useSalonCloudSync';
+import { checkoutProblem, deductSaleStock, loyaltyPaymentChange, restoreSaleStock, undoLinkedBenefits, voidProblem } from './utils/billEffects';
 import {
   loadSalonData,
+  createInvoiceRegister,
   saveSalonData,
   mergeWithDefaultSalonData,
-  loadCloudSalonData,
-  saveCloudSalonData,
-  getLastCloudWriteUpdatedAt,
   mergeRemoteSalonData,
-  enqueueOp,
-  drainOutbox,
-  insertHotRow,
-  loadLastCloudSync,
-  saveLastCloudSync,
-  stableSalonFingerprint,
-  resolveHydration,
+  stampLocalSalonChanges,
+  recoverDeviceData,
+  downloadDeviceCopy,
+  readLastGoodSnapshot,
+  parseBackupFile,
   clampStockQty,
   archiveCandidates,
   jsonParseSecure,
-  saveLastGoodSnapshot,
-  clearPendingWholeBlobOps,
-  retryDeadLetterOps,
   SYNC_CHANNEL,
   STORAGE_KEY,
 } from './services/dataAccess';
-import { appendLog, nextBillNo, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV, normalizePhoneKey, getLoyaltyConfig } from './utils/opsExtended';
+import { appendLog, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV, normalizePhoneKey, getLoyaltyConfig } from './utils/opsExtended';
 
 // Stable per-tab identity for cross-tab sync (T-102)
 let _safeConfettiShoot = null;
@@ -101,8 +94,13 @@ function TabLoadFallback() {
   );
 }
 
-function SalonStudioProApp() {
+function SalonStudioProApp({ initialData }) {
   const { success: toastSuccess, info: toastInfo, warning: toastWarning } = useToast();
+  useEffect(() => {
+    const warn = () => toastWarning('Offline setup failed. Keep this tab open until your connection returns.');
+    window.addEventListener('salon-offline-unavailable', warn);
+    return () => window.removeEventListener('salon-offline-unavailable', warn);
+  }, [toastWarning]);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   // One-time cleanup of obsolete userMode preference
@@ -113,7 +111,11 @@ function SalonStudioProApp() {
   }, []);
 
   // 1. Core Persistent State
-  const [salonData, setSalonData] = useState(() => loadSalonData());
+  const [salonData, acceptSalonSnapshot] = useState(initialData);
+  const setSalonData = useCallback(update => {
+    const now = Date.now();
+    acceptSalonSnapshot(previous => stampLocalSalonChanges(previous, update(previous), now, TAB_ID));
+  }, []);
   const [lastSaved, setLastSaved] = useState(Date.now());
 
   // Single product brand across every device surface (browser tab, PWA,
@@ -262,130 +264,9 @@ function SalonStudioProApp() {
     name: '',
   });
 
-  // 3.1 Supabase Cloud Auth & Sync State
-  const [currentUser, setCurrentUser] = useState(null);
-  const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'syncing' | 'error'
-  const [syncConflict, setSyncConflict] = useState(null);
-  const isSyncingFromCloudRef = React.useRef(false);
-  const lastSavedLocalStrRef = React.useRef('');
-  const lastSyncedCloudStrRef = React.useRef('');
   const salonDataRef = React.useRef(salonData);
   salonDataRef.current = salonData;
-
-  const flushOutbox = useCallback(async (userId) => {
-    if (!userId || !isSupabaseConfigured || typeof localStorage === 'undefined') return null;
-    return drainOutbox(localStorage, async (op) => {
-      if (!op || !op.table) return;
-      if (op.table === 'user_salons') {
-        const ok = await saveCloudSalonData(userId, salonDataRef.current);
-        if (!ok) throw new Error('Cloud sync deferred');
-      } else {
-        const res = await insertHotRow(op.table, op.row, userId);
-        if (res?.queued) throw new Error('Offline');
-      }
-    });
-  }, []);
-
-  // 3.2 Listen to Supabase Auth State Changes
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setCurrentUser(session?.user || null);
-    }).catch((err) => {
-      console.error('Error fetching Supabase session:', err);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setCurrentUser(session?.user || null);
-    });
-
-    return () => {
-      subscription?.unsubscribe();
-    };
-  }, []);
-
-  // 3.3 When user logs in: T-103 three-way hydration (never silently overwrite offline edits)
-  useEffect(() => {
-    if (!currentUser || !isSupabaseConfigured) return;
-
-    let isMounted = true;
-
-    async function syncOnLogin() {
-      setSyncStatus('syncing');
-      try {
-        const cloudRecord = await loadCloudSalonData(currentUser.id);
-        if (!isMounted) return;
-
-        if (cloudRecord?.capWarnings?.length > 0) {
-          toastWarning?.(
-            `Some oversized synced lists were capped for stability (${cloudRecord.capWarnings.map((w) => w.key).join(', ')}).`
-          );
-        }
-
-        const localSnapshot = salonDataRef.current;
-        const lastSync = loadLastCloudSync(
-          typeof localStorage !== 'undefined' ? localStorage : null,
-          currentUser.id
-        );
-        const decision = resolveHydration({
-          localData: localSnapshot,
-          defaultData: defaultSalonData,
-          lastSync,
-          cloudRecord,
-        });
-
-        if (decision.action === 'in-sync') {
-          lastSyncedCloudStrRef.current = JSON.stringify({ salonData: localSnapshot });
-          saveLastCloudSync(null, {
-            userId: currentUser.id,
-            updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
-            fingerprint: decision.cloudFingerprint,
-          });
-          await flushOutbox(currentUser.id);
-          if (isMounted) setSyncStatus('synced');
-        } else if (decision.action === 'accept-cloud' && cloudRecord?.salonData) {
-          saveLastGoodSnapshot(null, localSnapshot);
-          isSyncingFromCloudRef.current = true;
-          setSalonData(cloudRecord.salonData);
-          lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });
-          saveLastCloudSync(null, {
-            userId: currentUser.id,
-            updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
-            fingerprint: decision.cloudFingerprint,
-          });
-          await flushOutbox(currentUser.id);
-          if (isMounted) setSyncStatus('synced');
-        } else if (decision.action === 'push-local') {
-          const ok = await saveCloudSalonData(currentUser.id, localSnapshot);
-          if (ok) {
-            clearPendingWholeBlobOps();
-            lastSyncedCloudStrRef.current = JSON.stringify({ salonData: localSnapshot });
-            saveLastCloudSync(null, {
-              userId: currentUser.id,
-              updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
-              fingerprint: decision.localFingerprint,
-            });
-            await flushOutbox(currentUser.id);
-          }
-          if (isMounted) setSyncStatus(ok ? 'synced' : 'error');
-        } else if (decision.action === 'conflict' && cloudRecord?.salonData) {
-          saveLastGoodSnapshot(null, localSnapshot);
-          setSyncConflict({ cloudRecord, reason: decision.reason });
-          if (isMounted) setSyncStatus('synced');
-        }
-      } catch (err) {
-        console.error('Cloud synchronization error on login:', err);
-        if (isMounted) setSyncStatus('error');
-      }
-    }
-
-    syncOnLogin();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentUser?.id, flushOutbox, toastWarning]);
+  const lastSavedLocalStrRef = React.useRef('');
 
   // 4. Continuous Auto-Save to LocalStorage (debounced; longer on touch
   // phones so typing a price or bill never stutters on iPhone/Android).
@@ -420,31 +301,42 @@ function SalonStudioProApp() {
     }, 400);
   }, []);
 
-  useEffect(() => {
-    const isCoarsePointer = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const timer = setTimeout(() => {
-      try {
-        const serialized = JSON.stringify(salonData);
-        if (serialized !== lastSavedLocalStrRef.current) {
-          const ok = saveSalonData(salonData);
-          if (ok) {
-            lastSavedLocalStrRef.current = serialized;
-            scheduleCrossTabBroadcast(salonData, serialized);
-            setLastSaved(Date.now());
-            setStorageFull(false);
-          } else {
-            // Quota failure: keep in-memory state, warn loudly, never pretend data is safe.
-            setStorageFull(true);
-          }
-        }
-      } catch (err) {
-        console.error('Local auto-save error:', err);
-        setStorageFull(true);
+  const persistLocal = useCallback((snapshot) => {
+    try {
+      const serialized = JSON.stringify(snapshot);
+      if (serialized === lastSavedLocalStrRef.current) return true;
+      if (saveSalonData(snapshot)) {
+        lastSavedLocalStrRef.current = serialized;
+        scheduleCrossTabBroadcast(snapshot, serialized);
+        setLastSaved(Date.now());
+        setStorageFull(false);
+        return true;
       }
-    }, isCoarsePointer ? 1000 : 300);
+    } catch { /* Show a storage warning on quota and serialization failures. */ }
+    setStorageFull(true);
+    return false;
+  }, [scheduleCrossTabBroadcast]);
 
-    return () => clearTimeout(timer);
-  }, [salonData, scheduleCrossTabBroadcast]);
+  useEffect(() => {
+    const flush = () => persistLocal(salonDataRef.current);
+    const hidden = () => { if (document.visibilityState === 'hidden') flush(); };
+    const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+    const timer = setTimeout(flush, coarse ? 1000 : 300);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, [salonData, persistLocal]);
+
+  const {
+    currentUser, billingSalonId, syncStatus, syncConflict, chooseCopy, dismissConflict, handleForceSync,
+    recoveryPending, recoveryVerified, finishPasswordRecovery, cancelPasswordRecovery,
+    handleCloudBackupNow, handleCloudRestoreNow, handleRetryOutbox, handleSignOut: signOut,
+  } = useSalonCloudSync(salonData, acceptSalonSnapshot, persistLocal, toastWarning);
+  const handleSignOut = async () => { if (await signOut()) setIsAuthOpen(false); };
 
   // 4.05 Cross-tab sync (T-102): broadcast every persisted local save
   // (whole-blob transport, debounced) and merge every OTHER tab's save
@@ -458,7 +350,7 @@ function SalonStudioProApp() {
     const applyRemoteSalonData = (remoteSalonData, rawReceivedStr) => {
       if (!remoteSalonData || typeof remoteSalonData !== 'object' || Array.isArray(remoteSalonData)) return;
       if (rawReceivedStr) lastReceivedSyncStrRef.current = rawReceivedStr;
-      setSalonData((prev) => {
+      acceptSalonSnapshot((prev) => {
         try {
           const merged = mergeRemoteSalonData(prev, remoteSalonData);
           return JSON.stringify(merged) === JSON.stringify(prev) ? prev : merged;
@@ -509,61 +401,6 @@ function SalonStudioProApp() {
       syncChannelRef.current = null;
     };
   }, []);
-
-  // 4.1 Debounced Cloud Sync (Debounced 2000ms with dirty payload check to prevent UI jank & network storms)
-  // Phase 2: offline errors enqueue to salon_outbox_v1 + BroadcastChannel salon-sync notifies tabs.
-  useEffect(() => {
-    // If hydrated from cloud just now, skip redundant re-upload
-    if (isSyncingFromCloudRef.current) {
-      isSyncingFromCloudRef.current = false;
-      return;
-    }
-
-    if (!currentUser?.id || !isSupabaseConfigured) return;
-
-    const timer = setTimeout(async () => {
-      try {
-        const currentPayload = JSON.stringify({ salonData });
-        if (currentPayload === lastSyncedCloudStrRef.current) {
-          return;
-        }
-
-        setSyncStatus('syncing');
-        const ok = await saveCloudSalonData(currentUser.id, salonData);
-        if (ok) {
-          clearPendingWholeBlobOps();
-          lastSyncedCloudStrRef.current = currentPayload;
-          saveLastCloudSync(null, {
-            userId: currentUser.id,
-            updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
-            fingerprint: stableSalonFingerprint(salonData),
-          });
-          await flushOutbox(currentUser.id);
-          setSyncStatus('synced');
-        } else {
-          setSyncStatus('error');
-        }
-      } catch (err) {
-        console.error('Cloud auto-save error:', err);
-        try {
-          enqueueOp(typeof localStorage !== 'undefined' ? localStorage : null, {
-            opId: `whole-blob-${currentUser.id}`,
-            table: 'user_salons',
-            row: { updatedAt: new Date().toISOString() },
-            userId: currentUser.id,
-          });
-          if (typeof BroadcastChannel !== 'undefined') {
-            const ch = new BroadcastChannel(SYNC_CHANNEL);
-            ch.postMessage({ type: 'salon-changed', tabId: TAB_ID, updatedAt: new Date().toISOString(), origin: 'cloud-error' });
-            ch.close();
-          }
-        } catch {}
-        setSyncStatus('error');
-      }
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [salonData, currentUser?.id, flushOutbox]);
 
   // 5. Global Mathematical Analytics & Invariant Verification
   const analytics = useMemo(() => {
@@ -994,12 +831,7 @@ function SalonStudioProApp() {
     const list = Array.isArray(clients) ? [...clients] : [];
     const name = (sale?.clientName || 'Walk-in').trim() || 'Walk-in';
     if (/^walk-in$/i.test(name) && !sale?.clientPhone) return list; // don't clutter CRM with anonymous walk-ins
-    const phone = normalizePhoneKey(sale?.clientPhone);
-    const resolvedIdx = findClientIndexForSale(list, sale);
-    const idx = list.findIndex((c) => {
-      return list.indexOf(c) === resolvedIdx;
-      return false;
-    });
+    const idx = findClientIndexForSale(list, sale);
     const spend = Number(sale?.total) || 0;
     const profit = Number(sale?.profit) || 0;
     if (idx >= 0) {
@@ -1028,19 +860,27 @@ function SalonStudioProApp() {
     return list;
   };
 
-  // Synchronous invoice counter: assigned BEFORE setState so the receipt can
-  // print the bill number instantly, and two fast bills can never share one.
-  const invoiceSeqRef = React.useRef(0);
-  useEffect(() => {
-    invoiceSeqRef.current = Math.max(0, Math.floor(Number(salonData.invoiceSeq) || 0));
-  }, [salonData.invoiceSeq]);
+  const [invoiceRegister] = useState(createInvoiceRegister);
 
   const handleCreateSale = useCallback((sale, opts = {}) => {
-    if (!sale || typeof sale !== 'object') return '';
-    const seq = invoiceSeqRef.current + 1;
-    invoiceSeqRef.current = seq;
-    const stamped = { ...sale, billNo: sale.billNo || nextBillNo(seq) };
-    setSalonData((prev) => {
+    if (!sale?.id) throw new Error('Missing bill details. Please review this sale.');
+    return invoiceRegister.checkout((storage, locked) => {
+      // Another register may have saved before its storage event reached us.
+      const local = salonDataRef.current;
+      const disk = storage?.getItem(STORAGE_KEY);
+      const prev = disk && disk !== lastSavedLocalStrRef.current
+        ? mergeRemoteSalonData(local, loadSalonData()) : local;
+      const existing = prev.sales.find(row => row.id === sale.id);
+      if (existing) return existing.billNo;
+      const problem = checkoutProblem(prev, sale, prev.clients[findClientIndexForSale(prev.clients, sale)]);
+      if (problem) {
+        if (prev !== local) acceptSalonSnapshot(prev);
+        throw new Error(problem);
+      }
+      const billNo = invoiceRegister.issue(prev, Boolean(billingSalonId), locked ? storage : null);
+      const stamped = { ...sale, billNo, ...(billingSalonId ? { invoiceSalonId: billingSalonId } : {}) };
+      const appointment = sale.linkedAppointmentId && prev.appointments.find(a => a.id === sale.linkedAppointmentId);
+      if (appointment) stamped.previousAppointmentStatus = appointment.status || 'booked';
       // Sprint 2 side effects: gift-card debit + loyalty redeem/earn, then client upsert.
       let giftCards = Array.isArray(prev.giftCards) ? [...prev.giftCards] : [];
       const gCode = String(stamped?.giftCardCode || '').trim().toUpperCase();
@@ -1079,17 +919,14 @@ function SalonStudioProApp() {
         }
       }
       let clients = upsertClientFromSale(prev.clients, finalStamped);
+      const saleClient = clients[findClientIndexForSale(clients, finalStamped)];
+      if (saleClient?.id) finalStamped.selectedClientId = saleClient.id;
       // Loyalty: deduct redeemed, add earned — matched on phone first, then name.
       const redeemPts = Math.max(0, Math.floor(Number(finalStamped?.loyaltyPointsUsed ?? finalStamped?.loyaltyRedeemed) || 0));
       const redeem = Math.max(0, Math.floor(Number(finalStamped?.loyaltyRedeemed) || 0));
       const earn = Math.max(0, Math.floor(Number(finalStamped?.loyaltyEarned) || 0));
       if ((redeem > 0 || earn > 0) && Array.isArray(clients)) {
-        const createLoyaltyIdx = findClientIndexForSale(clients, finalStamped);
-        const name = String(stamped?.clientName || '').trim().toLowerCase();
-        const idx = clients.findIndex((c) => {
-          return clients.indexOf(c) === createLoyaltyIdx;
-          return false;
-        });
+        const idx = findClientIndexForSale(clients, finalStamped);
         if (idx >= 0) {
           const c = clients[idx];
           const next = [...clients];
@@ -1097,36 +934,26 @@ function SalonStudioProApp() {
           clients = next;
         }
       }
-      // Inventory accountant: every billed service consumes its recipe from the
-      // shelf (purchases go IN, bills go OUT). Untracked products are skipped,
-      // shelf never drops below zero — the low-stock alert fires instead.
-      let products = Array.isArray(prev.products) ? [...prev.products] : [];
-      const services = Array.isArray(prev.services) ? prev.services : [];
-      const usage = new Map();
-      for (const it of Array.isArray(stamped?.items) ? stamped.items : []) {
-        const svc = services.find((s) => s?.id === it?.serviceId);
-        if (!svc || !Array.isArray(svc.materials)) continue;
-        const q = Math.max(0, Number(it?.qty) || 0);
-        if (q <= 0) continue;
-        const lenMult = (it?.lengthKey && HAIR_LENGTH_TIERS[it.lengthKey]?.productMultiplier ? HAIR_LENGTH_TIERS[it.lengthKey].productMultiplier : 1) * (it?.densityKey && HAIR_DENSITY_TIERS[it.densityKey]?.productMultiplier ? HAIR_DENSITY_TIERS[it.densityKey].productMultiplier : 1);
-        for (const m of svc.materials) {
-          if (!m?.productId) continue;
-          usage.set(m.productId, (usage.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q * lenMult);
+      const { products, stockDebits } = deductSaleStock(prev, finalStamped);
+      if (sale.kind === 'service') finalStamped.stockDebits = stockDebits;
+      // The benefit and its payment must reach device storage in one write.
+      let clientMemberships = prev.clientMemberships;
+      const benefit = opts.prepaid;
+      let history = prev.activityLog;
+      if (benefit && benefit.id === sale.linkedPrepaidId) {
+        if (sale.linkedPrepaidType === 'membership') clientMemberships = [...clientMemberships, benefit];
+        if (sale.linkedPrepaidType === 'package') clientPackages.push(benefit);
+        if (sale.linkedPrepaidType === 'giftCard') {
+          if (giftCards.some(g => g.code === benefit.code)) throw new Error('Gift code already issued. Please try again.');
+          giftCards.push(benefit);
+          history = appendLog(history, { kind: 'gift', text: `Gift ${benefit.code} issued to ${benefit.issuedTo}`, amount: benefit.amount });
         }
-      }
-      if (usage.size > 0) {
-        products = products.map((p) => {
-          const used = usage.get(p?.id);
-          if (!used) return p;
-          if (p?.stockQty === undefined || p?.stockQty === null || p?.stockQty === '') return p;
-          return { ...p, stockQty: Math.max(0, (Number(p?.stockQty) || 0) - used) };
-        });
       }
       const tenderBits = [];
       if (gAmt > 0) tenderBits.push(`gift ${Math.round(gAmt)}`);
       if (packAmt > 0) tenderBits.push(`pack ${Math.round(packAmt)}`);
       if (redeem > 0) tenderBits.push(`loyalty ${redeem}`);
-      const activityLog = appendLog(prev.activityLog, {
+      const activityLog = appendLog(history, {
         kind: 'sale',
         text: `Bill ${finalStamped.billNo} • ${finalStamped.clientName || 'Walk-in'} • Rs.${Math.round(Number(finalStamped.total) || 0)} (${finalStamped.paymentMode || 'Cash'})${tenderBits.length ? ` [${tenderBits.join(', ')}]` : ''}`,
         amount: Math.round(Number(finalStamped.total) || 0),
@@ -1136,47 +963,57 @@ function SalonStudioProApp() {
             a?.id === finalStamped.linkedAppointmentId ? { ...a, status: 'done' } : a
           )
         : prev.appointments;
-      return {
+      const snapshot = stampLocalSalonChanges(prev, {
         ...prev,
-        invoiceSeq: Math.max(seq, Math.floor(Number(prev.invoiceSeq) || 0)),
-        sales: [...(Array.isArray(prev.sales) ? prev.sales : []), finalStamped],
-        appointments,
-        clients,
-        giftCards,
-        clientPackages,
-        products,
-        activityLog,
-      };
+        sales: [...prev.sales, finalStamped],
+        appointments, clients, giftCards, clientPackages, clientMemberships, products, activityLog,
+      }, Date.now(), TAB_ID);
+      if (!persistLocal(snapshot)) throw new Error('Bill was not saved. Free some device storage, then retry this sale.');
+      salonDataRef.current = snapshot;
+      acceptSalonSnapshot(snapshot);
+      if (!opts?.silentToast) {
+        toastSuccess?.(`${billingSalonId ? 'Provisional receipt' : 'Bill'} #${billNo} for ${sale.clientName || 'Walk-in'} (₹${Math.round(Number(sale.total) || 0).toLocaleString('en-IN')})`);
+      }
+      return billNo;
     });
-    if (!opts?.silentToast) {
-      toastSuccess?.(`Generated Bill #${stamped.billNo} for ${stamped.clientName || 'Walk-in'} (₹${Math.round(Number(stamped.total) || 0).toLocaleString('en-IN')})`);
-    }
-    return stamped.billNo;
-  }, [toastSuccess]);
+  }, [billingSalonId, invoiceRegister, persistLocal, toastSuccess]);
 
   const handleUpdateSalePayment = useCallback((saleId, mode) => {
     // Front-desk reality: "Pending" clients pay on the next visit. Flipping the
     // mode keeps history (no delete/re-bill) and instantly shrinks "still owed".
     if (!saleId || !mode) return;
     const clean = String(mode).trim() || 'Cash';
+    const current = salonDataRef.current;
+    const bill = current.sales.find(s => s.id === saleId);
+    if (!bill) return;
+    const change = loyaltyPaymentChange(bill, clean);
+    const client = current.clients[findClientIndexForSale(current.clients, bill)];
+    if (change < 0 && client && (Number(client.points) || 0) < -change) {
+      toastWarning('These loyalty points have already been spent. Reverse the redemption before marking this bill pending.');
+      return;
+    }
+    const changedAt = new Date();
     setSalonData((prev) => {
       const target = (Array.isArray(prev.sales) ? prev.sales : []).find((s) => s.id === saleId);
+      if (!target || target.paymentMode === clean || target.voided || target.kind === 'void') return prev;
       const wasPending = String(target?.paymentMode || '').toLowerCase() === 'pending';
       const nowPaid = clean.toLowerCase() !== 'pending';
-      const deferredPts = (wasPending && nowPaid && getLoyaltyConfig(prev.salonInfo).enabled)
-        ? Math.max(0, Math.floor(Number(target?.pendingLoyaltyEarned) || 0))
-        : 0;
+      const deferredPts = loyaltyPaymentChange(target, clean);
       let nextClients = prev.clients;
-      if (deferredPts > 0 && Array.isArray(prev.clients)) {
+      if (deferredPts !== 0 && Array.isArray(prev.clients)) {
         const cIdx = findClientIndexForSale(prev.clients, target);
         if (cIdx >= 0) {
           nextClients = [...prev.clients];
           nextClients[cIdx] = { ...nextClients[cIdx], points: Math.max(0, Math.floor(Number(nextClients[cIdx]?.points) || 0) + deferredPts) };
         }
       }
-      const activityLog = target
-        ? appendLog(prev.activityLog, { kind: 'pay', text: `Marked paid ${target.billNo || target.id} • Rs.${Math.round(Number(target.total) || 0)} → ${clean}`, amount: Math.round(Number(target.total) || 0) })
-        : prev.activityLog;
+      const tender = saleTenderAmounts(target);
+      const changedAmount = Math.round(tender.pending + tender.received);
+      const activityLog = appendLog(prev.activityLog, {
+        kind: 'pay',
+        text: `${target.billNo || target.id} • ${prev.salonInfo?.currency || '₹'}${changedAmount} → ${clean}`,
+        amount: changedAmount,
+      });
       return {
         ...prev,
         clients: nextClients,
@@ -1185,14 +1022,18 @@ function SalonStudioProApp() {
             ? {
                 ...s,
                 paymentMode: clean,
+                updatedAt: changedAt.toISOString(),
+                ...(wasPending && nowPaid ? { paymentReceivedAt: changedAt.toISOString(), paymentReceivedDate: localDayKey(changedAt) } : {}),
+                ...(!nowPaid ? { paymentReceivedAt: null, paymentReceivedDate: null } : {}),
                 ...(deferredPts > 0 ? { loyaltyEarned: Math.max(0, Math.floor(Number(s.loyaltyEarned) || 0) + deferredPts), pendingLoyaltyEarned: 0 } : {}),
+                ...(deferredPts < 0 ? { loyaltyEarned: 0, pendingLoyaltyEarned: -deferredPts } : {}),
               }
             : s
         ),
         activityLog,
       };
     });
-  }, []);
+  }, [toastWarning]);
 
   const handleUpdateSaleStaff = useCallback((saleId, staffId, splitConfig = null) => {
     // Wrong stylist on a bill = wrong commission in the payout. Reassigning
@@ -1287,40 +1128,30 @@ function SalonStudioProApp() {
     });
   }, []);
 
-  const handleArchiveOldSales = useCallback((months = 6) => {
-    // The CSV is downloaded by the caller BEFORE this runs. Archive only
-    // removes bills; clients/notes/loyalty/memberships are never touched.
-    const m = Math.max(1, Number(months) || 6);
-    const cut = new Date();
-    cut.setMonth(cut.getMonth() - m);
-    const y = cut.getFullYear();
-    const mo = String(cut.getMonth() + 1).padStart(2, '0');
-    const d = String(cut.getDate()).padStart(2, '0');
-    const cutKey = `${y}-${mo}-${d}`;
+  const handleArchiveOldSales = useCallback((exportedSales) => {
+    // Keep any bill that changed while the download was starting.
+    const exported = new Set(exportedSales);
     setSalonData((prev) => {
-      const old = (Array.isArray(prev.sales) ? prev.sales : []).filter((s) => {
-        const k = typeof s?.localDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s.localDate)
-          ? s.localDate.slice(0, 10)
-          : String(s?.dateISO || '').slice(0, 10);
-        return k < cutKey;
-      });
-      if (old.length === 0) return prev;
-      return {
-        ...prev,
-        sales: (Array.isArray(prev.sales) ? prev.sales : []).filter((s) => !old.includes(s)),
-        activityLog: appendLog(prev.activityLog, { kind: 'archive', text: `Archived ${old.length} bills older than ${cutKey} (CSV downloaded first)`, amount: 0 }),
-      };
+      const sales = prev.sales.filter((sale) => !exported.has(sale));
+      const count = prev.sales.length - sales.length;
+      if (!count) return prev;
+      return { ...prev, sales, activityLog: appendLog(prev.activityLog, {
+        kind: 'archive', text: `Archived ${count} bills after CSV download`, amount: 0,
+      }) };
     });
   }, []);
 
   const handleDeleteSale = useCallback((saleId) => {
     if (!saleId) return;
+    const current = salonDataRef.current;
+    const warning = voidProblem(current, current.sales.find(s => s.id === saleId));
+    if (warning) { toastWarning(warning); return; }
     // Deleting a bill must undo everything its save did — otherwise gift
     // balances, package wallets, loyalty points and client lifetime stats
     // silently drift from reality every time staff fix a wrong bill.
     setSalonData((prev) => {
       const doomed = (Array.isArray(prev.sales) ? prev.sales : []).find((s) => s.id === saleId);
-      if (!doomed) return prev;
+      if (!doomed || voidProblem(prev, doomed)) return prev;
       const sales = (Array.isArray(prev.sales) ? prev.sales : []).filter((s) => s.id !== saleId);
 
       let giftCards = Array.isArray(prev.giftCards) ? [...prev.giftCards] : [];
@@ -1347,7 +1178,7 @@ function SalonStudioProApp() {
           if (p?.id !== packId) return p;
           const packExpired =
             p?.status === 'expired' ||
-            Boolean(p?.endsISO && localDayKey(new Date(p.endsISO)) < nowDay);
+            Boolean(p?.endsISO && localDayKey(p.endsISO) < nowDay);
           return {
             ...p,
             balance: (Number(p?.balance) || 0) + packAmt,
@@ -1357,12 +1188,7 @@ function SalonStudioProApp() {
       }
 
       let clients = Array.isArray(prev.clients) ? [...prev.clients] : [];
-      const doomedClientIdx = findClientIndexForSale(clients, doomed);
-      const name = String(doomed?.clientName || '').trim().toLowerCase();
-      const idx = clients.findIndex((c) => {
-        return clients.indexOf(c) === doomedClientIdx;
-        return false;
-      });
+      const idx = findClientIndexForSale(clients, doomed);
       if (idx >= 0) {
         const c = clients[idx];
         const redeem = Math.max(0, Math.floor(Number(doomed?.loyaltyPointsUsed ?? doomed?.loyaltyRedeemed) || 0));
@@ -1376,30 +1202,7 @@ function SalonStudioProApp() {
         };
       }
 
-      // Inventory restore: putting the recipe back on the shelf mirrors the
-      // deduction made at billing time. Manual stock edits are separate.
-      let products = Array.isArray(prev.products) ? [...prev.products] : [];
-      const services = Array.isArray(prev.services) ? prev.services : [];
-      const giveBack = new Map();
-      for (const it of Array.isArray(doomed?.items) ? doomed.items : []) {
-        const svc = services.find((s) => s?.id === it?.serviceId);
-        if (!svc || !Array.isArray(svc.materials)) continue;
-        const q = Math.max(0, Number(it?.qty) || 0);
-        if (q <= 0) continue;
-        const lenMult = (it?.lengthKey && HAIR_LENGTH_TIERS[it.lengthKey]?.productMultiplier ? HAIR_LENGTH_TIERS[it.lengthKey].productMultiplier : 1) * (it?.densityKey && HAIR_DENSITY_TIERS[it.densityKey]?.productMultiplier ? HAIR_DENSITY_TIERS[it.densityKey].productMultiplier : 1);
-        for (const m of svc.materials) {
-          if (!m?.productId) continue;
-          giveBack.set(m.productId, (giveBack.get(m.productId) || 0) + Math.max(0, Number(m?.quantity) || 0) * q * lenMult);
-        }
-      }
-      if (giveBack.size > 0) {
-        products = products.map((p) => {
-          const back = giveBack.get(p?.id);
-          if (!back) return p;
-          if (p?.stockQty === undefined || p?.stockQty === null || p?.stockQty === '') return p;
-          return { ...p, stockQty: clampStockQty((Number(p?.stockQty) || 0) + back) };
-        });
-      }
+      const products = restoreSaleStock(prev, doomed);
 
       if (doomed?.linkedPrepaidType === 'giftCard' && doomed?.linkedPrepaidId) {
         giftCards = giftCards.map((g) => (g?.id === doomed.linkedPrepaidId && Number(g?.balance) === Number(g?.amount)) ? { ...g, status: 'void', balance: 0 } : g);
@@ -1413,9 +1216,9 @@ function SalonStudioProApp() {
         amount: Math.round(Number(doomed.total) || 0),
       });
 
-      return { ...prev, sales, giftCards, clientPackages, clients, products, activityLog };
+      return { ...prev, ...undoLinkedBenefits(prev, doomed), sales, giftCards, clientPackages, clients, products, activityLog };
     });
-  }, []);
+  }, [toastWarning]);
 
   const handleSaveClient = useCallback((clientObj) => {
     if (!clientObj || typeof clientObj !== 'object') return;
@@ -1757,15 +1560,15 @@ function SalonStudioProApp() {
   }, []);
 
   const handleRestoreData = useCallback((importedData) => {
-    const merged = mergeWithDefaultSalonData(importedData);
-    setSalonData(merged);
-    saveSalonData(merged);
-  }, []);
+    const snapshot = stampLocalSalonChanges(salonDataRef.current, mergeWithDefaultSalonData(importedData), Date.now(), TAB_ID);
+    if (!persistLocal(snapshot)) throw new Error('The replacement could not be saved. Free some device storage and try again.');
+    acceptSalonSnapshot(snapshot);
+  }, [persistLocal]);
 
   const handleResetDefaults = useCallback(() => {
     // Clone via merge helper so edits can never mutate the canonical imported default.
-    setSalonData(mergeWithDefaultSalonData(defaultSalonData));
-  }, []);
+    handleRestoreData(defaultSalonData);
+  }, [handleRestoreData]);
 
   const handleNavigateToServices = useCallback((filter = 'all', destOverride = 'menu') => {
     setServicesHealthFilter(filter || 'all');
@@ -1788,120 +1591,6 @@ function SalonStudioProApp() {
     setSubTabHint('services');
     toastSuccess?.('Saved combo package to your service menu.');
   }, [toastSuccess]);
-
-  const handleForceSync = useCallback(async () => {
-    if (!currentUser || !isSupabaseConfigured) return;
-    setSyncStatus('syncing');
-    try {
-      const snapshot = salonDataRef.current;
-      const ok = await saveCloudSalonData(currentUser.id, snapshot);
-      if (ok) {
-        clearPendingWholeBlobOps();
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
-        saveLastCloudSync(null, {
-          userId: currentUser.id,
-          updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
-          fingerprint: stableSalonFingerprint(snapshot),
-        });
-        await flushOutbox(currentUser.id);
-      }
-      setSyncStatus(ok ? 'synced' : 'error');
-    } catch (err) {
-      console.error('Manual force sync error:', err);
-      setSyncStatus('error');
-    }
-  }, [currentUser, flushOutbox]);
-
-  const handleRetryOutbox = useCallback(async () => {
-    retryDeadLetterOps();
-    if (!currentUser?.id || !isSupabaseConfigured) return false;
-    await flushOutbox(currentUser.id);
-    await handleForceSync();
-    return true;
-  }, [currentUser?.id, flushOutbox, handleForceSync]);
-
-  // Offline-network realist: salon WiFi dies mid-day and the debounced cloud
-  // save fails with no retry — those bills would sit unsynced until the NEXT
-  // edit. The moment the browser reports connectivity back, push everything.
-  useEffect(() => {
-    const pushOnReconnect = () => {
-      if (currentUser?.id && isSupabaseConfigured) {
-        flushOutbox(currentUser.id).catch(() => {});
-        handleForceSync();
-      }
-    };
-    window.addEventListener('online', pushOnReconnect);
-    return () => window.removeEventListener('online', pushOnReconnect);
-  }, [currentUser?.id, handleForceSync, flushOutbox]);
-
-  const handleCloudBackupNow = useCallback(async () => {
-    if (!currentUser?.id || !isSupabaseConfigured) return false;
-    setSyncStatus('syncing');
-    try {
-      const snapshot = salonDataRef.current;
-      const ok = await saveCloudSalonData(currentUser.id, snapshot);
-      if (ok) {
-        clearPendingWholeBlobOps();
-        lastSyncedCloudStrRef.current = JSON.stringify({ salonData: snapshot });
-        saveLastCloudSync(null, {
-          userId: currentUser.id,
-          updatedAt: getLastCloudWriteUpdatedAt() || new Date().toISOString(),
-          fingerprint: stableSalonFingerprint(snapshot),
-        });
-        await flushOutbox(currentUser.id);
-        setSyncStatus('synced');
-        return true;
-      }
-      setSyncStatus('error');
-      return false;
-    } catch (err) {
-      console.error('Manual cloud backup error:', err);
-      setSyncStatus('error');
-      return false;
-    }
-  }, [currentUser?.id, flushOutbox]);
-
-  const handleCloudRestoreNow = useCallback(async () => {
-    if (!currentUser?.id || !isSupabaseConfigured) return false;
-    setSyncStatus('syncing');
-    try {
-      const cloudRecord = await loadCloudSalonData(currentUser.id);
-      if (cloudRecord && cloudRecord.salonData) {
-        saveLastGoodSnapshot(null, salonDataRef.current);
-        isSyncingFromCloudRef.current = true;
-        setSalonData(cloudRecord.salonData);
-        lastSyncedCloudStrRef.current = JSON.stringify({
-          salonData: cloudRecord.salonData,
-        });
-        saveLastCloudSync(null, {
-          userId: currentUser.id,
-          updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
-          fingerprint: stableSalonFingerprint(cloudRecord.salonData),
-        });
-        setSyncStatus('synced');
-        return true;
-      }
-      setSyncStatus('synced');
-      return false;
-    } catch (err) {
-      console.error('Manual cloud restore error:', err);
-      setSyncStatus('error');
-      return false;
-    }
-  }, [currentUser?.id]);
-
-  const handleSignOut = useCallback(async () => {
-    if (!supabase) return;
-    try {
-      await supabase.auth.signOut();
-      setCurrentUser(null);
-      setSyncConflict(null);
-      setSyncStatus('synced');
-      setIsAuthOpen(false);
-    } catch (err) {
-      console.error('Sign out error:', err);
-    }
-  }, []);
 
   // Palette data — computed late so all existing handlers are in scope.
   const paletteTabs = useMemo(() => {
@@ -1950,14 +1639,6 @@ function SalonStudioProApp() {
 
       const isMod = e.metaKey || e.ctrlKey;
 
-      if (isMod && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault();
-        setIsPaletteOpen((v) => !v);
-        return;
-      }
-
-      if (isInput) return;
-
       const isAnyModalOpen = Boolean(
         isPaletteOpen ||
         isShortcutsOpen ||
@@ -1974,7 +1655,13 @@ function SalonStudioProApp() {
         deleteConfirmation?.isOpen ||
         document.querySelector('dialog[open], div[role="dialog"]')
       );
-      if (isAnyModalOpen) return;
+      if (isMod && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (isPaletteOpen || !isAnyModalOpen) setIsPaletteOpen((v) => !v);
+        return;
+      }
+
+      if (isInput || isAnyModalOpen) return;
 
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();
@@ -2060,6 +1747,7 @@ function SalonStudioProApp() {
         integrity={integrity}
         currentUser={currentUser}
         syncStatus={syncStatus}
+        storageFull={storageFull}
         onOpenAuth={() => setIsAuthOpen(true)}
         mobileMenuOpen={isMobileDrawerOpen}
         onToggleMobileMenu={setIsMobileDrawerOpen}
@@ -2091,6 +1779,8 @@ function SalonStudioProApp() {
                     const old = archiveCandidates(salonData.sales, 6);
                     const rows = old.map((s) => [
                       s?.billNo || s?.id || '',
+                      s?.provisionalBillNo || '',
+                      s?.id || '',
                       s?.localDate || String(s?.dateISO || '').slice(0, 10),
                       s?.clientName || 'Walk-in',
                       Math.round(Number(s?.total) || 0),
@@ -2099,10 +1789,10 @@ function SalonStudioProApp() {
                     ]);
                     const ok = downloadCSV(
                       `salon_archive_before_cleanup_${localDayKey(new Date())}.csv`,
-                      toCSV(rows, ['Bill No', 'Date', 'Client', 'Total', 'Profit', 'Payment'])
+                      toCSV(rows, ['Bill No', 'Original receipt', 'Sale ID', 'Date', 'Client', 'Total', 'Profit', 'Payment'])
                     );
                     if (ok) {
-                      handleArchiveOldSales(6);
+                      handleArchiveOldSales(old);
                       toastSuccess?.(`Downloaded CSV & archived ${old.length} old bills to free storage.`);
                     }
                   }}
@@ -2380,6 +2070,7 @@ function SalonStudioProApp() {
           onClose={() => setIsSettingsOpen(false)}
           salonData={salonData}
           onSaveSettings={handleSaveSettings}
+          currentUser={currentUser}
           onRetryOutbox={handleRetryOutbox}
         />
       )}
@@ -2387,6 +2078,7 @@ function SalonStudioProApp() {
       {isBackupOpen && (
         <BackupModal
           isOpen={isBackupOpen}
+          storageFull={storageFull}
           onClose={() => setIsBackupOpen(false)}
           salonData={salonData}
           onRestoreData={handleRestoreData}
@@ -2411,9 +2103,14 @@ function SalonStudioProApp() {
         />
       )}
 
-      {isAuthOpen && (
+      {(isAuthOpen || recoveryPending) && (
         <AuthModal
-          isOpen={isAuthOpen}
+          key={recoveryPending ? 'recovery' : 'account'}
+          isOpen={isAuthOpen || recoveryPending}
+          recoveryPending={recoveryPending}
+          recoveryVerified={recoveryVerified}
+          onSaveNewPassword={finishPasswordRecovery}
+          onCancelRecovery={cancelPasswordRecovery}
           onClose={() => setIsAuthOpen(false)}
           currentUser={currentUser}
           syncStatus={syncStatus}
@@ -2450,45 +2147,29 @@ function SalonStudioProApp() {
       {/* T-103: Sync Conflict Choice Modal (never silently overwrites offline local edits) */}
       <ModalDialog
         isOpen={Boolean(syncConflict)}
-        onClose={() => setSyncConflict(null)}
+        onClose={dismissConflict}
         title="Resolve sync difference"
-        subtitle="Changes exist both on this device and in your cloud backup."
+        subtitle={syncConflict?.otherAccount
+          ? 'This device was backed up with another account. Choose whether to copy its salon into the signed-in account.'
+          : syncConflict?.cloudRecord ? 'Changes exist both on this device and in your cloud backup.'
+          : 'First backup for this account. Choose whether to upload the salon stored on this device.'}
         size="sm"
         footer={
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
             <Button
               variant="secondary"
-              onClick={() => {
-                const cloudRecord = syncConflict?.cloudRecord;
-                if (!cloudRecord?.salonData) {
-                  setSyncConflict(null);
-                  return;
-                }
-                saveLastGoodSnapshot(null, salonDataRef.current);
-                isSyncingFromCloudRef.current = true;
-                setSalonData(cloudRecord.salonData);
-                lastSyncedCloudStrRef.current = JSON.stringify({ salonData: cloudRecord.salonData });
-                if (currentUser?.id) {
-                  saveLastCloudSync(null, {
-                    userId: currentUser.id,
-                    updatedAt: cloudRecord.updatedAt || new Date().toISOString(),
-                    fingerprint: stableSalonFingerprint(cloudRecord.salonData),
-                  });
-                }
-                setSyncConflict(null);
-                toastSuccess?.('Restored cloud copy (this device copy saved to local backup).');
+              onClick={async () => {
+                if (!syncConflict?.cloudRecord) { dismissConflict(); return; }
+                if (await chooseCopy(true)) toastSuccess?.('Cloud copy restored. Your previous device copy was saved.');
               }}
             >
-              Use cloud copy
+              {syncConflict?.cloudRecord ? 'Use cloud copy' : 'Continue locally'}
             </Button>
             <Button
               variant="primary"
               onClick={async () => {
-                setSyncConflict(null);
-                if (currentUser?.id) {
-                  await handleForceSync();
-                  toastSuccess?.('Kept this device data and updated cloud backup.');
-                }
+                if (await chooseCopy(false)) toastSuccess?.('This device’s salon is backed up.');
+                else toastWarning?.('The upload did not complete. You can try again.');
               }}
             >
               Keep this device&apos;s data
@@ -2498,7 +2179,9 @@ function SalonStudioProApp() {
       >
         <div className="space-y-3 text-xs text-[var(--text-secondary)]">
           <p>
-            Choose which version to keep. Before switching, a safety snapshot of this device is stored locally.
+            {syncConflict?.cloudRecord
+              ? 'Choose which version to keep. Before restoring the cloud copy, this device saves a recovery copy.'
+              : 'Continuing locally keeps your records on this device. You can start cloud backup again from the account menu.'}
           </p>
           <div className="grid grid-cols-2 gap-3 pro-panel p-3">
             <div>
@@ -2547,9 +2230,35 @@ function SalonStudioProApp() {
 }
 
 export default function App() {
+  const [boot, setBoot] = useState(() => {
+    try { return { data: loadSalonData() }; }
+    catch (error) { return { error: error.message }; }
+  });
+  const [message, setMessage] = useState('');
+  if (boot.data) return <ToastProvider><SalonStudioProApp initialData={boot.data} /></ToastProvider>;
+
+  const recover = (data) => {
+    try { setBoot({ data: recoverDeviceData(data) }); }
+    catch (error) { setMessage(error.message); }
+  };
+  const saved = readLastGoodSnapshot();
   return (
-    <ToastProvider>
-      <SalonStudioProApp />
-    </ToastProvider>
+    <main className="max-w-lg mx-auto p-6 space-y-4 text-[var(--text-primary)]">
+      <h1 className="text-xl font-semibold">Recover your salon</h1>
+      <p role="alert">{message || boot.error}</p>
+      <p>Automatic saves are paused. You can download the original device copy or open a saved backup to resume.</p>
+      <Button variant="secondary" onClick={() => {
+        try { downloadDeviceCopy(); } catch (error) { setMessage(error.message); }
+      }}>Download device copy</Button>
+      {saved.status === 'ok' && <Button onClick={() => recover(saved.salonData)}>Use saved recovery copy</Button>}
+      <label className="block">Restore from a backup file
+        <input className="block min-h-[44px] focus-ring" type="file" accept=".json,application/json" onChange={async (event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (!file) return;
+          try { recover(await parseBackupFile(file)); } catch (error) { setMessage(error.message); }
+        }} />
+      </label>
+    </main>
   );
 }

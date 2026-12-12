@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../utils/supabaseClient';
 import { SUPABASE_TABLE_SETUP_SQL } from '../../services/dataAccess';
-import { ModalDialog, Button, StatusBadge } from '../kit';
+import { ModalDialog, Button, StatusBadge, TextInput } from '../kit';
 import { copyTextToClipboard } from '../../utils/opsExtended';
 import { useToast } from '../Toast';
 
@@ -27,11 +27,16 @@ export default function AuthModal({
   syncStatus,
   onForceSync,
   onSignOut,
+  recoveryPending = false,
+  recoveryVerified = false,
+  onSaveNewPassword,
+  onCancelRecovery,
 }) {
   const { success: toastSuccess, error: toastError } = useToast();
   const [activeTab, setActiveTab] = useState('signin'); // 'signin' | 'signup' | 'forgot'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -57,6 +62,15 @@ export default function AuthModal({
   };
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const authMessage = (error, fallback) => {
+    if (navigator.onLine === false || /fetch|network|timeout|timed out/i.test(error?.message || '')) {
+      return 'Cloud service is unavailable. You can keep billing on this device. Try connecting again later.';
+    }
+    if (/email address not authorized|error sending (confirmation|recovery)|email rate limit/i.test(error?.message || '')) {
+      return 'Email delivery is unavailable. Try again later or contact the salon owner. Your device copy is still available.';
+    }
+    return error?.message || fallback;
+  };
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -81,10 +95,11 @@ export default function AuthModal({
         password,
       });
       if (error) throw error;
-      setSuccessMsg('Signed in. Syncing salon records across your session...');
+      setPassword('');
+      setSuccessMsg('Signed in. Checking for differences between this device and your backup.');
       setTimeout(() => onClose?.(), 900);
     } catch (err) {
-      setErrorMsg(err.message || 'Unable to sign in. Check your email and password.');
+      setErrorMsg(authMessage(err, 'Unable to sign in. Check your email and password.'));
     } finally {
       setLoading(false);
     }
@@ -101,8 +116,8 @@ export default function AuthModal({
       setErrorMsg('Please enter a valid work or salon email address.');
       return;
     }
-    if (password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters long.');
+    if (password.length < 12) {
+      setErrorMsg('Password must be at least 12 characters long.');
       return;
     }
 
@@ -118,6 +133,7 @@ export default function AuthModal({
       });
       if (error) throw error;
 
+      setPassword('');
       if (data?.user && !data?.session) {
         setSuccessMsg('Account created. Confirm the verification link sent to your email to finish setup.');
       } else {
@@ -125,7 +141,7 @@ export default function AuthModal({
         setTimeout(() => onClose?.(), 1000);
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Unable to create cloud account.');
+      setErrorMsg(authMessage(err, 'Unable to create cloud account.'));
     } finally {
       setLoading(false);
     }
@@ -147,24 +163,50 @@ export default function AuthModal({
     try {
       const siteOrigin = typeof window !== 'undefined' ? window.location.origin : '';
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: siteOrigin ? `${siteOrigin}/` : undefined,
+        redirectTo: siteOrigin ? `${siteOrigin}/?reset-password=1` : undefined,
       });
       if (error) throw error;
-      setSuccessMsg('Password reset instructions have been sent to your email.');
+      setSuccessMsg('If this email has an account, check its inbox for a reset link. Open the link in this browser.');
     } catch (err) {
-      setErrorMsg(err.message || 'Unable to send reset email.');
+      setErrorMsg(authMessage(err, 'Unable to send reset email.'));
     } finally {
       setLoading(false);
     }
   };
 
+  const handleNewPassword = async (event) => {
+    event.preventDefault();
+    if (!recoveryVerified || loading) return;
+    if (password.length < 12) { setErrorMsg('Use at least 12 characters.'); return; }
+    if (password !== confirmPassword) { setErrorMsg('The passwords must match.'); return; }
+    setErrorMsg('');
+    setLoading(true);
+    try {
+      await onSaveNewPassword(password);
+      setPassword('');
+      setConfirmPassword('');
+      toastSuccess('Your password has been updated.');
+      onClose?.();
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to update your password. Please try again.');
+    } finally { setLoading(false); }
+  };
+
+  const handleCancelRecovery = async () => {
+    setLoading(true);
+    try { await onCancelRecovery(); onClose?.(); }
+    catch (err) { setErrorMsg(err.message || 'Unable to end the recovery session. Please try again.'); }
+    finally { setLoading(false); }
+  };
+
   return (
     <ModalDialog
       isOpen={isOpen}
-      onClose={onClose}
-      title="Cloud Account & Sync"
+      onClose={recoveryPending ? undefined : onClose}
+      closeOnBackdrop={!recoveryPending}
+      title={recoveryPending ? 'Reset your password' : 'Cloud Account & Sync'}
       subtitle={
-        currentUser
+        recoveryPending ? 'Salon sync is paused while you reset your password.' : currentUser
           ? 'Manage cloud synchronization and active session'
           : 'Back up and sync your menu, staff rates, and bills across devices'
       }
@@ -229,7 +271,24 @@ export default function AuthModal({
           </div>
         )}
 
-        {isSupabaseConfigured && currentUser && (
+        {isSupabaseConfigured && recoveryPending && (
+          <div className="space-y-4">
+            {errorMsg && <p role="alert" className="text-sm text-[var(--danger)]">{errorMsg}</p>}
+            {recoveryVerified ? (
+              <form className="space-y-4" onSubmit={handleNewPassword}>
+                <TextInput label="New password" type="password" autoComplete="new-password" minLength={12}
+                  value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <TextInput label="Confirm new password" type="password" autoComplete="new-password"
+                  value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+                <Button type="submit" disabled={loading}>Save new password</Button>
+              </form>
+            ) : (
+              <p className="text-sm text-[var(--text-secondary)]">Waiting for a valid reset link. If it has expired, cancel and request a new email from the sign-in screen.</p>
+            )}
+            <Button variant="secondary" disabled={loading} onClick={handleCancelRecovery}>Cancel password reset</Button>
+          </div>
+        )}
+        {isSupabaseConfigured && !recoveryPending && currentUser && (
           <div className="space-y-4">
             <div className="pro-panel p-4 space-y-3">
               <div className="flex items-center justify-between">
@@ -270,7 +329,7 @@ export default function AuthModal({
           </div>
         )}
 
-        {isSupabaseConfigured && !currentUser && (
+        {isSupabaseConfigured && !recoveryPending && !currentUser && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 p-1 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]">
               <button
@@ -373,10 +432,11 @@ export default function AuthModal({
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
                       required
-                      minLength={6}
+                      minLength={activeTab === 'signup' ? 12 : undefined}
+                      autoComplete={activeTab === 'signup' ? 'new-password' : 'current-password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 6 characters"
+                      placeholder={activeTab === 'signup' ? 'At least 12 characters' : 'Your account password'}
                       className="w-full min-h-[44px] pl-9 pr-11 py-2 text-sm rounded-lg focus-ring"
                     />
                     <button
@@ -392,7 +452,7 @@ export default function AuthModal({
 
                 {activeTab === 'signup' && (
                   <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    Creating an account syncs your current menu services, staff rates, and inventory over HTTPS.
+                    Cloud backup includes client details, staff rates and sales. Use an account you control and open the confirmation link in this browser.
                   </p>
                 )}
 

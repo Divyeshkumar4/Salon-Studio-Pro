@@ -1,34 +1,19 @@
 import { createClient } from '@supabase/supabase-js';
+import { rememberRecovery } from './passwordRecovery.js';
 
-// Project Supabase credentials with safe public defaults for Vercel builds without manual env variables
-const DEFAULT_SUPABASE_URL = 'https://dqmawlztbooqdcxosndl.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_8XjMHoLY6HamjS99X493Cw_9g39hhAI';
+import { readSupabaseConfiguration } from './cloudConfig.js';
+export { readSupabaseConfiguration };
 
-const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (typeof process !== 'undefined' && process.env ? process.env : {});
-const rawUrl = (env.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL);
-const rawKey = (env.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_ANON_KEY);
-
-function isValidHttpUrl(string) {
-  try {
-    const url = new URL(string);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-export const isSupabaseConfigured = Boolean(
-  rawUrl &&
-  rawKey &&
-  isValidHttpUrl(rawUrl) &&
-  !rawUrl.includes('your-project-id') &&
-  rawKey !== 'your-supabase-anon-key-here'
-);
+const configuration = readSupabaseConfiguration({
+  VITE_SUPABASE_URL: import.meta.env?.VITE_SUPABASE_URL,
+  VITE_SUPABASE_ANON_KEY: import.meta.env?.VITE_SUPABASE_ANON_KEY,
+});
+export const isSupabaseConfigured = Boolean(configuration);
 
 function initializeSupabaseClient() {
   if (!isSupabaseConfigured) return null;
   try {
-    return createClient(rawUrl, rawKey, {
+    return createClient(configuration.url, configuration.key, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -43,3 +28,7 @@ function initializeSupabaseClient() {
 }
 
 export const supabase = initializeSupabaseClient();
+supabase?.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session?.user?.id) rememberRecovery(session.user.id);
+  if (event === 'SIGNED_OUT') rememberRecovery(null);
+});
