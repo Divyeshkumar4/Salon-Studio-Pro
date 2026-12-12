@@ -4,14 +4,14 @@ import { STARTER_SERVICES, DEFAULT_PRESET_ID } from './menuPresets.js';
 export const defaultSalonData = {
   salonInfo: {
     name: "Sample Salon",
-    tagline: "Styled with Passion, Crafted with Care",
+    tagline: "Hair, colour and beauty",
     stylistName: "Lead Stylist",
     phone: "",
     address: "",
     gstin: "",
     currency: "₹",
-    gstEnabled: false, // GST is an OPT-IN feature (small salons below ₹20L turnover are exempt)
-    taxRatePercent: 0, // When GST feature is active: standard 18% or 5% composition
+    gstEnabled: false, // Tax is off for this illustration.
+    taxRatePercent: 0, // Owners can configure their applicable rate.
     taxInclusive: true, // Whether customer price includes tax (when GST enabled)
     roundingMethod: "nearest-10", // 'none', 'nearest-10', 'nearest-50', 'psychological-99'
     pricingModel: "margin", // 'margin' vs 'markup'
@@ -32,24 +32,24 @@ export const defaultSalonData = {
     treatmentRooms: 1, // 1 Facial/Waxing/Spa room
     workingDaysPerMonth: 26, // 6 days a week
     operatingHoursPerDay: 10, // 10:00 AM - 8:00 PM
-    chairUtilizationPercent: 65, // Industry average salon seat occupancy is 50-70%
+    chairUtilizationPercent: 65, // Illustrative chair use, adjustable in Settings
   },
 
   // Monthly Salon Overheads (Fixed & Variable Operating Expenses)
   expenses: [
-    { id: "exp-1", name: "Shop / Salon Rent", category: "Premises", amount: 35000, frequency: "monthly", isEssential: true },
-    { id: "exp-2", name: "Electricity (AC, Blowdryers, Geysers)", category: "Utilities", amount: 12000, frequency: "monthly", isEssential: true },
-    { id: "exp-3", name: "Water Supply / Tanker", category: "Utilities", amount: 1500, frequency: "monthly", isEssential: true },
-    { id: "exp-4", name: "Commercial Wi-Fi & Phone Bill", category: "Utilities", amount: 1000, frequency: "monthly", isEssential: true },
-    { id: "exp-5", name: "Towel Laundry & Linen Cleaning", category: "Hygiene", amount: 3500, frequency: "monthly", isEssential: true },
-    { id: "exp-6", name: "Disposables Bulk (Gloves, Neck Strips, Capes)", category: "Hygiene", amount: 2500, frequency: "monthly", isEssential: true },
-    { id: "exp-7", name: "Salon POS / Booking Software & Music", category: "Software & Admin", amount: 1200, frequency: "monthly", isEssential: false },
-    { id: "exp-8", name: "Social Media Ads & Local Marketing", category: "Marketing", amount: 3500, frequency: "monthly", isEssential: false },
-    { id: "exp-9", name: "Client Hospitality (Tea, Coffee, Water, Biscuits)", category: "Hospitality", amount: 2200, frequency: "monthly", isEssential: false },
-    { id: "exp-10", name: "Salon Maintenance, AC Servicing & Scissor Sharpening", category: "Maintenance", amount: 2000, frequency: "monthly", isEssential: true },
-    { id: "exp-11", name: "Receptionist / Front Desk Salary", category: "Support Staff", amount: 14000, frequency: "monthly", isEssential: false },
-    { id: "exp-12", name: "Salon Helper & Cleaning Boy Salary", category: "Support Staff", amount: 9000, frequency: "monthly", isEssential: true },
-    { id: "exp-13", name: "Equipment Depreciation & Contingency Fund", category: "Financial", amount: 3000, frequency: "monthly", isEssential: false },
+    { id: "exp-1", name: "Salon rent", category: "Premises", amount: 35000, frequency: "monthly", isEssential: true },
+    { id: "exp-2", name: "Electricity and cooling", category: "Utilities", amount: 12000, frequency: "monthly", isEssential: true },
+    { id: "exp-3", name: "Water supply", category: "Utilities", amount: 1500, frequency: "monthly", isEssential: true },
+    { id: "exp-4", name: "Phone and internet", category: "Utilities", amount: 1000, frequency: "monthly", isEssential: true },
+    { id: "exp-5", name: "Laundry and linen", category: "Hygiene", amount: 3500, frequency: "monthly", isEssential: true },
+    { id: "exp-6", name: "General hygiene supplies", category: "Hygiene", amount: 2500, frequency: "monthly", isEssential: true },
+    { id: "exp-7", name: "Booking software and music", category: "Software & Admin", amount: 1200, frequency: "monthly", isEssential: false },
+    { id: "exp-8", name: "Local advertising", category: "Marketing", amount: 3500, frequency: "monthly", isEssential: false },
+    { id: "exp-9", name: "Client refreshments", category: "Hospitality", amount: 2200, frequency: "monthly", isEssential: false },
+    { id: "exp-10", name: "Equipment maintenance", category: "Maintenance", amount: 2000, frequency: "monthly", isEssential: true },
+    { id: "exp-11", name: "Reception staff", category: "Support Staff", amount: 14000, frequency: "monthly", isEssential: false },
+    { id: "exp-12", name: "Cleaning and salon support", category: "Support Staff", amount: 9000, frequency: "monthly", isEssential: true },
+    { id: "exp-13", name: "Equipment replacement reserve", category: "Financial", amount: 3000, frequency: "monthly", isEssential: false },
   ],
 
   // Staff & Labor Structure
@@ -57,7 +57,7 @@ export const defaultSalonData = {
     {
       id: "staff-1",
       name: "Lead Stylist",
-      role: "Master Hair Stylist & Director",
+      role: "Haircuts and treatments",
       monthlyBaseSalary: 35000,
       commissionPercent: 10,
       workingHoursPerDay: 10,
@@ -67,8 +67,8 @@ export const defaultSalonData = {
     },
     {
       id: "staff-2",
-      name: "Senior Hair Stylist",
-      role: "Senior Stylist",
+      name: "Senior Stylist",
+      role: "Colour and styling",
       monthlyBaseSalary: 25000,
       commissionPercent: 8,
       workingHoursPerDay: 10,
@@ -78,8 +78,8 @@ export const defaultSalonData = {
     },
     {
       id: "staff-3",
-      name: "Junior Stylist & Colorist",
-      role: "Junior Stylist",
+      name: "Junior Stylist",
+      role: "Washes and styling",
       monthlyBaseSalary: 18000,
       commissionPercent: 5,
       workingHoursPerDay: 10,
@@ -89,8 +89,8 @@ export const defaultSalonData = {
     },
     {
       id: "staff-4",
-      name: "Skin & Beauty Specialist",
-      role: "Esthetician / Beautician",
+      name: "Beauty Specialist",
+      role: "Facials, waxing and threading",
       monthlyBaseSalary: 22000,
       commissionPercent: 8,
       workingHoursPerDay: 10,
@@ -104,8 +104,8 @@ export const defaultSalonData = {
   products: [
     {
       id: "prod-1",
-      name: "Professional Clarifying/Cleansing Shampoo",
-      brand: "L'Oréal / Matrix",
+      name: "Clarifying shampoo",
+      brand: "Sample range",
       category: "Hair Care",
       packSize: 5000,
       unit: "ml",
@@ -115,8 +115,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-2",
-      name: "Intense Repair Hair Conditioner / Mask",
-      brand: "L'Oréal / Schwarzkopf",
+      name: "Repair conditioner",
+      brand: "Sample range",
       category: "Hair Care",
       packSize: 1000,
       unit: "ml",
@@ -126,8 +126,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-3",
-      name: "Heat Protectant & Shine Hair Serum",
-      brand: "Streax / Matrix",
+      name: "Heat protection serum",
+      brand: "Sample range",
       category: "Styling",
       packSize: 100,
       unit: "ml",
@@ -137,8 +137,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-4",
-      name: "Professional Hair Color Tube (Major Shade)",
-      brand: "L'Oréal Majirel / Matrix SoColor",
+      name: "Permanent hair colour",
+      brand: "Sample range",
       category: "Hair Color",
       packSize: 60,
       unit: "g",
@@ -148,8 +148,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-5",
-      name: "Developer Oxidant (20/30/40 Vol)",
-      brand: "L'Oréal Oxydant",
+      name: "Colour developer",
+      brand: "Sample range",
       category: "Hair Color",
       packSize: 1000,
       unit: "ml",
@@ -159,8 +159,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-6",
-      name: "Blonde Bleaching / Lightener Powder",
-      brand: "Schwarzkopf Igora",
+      name: "Lightening powder",
+      brand: "Sample range",
       category: "Hair Color",
       packSize: 500,
       unit: "g",
@@ -170,8 +170,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-7",
-      name: "Keratin Treatment Smoothing Formula",
-      brand: "Global Keratin / Amazon Series",
+      name: "Keratin smoothing treatment",
+      brand: "Sample range",
       category: "Chemical Treatment",
       packSize: 1000,
       unit: "ml",
@@ -181,8 +181,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-8",
-      name: "Hair Botox Intense Restructuring Solution",
-      brand: "Cadiveu / Nutree",
+      name: "Hair conditioning concentrate",
+      brand: "Sample range",
       category: "Chemical Treatment",
       packSize: 1000,
       unit: "ml",
@@ -192,8 +192,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-9",
-      name: "Nano Plastia Straightening Complex",
-      brand: "Floractive",
+      name: "Nanoplastia treatment",
+      brand: "Sample range",
       category: "Chemical Treatment",
       packSize: 1000,
       unit: "ml",
@@ -203,8 +203,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-10",
-      name: "Permanent Straightening / Rebonding Kit (Cream + Neutralizer)",
-      brand: "Matrix Opti.Straight / L'Oréal X-Tenso",
+      name: "Straightening cream and neutraliser",
+      brand: "Sample range",
       category: "Chemical Treatment",
       packSize: 1000,
       unit: "ml",
@@ -214,8 +214,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-11",
-      name: "Hair Spa Nourishing Cream Bath",
-      brand: "L'Oréal Hair Spa",
+      name: "Hair spa cream",
+      brand: "Sample range",
       category: "Spa & Treatment",
       packSize: 500,
       unit: "g",
@@ -225,8 +225,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-12",
-      name: "Anti-Dandruff / Scalp Purifying Concentrate Ampoule",
-      brand: "L'Oréal Scalp Advanced",
+      name: "Scalp care ampoule",
+      brand: "Sample range",
       category: "Spa & Treatment",
       packSize: 6,
       unit: "units",
@@ -236,8 +236,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-13",
-      name: "O3+ Professional Facial Kit",
-      brand: "O3+ Professional",
+      name: "Radiance facial kit",
+      brand: "Sample range",
       category: "Skin & Facial",
       packSize: 5,
       unit: "units",
@@ -247,8 +247,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-14",
-      name: "Lotus Herbals Professional Facial Kit",
-      brand: "Lotus Professional",
+      name: "Classic facial kit",
+      brand: "Sample range",
       category: "Skin & Facial",
       packSize: 6,
       unit: "units",
@@ -258,8 +258,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-15",
-      name: "D-Tan Tan Removal Cream Pack",
-      brand: "Sara / Raaga D-Tan",
+      name: "D-Tan cream",
+      brand: "Sample range",
       category: "Skin & Facial",
       packSize: 500,
       unit: "g",
@@ -269,8 +269,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-16",
-      name: "Brazilian Hard Peel-off Wax",
-      brand: "Rica / Sleek",
+      name: "Hard wax beads",
+      brand: "Sample range",
       category: "Waxing",
       packSize: 500,
       unit: "g",
@@ -280,8 +280,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-17",
-      name: "Lipo / White Chocolate Wax Cartridge",
-      brand: "Rica Liposoluble",
+      name: "Liposoluble wax",
+      brand: "Sample range",
       category: "Waxing",
       packSize: 800,
       unit: "g",
@@ -291,8 +291,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-18",
-      name: "Normal Honey / Cream Wax Tin",
-      brand: "Sleek / Ayur",
+      name: "Cream wax",
+      brand: "Sample range",
       category: "Waxing",
       packSize: 800,
       unit: "g",
@@ -302,8 +302,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-19",
-      name: "Organic Threading Cotton Spool",
-      brand: "Griffin / Vardhman",
+      name: "Threading cotton portions",
+      brand: "Sample range",
       category: "Threading",
       packSize: 100,
       unit: "units",
@@ -313,8 +313,8 @@ export const defaultSalonData = {
     },
     {
       id: "prod-20",
-      name: "Hygiene Disposables Kit (Gloves, Cap, Neck Strip, Ear Guard, Spatula)",
-      brand: "Standard Salon Pack",
+      name: "Single-use hygiene kit",
+      brand: "Sample range",
       category: "Disposables",
       packSize: 100,
       unit: "units",
@@ -335,22 +335,22 @@ export const defaultSalonData = {
   appointments: [],
 
   // ── Sprint 2: Grow & Team layer ──
-  // Pre-seeded so the value is visible on first open; fully editable/deletable.
+  // Example plans use the same eligibility rules as checkout.
   membershipPlans: [
-    { id: "mem-gold", name: "Gold Member", price: 2000, discountPercent: 15, validityDays: 180, description: "15% off all services for 6 months. Best for regulars." },
-    { id: "mem-silver", name: "Silver Member", price: 999, discountPercent: 10, validityDays: 90, description: "10% off all services for 3 months." },
+    { id: "mem-gold", name: "Gold membership", price: 2000, discountPercent: 15, validityDays: 180, description: "15% off services for 180 days." },
+    { id: "mem-silver", name: "Silver membership", price: 999, discountPercent: 10, validityDays: 90, description: "10% off services for 90 days." },
   ],
   clientMemberships: [],
   giftCards: [],
   coupons: [
-    { id: "cpn-welcome10", code: "WELCOME10", percent: 10, minBill: 500, active: true, description: "First-visit offer to convert walk-ins." },
-    { id: "cpn-festive15", code: "FESTIVE15", percent: 15, minBill: 1500, active: true, description: "Festive upsell: works on combos above Rs.1500." },
+    { id: "cpn-welcome10", code: "WELCOME10", percent: 10, minBill: 500, active: true, description: "10% off a service subtotal of ₹500 or more." },
+    { id: "cpn-festive15", code: "FESTIVE15", percent: 15, minBill: 1500, active: true, description: "15% off a service subtotal of ₹1,500 or more." },
   ],
   attendance: [],
   payouts: [],
   purchases: [],
   packagePlans: [
-    { id: "pack-glow5000", name: "Glow Wallet 5000", price: 5000, value: 6000, validityDays: 180, description: "Pay Rs.5000, get Rs.6000 service value. Locked to buyer." },
+    { id: "pack-glow5000", name: "Prepaid service credit", price: 5000, value: 6000, validityDays: 180, description: "Pay ₹5,000 for ₹6,000 of service credit. Valid for 180 days." },
   ],
   clientPackages: [],
   // Fraud-proofing + GST: sequential invoice counter and append-only register log.
