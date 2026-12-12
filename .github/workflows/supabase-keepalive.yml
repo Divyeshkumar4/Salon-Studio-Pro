@@ -6,8 +6,11 @@ on:
     - cron: '0 6 */3 * *' # Every 3 days at 06:00 UTC
   workflow_dispatch:      # Allows manual one-click trigger from GitHub Actions
 
+permissions: {}
+
 jobs:
   keepalive:
+    timeout-minutes: 3
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase Health Endpoint
