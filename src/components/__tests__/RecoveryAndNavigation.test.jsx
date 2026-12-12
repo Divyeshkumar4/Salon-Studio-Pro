@@ -116,9 +116,9 @@ describe('Workspace keyboard and settings workflows', () => {
   it('omits cleared owner and tagline fields from the printed customer menu', () => {
     const data = { ...defaultSalonData, salonInfo: { ...defaultSalonData.salonInfo, stylistName: '', tagline: '' } };
     const { container } = render(<MenuCardTab salonData={data} />);
-    expect(container.textContent).not.toMatch(/Paresh Sharma|Styled with passion, crafted with care/i);
+    expect(container.textContent).not.toMatch(/Lead Stylist|Styled with passion, crafted with care/i);
     fireEvent.click(screen.getByRole('tab', { name: 'Hair Length Matrix' }));
-    expect(container.textContent).not.toMatch(/Paresh Sharma/);
+    expect(container.textContent).not.toMatch(/Lead Stylist/);
   });
 });
 
