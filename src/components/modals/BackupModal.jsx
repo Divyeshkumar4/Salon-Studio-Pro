@@ -351,7 +351,7 @@ export default function BackupModal({
                 <span>Export JSON archive</span>
               </h4>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Download a portable file of all services, chemical recipes, bills, clients, and settings.
+                This file includes client details, staff rates and bills. It is unencrypted. Keep it somewhere private.
               </p>
             </div>
             <Button variant="primary" onClick={handleDownloadBackup} className="w-full sm:w-auto shrink-0">
@@ -367,7 +367,7 @@ export default function BackupModal({
                 <span>Restore from JSON file</span>
               </h4>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Preview and confirm any previously saved `.json` archive. A recovery snapshot of your current data is saved first.
+                Preview the contents of a saved JSON backup before restoring it. A recovery snapshot of your current data is saved first.
               </p>
             </div>
             <input
@@ -616,7 +616,7 @@ export default function BackupModal({
         onClose={() => setConfirmResetOpen(false)}
         onConfirm={handleConfirmFactoryReset}
         title="Reset to starter catalog?"
-        description="This replaces your customized prices, recipes, expenses, bills, and clients with the starter Shiv Unisex Salon preset. A recovery snapshot is saved first, and you can also export JSON beforehand."
+        description="This replaces your customized prices, recipes, expenses, bills, and clients with the Sample Salon menu and settings. A recovery snapshot is saved first, and you can also export JSON beforehand."
         confirmLabel="Reset Everything"
         requirePhrase="RESET"
         tone="danger"

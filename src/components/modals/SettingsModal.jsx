@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { defaultSalonData } from '../../data/defaultSalonData';
 import { Settings, AlertTriangle } from 'lucide-react';
 import { getOutboxSummary, clearDeadLetterOps, retryDeadLetterOps } from '../../services/dataAccess';
 import { ModalDialog, Button, TextInput, SelectInput, StatusBadge } from '../kit';
@@ -20,9 +21,9 @@ export default function SettingsModal({
   );
 
   const [section, setSection] = useState('identity'); // 'identity' | 'pricing' | 'capacity'
-  const [name, setName] = useState(salonInfo.name || 'SHIV UNISEX SALON');
-  const [tagline, setTagline] = useState(salonInfo.tagline ?? 'Styled with Passion, Crafted with Care');
-  const [stylistName, setStylistName] = useState(salonInfo.stylistName ?? 'Paresh Sharma');
+  const [name, setName] = useState(salonInfo.name || defaultSalonData.salonInfo.name);
+  const [tagline, setTagline] = useState(salonInfo.tagline ?? defaultSalonData.salonInfo.tagline);
+  const [stylistName, setStylistName] = useState(salonInfo.stylistName ?? defaultSalonData.salonInfo.stylistName);
   const [phone, setPhone] = useState(salonInfo.phone || '');
   const [address, setAddress] = useState(salonInfo.address || '');
   const [gstin, setGstin] = useState(salonInfo.gstin || '');
@@ -60,9 +61,9 @@ export default function SettingsModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setName(salonInfo.name || 'SHIV UNISEX SALON');
-    setTagline(salonInfo.tagline ?? 'Styled with Passion, Crafted with Care');
-    setStylistName(salonInfo.stylistName ?? 'Paresh Sharma');
+    setName(salonInfo.name || defaultSalonData.salonInfo.name);
+    setTagline(salonInfo.tagline ?? defaultSalonData.salonInfo.tagline);
+    setStylistName(salonInfo.stylistName ?? defaultSalonData.salonInfo.stylistName);
     setPhone(salonInfo.phone || '');
     setAddress(salonInfo.address || '');
     setGstin(salonInfo.gstin || '');
@@ -182,7 +183,7 @@ export default function SettingsModal({
     onSaveSettings({
       salonInfo: {
         ...salonInfo,
-        name: name.trim().slice(0, 100) || 'SHIV UNISEX SALON',
+        name: name.trim().slice(0, 100) || defaultSalonData.salonInfo.name,
         tagline: tagline.trim().slice(0, 150),
         stylistName: stylistName.trim().slice(0, 100),
         phone: cleanPhone.slice(0, 30),
