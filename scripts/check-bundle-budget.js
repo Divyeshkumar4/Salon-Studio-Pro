@@ -3,7 +3,7 @@
  * Bundle budget gate (ADR-0005) — enforces the performance contract that protects
  * our India market on low-end Android phones. Run AFTER `npm run build`.
  * Exit 0 = within budget · Exit 1 = over budget (CI-blocking).
- * See docs/TESTING.md §1 (L1.5) and .agents/rules/01-architecture-scale.md.
+ * See docs/VERIFICATION.md for the build and test order.
  */
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
