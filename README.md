@@ -2,29 +2,25 @@
 
 [Open Salon Studio Pro](https://salon-studio-pro.vercel.app/)
 
-A ₹500 haircut takes 35 minutes. After products, stylist time, overhead and commission, how much does the salon keep? Salon Studio Pro puts that calculation alongside the menu, checkout and daily sales report.
+What does a salon keep from a ₹650 haircut? Salon Studio Pro connects pricing with the appointment book, checkout, stock and payroll so an owner can follow a service from the chair to the daily report.
 
-The workspace is designed for an owner-operated salon. It starts with 74 services, 20 products, 13 monthly expenses and four staff roles. Prices and costs are examples in Indian rupees. No account is needed.
+## Explore Willow & Co.
 
-## Try a checkout
+A first visit opens a fictional four-person salon. No account is needed. The menu has 16 services, from a fringe trim to a keratin treatment. Appointments and bills use dates relative to the day you open the app.
 
-On **Today**, select **Practice checkout**. If you already use the app, open **How Pricing Works** in the Studio menu and choose **Visits**.
+![Willow & Co. overview with daily collections, seven days of sales and appointments](docs/practice.png)
 
-1. Three clients have paid ₹1,800 in total. Select **Check out Mira** to add a ₹500 haircut.
-2. Open **Check stock**. The haircut used 15 ml of shampoo, bringing the balance from 110 ml to 95 ml. Try adding a pack.
-3. Open **Team** to check the commission, then **Pricing** to see how much the salon earned. Select **Root Touch-Up** to compare chair time with hands-on work.
+1. Open **Today → Overview**. Nine payments total ₹10,150. Four more visits are booked.
+2. In **New Bill**, add **Haircut & finish** and complete a walk-in sale. Open **Reports** to find the receipt and **Money** to review product stock.
+3. Check a returning client's history in **Clients** and compare the stylists' sales and attendance in **Team**.
 
-![A practice checkout with three paid visits and a haircut ready to bill](docs/practice.png)
-
-**Exit practice** discards the exercise. Nothing is charged, synced or added to the register. Outside practice, edits and bills are saved in the browser. Use fictional details when exploring and review the sample costs, offers and settings before using the workspace for real bookings.
+Sample edits disappear on reload. **Start my salon** creates a separate browser record. Choose a blank menu, keep the 16 services with their product costs, or restore a backup. Sample clients, stock levels, staff and sales stay behind. Add your own costs and staff before relying on the estimates. An existing device record opens automatically. If you see the older **Hair Cut** service, your original catalogue and prices are still in place. To explore Willow & Co. without touching them, use a private browsing window.
 
 ## Check a service price
 
-1. Open **Menu → Services** and search for **Hair Cut**.
-2. Select the service name to see the cost breakdown. The list price is ₹500. The starter settings put the cost at about ₹249, leaving an estimated ₹251.
-3. Change the chair duration in the preview. Compare the new overhead with the original, then choose **Close** to leave the menu unchanged.
+Search for **Haircut & finish** in **Menu → Services** and select its name. The 40-minute appointment costs an estimated ₹288.30 including commission. Change the duration in the preview to see how the cost changes.
 
-![The service menu showing prices, estimated costs and the services priced below cost](docs/menu.png)
+![Service prices, estimated costs and margins in the sample salon](docs/menu.png)
 
 The distinction between **chair time** and **hands-on time** matters during colour treatments. While colour develops, the chair is occupied even if the stylist can help another client. The [pricing calculation](src/utils/pricingCalculations.js) charges overhead for the full appointment and labour for the time the stylist works.
 
@@ -33,13 +29,13 @@ For the haircut example, the margin model uses the following figures before tax.
 | Component | Amount |
 | --- | ---: |
 | Products and disposables | ₹32.32 |
-| Stylist time | ₹104.70 |
-| Chair overhead | ₹62.41 |
-| Base cost | **₹199.43** |
-| Commission at the ₹500 menu price | ₹50.00 |
-| Estimated profit at that price | **₹250.57** |
+| Stylist time | ₹119.66 |
+| Chair overhead | ₹71.32 |
+| Base cost | **₹223.30** |
+| Commission at the ₹650 menu price | ₹65.00 |
+| Estimated profit at that price | **₹361.70** |
 
-A 40% target margin and 10% commission leave 50% of the price to cover the base cost. Dividing the unrounded base cost by 0.50 gives ₹398.85. The menu rounds the suggested price to ₹400. The current ₹500 price stays in place until someone edits it.
+With 35% reserved for the target margin and 10% for commission, 55% remains to cover the base cost. Dividing the base cost by 0.55 gives about ₹406. The suggested price rounds to ₹410. The actual menu price stays at ₹650 until edited.
 
 ## Run a day at the salon
 
@@ -64,7 +60,7 @@ To try offline startup, run `npm run build` followed by `npm run preview`. Visit
 
 ## Data and limits
 
-The app saves to browser storage first. Signing out leaves the device copy in place. Clearing site data can erase it. Use **Studio → Backup & Recovery → Download JSON** before switching browsers or devices. The file includes private records. Store it securely.
+Once you create your salon, the app saves to browser storage first. Signing out leaves the device copy in place. Clearing site data can erase it. Use **Studio → Backup & Recovery → Download JSON** before switching browsers or devices. The file includes private records. Store it securely.
 
 Signed-in owners can sync a whole workspace. Independent devices can make conflicting changes while offline. Shared team billing is still experimental. See [Security and data handling](SECURITY.md) before using real records.
 
