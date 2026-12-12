@@ -16,9 +16,9 @@ The root `salonData` object MUST conform to the following schema structure:
 ```typescript
 interface SalonData {
   salonInfo: {
-    name: string;                   // e.g. "SHIV UNISEX SALON"
+    name: string;                   // e.g. "Sample Salon"
     tagline: string;                // e.g. "Styled with Passion, Crafted with Care"
-    stylistName: string;            // e.g. "Paresh Sharma (Hair Dresser)"
+    stylistName: string;            // e.g. "Lead Stylist"
     currency: string;               // e.g. "₹"
     gstEnabled: boolean;            // false by default (small salons below ₹20L exempt)
     taxRatePercent: number;         // e.g. 0, 5, 12, 18 (active when gstEnabled is true)
@@ -45,7 +45,7 @@ interface SalonData {
   }>;
   staff: Array<{
     id: string;                     // e.g. "staff-1"
-    name: string;                   // e.g. "Paresh Sharma"
+    name: string;                   // e.g. "Lead Stylist"
     role: string;                   // e.g. "Master Hair Stylist & Director"
     monthlyBaseSalary: number;      // Fixed monthly pay
     commissionPercent: number;      // % of gross service bill
@@ -71,7 +71,7 @@ interface SalonData {
     category: string;
     durationMinutes: number;        // Total client chair time
     handsOnMinutes?: number;        // Stylist active time (remainder is processing)
-    currentMenuPrice: number;       // Current price on Shiv Unisex Salon rate card
+    currentMenuPrice: number;       // Current price on Sample Salon rate card
     targetMarginPercent?: number;   // Custom target margin (falls back to salonInfo.defaultTargetMargin)
     preferredStaffId?: string;      // Staff ID for default labor costing
     materials: Array<{
@@ -113,7 +113,7 @@ When reading from `localStorage` or restoring JSON backups in `src/utils/storage
 ## 4. Portability & Disaster Recovery
 
 ### Rule 1: One-Click JSON Backup Export
-- File name format: `shiv_unisex_salon_pricing_backup.json` (or timestamped variation).
+- File name format: `sample_salon_pricing_backup.json` (or timestamped variation).
 - Format with standard 2-space JSON indentation for human inspectability.
 - Triggered from `BackupModal.jsx`.
 
@@ -123,5 +123,5 @@ When reading from `localStorage` or restoring JSON backups in `src/utils/storage
   - Must reject corrupted or malformed files with clear user feedback.
 
 ### Rule 3: Factory Reset Protection
-- Resetting to defaults restores the official 74 Shiv Unisex Salon services from `defaultSalonData.js` (via `SHIV_OFFICIAL_SERVICES`).
+- Resetting to defaults restores the 74 starter services from `defaultSalonData.js` (via `STARTER_SERVICES`).
 - Always require user confirmation (`window.confirm`) prior to wiping customized user data.

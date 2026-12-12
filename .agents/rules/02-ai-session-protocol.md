@@ -1,11 +1,6 @@
-# Rule 02 — AI Session Protocol (how every AI works on this project)
+# Assistant workflow
 
-> The founder is a **vibe coder with low technical knowledge** who builds through
-> multiple AI assistants (ZCode, Claude, Cursor, Gemini, Copilot, …) of very
-> DIFFERENT capability levels. This protocol is how all those AIs behave as ONE
-> reliable team. It is mandatory, not advisory. Task-by-task execution law is
-> [rule 04](./04-task-execution.md); founder emergencies are
-> [PLAYBOOKS](../../docs/PLAYBOOKS.md).
+The project owner sets product priorities and approves changes to agreed business rules. Assistants verify their work and explain the results in plain language. See [task execution](04-task-execution.md) and [recovery playbooks](../../docs/PLAYBOOKS.md).
 
 ## 1. Boot sequence (start of EVERY session, before any work)
 1. Read [AGENTS.md](../../AGENTS.md) (top of file = founder profile + mission).

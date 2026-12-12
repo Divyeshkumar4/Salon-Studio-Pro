@@ -1,9 +1,10 @@
 # Salon Domain & Mathematical Costing Rules (TDABC)
 
-## 1. Domain Context: Shiv Unisex Salon
-This application is the dedicated precision pricing and operational profitability engine for **Shiv Unisex Salon**, led by **Master Hair Dresser Paresh Sharma**.
+## 1. Starter workspace
 
-- **Official Service Catalog**: 74 pre-loaded services (`SHIV_OFFICIAL_SERVICES` in `src/data/menuPresets.js`, via `src/data/defaultSalonData.js`) spanning:
+Sample Salon uses a role label for the lead stylist. Treat all costs and pay rates as example inputs.
+
+- **Starter service catalogue**: 74 pre-loaded services (`STARTER_SERVICES` in `src/data/menuPresets.js`, via `src/data/defaultSalonData.js`) spanning:
   - Hair Care, Cuts & Styling (Wash, Blow Dry, Ironing, Tongs, Steampod)
   - Color & Highlights (Root Touch-Up, Global Color, Pen Stick, Highlights)
   - Intensive Chemical Treatments (Kera-Smooth, Rebonding, Straightening, Botox, Blue Tox, Nano Plastia)
@@ -147,5 +148,5 @@ $$\text{Required Volume Increase \%} = (\text{Required Volume Multiplier} - 1) \
 
 ## 3. Invariants & Guard Rails
 - **No Float Drift**: Always round final monetary values appropriately and use epsilon comparisons in tests (`Math.abs(expected - actual) < 0.001`).
-- **Never Alter Default Recipes Arbitrarily**: The default service definitions, chemical recipes, and durations in `src/data/defaultSalonData.js` represent the official Shiv Unisex Salon menu. Never delete or scramble them.
+- **Never Alter Default Recipes Arbitrarily**: The default service definitions, chemical recipes, and durations in `src/data/defaultSalonData.js` define the starter menu. Preserve the service and product IDs when updating examples.
 - **Strict Separation of Concerns**: All business logic and math calculations MUST be pure functions exported from `src/utils/pricingCalculations.js`. Modals and UI components must consume these functions, not re-implement math.

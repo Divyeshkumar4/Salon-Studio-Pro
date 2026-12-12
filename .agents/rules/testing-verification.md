@@ -1,7 +1,7 @@
 # Automated Mathematical Verification & Testing Rules
 
 ## 1. Testing Protocol Overview
-Because salon owners and Master Hair Stylist Paresh Sharma rely on this application to ensure profitability and avoid paying out-of-pocket for customer services, **mathematical precision is paramount**. A 5% calculation error can turn a profitable chemical treatment into a month of compounding losses.
+Check each component of a price independently. A small error in material, labour or commission costs can affect every future bill.
 
 Every AI assistant and software engineer MUST verify code changes against the automated verification suite before declaring any task complete.
 
@@ -40,8 +40,8 @@ The verification suite covers 32 suites (assertion count is dynamic — see `nod
    - Validates total salon billable chair-hours computation (845.0 hrs).
    - Verifies hourly (₹106.98/hr) and per-minute (₹1.78/min) overhead allocation rates.
 
-2. **Test 2: Staff Direct Labor Rate (Paresh Sharma)**
-   - Calculates Paresh Sharma's effective billable chair hours (195.0 hrs).
+2. **Test 2: Staff Direct Labor Rate (Lead Stylist)**
+   - Calculates the lead stylist's effective billable chair hours (195.0 hrs).
    - Verifies hourly (₹179.49/hr) and minute labor rate (₹2.99/min).
    - Verifies commission rate (10%).
 

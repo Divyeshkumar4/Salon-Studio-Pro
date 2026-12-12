@@ -31,14 +31,9 @@
 
 ## 3. Tailwind CSS v4 & Visual Design System
 
-### Rule 1: Dark Luxury Salon Theme
-The application uses a high-end, dark luxury beauty salon design system:
-- **Backgrounds**: `bg-slate-950` (main surface), `bg-slate-900/90` (cards, panels, modals), `bg-slate-800/60` (secondary interactive elements).
-- **Borders**: `border-slate-800` or `border-slate-700/60`.
-- **Primary Brand Accent (Shiv Unisex Salon)**: Rose / Berry (`rose-500`, `rose-600`, `text-rose-400`).
-- **Profit & Success Accents**: Emerald / Green (`emerald-400`, `emerald-500`, `bg-emerald-500/10`).
-- **Warning & Loss Accents**: Amber (`amber-400`) for low margins, Red/Rose (`rose-500`, `rose-600`) for loss-making services.
-- **Typography**: Clean sans-serif (`font-['Plus_Jakarta_Sans',sans-serif]`).
+### Rule 1. Theme tokens
+
+Follow [the design system](../../docs/DESIGN-SYSTEM.md) for Graphite and Paper. Keep brand indigo for actions, pair status colours with text, and use tabular numerals for money. Use the semantic tokens in `src/index.css` for components in both themes.
 
 ### Rule 2: Print Styles Preservation
 `src/index.css` contains specialized `@media print` rules for physical menu rate cards and CSV/audit exports.
