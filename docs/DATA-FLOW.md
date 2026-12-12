@@ -1,10 +1,14 @@
 # How a service becomes a sale
 
-## Practice is separate from the register
+## First visit and saved salons
 
-The [practice day](../src/data/practiceDay.js) starts with six fictional appointments. Three are already paid. The guide uses the same pricing and stock functions as checkout, with its own opening stock, reorder points and an example processing interval for the root touch-up. React holds the exercise in memory. It never calls the invoice allocator, writes a sale or receives the owner's records. Restarting or closing the guide discards its state.
+Without a saved record, [the sample generator](../src/data/sampleSalon.js) builds Willow & Co. from dated appointments, service recipes and fictional client names. Prices and stock costs are illustrative. No phone numbers are provided. The same screens and calculations serve both types of salon.
 
-The examples draw on [Indian salon menu categories](https://www.enrichbeauty.com/stores/surat/lal-bungalow), [Square's explanation of processing time](https://squareup.com/help/us/en/article/6756-add-gap-times-to-your-square-appointments-services) and [Fresha's stock controls](https://www.fresha.com/help-center/knowledge-base/inventory/101332-track-and-manage-your-stock). The rupee amounts, timings and stock levels are illustrative. Enter the salon's own costs and supplier quantities before quoting customers.
+While the sample is open, edits stay in memory, the invoice allocator is bypassed, and cloud writes and register broadcasts are disabled. Display preferences can still be saved. Reloading recreates the sample. Signing in leaves the sample before cloud hydration. A damaged local record opens recovery instead.
+
+**Start my salon** checks for an existing device record again before writing. Browsers that support Web Locks serialize setup and checkout. Open sample tabs switch to the saved salon on a storage event. The original catalogue remains available to existing workspaces and through the explicit factory reset.
+
+The examples draw on [Indian salon menu categories](https://www.enrichbeauty.com/stores/surat/lal-bungalow), [published hair services](https://www.gvhair.com/prices), [Square's explanation of processing time](https://squareup.com/help/us/en/article/6756-add-gap-times-to-your-square-appointments-services) and [Fresha's stock controls](https://www.fresha.com/help-center/knowledge-base/inventory/101332-track-and-manage-your-stock). The rupee amounts, timings and stock levels are illustrative. Enter the salon's own costs and supplier quantities before quoting customers.
 
 ## Prices are estimates
 

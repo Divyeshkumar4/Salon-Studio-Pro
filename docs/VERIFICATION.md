@@ -10,7 +10,7 @@ Use Node.js 24 and a clean installation from `npm ci`. The browser checks use Go
 | `npm run test:database` | Owner policies, experimental roles and invoice replay in a disposable database |
 | `npm run build` | Repeats the core tests and creates the production build in `dist/` |
 | `npm run test:budget` | Compressed entry, initial, lazy and total JavaScript sizes |
-| `npm run test:public` | Practice checkout, pricing, stock, team totals and unchanged browser records at 320, 390 and 1,280 pixels |
+| `npm run test:public` | First visit, sample sale, five destinations, setup in two tabs and reload at 320, 390 and 1,280 pixels |
 | `npm run test:registers` | Competing tabs, backup rollback, gift redemption and a failed save |
 | `npm run test:offline` | Cold startup without a network, checkout, reload and receipt lookup |
 
@@ -20,7 +20,7 @@ The [verification workflow](../.github/workflows/verify-math.yml) also builds wi
 
 ## Before a release
 
-1. In a separate browser profile, enter a sample bill, export a backup and restore it into another empty profile. Compare the receipt number, totals and stock.
+1. In a separate browser profile, create a salon with the editable menu, enter a test bill, export a backup and restore it into another empty profile. Compare the receipt number, totals and stock.
 2. Open the production build online. After the service worker installs, close all tabs, disconnect and reopen it. Confirm a new sale survives reload and appears in Reports.
 3. With two disposable accounts in staging, verify sign-in, recovery and owner isolation. Edit both copies while disconnected. Check the conflict prompt before accepting either version.
 4. On a physical phone, check text, touch targets and the checkout keyboard in both themes. A simulated mobile viewport covers layout only.
