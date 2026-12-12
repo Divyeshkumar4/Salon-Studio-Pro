@@ -276,17 +276,12 @@ export default function MoneyDestination({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="pro-card p-5 sm:p-6 space-y-4">
+      <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               Money &amp; Stock
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Fixed overheads: <MoneyText value={totalMonthlyExpenses} currency={curr} className="font-semibold" />/month ·{' '}
-              Hourly chair rate: <MoneyText value={overheadRates.hourlyRate} currency={curr} className="font-semibold" />/hr ·{' '}
-              Low stock alerts: <strong className="text-[var(--text-primary)] nums-tabular">{lowStockCount}</strong>
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="md" onClick={onAddExpense}>
@@ -299,6 +294,12 @@ export default function MoneyDestination({
             </Button>
           </div>
         </div>
+
+        <dl className="studio-stats">
+          <div><dt>Monthly overheads</dt><dd><MoneyText value={totalMonthlyExpenses} currency={curr} /></dd></div>
+          <div><dt>Hourly chair rate</dt><dd><MoneyText value={overheadRates.hourlyRate} currency={curr} /></dd></div>
+          <div><dt>Low stock</dt><dd>{lowStockCount}</dd></div>
+        </dl>
 
         <div
           role="tablist"
@@ -337,7 +338,7 @@ export default function MoneyDestination({
                 Monthly profit &amp; loss
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Compares collected sales against monthly stock purchases, overheads, and base pay.
+                Cash after commitments includes a full month of rent and base pay, even when the month is still in progress.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -389,7 +390,7 @@ export default function MoneyDestination({
               )}
             </div>
             <div className="pro-panel p-4">
-              <div className="text-xs text-[var(--text-muted)]">Fixed + pay + comm + stock</div>
+              <div className="text-xs text-[var(--text-muted)]">Total commitments</div>
               <MoneyText
                 value={plOverheads + plPayroll + plCommissions + plPurchTotal}
                 currency={curr}

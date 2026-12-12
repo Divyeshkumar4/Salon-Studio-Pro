@@ -482,17 +482,12 @@ export default function ClientsDestination({
 
   return (
     <div className="space-y-6">
-      <section className="pro-card p-5 sm:p-6 space-y-4">
+      <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               Clients
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)] nums-tabular">{clientDirectory.length}</strong> profiles ·{' '}
-              <strong className="text-[var(--text-primary)] nums-tabular">{clientMemberships.length}</strong> memberships ·{' '}
-              Prepaid &amp; gift card balance owed: <MoneyText value={packLiability + giftLiability} currency={curr} className="font-semibold" />
-            </p>
           </div>
           {pendingTotal > 0 && (
             <Button variant="secondary" size="sm" onClick={() => setSub('followups')}>
@@ -501,6 +496,12 @@ export default function ClientsDestination({
             </Button>
           )}
         </div>
+
+        <dl className="studio-stats">
+          <div><dt>Client profiles</dt><dd>{clientDirectory.length}</dd></div>
+          <div><dt>Memberships</dt><dd>{clientMemberships.length}</dd></div>
+          <div><dt>Prepaid & gift balances</dt><dd><MoneyText value={packLiability + giftLiability} currency={curr} /></dd></div>
+        </dl>
 
         <div
           role="tablist"
@@ -563,7 +564,7 @@ export default function ClientsDestination({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by client name, phone, or formula..."
+                placeholder="Search name, phone or formula..."
                 aria-label="Search clients"
                 className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
               />
@@ -595,14 +596,14 @@ export default function ClientsDestination({
             <div className="p-6">
               <EmptyState
                 icon={Users}
-                title="No client profiles yet"
-                description="Clients appear automatically as soon as you record bills with a client name or phone number."
+                title={search.trim() ? 'No matching clients' : 'No client profiles yet'}
+                description={search.trim() ? 'Try a shorter name or clear the search.' : 'Create a profile here or include a client name on a bill.'}
               />
             </div>
           ) : (
             <>
               <div className="mobile-table-scroll">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="directory-table w-full text-left text-xs border-collapse">
                   <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-medium">Client</th>
@@ -617,8 +618,13 @@ export default function ClientsDestination({
                     {filteredClients.slice(0, visibleClients).map((c) => (
                       <tr key={c.key || c.id} className="hover:bg-[var(--bg-surface-2)]">
                         <td className="px-4 py-3">
-                          <div className="text-sm font-medium text-[var(--text-primary)]">{c.name}</div>
-                          <div className="text-xs text-[var(--text-muted)]">{c.phone || 'No phone saved'}</div>
+                          <div className="flex items-center gap-3">
+                            <span className="client-initials" aria-hidden="true">{(c.name || '?').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span>
+                            <div>
+                              <div className="text-sm font-medium text-[var(--text-primary)]">{c.name}</div>
+                              {c.phone && <div className="text-xs text-[var(--text-muted)]">{c.phone}</div>}
+                            </div>
+                          </div>
                         </td>
                         <td className="px-4 py-3 nums-tabular font-medium text-[var(--text-primary)]">
                           {c.visits || 0}

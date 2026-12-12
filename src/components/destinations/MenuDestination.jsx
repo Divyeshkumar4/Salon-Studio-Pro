@@ -88,7 +88,7 @@ export default function MenuDestination({
   useEffect(() => {
     if (initialHealthFilter) setHealthFilter(initialHealthFilter);
   }, [initialHealthFilter]);
-  const [viewMode, setViewMode] = useState('table'); // Default: clean sortable table
+  const [viewMode, setViewMode] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ? 'cards' : 'table');
   const [sortCol, setSortCol] = useState(() =>
     (analytics?.lossCount || 0) > 0 ? 'margin' : 'name'
   );
@@ -261,17 +261,12 @@ export default function MenuDestination({
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <section className="pro-card p-5 sm:p-6 space-y-4">
+      <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               Menu &amp; Pricing
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)] nums-tabular">{services.length}</strong> services configured ·{' '}
-              <strong className="text-[var(--text-primary)] nums-tabular">{analytics?.lossCount || 0}</strong> losing money ·{' '}
-              <strong className="text-[var(--text-primary)] nums-tabular">{analytics?.healthyCount || 0}</strong> at target margin
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {onOpenMenuPresetsModal && (
@@ -320,6 +315,12 @@ export default function MenuDestination({
         )}
 
         {/* Sub-tabs */}
+        <dl className="studio-stats">
+          <div><dt>Services</dt><dd>{services.length}</dd></div>
+          <div><dt>At target margin</dt><dd>{analytics?.healthyCount || 0}</dd></div>
+          <div><dt>Below cost</dt><dd>{analytics?.lossCount || 0}</dd></div>
+        </dl>
+
         <div
           role="tablist"
           aria-label="Menu & pricing views"

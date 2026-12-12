@@ -220,23 +220,24 @@ export default function TeamDestination({
 
   return (
     <div className="space-y-6">
-      <section className="pro-card p-5 sm:p-6 space-y-4">
+      <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               Team &amp; Pay
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              <strong className="text-[var(--text-primary)] nums-tabular">{staff.length}</strong> stylists ·{' '}
-              Base monthly payroll <MoneyText value={totalBaseSalaries} currency={curr} className="font-semibold" /> ·{' '}
-              Blended rate <MoneyText value={blended.hourlyRate} currency={curr} className="font-semibold" />/hr
-            </p>
           </div>
           <Button variant="primary" size="md" onClick={onAddStaff} className="whitespace-nowrap shrink-0">
             <Plus className="w-4 h-4 shrink-0" />
             <span>Add Stylist</span>
           </Button>
         </div>
+
+        <dl className="studio-stats">
+          <div><dt>Stylists</dt><dd>{staff.length}</dd></div>
+          <div><dt>Monthly base pay</dt><dd><MoneyText value={totalBaseSalaries} currency={curr} /></dd></div>
+          <div><dt>Blended hourly rate</dt><dd><MoneyText value={blended.hourlyRate} currency={curr} /></dd></div>
+        </dl>
 
         <div
           role="tablist"

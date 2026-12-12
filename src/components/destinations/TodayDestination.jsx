@@ -80,6 +80,7 @@ import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
 const SUBTABS = [
+  { id: 'overview', label: 'Overview', Icon: BarChart3 },
   { id: 'bill', label: 'New Bill', Icon: Receipt },
   { id: 'appts', label: 'Appointments', Icon: CalendarDays },
   { id: 'reports', label: 'Reports', Icon: BarChart3 },
@@ -104,6 +105,7 @@ export default function TodayDestination({
   onArchiveOldSales,
   onUpdateSaleStaff,
   onNavigateToMenu,
+  onFirstService,
 }) {
   const { error: toastError, success: toastSuccess } = useToast();
   const salonInfo = salonData?.salonInfo || {};
@@ -234,6 +236,8 @@ export default function TodayDestination({
 
   // Live Sales KPIs (Local date)
   const todayStr = todayKey();
+  const appointmentsToday = getAppointmentsForDate(salonData, todayStr);
+  const agenda = appointmentsToday.filter(a => !a.status || a.status === 'booked' || a.status === 'arrived');
   const allSales = useMemo(() => getSalesList(salonData), [salonData]);
   const lastBill = savedReceipt && (allSales.find(s => s.id === savedReceipt.id) ||
     (savedReceipt.source === allSales ? savedReceipt.sale : null));
@@ -573,7 +577,7 @@ export default function TodayDestination({
       return;
     }
     if (
-      billStaffId === 'blended' &&
+      staff.length > 0 && billStaffId === 'blended' &&
       activeSplitStaffIds.length === 0 &&
       !cartDetailed.every((c) => c.staffId && c.staffId !== 'blended')
     ) {
@@ -818,7 +822,7 @@ export default function TodayDestination({
   };
 
   // Reports analytics
-  const last7Days = useMemo(() => getLast7DaysSeries(salonData), [salonData]);
+  const last7Days = useMemo(() => getLast7DaysSeries(salonData), [salonData, todayStr]);
   const max7Rev = useMemo(
     () => Math.max(1, ...last7Days.map((d) => toFinite(d.revenue, 0))),
     [last7Days]
@@ -896,13 +900,18 @@ export default function TodayDestination({
 
   return (
     <div className="space-y-6">
-      {/* Anchor Hero Card */}
-      <section className="pro-card anchor-card p-5 sm:p-6 space-y-5">
+      <section className="studio-heading">
+        <div className="flex justify-between items-center gap-2">
+          <div>
+            <h1>{sub === 'overview' ? 'Today at a glance' : SUBTABS.find(item => item.id === sub)?.label}</h1>
+            <p className="studio-date">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>
+          {sub !== 'bill' && <Button variant="primary" onClick={() => setSub('bill')}><Plus className="size-4" />New Bill</Button>}
+        </div>
+        {sub !== 'overview' && <div className="work-summary">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <h1 className="text-sm font-medium text-[var(--text-secondary)]">
-              Today&apos;s salon pulse · {todayStr}
-            </h1>
+
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <MoneyText value={todayAccounting.receiptsCollected} currency={curr} className="kpi-hero" />
               <span className="text-sm text-[var(--text-secondary)]">
@@ -936,14 +945,7 @@ export default function TodayDestination({
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             )}
-            <Button
-              variant="primary"
-              className="btn-dominant"
-              onClick={() => setSub('bill')}
-            >
-              <Plus className="w-4 h-4" />
-              <span>New Bill</span>
-            </Button>
+
           </div>
         </div>
 
@@ -990,6 +992,7 @@ export default function TodayDestination({
           </div>
         </div>
 
+        </div>}
         {/* Clean sub-navigation */}
         <div
           role="tablist"
@@ -1018,6 +1021,55 @@ export default function TodayDestination({
           })}
         </div>
       </section>
+
+      {sub === 'overview' && (
+        <div className="studio-overview">
+          <dl className="studio-totals">
+            <div><dt>Collected</dt><dd><MoneyText value={todayAccounting.receiptsCollected} currency={curr} /></dd>
+              <small>{todayAccounting.receiptCount} {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'} today</small></div>
+            <div><dt>Service profit</dt><dd><MoneyText value={todayAccounting.recognizedProfit} currency={curr} /></dd>
+              <small>After costs &amp; commission</small></div>
+            <div><dt>Daily break-even</dt><dd>{breakEvenAchievable && breakEvenTarget > 0
+              ? <MoneyText value={breakEvenTarget} currency={curr} /> : '—'}</dd>
+              <small>{!breakEvenAchievable ? 'Review service costs' : !breakEvenTarget ? 'Check fixed costs' :
+                breakEvenEarned >= breakEvenTarget ? 'Target reached' : Math.min(99, breakEvenPct) + '% of target billed'}</small></div>
+            <div><dt>Appointments</dt><dd>{appointmentsToday.filter(a => a.status !== 'cancelled').length}</dd>
+              <small>{agenda.length} still booked</small></div>
+          </dl>
+          <div className="studio-grid">
+            <section className="studio-sheet">
+              <div className="sheet-title"><h2>Weekly sales</h2>
+                <button type="button" className="focus-ring" onClick={() => setSub('reports')}>All reports <ArrowRight className="size-4" /></button>
+              </div>
+              <div className="sheet-figure"><MoneyText value={last7Days.reduce((total, d) => total + d.revenue, 0)} currency={curr} /></div>
+              <p className="studio-date">Billed over the last 7 days</p>
+              <div className="sales-chart" aria-label="Daily billed sales">
+                {last7Days.map(d => (
+                  <div key={d.key} title={d.dateLabel + ' · ' + curr + d.revenue}>
+                    <span>{Math.round(d.revenue).toLocaleString('en-IN')}</span>
+                    <i style={{ height: Math.max(0, 76 * d.revenue / max7Rev) + '%' }} />
+                    <b>{d.label}</b>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="studio-sheet">
+              <div className="sheet-title"><h2>Today’s appointments</h2>
+                <button type="button" className="focus-ring" onClick={() => { setApptDate(todayStr); setSub('appts'); }}>Schedule <ArrowRight className="size-4" /></button>
+              </div>
+              {!agenda.length && <p className="studio-date">No more appointments booked for today.</p>}
+              {agenda.slice(0, 4).map(a => (
+                <div className="agenda-row" key={a.id}>
+                  <time>{a.time}</time>
+                  <div><strong>{a.clientName}</strong><p>{a.serviceName} · {a.staffName || 'Unassigned'}</p></div>
+                </div>
+              ))}
+            </section>
+          </div>
+          {analytics?.lossCount > 0 && onNavigateToMenu && <Button variant="danger-soft" onClick={onNavigateToMenu}>
+            Review {analytics.lossCount} services priced below cost</Button>}
+        </div>
+      )}
 
       {/* 1. POS BILLING */}
       {sub === 'bill' && (
@@ -1075,7 +1127,12 @@ export default function TodayDestination({
               ))}
               {billServiceResults.length === 0 && (
                 <div className="sm:col-span-2 py-8 text-center text-sm text-[var(--text-secondary)]">
-                  No matching services found.
+                  {services.length ? 'No matching services found.' : (
+                    <div className="space-y-3">
+                      <p>Add your first service to start billing.</p>
+                      {onFirstService && <Button variant="primary" onClick={onFirstService}>Add a service</Button>}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
