@@ -4,7 +4,7 @@ Source files: defaultSalonData.js, menuPresets.js, pricingCalculations.js.
 
 | ID | Choice | Value | Source |
 |----|--------|-------|--------|
-| FC-01 | Salon | Sample Salon / Styled with Passion | defaultSalonData.js:7-8 |
+| FC-01 | Salon | Sample Salon / Hair, colour and beauty | defaultSalonData.js:6-8 |
 | FC-02 | Lead stylist | Lead Stylist staff-1 35000 10pct 10h x26d 75pct | defaultSalonData.js:53-63 |
 | FC-03 | Target margin | 35, nullish ?? not OR (0 is valid promo) | defaultSalonData.js:20, pricingCalculations.js:655 |
 | FC-04 | Model margin | margin formula Price=Base/(1-(M+C)) | defaultSalonData.js:18, pricingCalculations.js:661 |
