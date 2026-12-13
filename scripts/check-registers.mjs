@@ -40,7 +40,7 @@ async function checkoutPage(context, name, useGift = false) {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin);
   await page.getByRole('button', { name: /^Hair Cut .*min/i }).first().click();
-  await page.getByPlaceholder('Search client or Walk-in').fill(name);
+  await page.getByRole('textbox', { name: 'Client name', exact: true }).fill(name);
   if (useGift) {
     await page.getByRole('button', { name: /Add coupon code/i }).click();
     await page.getByLabel('Gift card code').fill(gift.code);
@@ -118,7 +118,7 @@ try {
   await full.getByRole('button', { name: 'Device save failed' }).waitFor();
   assert.equal((await snapshot(full)).sales.length, 0);
   assert.equal(await full.getByText(/^Saved INV-/).count(), 0);
-  assert.equal(await full.getByPlaceholder('Search client or Walk-in').inputValue(), 'Low storage');
+  assert.equal(await full.getByRole('textbox', { name: 'Client name', exact: true }).inputValue(), 'Low storage');
   console.log('PASS: storage failure preserves the cart and never confirms a sale.');
   await d.close();
 

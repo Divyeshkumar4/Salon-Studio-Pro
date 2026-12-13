@@ -14,9 +14,9 @@ export const THEME_COLORS = Object.freeze({
 
 export const BRAND_COLORS = Object.freeze({
   brand: '#5e6ad2',
-  hover: '#6e79dd',
+  hover: '#444db5',
   deep: '#4f58c7',
-  textDark: '#8b94e8',
+  textDark: '#b2baff',
   textLight: '#444ec0',
 });
 
@@ -24,13 +24,13 @@ export const SEMANTIC_COLORS = Object.freeze({
   dark: Object.freeze({
     success: '#4cb782',
     warning: '#f2c94c',
-    danger: '#eb5757',
+    danger: '#ff9393',
     textPrimary: '#f7f8f8',
   }),
   light: Object.freeze({
-    success: '#248857',
-    warning: '#9a6d04',
-    danger: '#cc3636',
+    success: '#116842',
+    warning: '#805702',
+    danger: '#ac2637',
     textPrimary: '#16161a',
   }),
 });

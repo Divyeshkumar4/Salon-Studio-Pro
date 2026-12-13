@@ -57,6 +57,21 @@ try {
     assert.match(await page.title(), /^Salon Studio Pro/);
     assert.equal(await stored(), null);
     await checkPage('today');
+
+    // Check actual painted surfaces. A local CSS variable on the shell once
+    // caused navigation, cards and native dialogs to use different palettes.
+    const surface = locator => locator.evaluate(el => getComputedStyle(el).backgroundColor);
+    const checkTheme = async theme => {
+      await page.locator('html.' + theme).waitFor({ state: 'attached' });
+      const bar = await surface(page.locator('.app-topbar'));
+      assert.equal(await surface(width < 768 ? nav : page.locator('.studio-shell > aside')), bar);
+      assert.equal(await surface(page.locator('.studio-totals').first()), bar);
+      return bar;
+    };
+    const paper = await checkTheme('light');
+    await button('Switch to dark theme').click();
+    const graphite = await checkTheme('dark');
+    assert.notEqual(graphite, paper);
     for (const [label, title] of [['Menu','Menu & Pricing'],['Money','Money & Stock'],['Clients','Clients'],['Team','Team & Pay']]) {
       await visit(label, title);
       await checkPage(label.toLowerCase());
@@ -71,8 +86,11 @@ try {
         await button('Haircut & finish').click();
         const dialog = page.getByRole('dialog');
         assert.match(await dialog.innerText(), /Haircut & finish/);
+        assert.equal(await surface(dialog), graphite);
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'hidden' });
+        await button('Switch to light theme').click();
+        await page.locator('html.light').waitFor({ state: 'attached' });
       }
     }
     await visit('Today', 'Today at a glance');
@@ -88,6 +106,7 @@ try {
     await other.getByRole('heading', { name: 'Today at a glance' }).waitFor();
     await button('Start my salon').click();
     const setup = page.getByRole('dialog');
+    assert.equal(await surface(setup), paper);
     await setup.getByLabel('Salon name').fill('   ');
     assert.ok(await button('Create salon').isDisabled());
     await setup.getByLabel('Salon name').fill('Rose Studio');

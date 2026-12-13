@@ -1,6 +1,9 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import SectionTabs from '../kit/SectionTabs';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   Receipt,
+  ChevronDown,
+  ArrowUp,
   CalendarDays,
   BarChart3,
   CalendarCheck,
@@ -82,9 +85,9 @@ import { useToast } from '../Toast';
 const SUBTABS = [
   { id: 'overview', label: 'Overview', Icon: BarChart3 },
   { id: 'bill', label: 'New Bill', Icon: Receipt },
-  { id: 'appts', label: 'Appointments', Icon: CalendarDays },
+  { id: 'appts', label: 'Appointments', short: 'Bookings', Icon: CalendarDays },
   { id: 'reports', label: 'Reports', Icon: BarChart3 },
-  { id: 'close', label: 'Day Close', Icon: CalendarCheck },
+  { id: 'close', label: 'Day Close', short: 'Close', Icon: CalendarCheck },
 ];
 
 const PAYMENT_MODES = ['UPI', 'Cash', 'Card', 'Pending'];
@@ -131,7 +134,7 @@ export default function TodayDestination({
 
   // POS Bill State
   const [billSearch, setBillSearch] = useState('');
-  const [billCategory, setBillCategory] = useState('all');
+  const [billCategory, setBillCategory] = useState('');
   const [cart, setCart] = useState([]);
   const [billClient, setBillClient] = useState('');
   const [billPhone, setBillPhone] = useState('');
@@ -488,16 +491,25 @@ export default function TodayDestination({
   const filteredServices = useMemo(() => {
     const q = billSearch.trim().toLowerCase();
     return services.filter((s) => {
-      if (billCategory !== 'all' && s.category !== billCategory) return false;
+      if (billCategory !== '' && s.category !== billCategory) return false;
       if (!q) return true;
       return `${s.name} ${s.category}`.toLowerCase().includes(q);
     });
   }, [services, billCategory, billSearch]);
 
   const billServiceResults = useMemo(
-    () => (showAllServices || billSearch.trim() || billCategory !== 'all' ? filteredServices : filteredServices.slice(0, 32)),
+    () => (showAllServices || billSearch.trim() || billCategory !== '' ? filteredServices : filteredServices.slice(0, 32)),
     [filteredServices, showAllServices, billSearch, billCategory]
   );
+
+  const ticket = useRef(null);
+  const catalogue = useRef(null);
+  const quantities = new Map(cartDetailed.map(item => [item.serviceId, item.qty]));
+  const units = cartDetailed.reduce((count, item) => count + item.qty, 0);
+  const jumpTo = ref => {
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView?.({ block: 'start' });
+  };
 
   const addToCart = (serviceId) => {
     setCart((prev) => {
@@ -542,6 +554,21 @@ export default function TodayDestination({
     setBillSplitPercents(nextPcts);
   };
 
+  // Invalidate the confirmation immediately if the price, quantity or service changes.
+  const armKey = (billTotal <= 0 || billProfit < 0) && cartDetailed.length
+    ? JSON.stringify([billTotal, billProfit, cartDetailed.map(c => [c.serviceId, c.qty, c.lengthKey, c.staffId])])
+    : '';
+  const confirmingBill = Boolean(saveArmed && saveArmed === armKey);
+  useEffect(() => {
+    if (!saveArmed) return;
+    if (saveArmed !== armKey) {
+      setSaveArmed('');
+      return;
+    }
+    const timer = setTimeout(() => setSaveArmed(''), 4000);
+    return () => clearTimeout(timer);
+  }, [armKey, saveArmed]);
+
   const handleSaveBill = async () => {
     if (cartDetailed.length === 0 || !onCreateSale || saving) return;
     if (couponDeal?.ok === false) {
@@ -584,11 +611,8 @@ export default function TodayDestination({
       toastError('Select at least 1 available stylist in Team Split (or assign stylists per service) so commission is credited.');
       return;
     }
-    const needsArm = billTotal <= 0 || billProfit < 0;
-    const armKey = `${billTotal}|${billProfit}|${cartDetailed.map((c) => `${c.serviceId}x${c.qty}`).join(',')}`;
-    if (needsArm && saveArmed !== armKey) {
+    if (armKey && !confirmingBill) {
       setSaveArmed(armKey);
-      setTimeout(() => setSaveArmed(''), 4000);
       return;
     }
     setSaveArmed('');
@@ -899,7 +923,7 @@ export default function TodayDestination({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="destination space-y-5">
       <section className="studio-heading">
         <div className="flex justify-between items-center gap-2">
           <div>
@@ -908,118 +932,97 @@ export default function TodayDestination({
           </div>
           {sub !== 'bill' && <Button variant="primary" onClick={() => setSub('bill')}><Plus className="size-4" />New Bill</Button>}
         </div>
-        {sub !== 'overview' && <div className="work-summary">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+        {sub !== 'overview' && <details className="day-details">
+          <summary className="focus-ring">
+            <span>Today’s totals</span>
+            <MoneyText value={todayAccounting.receiptsCollected} currency={curr} />
+            <ChevronDown size={16} />
+          </summary>
+          <div className="work-summary">
+            <div className="flex flex-col gap-2">
+              <div className="space-y-1.5">
 
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <MoneyText value={todayAccounting.receiptsCollected} currency={curr} className="kpi-hero" />
-              <span className="text-sm text-[var(--text-secondary)]">
-                collected across <strong className="text-[var(--text-primary)] nums-tabular">{todayAccounting.receiptCount}</strong>{' '}
-                {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
-                {todayAccounting.prepaidCollected > 0 && (
-                  <>
-                    {' '}including {curr}{Math.round(todayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
-                  </>
-                )}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Recognized service profit today:{' '}
-              <MoneyText
-                value={todayAccounting.recognizedProfit}
-                currency={curr}
-                tone={todayAccounting.recognizedProfit < 0 ? 'danger' : 'ink'}
-                className="font-semibold"
-              />{' '}
-              after products, labor, overhead &amp; commission
-              {todayAccounting.prepaidSold > 0 ? ' (prepaid deposits excluded until redeemed).' : '.'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {analytics?.lossCount > 0 && onNavigateToMenu && (
-              <Button variant="danger-soft" size="md" onClick={onNavigateToMenu}>
-                <AlertTriangle className="w-4 h-4" />
-                <span>{analytics.lossCount} losing services</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            )}
-
-          </div>
-        </div>
-
-        {/* Single daily break-even readout in currency */}
-        <div className="pro-panel p-4 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-baseline gap-2">
-              {breakEvenAchievable ? (
-                <>
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    Daily break-even
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <MoneyText value={todayAccounting.receiptsCollected} currency={curr} className="kpi-hero" />
+                  <span className="text-sm text-[var(--text-secondary)]">
+                    collected across <strong className="text-[var(--text-primary)] nums-tabular">{todayAccounting.receiptCount}</strong>{' '}
+                    {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
+                    {todayAccounting.prepaidCollected > 0 && (
+                      <>
+                        {' '}including {curr}{Math.round(todayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
+                      </>
+                    )}
                   </span>
-                  <span className="font-semibold text-[var(--text-primary)] nums-tabular">
-                    {curr}
-                    {breakEvenEarned.toLocaleString('en-IN')} / {curr}
-                    {breakEvenTarget.toLocaleString('en-IN')}
-                  </span>
-                </>
-              ) : (
-                <span className="font-semibold text-[var(--danger)]">
-                  Daily break-even unreachable — menu cost exceeds price (-{curr}
-                  {Math.abs(Math.round(breakEvenRawCM)).toLocaleString('en-IN')} per client)
-                </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Recognized service profit today:{' '}
+                  <MoneyText
+                    value={todayAccounting.recognizedProfit}
+                    currency={curr}
+                    tone={todayAccounting.recognizedProfit < 0 ? 'danger' : 'ink'}
+                    className="font-semibold"
+                  />{' '}
+                  after products, labor, overhead &amp; commission
+                  {todayAccounting.prepaidSold > 0 ? ' (prepaid deposits excluded until redeemed).' : '.'}
+                </p>
+              </div>
+
+              {analytics?.lossCount > 0 && onNavigateToMenu && (
+                  <Button variant="danger-soft" size="md" onClick={onNavigateToMenu}>
+                    <AlertTriangle className="w-4 h-4" />
+                    <span>{analytics.lossCount} losing services</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
               )}
             </div>
-            {breakEvenAchievable && (
-              <span className="text-[var(--text-muted)] nums-tabular">
-                {hasTodayServiceSales
-                  ? `${todayKeepPct}% kept today after products & commission${todayKeepPct !== menuKeepPct ? ` (menu ~${menuKeepPct}%)` : ''}`
-                  : `~${menuKeepPct}% menu mix kept after products & commission`}{' '}
-                ·{' '}
-                {breakEvenTarget > breakEvenEarned
-                  ? `${curr}${(breakEvenTarget - breakEvenEarned).toLocaleString('en-IN')} remaining today`
-                  : `Reached · +${curr}${(breakEvenEarned - breakEvenTarget).toLocaleString('en-IN')} surplus`}
-              </span>
-            )}
-          </div>
 
-          <div className="h-2 w-full rounded-full bg-[var(--bg-surface-3)] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[var(--brand)] transition-[width] duration-200"
-              style={{ width: `${breakEvenPct}%` }}
-            />
-          </div>
-        </div>
+            {/* Single daily break-even readout in currency */}
+            <div className="pro-panel p-4 space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  {breakEvenAchievable ? (
+                    <>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        Daily break-even
+                      </span>
+                      <span className="font-semibold text-[var(--text-primary)] nums-tabular">
+                        {curr}
+                        {breakEvenEarned.toLocaleString('en-IN')} / {curr}
+                        {breakEvenTarget.toLocaleString('en-IN')}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-semibold text-[var(--danger)]">
+                      Daily break-even unreachable — menu cost exceeds price (-{curr}
+                      {Math.abs(Math.round(breakEvenRawCM)).toLocaleString('en-IN')} per client)
+                    </span>
+                  )}
+                </div>
+                {breakEvenAchievable && (
+                  <span className="text-[var(--text-muted)] nums-tabular">
+                    {hasTodayServiceSales
+                      ? `${todayKeepPct}% kept today after products & commission${todayKeepPct !== menuKeepPct ? ` (menu ~${menuKeepPct}%)` : ''}`
+                      : `~${menuKeepPct}% menu mix kept after products & commission`}{' '}
+                    ·{' '}
+                    {breakEvenTarget > breakEvenEarned
+                      ? `${curr}${(breakEvenTarget - breakEvenEarned).toLocaleString('en-IN')} remaining today`
+                      : `Reached · +${curr}${(breakEvenEarned - breakEvenTarget).toLocaleString('en-IN')} surplus`}
+                  </span>
+                )}
+              </div>
 
-        </div>}
+              <div className="h-2 w-full rounded-full bg-[var(--bg-surface-3)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--brand)] transition-[width] duration-200"
+                  style={{ width: `${breakEvenPct}%` }}
+                />
+              </div>
+            </div>
+
+          </div>
+        </details>}
         {/* Clean sub-navigation */}
-        <div
-          role="tablist"
-          aria-label="Today workspace sections"
-          className="flex items-center gap-1.5 overflow-x-auto touch-scroll sm:flex-wrap sm:overflow-visible pt-2 border-t border-[var(--border-subtle)]"
-        >
-          {SUBTABS.map(({ id, label, Icon }) => {
-            const active = sub === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSub(id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs label="Today workspace sections" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
       {sub === 'overview' && (
@@ -1073,17 +1076,21 @@ export default function TodayDestination({
 
       {/* 1. POS BILLING */}
       {sub === 'bill' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="register">
           {/* Service Catalog Picker */}
-          <div className="lg:col-span-7 pro-card p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="catalogue pro-card" ref={catalogue} tabIndex={-1}>
+            <div className="register-title">
+              <h2>Services</h2>
+              <span>{filteredServices.length} available</span>
+            </div>
+            <div className="catalogue-search">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={billSearch}
                   onChange={(e) => setBillSearch(e.target.value)}
-                  placeholder="Search service to add to bill..."
+                  placeholder="Find a service"
                   aria-label="Search service"
                   className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
                 />
@@ -1094,7 +1101,7 @@ export default function TodayDestination({
                 onChange={(e) => setBillCategory(e.target.value)}
                 className="min-h-[44px] px-3 text-sm rounded-lg sm:w-44"
               >
-                <option value="all">All categories</option>
+                <option value="">All categories</option>
                 {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -1103,16 +1110,19 @@ export default function TodayDestination({
               </select>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto pr-1">
+            <div className="service-picker">
               {billServiceResults.map((svc) => (
                 <button
                   key={svc.id}
                   type="button"
                   onClick={() => addToCart(svc.id)}
-                  className="min-h-[56px] p-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-left flex items-center justify-between gap-2 cursor-pointer focus-ring"
+                  className="service-option focus-ring"
+                  title={quantities.get(svc.id) >= 9 ? 'Limit of 9 per service' : undefined}
+                  disabled={quantities.get(svc.id) >= 9}
+                  data-selected={quantities.has(svc.id)}
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-[var(--text-primary)] truncate">
+                    <div className="text-sm font-medium text-[var(--text-primary)]">
                       {svc.name}
                     </div>
                     <div className="text-xs text-[var(--text-muted)] truncate">
@@ -1121,13 +1131,18 @@ export default function TodayDestination({
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <MoneyText value={svc.currentMenuPrice} currency={curr} className="text-sm font-semibold" />
-                    <Plus className="w-4 h-4 text-[var(--brand-text)]" />
+                    <span className="service-add" aria-hidden="true">
+                      {quantities.get(svc.id) || <Plus size={16} />}
+                    </span>
                   </div>
                 </button>
               ))}
               {billServiceResults.length === 0 && (
                 <div className="sm:col-span-2 py-8 text-center text-sm text-[var(--text-secondary)]">
-                  {services.length ? 'No matching services found.' : (
+                  {services.length ? <>
+                    No matching services found.
+                    <Button variant="ghost" onClick={() => { setBillSearch(''); setBillCategory(''); }}>Clear filters</Button>
+                  </> : (
                     <div className="space-y-3">
                       <p>Add your first service to start billing.</p>
                       {onFirstService && <Button variant="primary" onClick={onFirstService}>Add a service</Button>}
@@ -1136,7 +1151,7 @@ export default function TodayDestination({
                 </div>
               )}
             </div>
-            {filteredServices.length > 32 && !billSearch.trim() && billCategory === 'all' && (
+            {filteredServices.length > 32 && !billSearch.trim() && billCategory === '' && (
               <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
                 <span>
                   Showing {billServiceResults.length} of {filteredServices.length} services
@@ -1150,20 +1165,28 @@ export default function TodayDestination({
                 </button>
               </div>
             )}
+            {units > 0 && (
+              <button type="button" className="review-bill focus-ring no-print" onClick={() => jumpTo(ticket)}>
+                <span>View bill · {units} {units === 1 ? 'item' : 'items'}</span>
+                <MoneyText value={billTotal} currency={curr} />
+                <ArrowRight size={17} />
+              </button>
+            )}
           </div>
 
           {/* Current Ticket */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="ticket space-y-4" ref={ticket} tabIndex={-1}>
             <div className="pro-card p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  Current bill
-                </h2>
+              <div className="register-title">
+                <h2>Current bill</h2>
+                <button className="return-catalogue focus-ring" type="button" onClick={() => jumpTo(catalogue)}>
+                  <ArrowUp size={15} /> Services
+                </button>
                 {cartDetailed.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setCart([])}
-                    className="text-xs text-[var(--text-muted)] hover:text-[var(--danger)] cursor-pointer"
+                    className="focus-ring text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] min-h-11"
                   >
                     Clear items
                   </button>
@@ -1171,19 +1194,19 @@ export default function TodayDestination({
               </div>
 
               {cartDetailed.length === 0 ? (
-                <p className="text-xs text-[var(--text-secondary)] py-6 text-center pro-panel">
-                  Choose a service to start a bill.
+                <p className="empty-ticket">
+                  <Receipt size={22} strokeWidth={1.5} /> Choose a service to start a bill.
                 </p>
               ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto">
+                <div className="bill-lines">
                   {cartDetailed.map((c) => (
                     <div
                       key={c.serviceId}
-                      className="pro-panel p-2.5 space-y-2 text-xs"
+                      className="bill-line text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="font-medium text-[var(--text-primary)] truncate">
+                          <div className="text-sm font-medium text-[var(--text-primary)]">
                             {c.svc.name}
                           </div>
                           <MoneyText value={c.unitPrice} currency={curr} className="text-[var(--text-muted)]" />
@@ -1203,6 +1226,7 @@ export default function TodayDestination({
                           <button
                             type="button"
                             aria-label="Increase quantity"
+                            disabled={c.qty >= 9}
                             onClick={() => setCartQty(c.serviceId, (c.qty || 1) + 1)}
                             className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-md bg-[var(--bg-surface-1)] border border-[var(--border-subtle)] cursor-pointer"
                           >
@@ -1211,13 +1235,15 @@ export default function TodayDestination({
                         </div>
                         <MoneyText value={c.lineTotal} currency={curr} className="font-semibold w-16 text-right shrink-0" />
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
+                      <div className="line-options">
                         {c.isVariableLength && c.lengthTiers && (
                           <div className="inline-flex items-center gap-1" role="group" aria-label={`Hair length for ${c.svc.name}`}>
                             {['short', 'medium', 'long', 'extraLong'].map((lk) => (
                               <button
                                 key={lk}
                                 type="button"
+                                aria-pressed={(c.lengthKey || 'medium') === lk}
+                                title={HAIR_LENGTH_TIERS[lk].shortLabel}
                                 onClick={() => setCartItemPatch(c.serviceId, { lengthKey: lk })}
                                 className={`px-1.5 py-0.5 rounded text-[11px] font-medium border cursor-pointer ${
                                   (c.lengthKey || 'medium') === lk
@@ -1230,7 +1256,7 @@ export default function TodayDestination({
                             ))}
                           </div>
                         )}
-                        <select
+                        {staff.length > 0 && <select
                           aria-label={`Stylist for ${c.svc.name}`}
                           value={c.staffId || ''}
                           onChange={(e) => setCartItemPatch(c.serviceId, { staffId: e.target.value })}
@@ -1246,7 +1272,7 @@ export default function TodayDestination({
                               </option>
                             );
                           })}
-                        </select>
+                        </select>}
                       </div>
                     </div>
                   ))}
@@ -1256,7 +1282,7 @@ export default function TodayDestination({
               {/* Client & Stylist */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">Client lookup (optional)</span>
+                  <span className="text-[var(--text-secondary)]">Client details</span>
                   {clients.length > 0 && (
                     <button
                       type="button"
@@ -1277,7 +1303,7 @@ export default function TodayDestination({
                       setSelectedBillClientId('');
                       setBillClientResolution(null);
                     }}
-                    placeholder="Search client or Walk-in"
+                    placeholder="Name or walk-in"
                   />
                   <TextInput
                     label="Phone (optional)"
@@ -1377,13 +1403,13 @@ export default function TodayDestination({
                 )}
               </div>
 
-              <div className="space-y-2.5">
+              {staff.length > 0 && <div className="space-y-2.5">
                 <SelectInput
                   label="Stylist"
                   value={billStaffId}
                   onChange={(e) => setBillStaffId(e.target.value)}
                 >
-                  <option value="blended">Team Split (share across stylists)</option>
+                  <option value="blended">Team split</option>
                   {staff.map((st) => {
                     const attSt = attendanceStatusForDate(salonData?.attendance, st.id, todayKeyStr);
                     const unavail = attSt === 'leave' || attSt === 'absent';
@@ -1432,6 +1458,7 @@ export default function TodayDestination({
                             key={st.id}
                             type="button"
                             disabled={unavail}
+                            aria-pressed={active}
                             onClick={() => toggleSplitStaff(st.id)}
                             className={`px-3 py-2 min-h-[36px] rounded-md font-medium border transition-colors ${
                               unavail
@@ -1497,9 +1524,9 @@ export default function TodayDestination({
                     )}
                   </div>
                 )}
-              </div>
+              </div>}
 
-              {/* Discount (1% smooth control!) */}
+              {/* Discount */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[var(--text-secondary)]">Discount (%)</span>
@@ -1527,6 +1554,7 @@ export default function TodayDestination({
                     <button
                       key={m}
                       type="button"
+                      aria-pressed={billPayMode === m}
                       onClick={() => setBillPayMode(m)}
                       className={`min-h-[40px] rounded-lg text-xs font-medium border cursor-pointer ${
                         billPayMode === m
@@ -1544,6 +1572,7 @@ export default function TodayDestination({
               <div>
                 <button
                   type="button"
+                  aria-expanded={showTenders}
                   onClick={() => setShowTenders((v) => !v)}
                   className="text-xs font-medium text-[var(--brand-text)] hover:underline cursor-pointer"
                 >
@@ -1624,7 +1653,7 @@ export default function TodayDestination({
                     <span>
                       {billTaxInfo.taxInclusive
                         ? `Includes ${billTaxInfo.taxRatePercent}% GST`
-                        : `Pre-tax ₹${Math.round(preTaxBill).toLocaleString('en-IN')} + ${billTaxInfo.taxRatePercent}% GST`}
+                        : `Pre-tax ${curr}${Math.round(preTaxBill).toLocaleString('en-IN')} + ${billTaxInfo.taxRatePercent}% GST`}
                     </span>
                     <span className="font-mono nums-tabular">
                       {billTaxInfo.taxInclusive ? '' : '+'}
@@ -1647,16 +1676,16 @@ export default function TodayDestination({
                   </div>
                 )}
                 <Button
-                  variant={saveArmed ? 'danger' : 'primary'}
+                  variant={confirmingBill ? 'danger' : 'primary'}
                   className="w-full"
                   disabled={cartDetailed.length === 0 || saving}
                   onClick={handleSaveBill}
                 >
-                  {saveArmed
-                    ? 'Profit is negative or ₹0 — Tap again to confirm'
+                  {confirmingBill
+                    ? `Loss or zero total · Confirm ${curr}${billTotal}`
                     : saving
                     ? 'Saving bill...'
-                    : `Complete Bill (${curr}${billTotal})`}
+                    : `Complete Bill (${curr}${billTotal.toLocaleString('en-IN')})`}
                 </Button>
               </div>
             </div>
@@ -1712,7 +1741,7 @@ export default function TodayDestination({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form onSubmit={handleAddAppt} className="lg:col-span-4 pro-card p-4 sm:p-5 space-y-3.5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Book appointment</h2>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="booking-time grid grid-cols-2 gap-2.5">
               <TextInput
                 label="Date"
                 type="date"
@@ -1964,7 +1993,7 @@ export default function TodayDestination({
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Recent bills (Showing {shownBills.length} of {reversedBills.length})
               </h3>
-              <input type="search" className="pro-input w-full sm:max-w-xs text-sm"
+              <input type="search" className="pro-input w-full sm:max-w-xs text-sm min-h-11 px-3"
                 aria-label="Find a bill by number, receipt or client" placeholder="Bill number, receipt or client"
                 value={receiptSearch} onChange={event => { setReceiptSearch(event.target.value); setVisibleBillsCount(BILLS_PAGE_SIZE); }} />
               {oldBillsCount > 0 && onArchiveOldSales && (
@@ -1978,7 +2007,7 @@ export default function TodayDestination({
               )}
             </div>
             <div className="mobile-table-scroll">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="ledger-table bill-table w-full text-left text-xs border-collapse">
                 <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th scope="col" className="px-3 py-3 font-medium">Bill</th>

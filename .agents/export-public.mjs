@@ -10,6 +10,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 if (!process.argv[2]) throw new Error('Specify a new output folder.');
 const destination = resolve(process.argv[2]);
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+// The export uses Git's manifest. Untracked modules would silently disappear.
+if (git('ls-files', '--others', '--exclude-standard', '--', 'src').trim()) {
+  throw new Error('Review and stage new source files before generating a public snapshot.');
+}
 const manifest = new Set([
   '.env.example', '.gitignore', '.github/workflows/verify-math.yml',
   'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'index.html', 'package.json',

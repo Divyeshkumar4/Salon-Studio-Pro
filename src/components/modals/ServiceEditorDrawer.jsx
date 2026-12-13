@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Scissors,
   Clock,
@@ -63,6 +63,11 @@ export default function ServiceEditorDrawer({
   const curr = salonInfo.currency || '₹';
 
   const [step, setStep] = useState('identity');
+  const stepper = useRef(null);
+  useEffect(() => {
+    const body = stepper.current?.closest('.dialog-body');
+    if (body) body.scrollTop = 0;
+  }, [step]);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Hair');
   const [description, setDescription] = useState('');
@@ -450,7 +455,7 @@ export default function ServiceEditorDrawer({
       isOpen={isOpen}
       onClose={onClose}
       title={serviceToEdit ? `Edit service: ${serviceToEdit.name}` : 'Add salon service'}
-      subtitle="Step through Identity, Time, Products, and Pricing — profit updates live below"
+      subtitle="See how time and products affect your profit."
       icon={Scissors}
       size="xl"
       footer={
@@ -476,7 +481,7 @@ export default function ServiceEditorDrawer({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2">
+          <div className="editor-actions flex items-center justify-end gap-2">
             {stepIndex > 0 ? (
               <Button
                 variant="secondary"
@@ -513,13 +518,14 @@ export default function ServiceEditorDrawer({
     >
       <div className="space-y-5">
         {/* Free-navigation 4-stage stepper */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]">
+        <div ref={stepper} className="editor-steps grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]">
           {STEPS.map((st) => {
             const active = st.id === step;
             return (
               <button
                 key={st.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setStep(st.id)}
                 className={`min-h-[40px] px-2.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   active
@@ -552,7 +558,7 @@ export default function ServiceEditorDrawer({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Global Hair Color, Signature Haircut"
+                  placeholder="e.g. Signature haircut"
                 />
                 <SelectInput
                   label="Category"
@@ -597,7 +603,7 @@ export default function ServiceEditorDrawer({
                 hint="Shown on your printable client rate card."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Includes wash, consultation, and blow-dry"
+                placeholder="What’s included?"
               />
 
               {/* Combo package optional toggle */}
@@ -634,7 +640,7 @@ export default function ServiceEditorDrawer({
                       label="Filter services for bundle"
                       value={drawerComboSearch}
                       onChange={(e) => setDrawerComboSearch(e.target.value)}
-                      placeholder="Search all 74 services..."
+                      placeholder="Search services"
                     />
                     <div className="max-h-36 overflow-y-auto space-y-1">
                       {(services || [])
@@ -912,13 +918,13 @@ export default function ServiceEditorDrawer({
                         label="New product name"
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
-                        placeholder="e.g. Olaplex No.1"
+                        placeholder="e.g. Bond repair serum"
                       />
                       <TextInput
                         label="Brand"
                         value={customBrand}
                         onChange={(e) => setCustomBrand(e.target.value)}
-                        placeholder="Olaplex"
+                        placeholder="Brand"
                       />
                       <TextInput
                         label="Bottle / Pack size"

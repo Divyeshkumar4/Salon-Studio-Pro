@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   ChevronDown,
   HardDrive,
+  UserRound,
 } from 'lucide-react';
 import SalonLogo from './SalonLogo.jsx';
 import WorkspaceOverlay from './kit/WorkspaceOverlay';
@@ -104,7 +105,7 @@ export default function Navbar({
   const SyncIcon = storageFull
     ? AlertTriangle
     : !currentUser
-    ? HardDrive
+    ? (sample ? UserRound : HardDrive)
     : syncStatus === 'syncing'
     ? RefreshCw
     : syncStatus === 'error'
@@ -141,27 +142,15 @@ export default function Navbar({
             </div>
           </div>
 
-          <nav
-            aria-label="Breadcrumb"
-            className="hidden md:flex items-center gap-2 text-sm min-w-0"
-          >
-            <span className="text-[var(--text-secondary)] font-medium truncate max-w-[180px]">
-              {salonName}
-            </span>
-            <span className="text-[var(--text-muted)]" aria-hidden="true">
-              /
-            </span>
-            <span className="text-[var(--text-primary)] font-semibold truncate">
-              {destMeta.label}
-            </span>
-          </nav>
+          <span className="hidden md:block text-sm font-medium truncate">{destMeta.label}</span>
         </div>
 
         {/* Desktop controls */}
-        <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
+        <div className="studio-tools hidden md:flex items-center gap-1 min-w-0">
           {integrity && !integrity.isHealthy && (
             <button
               type="button"
+              aria-label="Review math"
               onClick={() =>
                 toastWarning(
                   integrity.errors?.[0] ||
@@ -179,11 +168,11 @@ export default function Navbar({
             type="button"
             onClick={onOpenPalette}
             aria-label="Search workspace"
-            className="min-h-[36px] px-2.5 lg:px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 focus-ring cursor-pointer"
+            className="workspace-search focus-ring"
           >
-            <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-            <span className="hidden xl:inline">Search</span>
-            <kbd className="pro-kbd">⌘K</kbd>
+            <Search size={16} strokeWidth={1.7} />
+            <span className="hidden lg:inline">Search workspace</span>
+            <kbd className="pro-kbd hidden xl:inline-flex">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
 
           <button
@@ -238,7 +227,7 @@ export default function Navbar({
             )}
           </button>
 
-          <div className="relative" ref={menuContainerRef}>
+          <div className="studio-menu relative" ref={menuContainerRef}>
             <button
               type="button"
               onClick={() => setAccountMenuOpen((v) => !v)}
@@ -246,7 +235,7 @@ export default function Navbar({
               aria-haspopup="menu"
               className="min-h-[40px] px-3 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 focus-ring cursor-pointer"
             >
-              <span>Studio</span>
+              <Settings size={16} strokeWidth={1.65} /> <span>Studio</span>
               <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
             </button>
 
@@ -254,7 +243,7 @@ export default function Navbar({
               <div
                 role="menu"
                 aria-label="Studio settings and tools"
-                className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] p-2 z-[var(--z-overlay)]"
+                className="absolute right-0 mt-2 overflow-y-auto max-h-[calc(100dvh-76px)] w-80 max-w-[calc(100vw-24px)] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] p-2 z-[var(--z-overlay)]"
               >
                 <div className="px-3 py-2 border-b border-[var(--border-subtle)] mb-1">
                   <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
@@ -418,7 +407,7 @@ export default function Navbar({
             onClick={() => onToggleMobileMenu?.(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open studio menu'}
             aria-expanded={Boolean(mobileMenuOpen)}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-primary)] bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] focus-ring cursor-pointer"
+            className="touch-target inline-flex items-center justify-center rounded-lg text-[var(--text-primary)] focus-ring"
           >
             {mobileMenuOpen ? (
               <X className="w-[18px] h-[18px]" strokeWidth={1.5} />

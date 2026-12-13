@@ -34,6 +34,15 @@ function readProject(relPath) {
   return readFileSync(`${root}/${relPath}`, 'utf8');
 }
 
+check('Vercel, the lockfile and CI target the same tested Node major', () => {
+  const pkg = JSON.parse(readProject('package.json'));
+  const lock = JSON.parse(readProject('package-lock.json'));
+  const workflow = readProject('.github/workflows/verify-math.yml');
+  assert.equal(pkg.engines.node, '24.x');
+  assert.equal(lock.packages[''].engines.node, pkg.engines.node);
+  assert.match(workflow, /^\s*node-version:\s*['"]?24(?:\.x)?['"]?\s*$/m);
+});
+
 const TABS = [
   'TodayDestination',
   'MenuDestination',

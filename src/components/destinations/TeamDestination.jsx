@@ -1,3 +1,4 @@
+import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import { UserCheck, CalendarCheck, Plus, Download, Printer, Wallet, History } from 'lucide-react';
 import {
@@ -219,7 +220,7 @@ export default function TeamDestination({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="destination space-y-5">
       <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -239,32 +240,7 @@ export default function TeamDestination({
           <div><dt>Blended hourly rate</dt><dd><MoneyText value={blended.hourlyRate} currency={curr} /></dd></div>
         </dl>
 
-        <div
-          role="tablist"
-          aria-label="Team sections"
-          className="flex items-center gap-1.5 overflow-x-auto touch-scroll sm:flex-wrap sm:overflow-visible pt-2 border-t border-[var(--border-subtle)]"
-        >
-          {SUBTABS.map(({ id, label, Icon }) => {
-            const active = sub === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSub(id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs label="Team sections" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
       {/* 1. STYLIST SCORECARDS */}
@@ -278,7 +254,7 @@ export default function TeamDestination({
             onAction={onAddStaff}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="team-cards">
             {staff.map((st) => {
               const rate = calculateStaffLaborRate(st, capacity);
               const stats = leaderboard.find((x) => x.staffId === st.id) || {
@@ -308,7 +284,7 @@ export default function TeamDestination({
                     </div>
                   </div>
 
-                  <div className="pro-panel p-3 grid grid-cols-2 gap-3 text-xs">
+                  <div className="team-metrics grid grid-cols-2 gap-4 text-xs">
                     <div>
                       <div className="text-[var(--text-muted)]">Monthly base</div>
                       <MoneyText value={st.monthlyBaseSalary} currency={curr} className="text-sm font-semibold" />
@@ -367,7 +343,7 @@ export default function TeamDestination({
                   type="date"
                   aria-label="Attendance date"
                   value={attDate}
-                  onChange={(e) => setAttDate(e.target.value)}
+                  onChange={(e) => setAttDate(e.target.value || todayKey())}
                   className="min-h-[40px] px-3 rounded-lg text-sm"
                 />
               </div>
@@ -390,6 +366,7 @@ export default function TeamDestination({
                         <button
                           key={s.id}
                           type="button"
+                          aria-pressed={current === s.id}
                           onClick={() =>
                             onMarkAttendance?.({
                               staffId: st.id,
@@ -431,7 +408,7 @@ export default function TeamDestination({
                   type="month"
                   aria-label="Payroll month"
                   value={payMonth}
-                  onChange={(e) => setPayMonth(e.target.value)}
+                  onChange={(e) => setPayMonth(e.target.value || todayKey().slice(0, 7))}
                   className="min-h-[40px] px-3 rounded-lg text-sm"
                 />
                 <Button variant="secondary" size="sm" onClick={handleExportPayroll}>
@@ -441,7 +418,7 @@ export default function TeamDestination({
               </div>
             </div>
             <div className="mobile-table-scroll">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="ledger-table payroll-table w-full text-left text-xs border-collapse">
                 <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Stylist</th>
@@ -461,10 +438,8 @@ export default function TeamDestination({
                       pStatus === 'paid'
                         ? 'healthy'
                         : pStatus === 'partial' || pStatus === 'overpaid'
-                        ? 'low'
-                        : pStatus === 'unpaid'
-                        ? 'neutral'
-                        : 'neutral';
+                        ? 'warning'
+                        : 'info';
                     const badgeLabel =
                       pStatus === 'paid'
                         ? 'Paid'

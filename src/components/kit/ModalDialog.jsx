@@ -65,7 +65,9 @@ export default function ModalDialog({
 
     const handlePointerClick = (e) => {
       if (!closeOnBackdrop) return;
-      if (e.target === el) {
+      const rect = el.getBoundingClientRect();
+      if (e.target === el && (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom)) {
         onClose?.();
       }
     };
@@ -105,7 +107,7 @@ export default function ModalDialog({
           className={`w-full ${widthClass} bg-[var(--bg-surface-1)] border border-[var(--border-strong)] rounded-t-2xl sm:rounded-2xl shadow-[var(--shadow-popover)] max-h-[92dvh] flex flex-col overflow-hidden ${className}`.trim()}
         >
           {(title || onClose) && (
-            <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 shrink-0">
+            <div className="dialog-heading px-5 py-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 shrink-0">
               <div className="flex items-start gap-3 min-w-0">
                 {Icon && (
                   <div className="w-9 h-9 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0 mt-0.5">
@@ -126,7 +128,7 @@ export default function ModalDialog({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                {headerExtra}
+                {headerExtra && <div className="dialog-extra">{headerExtra}</div>}
                 {onClose && (
                   <button
                     type="button"
@@ -140,9 +142,9 @@ export default function ModalDialog({
               </div>
             </div>
           )}
-          <div className="flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
+          <div className="dialog-body flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
           {footer && (
-            <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] shrink-0">
+            <div className="dialog-actions px-5 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] shrink-0">
               {footer}
             </div>
           )}
@@ -161,7 +163,7 @@ export default function ModalDialog({
       {isOpen && (
         <>
           {(title || onClose) && (
-            <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 shrink-0">
+            <div className="dialog-heading px-5 py-4 border-b border-[var(--border-subtle)] flex items-start justify-between gap-3 shrink-0">
               <div className="flex items-start gap-3 min-w-0">
                 {Icon && (
                   <div className="w-9 h-9 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] shrink-0 mt-0.5">
@@ -182,7 +184,7 @@ export default function ModalDialog({
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                {headerExtra}
+                {headerExtra && <div className="dialog-extra">{headerExtra}</div>}
                 {onClose && (
                   <button
                     type="button"
@@ -196,9 +198,9 @@ export default function ModalDialog({
               </div>
             </div>
           )}
-          <div className="flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
+          <div className="dialog-body flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
           {footer && (
-            <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] shrink-0">
+            <div className="dialog-actions px-5 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] shrink-0">
               {footer}
             </div>
           )}

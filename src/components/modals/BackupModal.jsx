@@ -265,7 +265,7 @@ export default function BackupModal({
         isOpen={isOpen}
         onClose={onClose}
         title="Backup & recovery"
-        subtitle="Local browser auto-save, JSON archive exports, and optional cloud sync over HTTPS"
+        subtitle="Save a copy, restore your records or manage cloud sync."
         icon={ShieldCheck}
         size="lg"
         footer={

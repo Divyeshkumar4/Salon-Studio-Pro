@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import './index.css';
+import './design/workspace.css';
+import './design/operations.css';
 
 // Defensive Clickjacking / Frame-busting Protection
 if (typeof window !== 'undefined' && window.top !== window.self) {

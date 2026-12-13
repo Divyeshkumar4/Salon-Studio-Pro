@@ -4,6 +4,8 @@
 > ADD IT HERE (that's how the AI team gets smarter across sessions).
 
 ## Founder & environment
+- **Partial preview builds** (2026-12-13). The preview at 8b016f9 still imported three removed practice helpers. Updating the guide fixed that build. Publish complete tested changes in one push. Keep the Node major aligned between package metadata and CI. Never change a payment or cloud setting to fix an import error.
+- **Workspace regression checks** (2026-12-13). Compare actual computed backgrounds in both themes, including native dialogs. Use visible labels for checkout tests. Exercise card pagination, clearing stock fields and editing a loss-making bill after its first confirmation.
 - **Founder is a vibe coder** — cannot verify technical claims. AI must run gates
   itself and SHOW evidence, never say "should work". Plain language always.
 - **Project path contains a space**: `…\Desktop\Salon Studio Pro`. Quote paths in
@@ -169,3 +171,13 @@
   (2026-11-26): passing partial `{ salonInfo: { loyaltyEnabled } }` must merge inside
   `setSalonData((prev) => ...)` against `prev.salonInfo` so rapid back-to-back saves in
   one React tick cannot clobber each other with stale closure props.
+
+- **Vercel preview variables** (2026-12-12). Vercel injects VITE_VERCEL_ metadata even when no cloud connection was configured. Exclude it from the resolved environment before validating all other public variables. Test with and without explicit Supabase settings.
+- **Offline upgrade** (2026-12-12). A reload may still open the prior cached app. Close the site's tabs and reopen online so the service worker can activate. Clearing site data can remove salon records.
+
+- **Menu labels and recipes** (2026-12-12). The product benchmark uses name and category keywords. Compare estimates before and after a rename. Prefer stable IDs for bundles and include every linked service in the same preset.
+- **Practice isolation** (2026-12-12). Keep fictional visits, stock levels and payment choices inside the mounted guide. Do not pass owner data or real payment callbacks into practice. Verify restart and exit in a fresh profile and with an existing record.
+
+## Consolidation · 13 December 2026
+
+Check saved changes as well as branches when archiving a checkout. The public Desktop stash contains a hosted-build fix already in the update. The protected Documents .agents folder is older than maintainers. Keep local recovery archives private.

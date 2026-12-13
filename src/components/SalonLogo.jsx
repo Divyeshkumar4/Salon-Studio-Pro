@@ -5,7 +5,7 @@ export default function SalonLogo({ size = 40, className = '', showText = false,
     <div className={`inline-flex items-center gap-2.5 min-w-0 ${className}`.trim()}>
       <div
         style={{ width: size, height: size }}
-        className="shrink-0 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] p-1.5 flex items-center justify-center text-[var(--text-primary)]"
+        className="studio-mark shrink-0 rounded-lg p-1 flex items-center justify-center"
       >
         <svg
           viewBox="0 0 32 32"
@@ -17,11 +17,10 @@ export default function SalonLogo({ size = 40, className = '', showText = false,
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M9 23L23 9" />
-          <path d="M23 23L9 9" />
-          <circle cx="9.5" cy="22.5" r="2.5" />
-          <circle cx="22.5" cy="22.5" r="2.5" />
-          <circle cx="16" cy="16" r="2" fill="var(--brand)" stroke="none" />
+          <path d="M10 20 25 5c1 3-1 6-4 9l-4 3M21 20 7 5c-1 3 1 6 4 9l4 3" strokeWidth="1.65" />
+          <circle cx="8.5" cy="23" r="3.75" />
+          <circle cx="23" cy="23" r="3.75" />
+          <circle cx="16" cy="14.5" r="1" fill="currentColor" stroke="none" />
         </svg>
       </div>
 

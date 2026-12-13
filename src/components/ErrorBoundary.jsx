@@ -62,7 +62,7 @@ class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--danger)] hover:opacity-95 text-[var(--text-on-brand)] font-medium text-sm transition-opacity cursor-pointer focus-ring"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--danger-fill)] hover:opacity-95 text-[var(--text-on-brand)] font-medium text-sm transition-opacity cursor-pointer focus-ring"
             >
               <RefreshCw size={16} aria-hidden="true" />
               Reload app

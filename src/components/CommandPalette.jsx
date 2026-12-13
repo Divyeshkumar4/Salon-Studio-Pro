@@ -142,7 +142,7 @@ export default function CommandPalette({
       onClose={onClose}
       className="flex items-start justify-center pt-[10vh] px-3 sm:px-4"
     >
-      <div className="w-full max-w-xl rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] overflow-hidden animate-fade-up">
+      <div className="w-full max-w-xl flex flex-col max-h-[85dvh] rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] overflow-hidden animate-fade-up">
         <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-3">
           <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" strokeWidth={1.75} />
           <input
@@ -150,9 +150,9 @@ export default function CommandPalette({
             value={query}
             onKeyDown={handleSearchKey}
             onChange={(e) => changeQuery(e.target.value)}
-            placeholder="Jump to destination, service, or quick action..."
+            placeholder="Find services or actions"
             aria-label="Search destinations, services, and actions"
-            className="unstyled-input flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[36px]"
+            className="unstyled-input flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[36px]"
           />
           {query && (
             <button

@@ -949,3 +949,81 @@ describe('Founder Audit fixes — Attendance blocking, Payout settlement, Loyalt
     expect(screen.getByText(/55% kept today after products & commission/i)).toBeTruthy();
   });
 });
+
+describe('Workspace interactions', () => {
+  it('requires fresh loss confirmation after editing a bill, even if the quantity is restored', () => {
+    const sale = vi.fn();
+    const service = { ...defaultSalonData.services[0], currentMenuPrice: 1 };
+    const data = { ...defaultSalonData, services: [service] };
+    render(<ToastProvider><TodayDestination salonData={data}
+      analytics={calculateSalonAnalytics(data)} onCreateSale={sale} /></ToastProvider>);
+    const click = name => fireEvent.click(screen.getByRole('button', { name }));
+    click(new RegExp(service.name, 'i'));
+    click(/Complete Bill/);
+    expect(screen.getByRole('button', { name: /Loss or zero total/ })).toBeTruthy();
+    click('Increase quantity');
+    expect(screen.queryByRole('button', { name: /Loss or zero total/ })).toBeNull();
+    click('Decrease quantity');
+    click(/Complete Bill/);
+    expect(sale).not.toHaveBeenCalled();
+    click(/Loss or zero total/);
+    expect(sale).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps all services reachable in card view and recovers from an empty search', () => {
+    render(<ToastProvider><MenuDestination salonData={defaultSalonData}
+      analytics={calculateSalonAnalytics(defaultSalonData)} /></ToastProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Card view' }));
+    expect(screen.getByText('Showing 25 of 74 services')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }));
+    expect(screen.getByText('Showing 50 of 74 services')).toBeTruthy();
+    const search = screen.getByLabelText('Search services');
+    fireEvent.change(search, { target: { value: 'no-such-service' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(search.value).toBe('');
+    expect(screen.getByText('Showing 25 of 74 services')).toBeTruthy();
+  });
+
+  it('supports keyboard navigation between sections and keeps focus on the active tab', () => {
+    const data = createSampleSalon();
+    render(<ToastProvider><MoneyDestination salonData={data}
+      analytics={calculateSalonAnalytics(data)} /></ToastProvider>);
+    const tabs = screen.getAllByRole('tab');
+    for (const [key, target] of [['ArrowLeft', 3], ['ArrowRight', 0], ['End', 3], ['Home', 0]]) {
+      fireEvent.keyDown(screen.getByRole('tab', { selected: true }), { key });
+      expect(document.activeElement).toBe(tabs[target]);
+      expect(screen.getByRole('tab', { selected: true })).toBe(tabs[target]);
+      expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([tabs[target]]);
+    }
+  });
+
+  it('requires a fresh quantity and cost for each delivery and preserves stock when an input is cleared', () => {
+    const data = createSampleSalon();
+    const save = vi.fn();
+    const update = vi.fn();
+    const { container } = render(<ToastProvider><MoneyDestination salonData={data}
+      analytics={calculateSalonAnalytics(data)} initialSubTab="stock"
+      onSavePurchase={save} onUpdateProductStock={update} /></ToastProvider>);
+    const order = container.querySelector('.stock-order');
+    order.open = true;
+    const qty = within(order).getByLabelText(/Quantity \(/);
+    const cost = within(order).getByLabelText(/Total invoice cost/);
+    const submit = within(order).getByRole('button', { name: 'Save Order' });
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(qty, { target: { value: '20' } });
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(cost, { target: { value: '100' } });
+    fireEvent.click(submit);
+    expect(save).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ qty: 20, unitCost: 5, totalCost: 100 }));
+    expect([qty.value, cost.value, submit.disabled]).toEqual(['', '', true]);
+    fireEvent.click(screen.getByRole('button', { name: /Low stock \(/ }));
+    const shelf = screen.getByLabelText(/Shelf stock for/);
+    const initial = shelf.value;
+    fireEvent.focus(shelf);
+    fireEvent.change(shelf, { target: { value: '' } });
+    expect(shelf.value).toBe('');
+    fireEvent.blur(shelf);
+    expect(update).not.toHaveBeenCalled();
+    expect(shelf.value).toBe(initial);
+  });
+});

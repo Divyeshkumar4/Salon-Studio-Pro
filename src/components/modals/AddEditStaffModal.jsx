@@ -119,7 +119,7 @@ export default function AddEditStaffModal({
       isOpen={isOpen}
       onClose={onClose}
       title={staffToEdit ? 'Edit stylist & pay' : 'Add team stylist'}
-      subtitle="Salary and hands-on efficiency drive true service labor cost"
+      subtitle="Use salary and hands-on time to estimate service costs."
       icon={Users}
       size="md"
       footer={

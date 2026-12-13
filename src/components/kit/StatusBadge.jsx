@@ -63,7 +63,7 @@ export default function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium leading-none whitespace-nowrap ${spec.classes} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium leading-none whitespace-nowrap ${spec.classes} ${className}`.trim()}
     >
       <IconComp className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>{text}</span>

@@ -11,9 +11,11 @@ export function offlineBuild() {
       order: 'post',
       handler(_, bundle) {
         for (const font of ['inter', 'jetbrains-mono']) {
+          // Resolve licences beside the installed fonts, including hoisted installs.
+          const manifest = import.meta.resolve('@fontsource-variable/' + font + '/package.json');
           this.emitFile({
             type: 'asset', fileName: 'licenses/' + font + '.txt',
-            source: readFileSync(new URL('../node_modules/@fontsource-variable/' + font + '/LICENSE', import.meta.url)),
+            source: readFileSync(new URL('./LICENSE', manifest)),
           });
         }
         const hash = createHash('sha256');

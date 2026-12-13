@@ -62,6 +62,7 @@ export default function Sidebar({
               key={dest.id}
               type="button"
               onClick={() => onSelect?.(dest.id)}
+              aria-label={collapsed ? dest.label : undefined}
               aria-current={isActive ? 'page' : undefined}
               title={collapsed ? `${dest.label} (${dest.shortcut})` : dest.hint}
               className={`group w-full min-h-[44px] rounded-lg flex items-center transition-colors duration-150 focus-ring cursor-pointer ${
@@ -80,7 +81,7 @@ export default function Sidebar({
                   strokeWidth={1.5}
                 />
                 {!collapsed && (
-                  <span className="text-[13px] font-medium truncate">{dest.label}</span>
+                  <span className="text-sm font-medium truncate">{dest.label}</span>
                 )}
                 {collapsed && dest.id === 'menu' && lossCount > 0 && (
                   <span

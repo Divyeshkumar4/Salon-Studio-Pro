@@ -34,17 +34,18 @@ export default function ConfirmDeleteButton({
     if (onConfirm) onConfirm();
   };
 
-  const size = small ? 'min-h-[36px] min-w-[36px] p-1.5' : 'min-h-[36px] px-2.5 py-1.5';
+  const size = small ? 'touch-target p-1.5' : 'touch-target px-2.5 py-1.5';
   return (
     <button
       type="button"
       onClick={handleClick}
+      onBlur={() => setArmed(false)}
       title={armed ? 'Tap again to confirm deletion' : title}
       aria-label={armed ? `Confirm ${accessibleName}` : accessibleName}
       className={`${size} rounded-lg border transition-colors duration-150 inline-flex items-center justify-center gap-1 text-xs font-medium shrink-0 cursor-pointer focus-ring ${
         armed
-          ? 'bg-[var(--danger)] text-[var(--text-on-brand)] border-[var(--danger-line)]'
-          : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] hover:border-[var(--danger-line)]'
+          ? 'bg-[var(--danger-fill)] text-[var(--text-on-brand)] border-[var(--danger-line)]'
+          : 'bg-transparent text-[var(--text-muted)] border-transparent hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] hover:border-[var(--danger-line)]'
       }`}
     >
       {armed ? (

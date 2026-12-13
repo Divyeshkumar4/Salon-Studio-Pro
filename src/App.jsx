@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { ArrowRight, FileUp, Store } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { THEME_COLORS, confettiPalette } from './design/tokens';
 import { createSampleSalon, newSalon } from './data/sampleSalon';
@@ -68,7 +69,8 @@ import { appendLog, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, download
 let _safeConfettiShoot = null;
 function fireSafeConfetti(options) {
   try {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || typeof CanvasRenderingContext2D === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
     const canvasCheck = document.createElement('canvas');
     if (!canvasCheck?.getContext?.('2d')) return;
     if (!_safeConfettiShoot && typeof confetti?.create === 'function') {
@@ -96,7 +98,7 @@ function TabLoadFallback() {
 }
 
 function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
-  const { success: toastSuccess, info: toastInfo, warning: toastWarning } = useToast();
+  const { success: toastSuccess, warning: toastWarning } = useToast();
   useEffect(() => {
     const warn = () => toastWarning('Offline setup failed. Keep this tab open until your connection returns.');
     window.addEventListener('salon-offline-unavailable', warn);
@@ -175,16 +177,17 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
     }
   }, [sidebarCollapsed]);
 
-  // Light / Dark theme (presentation only — default obsidian dark).
+  // Light / Dark theme (presentation only — match the pre-paint script).
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('salon_theme') || 'light';
+      return localStorage.getItem('salon_theme') === 'dark' ? 'dark' : 'light';
     } catch {
       return 'dark';
     }
   });
 
-  useEffect(() => {
+  // Commit the root palette before the new toolbar state is painted.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     const meta = document.getElementById('theme-color-meta') || document.querySelector('meta[name="theme-color"]');
     if (theme === 'light') {
@@ -206,8 +209,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
   const toggleTheme = useCallback(() => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
-    toastInfo?.(`Switched to ${nextTheme === 'light' ? 'Paper (Light)' : 'Graphite (Dark)'} theme`);
-  }, [toastInfo, theme]);
+  }, [theme]);
 
   const handleSidebarSelect = useCallback((tabId) => {
     const resolved = resolveRoute(sample && tabId === 'today' ? 'overview' : tabId);
@@ -1793,13 +1795,13 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
 
       {sample && (
         <aside className="sample-ribbon no-print" aria-label="Fictional sample salon">
-          <span><strong>Sample salon</strong><span className="hidden sm:inline"> · Willow &amp; Co. is fictional.</span> Edits reset on reload.</span>
-          <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Start my salon <span aria-hidden="true">→</span></button>
+          <span><strong>Sample salon</strong> <span>Edits reset on reload.</span></span>
+          <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Start my salon <ArrowRight size={16} /></button>
         </aside>
       )}
 
       {/* Sole content scroll container — footer sits cleanly at bottom of scroll flow */}
-      <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+      <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch]">
         <div className="max-w-7xl w-full mx-auto px-3 py-4 md:px-8 md:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col min-h-full">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-line)] text-sm text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1858,7 +1860,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
           </div>
         )}
 
-        <div key={activeTab} className="animate-fade-up flex-1" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0}>
+        <div key={activeTab} className="animate-fade-up flex-1" role="tabpanel" id={`panel-${activeTab}`} aria-label={getDestinationMeta(resolveDestination(activeTab)).label} tabIndex={0}>
           <Suspense fallback={<TabLoadFallback />}>
           {resolveDestination(activeTab) === 'today' && (
             <TodayDestination
@@ -2294,6 +2296,7 @@ export default function App() {
   const begin = async file => {
     if (busy || (!file && !name.trim())) return;
     setBusy(true);
+    setMessage('');
     try {
       const data = file ? await parseBackupFile(file) : newSalon(name, menu);
       const create = () => {
@@ -2311,29 +2314,37 @@ export default function App() {
     <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample}
       openOwner={openOwner} openSetup={() => { setMessage(''); setSetup(true); }} />
     {boot.sample && setup && (
-      <ModalDialog isOpen title="Start my salon" onClose={() => setSetup(false)} size="md"
-        subtitle="Your salon will be saved in this browser. Sample visits, staff and finances stay behind.">
+      <ModalDialog isOpen title="Start my salon" icon={Store} className="salon-setup"
+        onClose={busy ? undefined : () => setSetup(false)} closeOnBackdrop={!busy} size="md"
+        subtitle="Your salon is saved in this browser. Sample clients, staff and transactions stay separate.">
         <form className="space-y-5 text-sm" onSubmit={e => { e.preventDefault(); begin(); }}>
           <label className="block font-medium">Salon name
-            <input required maxLength={80} value={name} onChange={e => setName(e.target.value)} placeholder="Enter your salon name"
-              className="focus-ring w-full pro-panel min-h-11 block px-3 mt-2" />
+            <input required autoComplete="organization" maxLength={80} value={name} disabled={busy}
+              onChange={e => setName(e.target.value)} placeholder="Name as it should appear on bills"
+              className="focus-ring w-full min-h-11 block px-3 mt-2 font-normal" />
           </label>
-          <fieldset className="space-y-2">
+          <fieldset disabled={busy} className="space-y-2">
             <legend className="font-medium mb-1">Service menu</legend>
             {[false, true].map(keep => (
-              <label className="flex gap-3 items-center cursor-pointer pro-panel p-3" key={String(keep)}>
-                <input type="radio" name="menu" checked={menu === keep} onChange={() => setMenu(keep)} />
-                <span>{keep ? 'Keep 16 editable services and their product costs' : 'Start blank and add my own services'}</span>
+              <label className="menu-choice" key={String(keep)}>
+                <input type="radio" className="focus-ring" name="menu" checked={menu === keep} onChange={() => setMenu(keep)} />
+                <span>
+                  <strong>{keep ? 'Keep 16 editable services' : 'Start with an empty menu'}</strong>
+                  <small>{keep ? 'Use the sample prices and product costs as a starting point.' : 'Add your own services and prices as you go.'}</small>
+                </span>
               </label>
             ))}
           </fieldset>
-          <p className="text-[var(--text-secondary)]">Add staff, overheads and opening stock before you rely on margins.</p>
-          <Button type="submit" variant="primary" disabled={!name.trim() || busy}>Create salon</Button>
-          <label className="block border-t border-[var(--border-subtle)] pt-4">Or restore a salon from a backup
-            <input type="file" accept=".json,application/json" disabled={busy} className="focus-ring mt-2 block w-full min-h-11"
+          <p className="text-[13px] text-[var(--text-secondary)]">For accurate margins, add your team, overheads and opening stock after setup.</p>
+          {message && <p role="alert" className="text-[var(--danger)]">{message}</p>}
+          <Button className="w-full" type="submit" variant="primary" disabled={!name.trim() || busy}>
+            {busy ? 'Opening salon…' : 'Create salon'} <ArrowRight size={16} />
+          </Button>
+          <label className="backup-link">
+            <FileUp size={17} /> Restore from a backup
+            <input type="file" accept=".json,application/json" disabled={busy} className="sr-only"
               onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) begin(file); }} />
           </label>
-          {message && <p role="alert" className="text-[var(--danger)]">{message}</p>}
         </form>
       </ModalDialog>
     )}
@@ -2345,7 +2356,7 @@ export default function App() {
   };
   const saved = readLastGoodSnapshot();
   return (
-    <main className="max-w-lg mx-auto p-6 space-y-4 text-[var(--text-primary)]">
+    <main className="max-w-lg mx-auto max-h-dvh overflow-auto p-6 space-y-4 text-[var(--text-primary)]">
       <h1 className="text-xl font-semibold">Recover your salon</h1>
       <p role="alert">{message || boot.error}</p>
       <p>Automatic saves are paused. You can download the original device copy or open a saved backup to resume.</p>

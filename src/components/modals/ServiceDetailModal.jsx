@@ -184,7 +184,7 @@ export default function ServiceDetailModal({
       {eco && service && (
         <div className="space-y-5">
           {/* Top summary strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="service-summary grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="pro-panel p-3.5">
               <div className="text-xs text-[var(--text-muted)]">Menu price</div>
               <MoneyText value={tempCurrentPrice} currency={currency} className="text-lg font-semibold mt-0.5 block" />
@@ -216,7 +216,7 @@ export default function ServiceDetailModal({
           {/* Cost breakdown bars */}
           <div className="pro-panel p-4 space-y-3">
             <div className="text-xs font-medium text-[var(--text-secondary)]">
-              Where every rupee goes per appointment
+              Cost per appointment
             </div>
             {[
               { label: 'Products & bowls', val: eco.productCost, color: 'bg-[var(--brand)]' },

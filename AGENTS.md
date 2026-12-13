@@ -6,6 +6,10 @@ The founder decides product priorities, pricing assumptions and release scope. E
 
 Read [the session protocol](.agents/rules/02-ai-session-protocol.md). Explain the impact and get explicit approval before any irreversible operation, migration, release, new dependency or change to an agreed business rule. Preserve uncommitted work and keep real salon data out of test fixtures.
 
+## Release workflow
+
+On the owner's PC, use Documents / Salon Studio Pro - Main. Check the Git root and remote before editing. Older copies are archives. If this path is missing, locate the existing private checkout before creating another folder. Keep the public snapshot separate. Do not publish file-by-file edits to a deployment branch. Stage each complete change, run `node .agents/check-release.mjs`, verify the other gates and push the tested changes together only when authorised. Check the final preview and production commit separately. Do not replay failed intermediate previews.
+
 ## 1. Before editing
 1. This file (you are here).
 2. [`.agents/memory/MEMORY.md`](./.agents/memory/MEMORY.md) — current state, open

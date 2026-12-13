@@ -1,3 +1,4 @@
+import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Scissors,
@@ -42,9 +43,9 @@ const MenuCardTab = React.lazy(() => import('../MenuCardTab'));
 
 const SUBTABS = [
   { id: 'services', label: 'Services', Icon: TableIcon },
-  { id: 'tools', label: 'Pricing Tools', Icon: Wrench },
+  { id: 'tools', label: 'Pricing Tools', short: 'Tools', Icon: Wrench },
   { id: 'ratecard', label: 'Rate Card', Icon: FileText },
-  { id: 'how', label: 'How Pricing Works', Icon: BookOpen },
+  { id: 'how', label: 'How Pricing Works', short: 'Guide', Icon: BookOpen },
 ];
 
 const PAGE_SIZE = 25;
@@ -78,7 +79,7 @@ export default function MenuDestination({
 
   const [sub, setSub] = useState(initialSubTab || 'services');
   const [search, setSearch] = useState('');
-  const [catFilter, setCatFilter] = useState('all');
+  const [catFilter, setCatFilter] = useState('');
   const [healthFilter, setHealthFilter] = useState(initialHealthFilter || 'all');
 
   useEffect(() => {
@@ -92,10 +93,12 @@ export default function MenuDestination({
   const [sortCol, setSortCol] = useState(() =>
     (analytics?.lossCount || 0) > 0 ? 'margin' : 'name'
   );
-  const [sortDir, setSortDir] = useState(() =>
-    (analytics?.lossCount || 0) > 0 ? 'asc' : 'asc'
-  );
+  const [sortDir, setSortDir] = useState('asc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [search, catFilter, healthFilter]);
+
   const [fixAllModalOpen, setFixAllModalOpen] = useState(false);
 
   // Pricing tools state (starts cleanly — neutral 0% discount!)
@@ -124,7 +127,7 @@ export default function MenuDestination({
   const filteredSorted = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = evaluatedServices.filter(({ service, eco }) => {
-      if (catFilter !== 'all' && service.category !== catFilter) return false;
+      if (catFilter !== '' && service.category !== catFilter) return false;
       if (healthFilter === 'loss' && eco.healthStatus !== 'loss') return false;
       if (healthFilter === 'thin' && eco.healthStatus !== 'low-margin') return false;
       if (healthFilter === 'healthy' && eco.healthStatus !== 'healthy') return false;
@@ -158,12 +161,18 @@ export default function MenuDestination({
     [filteredSorted, visibleCount]
   );
 
+  const clearFilters = () => {
+    setSearch('');
+    setCatFilter('');
+    setHealthFilter('all');
+  };
+
   const toggleSort = (col) => {
     if (sortCol === col) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortCol(col);
-      setSortDir(col === 'name' ? 'asc' : 'asc');
+      setSortDir('asc');
     }
   };
 
@@ -259,9 +268,9 @@ export default function MenuDestination({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="destination space-y-5">
       {/* Page Header */}
-      <section className="studio-heading">
+      <section className="studio-heading no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
@@ -321,46 +330,21 @@ export default function MenuDestination({
           <div><dt>Below cost</dt><dd>{analytics?.lossCount || 0}</dd></div>
         </dl>
 
-        <div
-          role="tablist"
-          aria-label="Menu & pricing views"
-          className="flex items-center gap-1.5 overflow-x-auto touch-scroll sm:flex-wrap sm:overflow-visible pt-2 border-t border-[var(--border-subtle)]"
-        >
-          {SUBTABS.map(({ id, label, Icon }) => {
-            const active = sub === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSub(id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs label="Menu & pricing views" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
       {/* 1. SERVICES SORTABLE TABLE */}
       {sub === 'services' && (
         <div className="space-y-4">
-          <div className="pro-card p-3.5 flex flex-wrap xl:flex-nowrap xl:items-center justify-between gap-3">
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full xl:w-auto xl:flex-1 xl:min-w-[390px]">
-              <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
+          <div className="service-tools">
+            <div className="service-query">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search menu..."
+                  placeholder="Find a service"
                   aria-label="Search services"
                   className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
                 />
@@ -369,9 +353,9 @@ export default function MenuDestination({
                 aria-label="Filter by category"
                 value={catFilter}
                 onChange={(e) => setCatFilter(e.target.value)}
-                className="h-[44px] px-3 py-2 text-sm leading-tight rounded-lg w-full sm:w-44 shrink-0"
+                className="h-[44px] min-w-0 px-2 text-sm"
               >
-                <option value="all">All categories</option>
+                <option value="">All categories</option>
                 {categories.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -380,8 +364,8 @@ export default function MenuDestination({
               </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1">
+            <div className="service-filters">
+              <div className="segments" role="group" aria-label="Filter by margin">
                 {[
                   { id: 'all', label: 'All' },
                   { id: 'loss', label: 'Loss' },
@@ -391,27 +375,22 @@ export default function MenuDestination({
                   <button
                     key={f.id}
                     type="button"
+                    aria-pressed={healthFilter === f.id}
                     onClick={() => setHealthFilter(f.id)}
-                    className={`min-h-[36px] px-2.5 rounded-lg text-xs font-medium border cursor-pointer ${
-                      healthFilter === f.id
-                        ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
-                        : 'bg-[var(--bg-surface-2)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-                    }`}
+                    className="focus-ring"
                   >
                     {f.label}
                   </button>
                 ))}
               </div>
 
-              <div className="flex items-center border border-[var(--border-subtle)] rounded-lg p-0.5 bg-[var(--bg-surface-2)]">
+              <div className="segments view-toggle" role="group" aria-label="Service layout">
                 <button
                   type="button"
                   aria-label="Table view"
                   aria-pressed={viewMode === 'table'}
                   onClick={() => setViewMode('table')}
-                  className={`min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md cursor-pointer ${
-                    viewMode === 'table' ? 'bg-[var(--bg-surface-1)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
-                  }`}
+                  className="focus-ring"
                 >
                   <TableIcon className="w-4 h-4" />
                 </button>
@@ -420,9 +399,7 @@ export default function MenuDestination({
                   aria-label="Card view"
                   aria-pressed={viewMode === 'cards'}
                   onClick={() => setViewMode('cards')}
-                  className={`min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-md cursor-pointer ${
-                    viewMode === 'cards' ? 'bg-[var(--bg-surface-1)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
-                  }`}
+                  className="focus-ring"
                 >
                   <LayoutGrid className="w-4 h-4" />
                 </button>
@@ -433,15 +410,15 @@ export default function MenuDestination({
           {filteredSorted.length === 0 ? (
             <EmptyState
               icon={Scissors}
-              title="No matching services"
-              description="Try clearing your filter or add a new salon service to calculate its true cost."
-              actionLabel="Add Service"
-              onAction={onAddNewService}
+              title={services.length ? 'No matching services' : 'Your menu is empty'}
+              description={services.length ? 'Try a different service name or category.' : 'Add a service to see its cost, price and profit.'}
+              actionLabel={services.length ? 'Clear filters' : 'Add Service'}
+              onAction={services.length ? clearFilters : onAddNewService}
             />
           ) : viewMode === 'table' ? (
             <div className="pro-card overflow-hidden">
               <div className="mobile-table-scroll">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="service-table w-full text-left text-xs border-collapse">
                   <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <tr>
                       {[
@@ -505,7 +482,7 @@ export default function MenuDestination({
                             <button
                               type="button"
                               onClick={() => onSelectServiceDetail?.(service)}
-                              className="text-left hover:underline font-medium text-sm text-[var(--text-primary)] cursor-pointer block"
+                              className="service-name focus-ring"
                             >
                               {service.name}
                             </button>
@@ -564,23 +541,10 @@ export default function MenuDestination({
                   </tbody>
                 </table>
               </div>
-              <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                <span>
-                  Showing {shownRows.length} of {filteredSorted.length} services
-                </span>
-                {filteredSorted.length > visibleCount && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-                  >
-                    Show {Math.min(PAGE_SIZE, filteredSorted.length - visibleCount)} more
-                  </Button>
-                )}
-              </div>
+
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="service-cards">
               {shownRows.map(({ service, eco, sug }) => {
                 const isLoss = eco.healthStatus === 'loss';
                 const tone = isLoss
@@ -589,13 +553,13 @@ export default function MenuDestination({
                   ? 'warning'
                   : 'healthy';
                 return (
-                  <div key={service.id} className="pro-card p-4 space-y-3">
+                  <div key={service.id} className="service-card pro-card">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <button
                           type="button"
                           onClick={() => onSelectServiceDetail?.(service)}
-                          className="text-sm font-semibold text-[var(--text-primary)] hover:underline text-left cursor-pointer"
+                          className="service-name focus-ring"
                         >
                           {service.name}
                         </button>
@@ -603,9 +567,9 @@ export default function MenuDestination({
                           {service.category} · {service.durationMinutes || 30} min
                         </div>
                       </div>
-                      <StatusBadge tone={tone} label={`${Math.round(eco.currentNetMarginPercent)}%`} />
+                      <StatusBadge tone={tone} label={`${Math.round(eco.currentNetMarginPercent)}% ${isLoss ? 'loss' : tone === 'warning' ? 'tight' : 'healthy'}`} />
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-xs pro-panel p-2.5">
+                    <div className="service-prices grid grid-cols-3 gap-2 text-xs">
                       <div>
                         <div className="text-[var(--text-muted)]">Cost</div>
                         <MoneyText value={eco.totalCurrentCost} currency={curr} />
@@ -646,6 +610,22 @@ export default function MenuDestination({
                   </div>
                 );
               })}
+            </div>
+          )}
+          {filteredSorted.length > 0 && (
+            <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span>
+                Showing {shownRows.length} of {filteredSorted.length} services
+              </span>
+              {filteredSorted.length > visibleCount && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
+                >
+                  Show {Math.min(PAGE_SIZE, filteredSorted.length - visibleCount)} more
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -885,10 +865,10 @@ export default function MenuDestination({
         <div className="pro-card p-5 sm:p-6 space-y-5">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              How every service price is protected
+              What goes into a service price
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Three direct salon costs combine into your break-even floor. Your menu price sits safely above that floor plus commission.
+              Compare the menu price with product costs, staff time, overheads and commission to see how much you keep.
             </p>
           </div>
           {evaluatedServices[0] && (

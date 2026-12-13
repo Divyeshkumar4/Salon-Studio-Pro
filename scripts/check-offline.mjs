@@ -57,7 +57,7 @@ try {
   const cold = await context.newPage();
   await cold.goto(origin);
   await cold.getByRole('button', { name: /^Hair Cut .*min/i }).first().click();
-  await cold.getByPlaceholder('Search client or Walk-in').fill('Offline test');
+  await cold.getByRole('textbox', { name: 'Client name', exact: true }).fill('Offline test');
   await cold.getByRole('button', { name: /Complete Bill/i }).click();
   await cold.getByText(/^Saved INV-/).first().waitFor();
   const bill = await cold.evaluate(k => JSON.parse(localStorage.getItem(k)).sales[0], STORAGE_KEY);

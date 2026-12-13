@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Offline-first salon pricing, billing and stock management for owner-operated salons.",
-  "engines": { "node": ">=24" },
+  "engines": { "node": "24.x" },
   "type": "module",
   "scripts": {
     "dev": "vite",

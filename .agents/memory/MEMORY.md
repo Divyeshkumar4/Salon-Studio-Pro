@@ -10,18 +10,56 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
-**December 12 release update.** See Session 22 and the [audit report](../../docs/AUDIT-2026-12-12.md) for the live owner controls, release tests and remaining limits. The November board describes the earlier baseline.
+**13 December 2026 | Session 31 | Private main recovery**
 
-**Phase 2 ("One Salon, Whole Team") Risk Gate `T-602` is COMPLETE (`2026-11-26`, `1d129e5`, Session 19)** — deletion tombstones, field-level config merge, and 1,200 randomized multi-device sync/7-day-outbox scenarios are green (`SYNC VERDICT: 40 passed, 0 failed`).
-1. **Top build task (`READY`): [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — Phase 2 SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard (enforces zero-row cost privacy for stylists & receptionists).
-2. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
-3. **Commit/push status:** `561e22d` (Phase 2 prep), `95ae325` (Session 18 audit hardening), `1d129e5` (`[T-602]`), and Session 19 board/memory commit are local commits ahead of `origin/main` (`5a9da31`) — push when founder asks.
-4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
+Use **Documents / Salon Studio Pro - Main** on the owner's PC. Check the private origin, branch and status before editing. All earlier instructions naming Desktop, the old Documents folder or a pending push are historical. The release notes and checks are back in `.agents`. Do not reapply the saved patch. Check GitHub and Vercel for deployment status on the exact commit.
 
-⚠️ **Supabase schema changes remain on paper ONLY** — `supabase/phase2-tenancy.sql`
-must NOT be run against live production (`Shiv Unisex` in `user_salons`) until
-`T-603` contract tests pass, a fresh JSON backup is saved, and `T-611` staging
-dry-run succeeds.
+**13 December 2026 · Session 30 · Documents is the working project**
+
+Use the original Documents project. The app matches the supplied update. This session could not write .agents or move the Desktop folders. The current checks and notes live under maintainers. Keep the Desktop checkouts inactive and preserve local-recovery/Salon-20261213.zip privately. Nothing was published.
+
+**13 December 2026 — Session 29 update for Documents**
+
+Use only the original Documents / Salon Studio Pro private project. Earlier Desktop instructions below are historical. Keep the existing .env, repository history and local records. The owner has requested a single working folder. Verify the transfer before removing any redundant copies. Production 9749253 was Ready on Vercel, with four checks passed on PR 3. Fetch and reconcile private main before any future release. Do not push the old Documents branch over the remote history.
+
+**13 December 2026 — Session 28 local changes**
+
+The UI work is in the private Desktop salon-onboarding working tree at 6ff7dee. GitHub DNS failed during fetch. The source matched the local public snapshot before editing. Preserve the working tree and earlier handoff notes. No release or public export.
+
+**12 December 2026 - Session 27 release handoff**
+
+Private main 9749253 deployed. Public main 2774d0a matches the reviewed tree 86ad92e. Both post-merge workflows passed. Local Desktop salon-onboarding 6ff7dee predates the squash merge. Fetch authenticated private main before further work. Keep the user's other working tree and uncommitted notes intact. An existing local salon takes priority over Willow & Co. For a first visit use a separate browser profile. Close all old app tabs to allow an offline update. Do not clear site data.
+
+**12 December 2026 — Session 26 release handoff**
+
+Production runs private main 77cecfe, the reviewed public snapshot is 6a04929 and the local Desktop practice-checkout branch is 91828c0 before the squash merge. Future work should fetch authenticated private main before editing. Preserve the original Documents working tree and local handoff notes. Both repositories passed their post-merge workflows. Earlier release notes below are historical.
+
+**12 December 2026 — Session 25 release handoff**
+
+Production runs private main e147f3f. Public source is [Salon-Studio-Pro-Public](https://github.com/Divyeshkumar4/Salon-Studio-Pro-Public) at 3825b67. These repositories have independent histories. The Desktop development checkout at c940da0 contains the equivalent changes before the squash merge. Both local private checkouts need a normal authenticated fetch before future changes. Preserve all local notes, including the original Documents checkout. Earlier release instructions below are historical.
+
+**12 December 2026 · Session 23 local review**
+
+The development branch `docs/public-workspace` is in the separate Desktop checkout under `Salon-Studio-Pro`. The original Documents checkout and its uncommitted handoff were left intact. The Session 22 note below described the earlier state. Keep the development history private. Use the reviewed source export for any separate public repository. No release was performed during this review.
+
+**12 December 2026 · Session 22 release handoff**
+
+Open the project in **Documents → Salon Studio Pro**. The similarly named Desktop folder is empty. The [live app](https://salon-studio-pro.vercel.app) runs `f5fb29c`. The local and remote main branches matched that commit at handoff. This local note was added afterward. Check the working tree and current deployment first. The old November push instructions are obsolete.
+
+**What passed**
+
+- [GitHub verification](https://github.com/Divyeshkumar4/Salon-Studio-Pro/actions/runs/48935427866), Vercel production and Supabase Preview all passed. The [release audit](../../docs/AUDIT-2026-12-12.md) records the test results, live changes and limitations.
+- The first release exposed two problems. The final release restored the existing public Supabase connection for the exact production origin and stopped untouched tabs from overwriting newer bills. Two-tab checkout passed on the hosted runner. All 22 offline files and the production project settings were checked. An isolated replay of those files opened sign-in and password recovery, saved a test sale and reloaded Reports.
+- Production owner grants, owner policies and login redirects were already tightened and verified. No salon records were changed. The performance advisor had zero warnings. The security advisor had one remaining paid-plan warning for leaked password screening.
+
+**Next work in order**
+
+1. Before opening registration beyond the project team, check whether the founder already has a verified sending domain and email provider. The default sender limits delivery to the project team. Use an approved sender and a separate test account for confirmation, sign-in and password recovery. One authorized reset email already arrived. Its link is test-only. No password changed. Do not resend that email or ask for passwords, tokens or secret keys in chat.
+2. Verify sign-in, backup, restore and conflicting edits across two devices with disposable records in a separate test environment. No separate Supabase test project was available at handoff. Keep real salon data out of trials. On a physical Android phone when available, check both themes in daylight and at night, offline reopening, checkout, receipt lookup and reconnect.
+3. Shared team billing remains off. For team work, compare [T-603](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md) with the existing role split, privacy tests and `npm run test:database` before scheduling remaining tasks. The team migration is a draft. Preserve a fresh owner backup and complete a staging trial before considering any live rollout.
+4. The prior publication approval covered the completed release. No further deployment is pending. No paid plan or sender was configured. Automatic review blocked deletion of local temporary test folders. Test database processes were stopped.
+
+For urgent data recovery, see [Playbooks](../../docs/PLAYBOOKS.md).
 
 **Guardrails while working**: `npm test` → `npm run build` → `npm run test:budget`
 (+ `npm run test:ui` for components) before ANY "done", with PASTED receipts.
@@ -32,12 +70,40 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 
 ## CURRENT STATE (update every session)
 
+Session 31 supersedes the folder and release notes below. Recovered work is based on private main 9749253. The founder requested publication on private main. No public export or database changes.
+
+Session 30 verified the local app and both Desktop archives. The original local main is still f5fb29c with an unstaged update. No remote branch was changed. The release information below is historical.
+
+The Documents update combines the prior releases, local interface work and Node 24 build safeguards. No new production release has been requested.
+
+Earlier Session 22 note
+
+The deployed owner release is `f5fb29c`. See the handoff above for the outstanding checks. The list below records the earlier project state for comparison.
+
+Session 28 is locally verified and unpublished. Session 27 remains the last recorded deployment.
+
+The optional practice checkout and updated starter menu are live. The public and private repositories have separate histories. Practice uses isolated in-memory fixtures, while edits outside the guide persist as usual. The public README shows the cost model, a screenshot and a link to the app. Saved salon names and rates remain local to existing workspaces or their configured owner accounts.
+
+Private pull request #2 merged into main as 77cecfe. Post-merge workflow 85 passed. The list below records the earlier project state for comparison.
+
+### Historical project baseline from November 2026
+
 - **Phase**: ROADMAP **v2 Phase 1 CLOSED (`2026-11-26`, pending only founder real-Android daylight/night check) · Phase 2 "One Salon, Whole Team" ACTIVE (`T-601`–`T-611`)**. [TASK-BOARD](../../docs/TASK-BOARD.md): Phase 2 = `2 DONE (T-601 · 561e22d, T-602 · 1d129e5)` · `1 READY (T-603)` · `8 BLOCKED on deps (T-604…T-611)` | Phase 1 = `40 DONE` · `2 SUPERSEDED (T-302/T-303)` · `1 DEFERRED (T-113 Option C)`.
 - **App health**: ALL gates green THIS session (`2026-11-26`, session 19, `1d129e5`) — `npm test` (`33` math suites / `356` assertions · `6240/6240` property checks · `37/37` guards · `40/40` sync checks incl. `1,200`-scenario Phase 2 risk gate), `npm run test:ui` (`2 files / 34 passed`), `npm run build` (`563ms`), and `npm run test:budget` (`82.6/200KB` entry, `206/380KB` initial, `270/900KB` total, `10` lazy chunks max `14.0/180KB`).
 - **Working-tree state**: local commits ahead of `origin/main` (`5a9da31`): `561e22d` → `95ae325` → `1d129e5` + Session 19 board/memory record.
 - **Design**: **v2 "Graphite/Paper"** (Linear-derived, `#5e6ad2` indigo action accent, `--text-on-brand: #ffffff`, ink `.nums-tabular` money numbers — FC-17, ADR-0007) live across `index.html`, `src/index.css` (1 `.light` root block), `src/design/tokens.js`, `src/utils/printTemplate.js`, `src/components/kit/*`, shared modals, `MenuCardTab`, and all 5 v2 destinations (`Today / Menu / Money / Clients / Team`, ADR-0010). `0` hardcoded hex/rgba in `src/components/**/*.jsx` enforced by `G9`.
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
+
+31. The old history and maintainer paths in items 29 and 30 are reconciled. Keep old folders as archives. Physical Android daylight and night review remains open.
+
+30. Recheck the npm advisory service when available. In a workspace with write access, reconcile the maintainer files with .agents before release and preserve all newer notes. Review the private remote history before publishing. Desktop removal remains pending permissions and approval for any deletion.
+
+29. Keep the original Documents project as the only active private checkout. Reconcile remote history before publishing. Stage all related changes, including new CSS and SectionTabs, before running node .agents/check-release.mjs.
+
+28. Reconcile the Desktop working tree with current private main when GitHub is reachable. Check the updated register and dialogs on physical phones before release.
+
+Public source and the live practice checkout were verified on 12 December after both merges. Future changes to private main do not update the separate public repository. Review each export before publishing it. Physical phone and multi-account staging checks remain separate. Older items below are historical, subject to the latest release handoff.
 
 1. **`T-603` (P0 SQL & Cost-Split Guard — READY)**: contract-test `supabase/phase2-tenancy.sql` RLS + implement `partitionSalonPayloadForTeam` secret-cost redaction guard.
 2. **Founder physical-phone daylight & night sign-off** on a real budget Android phone (`ROADMAP.md` Phase 1 exit criterion #3) — remaining Phase 1 manual check running in parallel per `1A`.
@@ -47,6 +113,142 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-12-13 | Session 31 | Recover the working project
+- **Tool** Codex with the founder.
+- **Request** Preserve local changes and publish the recovered UI on private main.
+- **Changed** Compared verified snapshots of three private folders and one public checkout. Desktop 6ff7dee and private main 9749253 have identical committed trees. Reconstructed 9047897 from the saved patch in a separate index. All app sources, scripts and screenshots match Documents. Reunited Session 30 notes with .agents and retained a single release check. Originals and local settings remain private.
+- **Tests** Disposable profiles and databases only. All three widths (1280, 390, 320), checkout, storage failure, gift cards, offline start and sale, database isolation and local invoice retry passed.
+- **Next** Verify the private preview and production for the recovered commit. Do not publish the public snapshot without separate approval.
+
+```text
+npm test
+Maintainer checks passed: 8
+35 suites passed (383 assertions)
+PASSED property/fuzz 6240/6240
+🛡️ GUARD VERDICT: 31 passed, 0 failed
+🛡️ SYNC VERDICT: 52 passed, 0 failed
+npm run build
+✓ built in 620ms
+npm run test:budget
+✅ BUNDLE BUDGETS PASS
+npm run test:ui
+Test Files  8 passed (8)
+Tests  83 passed (83)
+npm audit --audit-level=high
+found 0 vulnerabilities
+```
+
+### 2026-12-13 · Session 30 · Consolidate Desktop work in Documents
+- **Tool** Codex · **Human** Founder
+- **Request** Apply the supplied update to the original, run all checks and consolidate Desktop work.
+- **Changed** Verified the exact patch separately. Applied its app, docs and tests in Documents, with maintainer files relocated because .agents is read-only. Preserved the original settings, history and handoff. Archived both Desktop histories, their 222 and 112 source files and the supplied public ZIP. Restored both histories for verification, including the public stash. All 334 source file hashes matched. No data migration or release.
+- **Tests** The original project passed the local checks below. A clean offline installation of the exact patch and a separate 115-file public export also built successfully. The registry was unreachable.
+
+```text
+npm test
+Maintainer checks passed: 8
+35 suites passed (383 assertions)
+PASSED property/fuzz 6240/6240
+🛡️ GUARD VERDICT: 31 passed, 0 failed
+🛡️ SYNC VERDICT: 52 passed, 0 failed
+npm run build
+✓ built in 1.05s
+npm run test:budget
+  initial total  : 216KB  / 380KB
+  all JS total   : 283KB  / 900KB
+  lazy chunks    : 11 (largest: TodayDestination-COJ0pWxk.js 15.8KB / 180KB)
+✅ BUNDLE BUDGETS PASS
+npm run test:ui
+ Test Files  8 passed (8)
+      Tests  83 passed (83)
+npm run test:database
+PASS: owner policy upgrade, repeat run, account ownership and per-statement identity check.
+PASS: owner data and six operational tables isolated by account, anonymous access disabled.
+PASS: PostgreSQL verified six roles, private records, full owner recovery, retained original, stale counter recovery and replay of invoices 10000 and 10001.
+npm run test:public
+PASS: first visit, checkout, clean start, second tab and reload at 1280px
+PASS: first visit, checkout, clean start, second tab and reload at 390px
+PASS: first visit, checkout, clean start, second tab and reload at 320px
+npm run test:registers
+PASS: offline checkout on two devices and two tabs with no peer events, reload and Reports. [
+PASS: importing an older backup preserves the register counter.
+PASS: two tabs tried to redeem one gift card, only one was charged.
+PASS: storage failure preserves the cart and never confirms a sale.
+PASS: paid membership and receipt saved together, and voiding disabled the unused benefit.
+npm run test:offline
+First service selected under CPU x4 and 500 kbps in 7317 ms
+PASS: cold offline open, new sale, reload, Reports, all five mobile destinations and static-only cache.
+node scripts/check-invoice-sync.mjs . <loopback-build>
+PASS: Chrome and Supabase SDK, offline receipt, lost reply, same-sale retry, final number, backup, reload and original-reference search.
+node .agents/check-release.mjs (isolated exact patch)
+Verified release tree 9047897fb7552d827d4a49fdb083ef5ea58c7c9d. No changes were published.
+npm audit --audit-level=high (twice, unavailable)
+npm warn audit request to https://registry.npmjs.org/-/npm/v1/security/advisories/bulk failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org
+```
+
+- **Next** Open item 30.
+- **Traps found** The older Documents history predates the private squash merges. The public copy has a saved change outside the current branch. Its two files match the update.
+
+### 2026-12-13 — Session 29 — Documents consolidation and preview build checks
+- **Tool** Codex. **Human** Founder.
+- **Request** Keep the original Documents project and investigate repeated Vercel emails.
+- **Changed** Prepared one update against the actual Documents files including local notes. Pinned Node 24.x, checked CI and lockfile alignment, tested release preparation with Vercel metadata, protected the public export against missing source files and resolved font licences relative to installed packages. No release, migrations or notification changes.
+- **Tests** Clean verification build passed 35 suites (383 assertions), property/fuzz 6240/6240, guards 31 passed, 0 failed, sync 52 passed, 0 failed. Bundle budgets passed with 216 KB initial, 283 KB JS, 15.8 KB largest lazy chunk. UI tests passed 83/83 in eight files. Chrome public, register, offline, database, local invoice retry and separate export builds passed.
+- **Next** Verify the full update is applied in the Documents working tree and reconcile the private main history before any authorised publication. Preserve the Desktop source until the transfer is verified.
+- **Traps found** Vercel preview 8b016f9 had three missing practice exports. Earlier e879354 rejected platform metadata. The completed previews and production 9749253 passed. Avoid file-by-file deployment commits.
+
+### 2026-12-13 — Session 28 — Desktop and mobile workspace
+- **Tool** Codex. **Human** Founder.
+- **Request** Make both themes consistent across pages and inside tools, improve mobile and desktop workflows, and fix issues found along the way.
+- **Changed** Shared palette, page sections, navigation, setup and dialogs. Reworked checkout, service search, rate cards and stock entry. Stacked lists on phones. Updated the design guide, screenshots and browser tests. No migration or pricing formula changes.
+- **Tests** npm test passed 35 suites (383 assertions), property/fuzz 6240/6240, guards 30 passed, 0 failed, sync 52 passed, 0 failed. npm run build passed. npm run test:budget passed with 216 KB initial, 283 KB total JS and 15.8 KB largest lazy chunk. npm run test:ui passed 83/83 in eight files. Public walkthrough, registers, offline and database passed. Chrome review across 320–1440 px and print preview.
+- **Next** Fetch private main, reconcile the local changes and retest before a separately approved release. Physical phone verification remains open.
+- **Traps found** Shell-scoped colours diverged from dialogs, card pagination was missing, blank stock fields could change counts, delivery defaults could be saved, and a changed bill could retain a warning.
+
+### 2026-12-12 - Session 27 - Salon onboarding, daily overview and register checks
+
+- **Tool** Codex. **Human** Project owner. Approved changing first-visit defaults and replacing the practice version on both sites after tests.
+- **Changed** All five destinations, first-visit Willow & Co., 16 services, 180 fictional clients, 344 linked bills, four staff, stock, bookings, loyalty, offers, setup and backup restore. Saved salon data and pricing calculations preserved. Cloud writes and invoice allocation are disabled in sample mode. Pricing guide uses the current menu. Solo checkout no longer needs team selection. Reviewed screenshots, README, data flow and verification guide.
+- **Receipts** npm test / 35 suites passed (383 assertions) / PASSED property/fuzz 6240/6240 / GUARD VERDICT: 30 passed, 0 failed / SYNC VERDICT: 52 passed, 0 failed. npm run build / ✓ built in 887ms. npm run test:budget / BUNDLE BUDGETS PASS (216 KB initial, 283 KB JS). npm run test:ui / Tests 79 passed (79). npm audit / found 0 vulnerabilities.
+- **Checks** Public export reviewed and verified using a clean install. Chrome 320, 390, 1280 passed. Quota, corrupt import, upload and restore of downloaded JSON into a separate disposable profile, offline boot, simultaneous gift redemption, register recovery, invoice replay and database isolation passed. A repeat register drill initially saw one sale instead of two. Extended lock across browser storage task boundaries. Ten consecutive simultaneous trials retained both bills in both tabs, then all browser drills and GitHub workflows passed. Does not establish atomicity on browsers without Web Locks. No physical phone or live owner-email recovery tested.
+- **Release** [Public review](https://github.com/Divyeshkumar4/Salon-Studio-Pro-Public/pull/2) and [deployment review](https://github.com/Divyeshkumar4/Salon-Studio-Pro/pull/3) merged. Both main checks succeeded. Production active at 9749253. Verified the live five destinations and setup without saving user data. Public archive refreshed.
+
+### 2026-12-12 — Session 26 — Practice checkout and sample data
+
+- **Tool** Codex. **Human** Project owner.
+- **Request** Research the sample data and onboarding experience, then test and publish both updates.
+- **Changed** Optional in-memory practice guide, six fictional appointments, four roles, turnover and profit, pricing scenarios, stock and commissions. Reviewed 74 service entries, five presets, 20 product labels, 13 expenses, four staff roles, offers, onboarding messages, verification guide, README and screenshots. No saved data changes or migrations. Reused the pricing and stock functions. [Public review](https://github.com/Divyeshkumar4/Salon-Studio-Pro-Public/pull/1) and [private review](https://github.com/Divyeshkumar4/Salon-Studio-Pro/pull/2) merged after successful checks. Public main matches the tested 111-file tree.
+- **Tests** npm test returned "Maintainer checks passed: 8", "35 suites passed (383 assertions)", "PASSED property/fuzz 6240/6240", "GUARD VERDICT: 30 passed, 0 failed", "SYNC VERDICT: 52 passed, 0 failed". npm run build returned "built in 904ms". npm run test:budget returned "initial total  : 212KB  / 380KB" and "BUNDLE BUDGETS PASS". npm run test:ui returned "78 passed (78)". Browser checks at 320, 390 and 1280px, register, offline, invoice replay, database, dependency audit and public export checks passed. Live checkout moved INR 1800 to 2300, shampoo to 95 ml and estimated haircut profit to INR 250.57. Exit left the register empty. Reopening restored INR 1800. No physical device was used.
+- **Next** Keep the guide accessible through How Pricing Works for existing workspaces. Review exports before syncing future changes to the public repository.
+- **Traps found** Two styling services were missing from the monsoon preset. Check each bundle's references. Even label edits can change name-based suggested product costs. All 74 final service estimates matched the previous release.
+
+### 2026-12-12 — Session 25 — Public source and production release
+
+- **Tool** Codex. **Human** Project owner.
+- **Request** Complete publication and verify that the public app and project can be opened without account access.
+- **Changed** Published 109 reviewed files in an independent repository. Updated its About link, topics and documentation. Merged [private PR 1](https://github.com/Divyeshkumar4/Salon-Studio-Pro/pull/1) after the preview and checks passed. Vercel marked e147f3f active on production. No data changes or migrations. Both private and public projects filter Vercel deployment metadata before exposing browser settings.
+- **Tests** npm test returned "Maintainer checks passed: 8", "35 suites passed (383 assertions)", "PASSED property/fuzz 6240/6240", "GUARD VERDICT: 30 passed, 0 failed" and "SYNC VERDICT: 52 passed, 0 failed". npm run build completed in 1.47s. npm run test:budget reported 214KB / 380KB initial and BUNDLE BUDGETS PASS. npm run test:ui returned 75 passed (75). Browser, database, offline, competing tab and fixture invoice checks passed. GitHub actions succeeded on the final [public revision](https://github.com/Divyeshkumar4/Salon-Studio-Pro-Public/actions/runs/48966694330) and private main. All 109 files matched public main byte for byte. Confirmed live page title, browser policies, 74 sample services and haircut totals of ₹249 cost, ₹500 price and ₹251 profit.
+- **Next** Fetch private main in an authenticated development environment before editing. Keep production and the reviewed public source export separate. No staging email delivery or physical phone test was performed.
+- **Traps found** The Vercel preview succeeded after filtering platform metadata. Older offline sessions may display the previous version until every tab is closed and the site reopens. Never clear site storage to refresh a workspace.
+
+### 2026-12-12 · Session 24 · Publication preparation
+
+- **Tool** Codex. **Human** Project owner.
+- **Request** Choose and carry out the best path to release the cleaned project.
+- **Changed** Prepared an independent main branch with a GitHub no-reply address and one commit e7dd41d. All 109 input files matched the tested ZIP. The private development branch remains at fc10311, based on f5fb29c. Both changes are local pending authentication.
+- **Tests** npm audit returned zero known vulnerabilities across 170 dependencies. npm test returned "Maintainer checks passed: 8", "35 suites passed (383 assertions)", "PASSED property/fuzz 6240/6240", "GUARD VERDICT: 30 passed, 0 failed", "SYNC VERDICT: 52 passed, 0 failed". The independent repository passed git fsck.
+- **Next** Verify the signed-in GitHub owner, public project name availability and the latest development branch before publishing. Check the signed-out source link, CI results and production app after publication.
+- **Traps found** The local GitHub session did not authenticate. Do not use the private checkout as the public source.
+
+### 2026-12-12 · Session 23 · Documentation and public source review
+
+- **Tool** Codex. **Human** Project owner.
+- **Request** Prepare the public project materials and review data handling. The owner approved sample identity labels while preserving saved data and the existing pricing inputs.
+- **Changed** Added a tested pricing walkthrough, real screenshot, security and contribution guidance, data flow and verification documents. Updated the starter labels, browser metadata, local server defaults, deployment policy and CI permissions. Separated eight internal workflow checks into a mandatory pretest and prebuild step for the development checkout. A fresh source export runs the same application tests without private logs and plans.
+- **Tests** The 109-file source copy installed with npm ci offline. npm test reported "35 suites passed (383 assertions)", "PASSED property/fuzz 6240/6240", "GUARD VERDICT: 30 passed, 0 failed", "SYNC VERDICT: 52 passed, 0 failed". The development checkout also reported "Maintainer checks passed: 8". npm run test:ui reported "Tests  75 passed (75)". npm run build reported "built in 822ms" on the extracted copy. npm run test:budget reported "initial total  : 214KB  / 380KB" and "BUNDLE BUDGETS PASS". Database policies, browser walkthrough, register contention, offline restart and local invoice retry passed.
+- **Next** The npm registry was unreachable for npm audit. Review the resulting CI advisory report when connectivity permits. The production site and repository settings are unchanged.
+- **Traps found** A signed-out visitor could open the app but received 404 from the source URL. Check both links independently before distributing them.
 
 ### 2026-12-12 · Session 22 · Owner release and Supabase checks
 
@@ -518,3 +720,20 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 - **Tests**: 32 suites/307 + fuzz 4,041 + guards 16 + build + budget + browser smoke
   (lazy tabs load live) — ALL GREEN.
 - **Decisions recorded**: see [DECISIONS.md](DECISIONS.md) rows D-01…D-06.
+
+## Archived pre-recovery status from private main 9749253
+
+Historical instructions only. See Session 31 before working.
+
+**December 12 release update.** See Session 22 and the [audit report](../../docs/AUDIT-2026-12-12.md) for the live owner controls, release tests and remaining limits. The November board describes the earlier baseline.
+
+**Phase 2 ("One Salon, Whole Team") Risk Gate `T-602` is COMPLETE (`2026-11-26`, `1d129e5`, Session 19)** — deletion tombstones, field-level config merge, and 1,200 randomized multi-device sync/7-day-outbox scenarios are green (`SYNC VERDICT: 40 passed, 0 failed`).
+1. **Top build task (`READY`): [`T-603`](../../docs/tasks/T-603-sql-contract-tests-and-cost-split-guard.md)** — Phase 2 SQL contract tests for `supabase/phase2-tenancy.sql` + `partitionSalonPayloadForTeam` cost-redaction guard (enforces zero-row cost privacy for stylists & receptionists).
+2. **Only manual Phase 1 gate remaining (running in parallel per `1A`):** founder sign-off testing the Graphite (dark) and Paper (light) app on a **real budget Android phone in daylight AND at night** (`ROADMAP.md` Phase 1 exit criterion #3).
+3. **Commit/push status:** `561e22d` (Phase 2 prep), `95ae325` (Session 18 audit hardening), `1d129e5` (`[T-602]`), and Session 19 board/memory commit are local commits ahead of `origin/main` (`5a9da31`) — push when founder asks.
+4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
+
+⚠️ **Supabase schema changes remain on paper ONLY** — `supabase/phase2-tenancy.sql`
+must NOT be run against live production (`Shiv Unisex` in `user_salons`) until
+`T-603` contract tests pass, a fresh JSON backup is saved, and `T-611` staging
+dry-run succeeds.

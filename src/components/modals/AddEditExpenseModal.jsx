@@ -89,7 +89,7 @@ export default function AddEditExpenseModal({
       isOpen={isOpen}
       onClose={onClose}
       title={expenseToEdit ? 'Edit overhead bill' : 'Add salon overhead'}
-      subtitle="Fixed costs automatically allocate across every chair minute"
+      subtitle="This cost is shared across chair time."
       icon={Building2}
       size="sm"
       footer={

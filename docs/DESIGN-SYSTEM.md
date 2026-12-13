@@ -1,44 +1,44 @@
 # Interface guidelines
 
-The default theme is Graphite. Paper is the light theme. Both use the same semantic variables defined in [index.css](../src/index.css). This palette takes inspiration from Linear. It replaces the older gold accents.
+Paper is the light theme and Graphite is the dark theme. Both use the semantic variables defined in [index.css](../src/index.css). Keep the sidebar, navigation, cards and dialogs on the same surface palette. Use the canvas behind them and reserve the second surface for nested panels and controls.
 
 **Version 2** · Supersedes v1.
 
 Use the same meaning for colours in both themes. Pair a status colour with a label or icon. Reserve indigo for the selected item or a primary action. Give money columns tabular figures and a consistent alignment.
 
-## 1. Colour tokens — DARK "Graphite" (default, `:root`)
+## 1. Colour tokens — DARK "Graphite" (`:root`)
 
 ### Surfaces (depth ladder)
 | Token | Value | Role |
 |---|---|---|
 | `--bg-canvas` | `#08090a` | App background (deepest) |
-| `--bg-surface-1` | `#0f1011` | Cards |
-| `--bg-surface-2` | `#16171a` | Panels, wells, table hover |
-| `--bg-surface-3` | `#1f2023` | Raised controls, hover fills |
-| `--bg-overlay` | `rgba(8,9,10,0.88)` | Modals, popovers (may add blur) |
+| `--bg-surface-1` | `#151619` | Cards |
+| `--bg-surface-2` | `#1e2024` | Panels, wells, table hover |
+| `--bg-surface-3` | `#2a2d33` | Raised controls, hover fills |
+| `--bg-overlay` | `rgba(4,5,7,0.65)` | Modals, popovers (may add blur) |
 
 ### Text
 | Token | Value | Role |
 |---|---|---|
 | `--text-primary` | `#f7f8f8` | Headlines, **all money figures** |
-| `--text-secondary` | `#8a8f98` | Body, labels |
-| `--text-muted` | `#62666d` | Captions, placeholders |
+| `--text-secondary` | `#b7bac3` | Body, labels |
+| `--text-muted` | `#9a9fa9` | Captions, placeholders |
 
 ### Borders
 | Token | Value |
 |---|---|
-| `--border-subtle` | `rgba(255,255,255,0.08)` |
-| `--border-strong` | `rgba(255,255,255,0.13)` |
+| `--border-subtle` | `rgba(255,255,255,0.115)` |
+| `--border-strong` | `rgba(255,255,255,0.21)` |
 | `--brand-line` | `rgba(94,106,210,0.38)` |
 
 ### Brand — INDIGO (the only accent)
 | Token | Value | Role |
 |---|---|---|
-| `--brand` | `#5e6ad2` | Primary buttons, active tab, links, selection |
-| `--brand-hover` | `#6e79dd` | Hover lift |
-| `--brand-deep` | `#4f58c7` | Pressed |
+| `--brand` | `#5e6ad2` | Selection and accents |
+| `--brand-hover` | `#444db5` | Hover lift |
+| `--brand-deep` | `#4f58c7` | Primary button fill |
 | `--brand-soft` | `rgba(94,106,210,0.16)` | Tinted fills (chips, selected rows) |
-| `--brand-text` | `#8b94e8` | Accent-colored text on dark (readable link tone) |
+| `--brand-text` | `#b2baff` | Accent-colored text on dark (readable link tone) |
 | Ramp | `indigo-100 #eef0fb · 200 #d5d9f5 · 300 #aab2ea · 400 #6e79dd · 500 #5e6ad2 · 600 #4f58c7 · 700 #4349a8` | Charts, hover states |
 
 ### Semantics (icon + word always — never colour alone)
@@ -46,14 +46,13 @@ Use the same meaning for colours in both themes. Pair a status colour with a lab
 |---|---|---|---|
 | `--success` | `#4cb782` | `rgba(76,183,130,0.14)` | Profit / healthy / synced |
 | `--warning` | `#f2c94c` | `rgba(242,201,76,0.13)` | Thin margin / caution |
-| `--danger` | `#eb5757` | `rgba(235,87,87,0.13)` | Loss / below cost / error |
-| `--info` | `#8a8f98` | `rgba(138,143,152,0.12)` | Neutral information |
+| `--danger` | `#ff9393` | `rgba(235,87,87,0.13)` | Loss / below cost / error |
+| `--info` | `#b7bac3` | `rgba(138,143,152,0.12)` | Neutral information |
 
 ### Elevation & special
 | Token | Value |
 |---|---|
-| `--shadow-card` | `0 1px 2px rgba(0,0,0,0.35), 0 8px 24px -12px rgba(0,0,0,0.6)` |
-| `--shadow-brand-glow` | `0 0 24px -6px rgba(94,106,210,0.35)` (celebratory states only) |
+| `--shadow-card` | `0 2px 4px rgba(0,0,0,0.16)` |
 | `--inner-highlight` | `inset 0 1px 0 0 rgba(255,255,255,0.045)` |
 | `--focus-ring` | `0 0 0 2px var(--bg-canvas), 0 0 0 4px rgba(94,106,210,0.55)` |
 
@@ -67,21 +66,21 @@ Use the same meaning for colours in both themes. Pair a status colour with a lab
 
 | Group | Values |
 |---|---|
-| Surfaces | canvas `#f7f7f8` · card `#ffffff` · panel `#ededef` · raised `#e6e6e9` · overlay `rgba(247,247,248,0.96)` |
-| Text | `#1a1a1e` / `#5e5f65` / `#8a8a90` |
-| Borders | subtle `rgba(0,0,0,0.08)` · strong `rgba(0,0,0,0.13)` |
-| Brand | `#5e6ad2` (hover `#6e79dd`, deep `#4f58c7`, soft `rgba(94,106,210,0.10)`, text `#4f58c7`) |
-| Success | `#2e9e68` (soft `rgba(46,158,104,0.12)`) |
-| Warning | `#a77e0c` (soft `rgba(167,126,12,0.12)`) |
-| Danger | `#d64545` (soft `rgba(214,69,69,0.11)`) |
-| Info | `#5e5f65` (soft `rgba(94,95,101,0.10)`) |
+| Surfaces | canvas `#f7f7f8` · card `#ffffff` · panel `#f1f1f4` · raised `#e7e7ec` · overlay `rgba(15,16,20,0.44)` |
+| Text | `#16161a` / `#4e5058` / `#60636c` |
+| Borders | subtle `rgba(17,17,24,0.12)` · strong `rgba(17,17,24,0.21)` |
+| Brand | `#5e6ad2` (hover `#444db5`, deep `#4f58c7`, soft `rgba(94,106,210,0.11)`, text `#444ec0`) |
+| Success | `#116842` (soft `rgba(36,136,87,0.12)`) |
+| Warning | `#805702` (soft `rgba(154,109,4,0.11)`) |
+| Danger | `#ac2637` (soft `rgba(204,54,54,0.10)`) |
+| Info | `#4e5058` (soft `rgba(78,80,88,0.10)`) |
 | Focus ring | `0 0 0 2px #ffffff, 0 0 0 4px rgba(94,106,210,0.55)` |
 
 Light is a **first-class mode** (not an override sheet): both modes are generated
 from the same token names; no `html.light` substring-override rules may be added,
 ever (see §7 migration).
 
-The app starts in dark mode and remembers the selected theme in this browser.
+The app starts in Paper and remembers the selected theme in this browser. Use `--danger-fill` (`#b42f3f`) with white text for destructive buttons in both themes.
 
 ---
 
@@ -89,8 +88,8 @@ The app starts in dark mode and remembers the selected theme in this browser.
 
 - Meaning is fixed: **green = good, amber = caution, red = error/loss, grey = info**.
   The brand indigo NEVER carries one of these meanings.
-- Each mode uses its own tuned pair: dark fills `#4cb782/#f2c94c/#eb5757` on dark
-  surfaces; light uses darkened text `#2e9e68/#a77e0c/#d64545` on white. Check the actual foreground and background together.
+- Each mode uses its own tuned pair: dark fills `#4cb782/#f2c94c/#ff9393` on dark
+  surfaces; light uses darkened text `#116842/#805702/#ac2637` on white. Check the actual foreground and background together.
 - Status display = **soft tinted pill + darker same-hue text + icon + word**
   (e.g. `◆ Narrow`, `✓ Healthy`, `✕ Loss`). Never a raw color block, never color alone.
 - Menu health mapping: healthy → success, narrow margin → warning, loss-making →
@@ -98,9 +97,9 @@ The app starts in dark mode and remembers the selected theme in this browser.
 
 ## 4. Typography (Linear discipline)
 
-- **Sans (everything)**: Inter → system stack. Display = same family at 650–700
-  weight, `-0.015em` tracking. No serif display face in v2.
-- Scale (`--text-*`): 2xs 11px · xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30.
+- Use Inter with system fallbacks for the workspace, forms, controls and figures.
+- Keep the existing Georgia display face for page headings and the salon name on the printed rate card.
+- Scale (`--text-*`): 2xs 12px · xs 12 · sm 14 · base 16 · lg 18 · xl 20 · 2xl 24 · 3xl 30.
 - Money/KPI columns: `.nums-tabular` (tabular figures) — non-negotiable for finance
   tables. Hero money numbers: `--text-primary`, weight 700, tracking `-0.02em`.
 

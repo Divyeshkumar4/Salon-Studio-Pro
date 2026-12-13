@@ -1,8 +1,11 @@
+import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FileBarChart2,
   Building2,
   FlaskConical,
+  ChevronDown,
+  PackagePlus,
   Plus,
   Minus,
   Search,
@@ -41,11 +44,14 @@ import {
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
+const isLowStock = product => product.stockQty !== undefined &&
+  clampStockQty(product.stockQty) <= Number(product.reorderLevel ?? 1);
+
 const SUBTABS = [
-  { id: 'pnl', label: 'Monthly P&L', Icon: FileBarChart2 },
-  { id: 'planner', label: 'Profit Planner', Icon: Target },
+  { id: 'pnl', label: 'Monthly P&L', short: 'P&L', Icon: FileBarChart2 },
+  { id: 'planner', label: 'Profit Planner', short: 'Planner', Icon: Target },
   { id: 'expenses', label: 'Expenses', Icon: Building2 },
-  { id: 'stock', label: 'Products & Stock', Icon: FlaskConical },
+  { id: 'stock', label: 'Products & Stock', short: 'Stock', Icon: FlaskConical },
 ];
 
 export default function MoneyDestination({
@@ -103,14 +109,19 @@ export default function MoneyDestination({
   // Products & Stock state
   const [prodSearch, setProdSearch] = useState('');
   const [poProductId, setPoProductId] = useState(() => products[0]?.id || '');
-  const [poQty, setPoQty] = useState(5);
-  const [poCost, setPoCost] = useState(1200);
+  const [lowOnly, setLowOnly] = useState(false);
+  const [emptyStock, setEmptyStock] = useState(false);
+  const [editingStock, setEditingStock] = useState(null);
+  const [poQty, setPoQty] = useState('');
+  const [poCost, setPoCost] = useState('');
   const [poSupplier, setPoSupplier] = useState('');
   const [poPayMode, setPoPayMode] = useState('Cash');
 
   useEffect(() => {
     if (!products.some((p) => p.id === poProductId)) {
       setPoProductId(products[0]?.id || '');
+      setPoQty('');
+      setPoCost('');
     }
   }, [products, poProductId]);
 
@@ -221,24 +232,16 @@ export default function MoneyDestination({
     [expenseCategories]
   );
 
-  // Unified Products + Stock filter
+  // Unified Products and Stock filter
   const filteredProducts = useMemo(() => {
     const q = prodSearch.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter((p) =>
-      `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q)
+    return products.filter(p =>
+      (!lowOnly || isLowStock(p) || editingStock === p.id) &&
+      (!q || [p.name, p.brand, p.category].filter(Boolean).join(' ').toLowerCase().includes(q))
     );
-  }, [products, prodSearch]);
+  }, [products, prodSearch, lowOnly, editingStock]);
 
-  const lowStockCount = useMemo(
-    () =>
-      products.filter((p) => {
-        const qty = p.stockQty;
-        const reorder = Number(p.reorderLevel ?? 1);
-        return qty !== undefined && Number(qty) <= reorder;
-      }).length,
-    [products]
-  );
+  const lowStockCount = useMemo(() => products.filter(isLowStock).length, [products]);
 
   const selectedPoProduct = useMemo(
     () => products.find((p) => p.id === poProductId) || products[0] || null,
@@ -254,8 +257,13 @@ export default function MoneyDestination({
     }
     if (!onSavePurchase) return;
     const rawQty = Number(poQty);
-    const qty = Math.max(1, clampStockQty(Number.isFinite(rawQty) ? rawQty : 1));
-    const totalCost = Math.max(0, Number(poCost) || 0);
+    const totalCost = Number(poCost);
+    if (!poQty || !poCost || !Number.isFinite(rawQty) || rawQty < 1 || !Number.isFinite(totalCost) || totalCost < 0) return;
+    const qty = clampStockQty(rawQty);
+    if (clampStockQty(prod.stockQty) + rawQty > MAX_STOCK_QTY) {
+      toastError('This order would exceed the shelf stock limit. Check the quantity and unit.');
+      return;
+    }
     const now = new Date();
     onSavePurchase({
       id: makeUniqueId('po'),
@@ -270,11 +278,13 @@ export default function MoneyDestination({
       paymentMode: poPayMode || 'Cash',
     });
     setPoSupplier('');
+    setPoCost('');
+    setPoQty('');
     toastSuccess(`Added +${qty} ${prod.unit || 'units'} of ${prod.name} to shelf stock.`);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="destination space-y-5">
       {/* Header */}
       <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -284,7 +294,7 @@ export default function MoneyDestination({
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="md" onClick={onAddExpense}>
+            <Button className={sub === 'stock' ? 'hidden sm:inline-flex' : ''} variant="secondary" size="md" onClick={onAddExpense}>
               <Plus className="w-4 h-4" />
               <span>Add Expense</span>
             </Button>
@@ -301,32 +311,7 @@ export default function MoneyDestination({
           <div><dt>Low stock</dt><dd>{lowStockCount}</dd></div>
         </dl>
 
-        <div
-          role="tablist"
-          aria-label="Money and inventory sections"
-          className="flex items-center gap-1.5 overflow-x-auto touch-scroll sm:flex-wrap sm:overflow-visible pt-2 border-t border-[var(--border-subtle)]"
-        >
-          {SUBTABS.map(({ id, label, Icon }) => {
-            const active = sub === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSub(id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs label="Money and inventory sections" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
       {/* 1. MONTHLY P&L */}
@@ -341,12 +326,12 @@ export default function MoneyDestination({
                 Cash after commitments includes a full month of rent and base pay, even when the month is still in progress.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="report-actions flex flex-wrap items-center gap-2">
               <input
                 type="month"
                 aria-label="Select accounting month"
                 value={plMonth}
-                onChange={(e) => setPlMonth(e.target.value)}
+                onChange={(e) => setPlMonth(e.target.value || todayKey().slice(0, 7))}
                 className="min-h-[40px] px-3 rounded-lg text-sm"
               />
               <Button variant="secondary" size="sm" onClick={handleExportPlCsv}>
@@ -367,7 +352,7 @@ export default function MoneyDestination({
             </div>
           )}
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="financial-totals">
             <div className="pro-panel p-4">
               <div className="text-xs text-[var(--text-muted)]">Service revenue (earned)</div>
               <MoneyText value={plAccounting.serviceNetRevenue} currency={curr} className="kpi-hero-sm mt-1 block" />
@@ -566,7 +551,7 @@ export default function MoneyDestination({
           ) : (
             <div className="pro-card overflow-hidden">
               <div className="mobile-table-scroll">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="ledger-table expense-table w-full text-left text-xs border-collapse">
                   <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     <tr>
                       <th scope="col" className="px-3 py-3 font-medium">Expense</th>
@@ -618,17 +603,16 @@ export default function MoneyDestination({
       {/* 3. UNIFIED PRODUCTS & STOCK */}
       {sub === 'stock' && (
         <div className="space-y-5">
-          {/* Quick stock order logger */}
-          <form onSubmit={handleLogPurchase} className="pro-card p-5 space-y-3.5">
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Log stock restock order
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-              <div className="lg:col-span-2">
+          {products.length > 0 && <details className="stock-order pro-card">
+            <summary className="focus-ring">
+              <PackagePlus size={18} /> Record a delivery <ChevronDown size={16} />
+            </summary>
+            <form onSubmit={handleLogPurchase}>
+              <div>
                 <SelectInput
                   label="Product"
                   value={poProductId}
-                  onChange={(e) => setPoProductId(e.target.value)}
+                  onChange={(e) => { setPoProductId(e.target.value); setPoQty(''); setPoCost(''); }}
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -639,7 +623,7 @@ export default function MoneyDestination({
               </div>
               <div className="space-y-1">
                 <TextInput
-                  label={`Qty added (${selectedPoProduct?.unit || 'units'})`}
+                  label={`Quantity (${selectedPoProduct?.unit || 'units'})`} required step="0.01"
                   type="number"
                   min="1"
                   max={MAX_STOCK_QTY}
@@ -652,12 +636,12 @@ export default function MoneyDestination({
                     onClick={() => setPoQty(Number(selectedPoProduct.packSize))}
                     className="text-[11px] font-medium text-[var(--brand-text)] hover:underline cursor-pointer"
                   >
-                    + Set 1 pack ({selectedPoProduct.packSize}{selectedPoProduct.unit})
+                    Use one pack ({selectedPoProduct.packSize}{selectedPoProduct.unit})
                   </button>
                 )}
               </div>
               <TextInput
-                label="Total invoice cost"
+                label="Total invoice cost" required step="0.01"
                 prefix={curr}
                 type="number"
                 min="0"
@@ -673,52 +657,44 @@ export default function MoneyDestination({
                 <option value="UPI / Bank">UPI / Bank</option>
                 <option value="Credit">Supplier Credit</option>
               </SelectInput>
-              <div className="flex gap-2 items-end">
-                <TextInput
-                  label="Supplier"
-                  value={poSupplier}
-                  onChange={(e) => setPoSupplier(e.target.value)}
-                  placeholder="Distributor"
-                  className="flex-1"
-                />
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  disabled={products.length === 0}
-                  title={products.length === 0 ? 'Add a product first before logging a stock order' : undefined}
-                >
-                  Save Order
-                </Button>
-              </div>
-            </div>
-            {products.length === 0 && (
-              <p className="text-xs text-[var(--text-muted)]">
-                Add at least one backbar product above before logging a restock order.
-              </p>
-            )}
-          </form>
+              <TextInput
+                label="Supplier"
+                value={poSupplier}
+                onChange={(e) => setPoSupplier(e.target.value)}
+                placeholder="Distributor"
+              />
+              <Button type="submit" variant="primary" disabled={!poQty || !poCost}>Save Order</Button>
+            </form>
+          </details>}
 
           {/* Product & Shelf Stock table */}
           <div className="pro-card overflow-hidden">
-            <div className="p-4 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="relative flex-1 max-w-sm">
+            <div className="stock-tools">
+              <div className="relative min-w-0">
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={prodSearch}
                   onChange={(e) => setProdSearch(e.target.value)}
-                  placeholder="Search backbar products..."
+                  placeholder="Find a product"
                   aria-label="Search products"
                   className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
                 />
               </div>
-              <span className="text-xs text-[var(--text-secondary)]">
-                {filteredProducts.length} products
+              <span className="text-xs text-[var(--text-secondary)]" role="status">
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
               </span>
+              <button type="button" className="action-ghost focus-ring" aria-pressed={lowOnly} onClick={() => setLowOnly(v => !v)}>
+                Low stock ({lowStockCount})
+              </button>
             </div>
-            <div className="mobile-table-scroll">
-              <table className="w-full text-left text-xs border-collapse">
+            {!filteredProducts.length ? (
+              <EmptyState icon={FlaskConical} title={products.length ? 'No matching products' : 'No products yet'}
+                description={products.length ? 'Try a different name or show all stock.' : 'Add your first product to track stock and service costs.'}
+                actionLabel={products.length ? 'Clear filters' : 'Add Product'}
+                onAction={products.length ? () => { setLowOnly(false); setProdSearch(''); } : onAddProduct} />
+            ) : <div className="mobile-table-scroll">
+              <table className="stock-table w-full text-left text-xs border-collapse">
                 <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Product</th>
@@ -731,12 +707,11 @@ export default function MoneyDestination({
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {filteredProducts.map((p) => {
                     const qty = p.stockQty !== undefined ? clampStockQty(p.stockQty) : 0;
-                    const reorder = Number(p.reorderLevel ?? 1);
-                    const isLow = p.stockQty !== undefined && qty <= reorder;
+                    const isLow = isLowStock(p);
                     return (
                       <tr key={p.id} className="hover:bg-[var(--bg-surface-2)]">
                         <td className="px-4 py-3 min-w-[200px]">
-                          <div className="text-sm font-medium text-[var(--text-primary)]">{p.name}</div>
+                          <div className="flex gap-2 flex-wrap items-center text-sm font-medium">{p.name} {isLow && <StatusBadge tone="warning" label="Low" />}</div>
                           <div className="text-xs text-[var(--text-muted)]">
                             {p.brand || 'Generic'} · {p.category || 'General'}
                           </div>
@@ -756,7 +731,7 @@ export default function MoneyDestination({
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              aria-label="Decrease shelf stock"
+                              aria-label="Decrease shelf stock" disabled={qty <= 0}
                               onClick={() =>
                                 onUpdateProductStock?.(p.id, { stockQty: clampStockQty(qty - 1) })
                               }
@@ -770,8 +745,13 @@ export default function MoneyDestination({
                               max={MAX_STOCK_QTY}
                               step="any"
                               aria-label={`Shelf stock for ${p.name} (${p.unit || 'units'})`}
-                              value={qty}
+                              value={editingStock === p.id && emptyStock ? '' : qty}
+                              onFocus={() => setEditingStock(p.id)}
+                              onBlur={() => { setEditingStock(null); setEmptyStock(false); }}
+                              onWheel={e => e.currentTarget.blur()}
                               onChange={(e) => {
+                                setEmptyStock(e.target.value === '');
+                                if (e.target.value === '') return;
                                 const raw = Number(e.target.value);
                                 if (Number.isFinite(raw) && raw > MAX_STOCK_QTY) {
                                   toastError(`Shelf stock capped at ${MAX_STOCK_QTY.toLocaleString('en-IN')} ${p.unit || 'units'}.`);
@@ -785,7 +765,7 @@ export default function MoneyDestination({
                             </span>
                             <button
                               type="button"
-                              aria-label="Increase shelf stock"
+                              aria-label="Increase shelf stock" disabled={qty >= MAX_STOCK_QTY}
                               onClick={() =>
                                 onUpdateProductStock?.(p.id, { stockQty: clampStockQty(qty + 1) })
                               }
@@ -793,7 +773,6 @@ export default function MoneyDestination({
                             >
                               <Plus className="w-3 h-3" />
                             </button>
-                            {isLow && <StatusBadge tone="warning" label="Low" />}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -812,7 +791,7 @@ export default function MoneyDestination({
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>}
           </div>
 
           {purchases.length > 0 && (

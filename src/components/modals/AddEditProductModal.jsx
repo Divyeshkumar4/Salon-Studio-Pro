@@ -4,9 +4,9 @@ import { ModalDialog, Button, TextInput, SelectInput, MoneyText } from '../kit';
 import { makeUniqueId } from '../../utils/opsExtended';
 
 const UNIT_OPTIONS = [
-  { value: 'ml', label: 'ml (liquid, cream, shampoo, lotion)' },
-  { value: 'g', label: 'g (powder, bleach, wax, tube color)' },
-  { value: 'units', label: 'units / pcs (strips, blades, gloves, capes)' },
+  { value: 'ml', label: 'ml (liquids)' },
+  { value: 'g', label: 'g (powders, wax)' },
+  { value: 'units', label: 'units (pieces)' },
   { value: 'bottle', label: 'bottle / jar' },
   { value: 'tube', label: 'tube (color, treatment)' },
   { value: 'sachet', label: 'sachet (single-use kit)' },
@@ -131,8 +131,8 @@ export default function AddEditProductModal({
     <ModalDialog
       isOpen={isOpen}
       onClose={onClose}
-      title={productToEdit ? 'Edit salon product' : 'Add chemical or consumable'}
-      subtitle="Calculates exact per-gram or per-ml recipe cost including bowl wastage"
+      title={productToEdit ? 'Edit salon product' : 'Add product'}
+      subtitle="Set pack size, cost and wastage to calculate the cost per unit."
       icon={FlaskConical}
       size="md"
       footer={
@@ -161,7 +161,7 @@ export default function AddEditProductModal({
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Majirel Tube Color 50ml, Rica Liposoluble Wax"
+          placeholder="e.g. Colour cream"
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ export default function AddEditProductModal({
             label="Brand"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            placeholder="e.g. L'Oreal, Schwarzkopf, Rica"
+            placeholder="Product brand"
           />
           <SelectInput
             label="Category"

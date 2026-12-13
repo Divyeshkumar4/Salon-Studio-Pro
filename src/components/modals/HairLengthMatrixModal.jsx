@@ -190,7 +190,7 @@ export default function HairLengthMatrixModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Hair length & density pricing"
-      subtitle="Quote chemical and styling services fairly as hair length and product dosage increase"
+      subtitle="Compare prices by hair length and product use."
       icon={Scissors}
       size="xl"
       footer={

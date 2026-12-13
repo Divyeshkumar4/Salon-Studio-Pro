@@ -169,7 +169,7 @@ export default function SmartPriceApply({
               onClick={() => onApply && onApply(target)}
               title={applyTitle}
               aria-label={`Apply suggested target price ${inr(target, curr)}`}
-              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] focus-ring ${isUrgent ? 'bg-[var(--danger)] hover:opacity-90 text-[var(--text-on-brand)]' : 'bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)]'}`}
+              className={`smart-apply-btn px-3 py-2 min-h-[36px] rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer active:scale-[0.97] focus-ring ${isUrgent ? 'bg-[var(--danger-fill)] hover:opacity-90 text-[var(--text-on-brand)]' : 'bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)]'}`}
             >
               <Check className="w-3.5 h-3.5" />
               <span className="font-mono">{inr(target, curr)}</span>
@@ -289,7 +289,7 @@ export default function SmartPriceApply({
                 onClick={() => onApply && onApply(target)}
                 title={applyTitle}
                 aria-label={`Apply suggested target price ${inr(target, curr)}`}
-                className={`smart-apply-btn px-3 py-2 min-h-[44px] rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-[0.97] max-w-full break-words focus-ring ${isUrgent ? 'bg-[var(--danger)] hover:opacity-90 text-[var(--text-on-brand)]' : 'bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)]'}`}
+                className={`smart-apply-btn px-3 py-2 min-h-[44px] rounded-lg text-[11px] font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-[0.97] max-w-full break-words focus-ring ${isUrgent ? 'bg-[var(--danger-fill)] hover:opacity-90 text-[var(--text-on-brand)]' : 'bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)]'}`}
               >
                 <Check className="w-3.5 h-3.5" />
                 <span className="font-mono">{inr(target, curr)}</span>

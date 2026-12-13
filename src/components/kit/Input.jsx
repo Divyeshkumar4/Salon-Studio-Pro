@@ -13,7 +13,7 @@ export function Field({
   const fieldId = htmlFor || autoId;
 
   return (
-    <div className={`space-y-1.5 min-w-0 ${className}`.trim()}>
+    <div className={`studio-field space-y-1.5 min-w-0 ${className}`.trim()}>
       {label && (
         <label
           htmlFor={fieldId}

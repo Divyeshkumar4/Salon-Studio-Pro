@@ -1,3 +1,4 @@
+import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Users,
@@ -481,7 +482,7 @@ export default function ClientsDestination({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="destination space-y-5">
       <section className="studio-heading">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -503,32 +504,7 @@ export default function ClientsDestination({
           <div><dt>Prepaid & gift balances</dt><dd><MoneyText value={packLiability + giftLiability} currency={curr} /></dd></div>
         </dl>
 
-        <div
-          role="tablist"
-          aria-label="Client management tabs"
-          className="flex items-center gap-1.5 overflow-x-auto touch-scroll sm:flex-wrap sm:overflow-visible pt-2 border-t border-[var(--border-subtle)]"
-        >
-          {SUBTABS.map(({ id, label, Icon }) => {
-            const active = sub === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSub(id)}
-                className={`min-h-[40px] px-3.5 rounded-lg text-xs font-medium flex items-center gap-2 whitespace-nowrap cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--text-primary)]'
-                    : 'bg-transparent border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SectionTabs label="Client management tabs" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
       {/* 1. CLIENT DIRECTORY (Showing N of M) */}
@@ -564,18 +540,18 @@ export default function ClientsDestination({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name, phone or formula..."
+                placeholder="Name, phone or formula"
                 aria-label="Search clients"
                 className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <span className="text-xs text-[var(--text-secondary)]">
                 Showing {Math.min(visibleClients, filteredClients.length)} of {filteredClients.length} clients
               </span>
               {onSaveClient && (
                 <Button
-                  variant="secondary"
+                  variant="primary"
                   size="sm"
                   onClick={() => {
                     setSelectedClient({ id: '', name: '', phone: '', notes: '', points: 0, visits: 0, totalSpend: 0, _isNew: true });

@@ -232,7 +232,7 @@ export default function SettingsModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Salon settings"
-      subtitle="Brand details, target profit rules, GST configuration, and chair capacity"
+      subtitle="Manage your salon, pricing, loyalty and hours."
       icon={Settings}
       size="lg"
       footer={
