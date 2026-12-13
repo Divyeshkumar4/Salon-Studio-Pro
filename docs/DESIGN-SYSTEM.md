@@ -78,7 +78,7 @@ Use the same meaning for colours in both themes. Pair a status colour with a lab
 
 Use the same token names for Paper and Graphite. Avoid overrides that depend on a substring in a class name.
 
-The app starts in Paper and remembers the selected theme in this browser. Use `--danger-fill` (`#b42f3f`) with white text for destructive buttons in both themes.
+The app follows the device theme until someone chooses Paper or Graphite in this browser. The printable rate card uses its own Ivory or Dark palette. Its `--paper` tokens keep the page, ink, muted text, detail, rules, dividing lines and tinted rows independent of the surrounding app. Use `--danger-fill` (`#b42f3f`) with white text for destructive buttons in both themes.
 
 ---
 

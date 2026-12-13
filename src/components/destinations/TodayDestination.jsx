@@ -32,6 +32,7 @@ import {
   backOutInclusiveTax,
   splitStylistCommission,
   saleTenderAmounts,
+  classifySale,
   recognizedProfitForSale,
   HAIR_LENGTH_TIERS,
   isHairVariableService,
@@ -94,6 +95,34 @@ const SUBTABS = [
 
 const PAYMENT_MODES = ['UPI', 'Cash', 'Card', 'Pending'];
 const BILLS_PAGE_SIZE = 20;
+
+function SalesWeek({ days, currency, selected, onPick }) {
+  const peak = Math.max(1, ...days.map(day => day.revenue));
+  return (
+    <div className="sales-week">
+      <div className="sales-chart nums-tabular" role="group" aria-label="Daily billed sales">
+        {days.map(day => {
+          const amount = day.revenue.toLocaleString(currency === '₹' ? 'en-IN' : 'en-US', { maximumFractionDigits: 2 });
+          const compact = amount.length > 6
+            ? day.revenue.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+            : amount;
+          const label = day.label + ', ' + day.dateLabel + ' · ' + currency + amount + ' billed';
+          return (
+            <button type="button" key={day.key} className="focus-ring" title={label}
+              aria-label={'View report for ' + label} aria-pressed={selected === day.key}
+              onClick={() => onPick(day.key)}>
+              <span>{amount}</span>
+              <span className="compact-amount">{compact}</span>
+              <i style={{ '--bar-share': Math.max(0, day.revenue / peak) }} />
+              <b>{day.label}</b>
+              <time dateTime={day.key}>{day.dateLabel}</time>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function TodayDestination({
   salonData,
@@ -169,7 +198,25 @@ export default function TodayDestination({
   const [apptServiceId, setApptServiceId] = useState(() => services[0]?.id || '');
   const [apptStaffId, setApptStaffId] = useState(() => staff[0]?.id || 'blended');
 
-  const todayKeyStr = todayKey();
+  // Refresh the week even when a register stays open overnight.
+  const [todayKeyStr, setTodayKey] = useState(todayKey);
+  useEffect(() => {
+    let timer;
+    function schedule() {
+      clearTimeout(timer);
+      const now = new Date();
+      setTodayKey(todayKey(now));
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      timer = setTimeout(schedule, midnight - now);
+    }
+    schedule();
+    window.addEventListener('focus', schedule);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', schedule);
+    };
+  }, []);
   const availableTodayStaff = useMemo(
     () => staff.filter((s) => !isStaffUnavailableOnDate(salonData?.attendance, s.id, todayKeyStr)),
     [staff, salonData?.attendance, todayKeyStr]
@@ -238,7 +285,7 @@ export default function TodayDestination({
   );
 
   // Live Sales KPIs (Local date)
-  const todayStr = todayKey();
+  const todayStr = todayKeyStr;
   const appointmentsToday = getAppointmentsForDate(salonData, todayStr);
   const agenda = appointmentsToday.filter(a => !a.status || a.status === 'booked' || a.status === 'arrived');
   const allSales = useMemo(() => getSalesList(salonData), [salonData]);
@@ -836,19 +883,39 @@ export default function TodayDestination({
 
   // Reports analytics
   const last7Days = useMemo(() => getLast7DaysSeries(salonData), [salonData, todayStr]);
-  const max7Rev = useMemo(
-    () => Math.max(1, ...last7Days.map((d) => toFinite(d.revenue, 0))),
-    [last7Days]
-  );
-  const paymentSplit = useMemo(() => getPaymentSplit(allSales), [allSales]);
-  const staffBoard = useMemo(() => getStaffLeaderboard(allSales, staff), [allSales, staff]);
-  const topServices = useMemo(() => getTopServices(allSales, 5), [allSales]);
+  const [reportKey, setReportKey] = useState(null);
+  const reportHeading = useRef(null);
+  const focusReport = useRef(false);
+  const selectedDay = last7Days.find(day => day.key === reportKey);
+  const report = useMemo(() => {
+    if (!selectedDay) return null;
+    return selectedDay.key === todayStr ? todayAccounting : summarizeSalesPeriod(allSales, selectedDay.key, salonData);
+  }, [selectedDay, todayStr, todayAccounting, allSales, salonData]);
+  const reportSales = useMemo(() => report?.billedSales ?? allSales.filter(s => s && classifySale(s) !== 'void'), [report, allSales]);
+  const showReport = key => {
+    setReportKey(key);
+    setReceiptSearch('');
+    setVisibleBillsCount(BILLS_PAGE_SIZE);
+    if (sub !== 'reports') {
+      focusReport.current = true;
+      setSub('reports');
+    }
+  };
+  useEffect(() => {
+    if (sub === 'reports' && focusReport.current) {
+      focusReport.current = false;
+      reportHeading.current?.focus({ preventScroll: true });
+    }
+  }, [sub]);
+  const paymentSplit = useMemo(() => getPaymentSplit(reportSales), [reportSales]);
+  const staffBoard = useMemo(() => getStaffLeaderboard(reportSales, staff), [reportSales, staff]);
+  const topServices = useMemo(() => getTopServices(reportSales, 5), [reportSales]);
   const reversedBills = useMemo(() => {
     const query = receiptSearch.trim().toLowerCase();
-    const matched = query ? allSales.filter(s => [s.billNo, s.provisionalBillNo, s.clientName, s.clientPhone, s.id]
-      .some(value => String(value || '').toLowerCase().includes(query))) : [...allSales];
+    const matched = query ? reportSales.filter(s => [s.billNo, s.provisionalBillNo, s.clientName, s.clientPhone, s.id]
+      .some(value => String(value || '').toLowerCase().includes(query))) : [...reportSales];
     return matched.reverse();
-  }, [allSales, receiptSearch]);
+  }, [reportSales, receiptSearch]);
   const shownBills = useMemo(
     () => reversedBills.slice(0, visibleBillsCount),
     [reversedBills, visibleBillsCount]
@@ -1019,19 +1086,11 @@ export default function TodayDestination({
           <div className="studio-grid">
             <section className="studio-sheet">
               <div className="sheet-title"><h2>Weekly sales</h2>
-                <button type="button" className="focus-ring" onClick={() => setSub('reports')}>All reports <ArrowRight className="size-4" /></button>
+                <button type="button" className="focus-ring" onClick={() => showReport(null)}>All reports <ArrowRight className="size-4" /></button>
               </div>
               <div className="sheet-figure"><MoneyText value={last7Days.reduce((total, d) => total + d.revenue, 0)} currency={curr} /></div>
-              <p className="studio-date">Billed over the last 7 days</p>
-              <div className="sales-chart" aria-label="Daily billed sales">
-                {last7Days.map(d => (
-                  <div key={d.key} title={d.dateLabel + ' · ' + curr + d.revenue}>
-                    <span>{Math.round(d.revenue).toLocaleString('en-IN')}</span>
-                    <i style={{ height: Math.max(0, 76 * d.revenue / max7Rev) + '%' }} />
-                    <b>{d.label}</b>
-                  </div>
-                ))}
-              </div>
+              <p className="studio-date">Billed over the last 7 days. Select a day for its report.</p>
+              <SalesWeek days={last7Days} currency={curr} onPick={showReport} />
             </section>
             <section className="studio-sheet">
               <div className="sheet-title"><h2>Today’s appointments</h2>
@@ -1808,38 +1867,35 @@ export default function TodayDestination({
       {/* 3. REPORTS */}
       {sub === 'reports' && (
         <div className="space-y-5">
-          {/* 7-day trend */}
-          <div className="pro-card p-5 space-y-4">
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">Last 7 days</h2>
-            <div className="grid grid-cols-7 gap-2 items-end h-36 pt-4">
-              {last7Days.map((d) => {
-                const h = Math.max(6, Math.round((toFinite(d.revenue, 0) / max7Rev) * 100));
-                const isTodayBar = d.key === todayStr;
-                return (
-                  <div key={d.key} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <div className="text-[11px] nums-tabular text-[var(--text-secondary)] truncate max-w-full">
-                      {curr}
-                      {Math.round(toFinite(d.revenue, 0))}
-                    </div>
-                    <div
-                      className={`w-full max-w-[36px] rounded-t-md ${
-                        isTodayBar ? 'bg-[var(--brand)]' : 'bg-[var(--bg-surface-3)]'
-                      }`}
-                      style={{ height: `${h}%` }}
-                    />
-                    <div className="text-xs text-[var(--text-muted)]">{d.label}</div>
-                  </div>
-                );
-              })}
+          <section className="studio-sheet">
+            <div className="sheet-title">
+              <h2 ref={reportHeading} tabIndex={-1} className="focus-ring">Last 7 days</h2>
+              {selectedDay && <button type="button" className="focus-ring" onClick={() => showReport(null)}>All dates</button>}
             </div>
-          </div>
+            <p className="studio-date">Select a day to see its totals and bills.</p>
+            <SalesWeek days={last7Days} currency={curr} selected={selectedDay?.key} onPick={showReport} />
+            <div className="report-summary" role="status">
+              {selectedDay ? (
+                <>
+                  <h3>{selectedDay.label}, {selectedDay.dateLabel} · {selectedDay.bills} {selectedDay.bills === 1 ? 'bill' : 'bills'}</h3>
+                  <dl>
+                    <div><dt>Billed</dt><dd><MoneyText value={selectedDay.revenue} currency={curr} /></dd></div>
+                    <div><dt>Collected</dt><dd><MoneyText value={report.receiptsCollected} currency={curr} /></dd></div>
+                    <div><dt>Service profit</dt><dd><MoneyText value={report.recognizedProfit} currency={curr} /></dd></div>
+                  </dl>
+                  {!selectedDay.bills && <p>No bills issued on this day.</p>}
+                  {report.entries.some(entry => !entry.billed) && <p>Collected includes payments for earlier bills.</p>}
+                </>
+              ) : <h3>All dates · {reportSales.length} {reportSales.length === 1 ? 'bill' : 'bills'}</h3>}
+            </div>
+          </section>
 
           {/* Payment split, staff & top services */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="pro-card p-4 space-y-2.5">
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">Payment modes</h3>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">{selectedDay ? 'Payment modes on these bills' : 'Payment modes'}</h3>
               {paymentSplit.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">No bills recorded yet.</p>
+                <p className="text-xs text-[var(--text-muted)]">No payments recorded.</p>
               ) : (
                 paymentSplit.map((p) => (
                   <div key={p.mode} className="flex items-center justify-between text-xs py-1">
@@ -1853,7 +1909,7 @@ export default function TodayDestination({
             <div className="pro-card p-4 space-y-2.5">
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">Stylists</h3>
               {staffBoard.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">No stylist bills yet.</p>
+                <p className="text-xs text-[var(--text-muted)]">No stylist bills for this period.</p>
               ) : (
                 staffBoard.slice(0, 5).map((s) => (
                   <div key={s.staffId || s.name} className="flex items-center justify-between text-xs py-1">
@@ -1869,7 +1925,7 @@ export default function TodayDestination({
             <div className="pro-card p-4 space-y-2.5">
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">Top services</h3>
               {topServices.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">No service data yet.</p>
+                <p className="text-xs text-[var(--text-muted)]">No services for this period.</p>
               ) : (
                 topServices.map((t) => (
                   <div key={t.name} className="flex items-center justify-between text-xs py-1">
@@ -1887,12 +1943,12 @@ export default function TodayDestination({
           <div className="pro-card overflow-hidden">
             <div className="px-4 py-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                Recent bills (Showing {shownBills.length} of {reversedBills.length})
+                {selectedDay ? 'Bills for ' + selectedDay.dateLabel : 'Recent bills'} (Showing {shownBills.length} of {reversedBills.length})
               </h3>
               <input type="search" className="pro-input w-full sm:max-w-xs text-sm min-h-11 px-3"
                 aria-label="Find a bill by number, receipt or client" placeholder="Bill number, receipt or client"
                 value={receiptSearch} onChange={event => { setReceiptSearch(event.target.value); setVisibleBillsCount(BILLS_PAGE_SIZE); }} />
-              {oldBillsCount > 0 && onArchiveOldSales && (
+              {!selectedDay && oldBillsCount > 0 && onArchiveOldSales && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -1979,9 +2035,9 @@ export default function TodayDestination({
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         <MoneyText
-                          value={s.profit}
+                          value={recognizedProfitForSale(s)}
                           currency={curr}
-                          tone={toFinite(s.profit, 0) < 0 ? 'danger' : 'ink'}
+                          tone={recognizedProfitForSale(s) < 0 ? 'danger' : 'ink'}
                           className="font-medium"
                         />
                       </td>

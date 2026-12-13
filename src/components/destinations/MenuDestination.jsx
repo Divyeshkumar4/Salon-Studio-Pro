@@ -286,7 +286,7 @@ export default function MenuDestination({
                 <span>Seasonal Presets</span>
               </Button>
             )}
-            <Button variant="primary" size="md" onClick={onAddNewService}>
+            <Button variant={sub === 'ratecard' ? 'secondary' : 'primary'} size="md" onClick={onAddNewService}>
               <Plus className="w-4 h-4" />
               <span>Add Service</span>
             </Button>
@@ -294,7 +294,7 @@ export default function MenuDestination({
         </div>
 
         {/* Actionable Loss Recovery Banner (only when needed) */}
-        {portfolioPlan.fixableCount > 0 && (
+        {sub !== 'ratecard' && portfolioPlan.fixableCount > 0 && (
           <div className="p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm">
               <AlertTriangle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" />
@@ -326,11 +326,11 @@ export default function MenuDestination({
         )}
 
         {/* Sub-tabs */}
-        <dl className="studio-stats">
+        {sub !== 'ratecard' && <dl className="studio-stats">
           <div><dt>Services</dt><dd>{services.length}</dd></div>
           <div><dt>At target margin</dt><dd>{analytics?.healthyCount || 0}</dd></div>
           <div><dt>Below cost</dt><dd>{analytics?.lossCount || 0}</dd></div>
-        </dl>
+        </dl>}
 
         <SectionTabs label="Menu & pricing views" items={SUBTABS} value={sub} onChange={setSub} />
       </section>

@@ -181,13 +181,24 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
   }, [sidebarCollapsed]);
 
   // Light / Dark theme (presentation only — match the pre-paint script).
-  const [theme, setTheme] = useState(() => {
+  const [themePreference, setThemePreference] = useState(() => {
     try {
-      return localStorage.getItem('salon_theme') === 'dark' ? 'dark' : 'light';
-    } catch {
-      return 'dark';
-    }
+      const saved = localStorage.getItem('salon_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {}
+    return null;
   });
+  const systemDark = useMemo(() => window.matchMedia?.('(prefers-color-scheme: dark)'), []);
+  const [systemTheme, setSystemTheme] = useState(() => systemDark?.matches ? 'dark' : 'light');
+  const theme = themePreference ?? systemTheme;
+
+  useEffect(() => {
+    if (themePreference || !systemDark) return;
+    const sync = () => setSystemTheme(systemDark.matches ? 'dark' : 'light');
+    systemDark.addEventListener('change', sync);
+    sync();
+    return () => systemDark.removeEventListener('change', sync);
+  }, [systemDark, themePreference]);
 
   // Commit the root palette before the new toolbar state is painted.
   useLayoutEffect(() => {
@@ -204,14 +215,12 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       root.style.colorScheme = 'dark';
       if (meta) meta.setAttribute('content', THEME_COLORS.dark);
     }
-    try {
-      localStorage.setItem('salon_theme', theme);
-    } catch {}
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
+    setThemePreference(nextTheme);
+    try { localStorage.setItem('salon_theme', nextTheme); } catch {}
   }, [theme]);
 
   const handleSidebarSelect = handleTabChange;

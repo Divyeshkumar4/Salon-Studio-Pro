@@ -52,6 +52,7 @@ try {
         await page.screenshot({ path: 'docs/' + (label === 'today' ? 'practice' : label) + '.png', animations: 'disabled' });
       }
     };
+    if (width === 1280) await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(origin);
     await heading('Today at a glance');
     assert.match(await page.title(), /^Salon Studio Pro/);
@@ -74,7 +75,12 @@ try {
       assert.equal(await surface(page.locator('.studio-totals').first()), bar);
       return bar;
     };
+    if (width === 1280) {
+      await checkTheme('dark');
+      await page.emulateMedia({ colorScheme: 'light' });
+    }
     const paper = await checkTheme('light');
+    assert.equal(await page.evaluate(() => localStorage.getItem('salon_theme')), null);
     if (width < 768) {
       await button('Open studio menu').click();
       const drawer = page.getByRole('dialog', { name: 'Studio menu' });
@@ -100,6 +106,23 @@ try {
     await button('Switch to dark theme').click();
     const graphite = await checkTheme('dark');
     assert.notEqual(graphite, paper);
+    await page.reload();
+    await heading('Today at a glance');
+    assert.equal(await checkTheme('dark'), graphite);
+    const week = page.getByRole('button', { name: /^View report for/ });
+    assert.equal(await week.count(), 7);
+    await week.first().press('Enter');
+    await button('All dates').waitFor();
+    for (let i = 0; i < 7; i++) {
+      const day = week.nth(i);
+      const date = await day.locator('time').getAttribute('datetime');
+      await day.click();
+      assert.equal(await day.getAttribute('aria-pressed'), 'true');
+      const dates = await page.locator('.bill-table tbody td:first-child > div:last-child').allTextContents();
+      assert.ok(dates.every(text => text === date));
+    }
+    await button('All dates').click();
+    await tab('Overview').click();
     for (const [label, title] of [['Menu','Menu & Pricing'],['Money','Money & Stock'],['Clients','Clients'],['Team','Team & Pay']]) {
       await visit(label, title);
       await checkPage(label.toLowerCase());
@@ -124,6 +147,16 @@ try {
           await page.keyboard.press('/');
           await page.getByPlaceholder('Find services or actions').fill('Client Rate Card');
           await page.keyboard.press('Enter');
+          const menu = page.locator('.ratecard-paper');
+          await menu.waitFor();
+          const ink = await menu.evaluate(el => getComputedStyle(el).color);
+          for (const title of ['.ratecard-brand', '.ratecard-cat-name']) {
+            assert.equal(await menu.locator(title).first().evaluate(el => getComputedStyle(el).color), ink);
+          }
+          await checkPage('Client menu');
+          await tab('Hair Length Matrix').click();
+          assert.equal(await menu.locator('tbody .ratecard-matrix-base').first().innerText(), '₹650');
+          assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
           await tab('Margin audit').click();
           const layout = width < 768 ? 'Cards' : 'Table';
           assert.equal(await button(layout).getAttribute('aria-pressed'), 'true');
