@@ -4,7 +4,7 @@
 > Founding source: ROADMAP Phase 2 Epic 1–2; ARCHITECTURE §4; ADR-0011
 
 ## Why (plain language — the salon owner's stake)
-Every staff member's browser communicates with Supabase using the same public app key. Safety comes 100% from Postgres database locks (RLS). Before we wire any team login into the app, we build automated contract tests proving a Stylist or Receptionist token can NEVER read your rent, product purchase costs, margins, or other stylists' salaries — and proving Shiv Unisex's existing data migrates cleanly without deleting the original backup table.
+Every staff member's browser communicates with Supabase using the same public app key. Safety comes 100% from Postgres database locks (RLS). Before we wire any team login into the app, we build automated contract tests proving a Stylist or Receptionist token can NEVER read your rent, product purchase costs, margins, or other stylists' salaries — and proving Example Studio's existing data migrates cleanly without deleting the original backup table.
 
 ## What exists today (anchors — VERIFY EACH before editing)
 - `supabase/phase2-tenancy.sql` — draft tables (`salons`, `salon_members`, `salon_invites`, `salon_team_state`, `salon_private_economics`, `salon_bill_allocations`), RLS policies, and RPCs (`allocate_salon_bill_no`, `get_my_stylist_summary`, `accept_salon_invite`, `migrate_user_salon_to_team`).

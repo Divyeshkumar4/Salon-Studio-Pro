@@ -108,7 +108,7 @@ don't fire while typing). What is broken is **structure and storytelling**:
 
 | ID | Sev | Finding | Evidence |
 |----|-----|---------|----------|
-| TRU-1 | P1 | **"Reset to Master Catalog (Shiv Unisex Salon Factory Preset)"** sits unguarded in Backup & Restore next to import/export — a whole-catalog destructive replace in the same visual tier as a backup download. (Clear Menu elsewhere HAS a styled confirm; MenuPresets uses native confirm; BackupModal reset needs the same arm+confirm + snapshot.) | BackupModal live DOM button list |
+| TRU-1 | P1 | **"Reset to Master Catalog (Example Studio Salon Factory Preset)"** sits unguarded in Backup & Restore next to import/export — a whole-catalog destructive replace in the same visual tier as a backup download. (Clear Menu elsewhere HAS a styled confirm; MenuPresets uses native confirm; BackupModal reset needs the same arm+confirm + snapshot.) | BackupModal live DOM button list |
 | TRU-2 | P2 | Backup modal copy claims restore "with **zero data loss**" (false until T-106 lands) and "**encrypted** cloud sync" (overstated). | BackupModal live text |
 | TRU-3 | P3 | **Supabase brand leak** in owner-facing auth UI ("Salon Studio Pro Cloud — Supabase"). | AuthModal.jsx:207 |
 | TRU-4 | P2 | **Native `window.confirm` in MenuPresetsModal** (×2, incl. "clear all services") — third confirmation pattern alongside ConfirmDeleteModal and inline double-tap. | MenuPresetsModal.jsx:71,278 |

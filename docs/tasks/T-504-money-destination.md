@@ -14,7 +14,7 @@ reset button sits next to backup with no arming. Money gets one honest home.
 - `src/components/ProductsTab.jsx` — products + stock qty/reorder (room 1).
 - GrowTeamTab "Stock Orders" — purchase entry + receipts (room 2).
 - DailyBusinessTab "Dispensary Stock" — inline qty/reorder (room 3).
-- `src/components/modals/BackupModal.jsx` — "Reset to Master Catalog (Shiv Unisex Salon Factory Preset)" unguarded (TRU-1); "zero data loss"/"encrypted" copy (TRU-2, T-511 partner).
+- `src/components/modals/BackupModal.jsx` — "Reset to Master Catalog (Example Studio Salon Factory Preset)" unguarded (TRU-1); "zero data loss"/"encrypted" copy (TRU-2, T-511 partner).
 - `src/components/ExpensesTab.jsx` — KPI trio + table (keep bones).
 
 ## Rules you must NOT break

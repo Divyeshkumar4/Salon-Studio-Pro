@@ -4,7 +4,7 @@
 > Founding source: ROADMAP Phase 2 Epic 1–5; TASK-BOARD Phase 2 kickoff; ADR-0011
 
 ## Why (plain language — the salon owner's stake)
-Phase 1 stored everything for one salon in one cloud row (`user_salons`). Adding staff logins without designing privacy boundaries and offline bill numbering on paper first would leak your private rent, product costs, and staff salaries to junior staff or risk breaking Shiv Unisex Salon's live data.
+Phase 1 stored everything for one salon in one cloud row (`user_salons`). Adding staff logins without designing privacy boundaries and offline bill numbering on paper first would leak your private rent, product costs, and staff salaries to junior staff or risk breaking Example Studio Salon's live data.
 
 ## What exists today (anchors)
 - `docs/ROADMAP.md` — Phase 2 epics and exit criteria ("One Salon, Whole Team").

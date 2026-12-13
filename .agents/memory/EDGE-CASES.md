@@ -10,7 +10,7 @@
 - **Founder is a vibe coder** — cannot verify technical claims. AI must run gates
   itself and SHOW evidence, never say "should work". Plain language always.
 - **Project path contains a space**: `…\Desktop\Salon Studio Pro`. Quote paths in
-  every shell command (`cd "/c/Users/divye/Desktop/Salon Studio Pro"`). Unquoted
+  every shell command (`cd "$HOME/Documents/Salon Studio Pro - Main"`). Unquoted
   paths fail mysteriously.
 - **Windows + Git Bash**: use forward-slash bash paths in shell; native paths in
   file tools. `npm` works; some Unix tools differ.

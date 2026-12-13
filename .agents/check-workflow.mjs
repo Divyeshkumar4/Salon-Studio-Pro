@@ -73,4 +73,21 @@ check('Every card ID referenced on the board resolves to a card file (no danglin
   }
 });
 
+check('Public documentation excludes device paths and identifying salon labels', () => {
+  const flagged = [];
+  const personal = /(?:[A-Z]:[\\/]+Users[\\/]+|\/(?:Users|home)\/)[\w.-]+|\b[\w'-]+\s+Unisex\b|[\w.+-]+@(?:gmail|outlook|hotmail|yahoo)\.com\b/i;
+  function review(folder) {
+    for (const item of readdirSync(root + folder, { withFileTypes: true })) {
+      const path = folder + item.name;
+      if (item.isDirectory() && (folder || ['.agents', 'docs', '.github'].includes(item.name))) {
+        review(path + '/');
+      } else if (item.isFile() && /\.mdx?$/i.test(path) && personal.test(readProject(path))) {
+        flagged.push(path);
+      }
+    }
+  }
+  review('');
+  assert.deepEqual(flagged, [], 'Remove personal details before publishing: ' + flagged.join(', '));
+});
+
 console.log('Maintainer checks passed: ' + passed);

@@ -51,8 +51,8 @@ v1 plan; two-phase worth of work lands before revenue features.
 
 Mitigations: Phase 1 epics are scoped to weeks, each independently shippable;
 tenancy schema design (ADR-0001/0004 groundwork, hot-tables SQL) can proceed in
-parallel as design-only work during Phase 1 reviews; the design partner (Shiv
-Unisex) dogfoods every Phase 1 slice so value ships continuously.
+parallel as design-only work during Phase 1 reviews; the design partner (Example
+Studio) dogfoods every Phase 1 slice so value ships continuously.
 
 ## Alternatives considered
 - Fold fixes into old Phase 1 as an epic — rejected: Phase 1 was already the

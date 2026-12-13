@@ -9,7 +9,7 @@
 4. Manual protocol from [TESTING.md §5](TESTING.md#5-manual-test-protocol-pre-release-every-train):
    offline drill, backup drill, crash drill, slow-device drill.
 5. Migration check: if `schemaVersion` changed or a Supabase migration ships —
-   dry-run against staging AND salon-zero (Shiv Unisex) first; rollback script written.
+   dry-run against staging AND salon-zero (Example Studio) first; rollback script written.
 
 ## Ship
 6. Tag `vX.Y.Z`, push, deploy (Vercel). Staged rollout: 10% → 50% → 100% when

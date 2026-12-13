@@ -31,7 +31,7 @@ At session start, after the rule 02 boot sequence, determine your work:
 
 ## 2. Pre-flight (every card, no exceptions — in this order)
 
-1. `cd "/c/Users/divye/Desktop/Salon Studio Pro"` (path has a space — always quoted).
+1. `cd "$HOME/Documents/Salon Studio Pro - Main"` (path has a space — always quoted).
 2. `git status` — dirty tree? See rule 02 §5 + §7 below. Never build on mystery changes.
 3. Read MEMORY.md CURRENT STATE + the card file (all of it).
 4. **Verify the card's anchors**: open every file the card's "What exists today"
