@@ -1,22 +1,30 @@
 # Security and data handling
 
-## Reporting a problem
+## Report a concern privately
 
-Please keep security reports private. If the repository offers **Security → Report a vulnerability**, use that form. Otherwise contact the maintainer through a verified private channel. If none is listed, request a private contact in a public issue without disclosing the problem.
+Use **Security → Report a vulnerability** on GitHub if the option is available. Otherwise contact the maintainer privately. If no private contact is listed, open an issue asking for a contact method and leave the details out.
 
-Include the affected version or commit, browser, impact and the smallest example that reproduces the behaviour with fictional data. Remove personal details from screenshots and logs. Never attach a real backup, payment record, password, API secret, session token or recovery link.
+Include the version, browser, impact and a short example using fictional records. Never send real backups, receipts, credentials, recovery links or screenshots of a customer account. Use a disposable local workspace for demonstrations. Keep the hosted app and live accounts out of security tests.
 
-Use a local copy and a disposable database for testing. Leave the hosted app, live accounts and other people's records out of security tests.
+## Before using the app
 
-## Device and account boundaries
+| Situation | What to do |
+| --- | --- |
+| Showing the app to someone | Open a private window and confirm the **Sample salon** banner. Use fictional records only. |
+| Sharing a computer | Use a separate, locked browser profile. Signing out of cloud backup leaves the local salon accessible to anyone with that profile. |
+| Changing phones or browsers | Download a JSON backup and check that it restores in a separate profile before retiring the old device. |
+| Saving reports | Keep backups, CSV files and receipts in protected storage. JSON exports contain readable client details, sales, settings and staff costs. |
+| Sending a message | Check the recipient and content. Opening a WhatsApp link can share the number and prepared text with WhatsApp. |
 
-- **Browser profile.** Salon records are stored in local storage. Anyone who can open the same browser profile can access the device copy, including after sign-out. Use a separate, protected profile for each owner. A screen lock and a private device matter here.
-- **Offline files.** The service worker caches a fixed list of application assets. It excludes requests with an authorization header or query string. Browser storage and downloaded files have separate lifetimes.
-- **Exports.** JSON backups include client details, sales, staff costs and settings in plain text. CSV reports and printed receipts may also contain personal information. Keep them out of shared folders, source control and support tickets. Check that a backup opens in a separate profile before removing the device copy.
-- **Cloud.** A signed-in owner can back up a workspace to Supabase. The owner table uses PostgreSQL row-level security. Access to individual records depends on the signed-in identity and database policies. Cost and salary details are part of the owner's copy. Do not share an owner account with staff.
-- **Messages.** Opening a WhatsApp link can send the destination number and prepared text to WhatsApp. Check the recipient and content first.
+## Storage and sync
+
+The browser saves a workspace locally before cloud sync. Cached application files let the app open offline. They cannot restore deleted records.
+
+Optional owner backup stores a copy in Supabase. Access depends on the signed-in identity and database policies. The copy includes costs and staff pay. Keep owner accounts private and avoid simultaneous edits on disconnected devices.
 
 ## Deployment checks
+
+Keep exports outside the project, including the `public/` folder. The production build includes only the reviewed icon, web manifest and theme script from that folder. Review changes to those files and the rest of the application before publishing.
 
 1. Use a separate project for development. Only the project URL and [publishable key](https://supabase.com/docs/guides/api/api-keys) belong in the browser configuration. Keep database passwords, service role keys and signing secrets out of all frontend settings.
 2. Enable [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) before storing records. Verify that anonymous access is denied and that two test owners cannot read or change each other's rows.

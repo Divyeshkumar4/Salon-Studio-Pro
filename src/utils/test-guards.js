@@ -164,6 +164,31 @@ check('README includes the walkthrough, setup, verification, safety and developm
   }
 });
 
+check('Production publishes only the reviewed public files, even with local exports present', () => {
+  assert.match(readProject('vite.config.js'), /copyPublicDir:\s*false/);
+  const approved = ['icon.svg', 'manifest.webmanifest', 'theme-init.js'];
+  const entries = readdirSync(join(root, 'public'), { withFileTypes: true });
+  assert.ok(entries.length === approved.length && entries.every(entry =>
+    entry.isFile() && approved.includes(entry.name)), 'Review unexpected files or links in public/ before building');
+});
+
+const { createSampleSalon } = await import('../data/sampleSalon.js');
+const { calculateServiceEconomics } = await import('./pricingCalculations.js');
+check('The README price example matches the fictional salon', () => {
+  const sample = createSampleSalon();
+  const haircut = sample.services.find(service => service.name === 'Haircut & finish');
+  const colour = sample.services.find(service => service.name === 'Full colour');
+  const result = calculateServiceEconomics(haircut, sample);
+  const text = readProject('README.md');
+  for (const amount of [result.productCost, result.laborCost, result.overheadCost,
+    result.currentCommissionAmt, result.totalCurrentCost, result.currentNetProfit]) {
+    assert.ok(text.includes('₹' + amount.toFixed(2)), 'Check the sample cost table');
+  }
+  assert.ok(text.includes('₹' + result.currentMenuPrice + ' haircut'));
+  assert.ok(text.includes(colour.durationMinutes + ' minutes'));
+  assert.ok(text.includes(colour.handsOnMinutes + ' minutes'));
+});
+
 check('Browser and deployment policies agree and keep private data out of page metadata', () => {
   const html = readProject('index.html');
   const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];

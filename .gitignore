@@ -31,10 +31,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# AI session files (ZCode local config)
+# Local editor and analysis settings
 .zcode/
-
-# AI security-scan artifacts (Mimosa local cache)
 .mimosa/
 
 # Device exports, local databases and browser test artifacts
@@ -54,3 +52,20 @@ test-results/
 
 # Private local recovery archives
 /local-recovery/
+/backups/
+/exports/
+*.zip
+*.xlsx
+*.xls
+*.har
+*.sql.bak
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Match the static assets approved for the production build.
+/public/*
+!/public/icon.svg
+!/public/manifest.webmanifest
+!/public/theme-init.js

@@ -56,7 +56,7 @@ Use the same meaning for colours in both themes. Pair a status colour with a lab
 | `--inner-highlight` | `inset 0 1px 0 0 rgba(255,255,255,0.045)` |
 | `--focus-ring` | `0 0 0 2px var(--bg-canvas), 0 0 0 4px rgba(94,106,210,0.55)` |
 
-### Charts ramp (data-viz)
+### Chart colours
 `--chart-1 var(--brand)` · `--chart-2 #4cb782` · `--chart-3 #f2c94c` ·
 `--chart-4 #eb5757` · `--chart-5 #4e9cf9` (sky)
 
@@ -76,9 +76,7 @@ Use the same meaning for colours in both themes. Pair a status colour with a lab
 | Info | `#4e5058` (soft `rgba(78,80,88,0.10)`) |
 | Focus ring | `0 0 0 2px #ffffff, 0 0 0 4px rgba(94,106,210,0.55)` |
 
-Light is a **first-class mode** (not an override sheet): both modes are generated
-from the same token names; no `html.light` substring-override rules may be added,
-ever (see §7 migration).
+Use the same token names for Paper and Graphite. Avoid overrides that depend on a substring in a class name.
 
 The app starts in Paper and remembers the selected theme in this browser. Use `--danger-fill` (`#b42f3f`) with white text for destructive buttons in both themes.
 
@@ -86,16 +84,10 @@ The app starts in Paper and remembers the selected theme in this browser. Use `-
 
 ## 3. Status colours
 
-- Meaning is fixed: **green = good, amber = caution, red = error/loss, grey = info**.
-  The brand indigo NEVER carries one of these meanings.
-- Each mode uses its own tuned pair: dark fills `#4cb782/#f2c94c/#ff9393` on dark
-  surfaces; light uses darkened text `#116842/#805702/#ac2637` on white. Check the actual foreground and background together.
-- Status display = **soft tinted pill + darker same-hue text + icon + word**
-  (e.g. `◆ Narrow`, `✓ Healthy`, `✕ Loss`). Never a raw color block, never color alone.
-- Menu health mapping: healthy → success, narrow margin → warning, loss-making →
-  danger. Money deltas: gains in success, declines in danger, with sign always.
+- Pair each status word with an icon. Use green for healthy, amber for a narrow margin, red for a loss and grey for neutral information. Reserve indigo for actions and selection.
+- Check the text and background together in both themes. Use a tinted background and a legible foreground. Include a sign on changes in money amounts.
 
-## 4. Typography (Linear discipline)
+## 4. Typography
 
 - Use Inter with system fallbacks for the workspace, forms, controls and figures.
 - Keep the existing Georgia display face for page headings and the salon name on the printed rate card.
@@ -113,7 +105,7 @@ The app starts in Paper and remembers the selected theme in this browser. Use `-
 ## 6. Components
 - **Buttons**: primary = brand fill (white text) · secondary = `--bg-surface-1` +
   `--border-strong` · ghost = text-only · destructive = `--danger` fill.
-  Sizes: sm 36 / md 40 / lg 44. All carry `.focus-ring`. ONE primary per view.
+  Sizes: sm 36 / md 40 / lg 44. All carry `.focus-ring`. Use one primary action per view.
 - **Cards**: `--bg-surface-1` + `--border-subtle` + `--radius-card` + `--shadow-card`;
   one hero card per tab.
 - **Inputs**: label above, 44px, focus ring on focus-visible, helper text in
