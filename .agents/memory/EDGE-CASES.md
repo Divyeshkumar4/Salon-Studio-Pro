@@ -4,6 +4,7 @@
 > ADD IT HERE (that's how the AI team gets smarter across sessions).
 
 ## Founder & environment
+- **Theme measurements** (13 December 2026). Chrome still creates very short CSS transitions with reduced motion. Wait for each background transition to finish before comparing painted colours, including dialogs. The live app showed six differences in six switches at the instant the root class changed, and zero differences once settled.
 - **Partial preview builds** (2026-12-13). The preview at 8b016f9 still imported three removed practice helpers. Updating the guide fixed that build. Publish complete tested changes in one push. Keep the Node major aligned between package metadata and CI. Never change a payment or cloud setting to fix an import error.
 - **Workspace regression checks** (2026-12-13). Compare actual computed backgrounds in both themes, including native dialogs. Use visible labels for checkout tests. Exercise card pagination, clearing stock fields and editing a loss-making bill after its first confirmation.
 - **Founder is a vibe coder** — cannot verify technical claims. AI must run gates

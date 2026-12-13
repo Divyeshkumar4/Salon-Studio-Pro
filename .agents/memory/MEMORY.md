@@ -119,6 +119,7 @@ Public source and the live practice checkout were verified on 12 December after 
 - **Request** Preserve local changes and publish the recovered UI on private main.
 - **Changed** Compared verified snapshots of three private folders and one public checkout. Desktop 6ff7dee and private main 9749253 have identical committed trees. Reconstructed 9047897 from the saved patch in a separate index. All app sources, scripts and screenshots match Documents. Reunited Session 30 notes with .agents and retained a single release check. Originals and local settings remain private.
 - **Tests** Disposable profiles and databases only. All three widths (1280, 390, 320), checkout, storage failure, gift cards, offline start and sale, database isolation and local invoice retry passed.
+- **Release follow-up** Preview and production for 69fb9de succeeded. The GitHub Chrome run saw the old toolbar beside the new sidebar during a theme switch. Reproduced on six of six switches with reduced motion. After the CSS background transitions finished all six matched. Wait for that event in the test and retain all colour comparisons. This follow-up changes checks and notes only.
 - **Next** Verify the private preview and production for the recovered commit. Do not publish the public snapshot without separate approval.
 
 ```text

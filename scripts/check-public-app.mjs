@@ -60,7 +60,13 @@ try {
 
     // Check actual painted surfaces. A local CSS variable on the shell once
     // caused navigation, cards and native dialogs to use different palettes.
-    const surface = locator => locator.evaluate(el => getComputedStyle(el).backgroundColor);
+    // Even with reduced motion Chrome can paint the old toolbar colour for
+    // one frame while the sidebar has already switched. Compare settled colours.
+    const surface = locator => locator.evaluate(async el => {
+      const backgrounds = el.getAnimations().filter(a => a.transitionProperty === 'background-color');
+      await Promise.all(backgrounds.map(a => a.finished));
+      return getComputedStyle(el).backgroundColor;
+    });
     const checkTheme = async theme => {
       await page.locator('html.' + theme).waitFor({ state: 'attached' });
       const bar = await surface(page.locator('.app-topbar'));
