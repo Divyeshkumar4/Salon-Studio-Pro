@@ -18,7 +18,7 @@ Phase 1 ("Trust & Craft") is closed cleanly (`40 DONE`, `2 SUPERSEDED`, `1 DEFER
 
 1. **Multi-user schema & additive migration (`supabase/phase2-tenancy.sql`)**:
    - Introduce `public.salons`, `public.salon_members` (`owner | manager | receptionist | stylist`), and `public.salon_invites`.
-   - Preserve `public.user_salons` untouched as an additive fallback; auto-migrate an existing owner on first Phase 2 sign-in via an idempotent migration RPC (`migrate_user_salon_to_team`), after dry-run verification against a Shiv Unisex backup copy.
+   - Preserve `public.user_salons` untouched as an additive fallback; auto-migrate an existing owner on first Phase 2 sign-in via an idempotent migration RPC (`migrate_user_salon_to_team`), after dry-run verification against a Example Studio backup copy.
 2. **Role-safe data split (secret-cost isolation at Postgres RLS boundary)**:
    - Split cloud state into `public.salon_team_state` (shared non-secret floor ops: menu prices/durations, appointments, clients, prepaid balances, non-cost sales lines, attendance, tombstones) and `public.salon_private_economics` (`owner`/`manager` ONLY via RLS `USING` + `WITH CHECK`: expenses, product `packCost`/`costPerUnit`, purchases, service chemical recipes/margins, staff `monthlyBaseSalary`, sale profit/cost breakdowns, `activityLog`).
    - Provide `get_my_stylist_summary()` `SECURITY DEFINER` RPC so a `stylist` reads only their own bill count, revenue, commission, and attendance — zero other staff pay and zero salon costs.
@@ -33,7 +33,7 @@ Phase 1 ("Trust & Craft") is closed cleanly (`40 DONE`, `2 SUPERSEDED`, `1 DEFER
 
 ## Consequences
 
-- **Positive**: Stylists and receptionists physically receive zero cost/margin/salary fields from Postgres; offline billing never blocks (P0 preserved) and GST invoice numbers remain unique and sequential; existing Shiv Unisex data stays non-destructively backed by `user_salons`.
+- **Positive**: Stylists and receptionists physically receive zero cost/margin/salary fields from Postgres; offline billing never blocks (P0 preserved) and GST invoice numbers remain unique and sequential; existing Example Studio data stays non-destructively backed by `user_salons`.
 - **Negative / costs**: Requires syncing two cloud surfaces (`salon_team_state` + `salon_private_economics`) for owners/managers and reconciling provisional `OFF-xxxx` tags on reconnect; public team invites remain gated on upgrading to Supabase Pro (`ROADMAP.md`).
 - **Mitigations**: All complexity stays behind `src/services/dataAccess.js` (ADR-0006); `test-sync.js` (≥1,000 scenarios) and role-escape contract tests gate all UI work; `supabase/phase2-tenancy.sql` remains unexecuted on paper until staging dry-run passes.
 

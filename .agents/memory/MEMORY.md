@@ -545,7 +545,7 @@ npm warn audit request to https://registry.npmjs.org/-/npm/v1/security/advisorie
 ### 2026-11-25 · Session 11 · Global Unslop skill installed for Antigravity
 - **Tool**: Antigravity · **Human**: Founder ("Install Unslop Skills from GitHub specifically designed to redesign vibe coded apps")
 - **Request**: Install the GitHub `unslop` skill for redesigning vibe-coded interfaces.
-- **Changed**: zero v1 app/code/doc edits; cloned `heydamir/unslop` (commit `620163e`, CC BY 4.0) and installed `skills/unslop` globally to `C:\Users\divye\.gemini\config\skills\unslop` (`SKILL.md`, `agents/openai.yaml`, `references/` incl. 5 `.webp` refs, `scripts/`), verified discovered by Antigravity (`DISCOVERY_CATEGORY_INSTALLED`). Note for future AI sessions: if invoked on Salon Studio Pro, `docs/DESIGN-SYSTEM.md` (Graphite/Paper v2 tokens, ADR-0007) remains the governing palette/spec.
+- **Changed**: zero v1 app/code/doc edits; cloned `heydamir/unslop` (commit `620163e`, CC BY 4.0) and installed `skills/unslop` globally to `%USERPROFILE%\.gemini\config\skills\unslop` (`SKILL.md`, `agents/openai.yaml`, `references/` incl. 5 `.webp` refs, `scripts/`), verified discovered by Antigravity (`DISCOVERY_CATEGORY_INSTALLED`). Note for future AI sessions: if invoked on Salon Studio Pro, `docs/DESIGN-SYSTEM.md` (Graphite/Paper v2 tokens, ADR-0007) remains the governing palette/spec.
 - **Tests**: `npm test` executed post-edit (`test-math`, `test-properties`, `test-guards`, `test-sync`); no app code or imports changed so build/budget/test:ui not required.
 - **Next**: v1 track unchanged — OPEN ITEM 1: **T-103 (P0 login hydration)**; founder anytime: T-113 QR A/B/C choice.
 - **Traps found**: Playwright + Chromium and `ffmpeg` are not installed on this machine (only needed if using `unslop`'s optional live-URL snapshot or 10s story-video scripts; `unslop` UI audits/redesigns in code work without them).
@@ -884,6 +884,6 @@ Historical instructions only. See Session 31 before working.
 4. Emergency request ("data gone" / "app broken" / "tests failing") → [PLAYBOOKS](../../docs/PLAYBOOKS.md).
 
 ⚠️ **Supabase schema changes remain on paper ONLY** — `supabase/phase2-tenancy.sql`
-must NOT be run against live production (`Shiv Unisex` in `user_salons`) until
+must NOT be run against live production (`Example Studio` in `user_salons`) until
 `T-603` contract tests pass, a fresh JSON backup is saved, and `T-611` staging
 dry-run succeeds.

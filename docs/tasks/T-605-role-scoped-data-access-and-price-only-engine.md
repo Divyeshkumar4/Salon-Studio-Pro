@@ -7,14 +7,14 @@
 When a Stylist or Receptionist signs in, their browser will NOT receive your salon's expenses, product costs, or base salaries. Without updating our math helper and persistence seam first, the app would treat missing costs as `₹0 cost` and falsely show `100% profit` — or crash on missing arrays. This card teaches the app to run cleanly in "price-only mode" when costs are hidden.
 
 ## What exists today (anchors — VERIFY EACH before editing)
-- `src/utils/storage.js:5,86-148` — `SALON_DATA_SCHEMA_VERSION = 3`, `mergeWithDefaultSalonData` (fills missing `expenses`/`products`/`staff` with starter Shiv Unisex defaults if non-array!).
+- `src/utils/storage.js:5,86-148` — `SALON_DATA_SCHEMA_VERSION = 3`, `mergeWithDefaultSalonData` (fills missing `expenses`/`products`/`staff` with starter Example Studio defaults if non-array!).
 - `src/utils/test-guards.js:57-58` — pins `SALON_DATA_SCHEMA_VERSION` = `3`.
 - `src/utils/pricingCalculations.js` — `calculateServiceEconomics`, `calculateSalonAnalytics` (assumes cost inputs exist).
 - `src/services/dataAccess.js` — single persistence seam.
 
 ## Rules you must NOT break
 - Updating `SALON_DATA_SCHEMA_VERSION` (3 → 4) requires deliberately updating `test-guards.js` `G1` in the SAME change (`EDGE-CASES.md`), while preserving migration from v1/v2/v3 backups!
-- NEVER silently overwrite an authenticated `stylist`/`receptionist` local state with starter Shiv Unisex `expenses`/`products` defaults (`mergeWithDefaultSalonData` must respect `roleContext` / `costsRedacted: true`!).
+- NEVER silently overwrite an authenticated `stylist`/`receptionist` local state with starter Example Studio `expenses`/`products` defaults (`mergeWithDefaultSalonData` must respect `roleContext` / `costsRedacted: true`!).
 - Do NOT change any math assertion in the 32 frozen suites in `test-math.js` for normal owner mode.
 - No UI component imports `storage.js`/`supabaseStorage.js`/`phase2Sync.js` directly (`G8`).
 
