@@ -29,9 +29,10 @@ export default function HairLengthMatrixModal({
     [services]
   );
 
-  const [selectedServiceId, setSelectedServiceId] = useState(
-    service?.id || variableServices[0]?.id || ''
-  );
+  const [selection, setSelection] = useState('');
+  const activeService = variableServices.find(s => s.id === selection)
+    ?? variableServices.find(s => s.id === service?.id) ?? variableServices[0];
+
   const [activeLength, setActiveLength] = useState('medium');
   const [activeDensity, setActiveDensity] = useState('normal');
   const [copiedQuote, setCopiedQuote] = useState(false);
@@ -44,12 +45,14 @@ export default function HairLengthMatrixModal({
   const appliedTimeoutRef = useRef(null);
 
   useEffect(() => {
-    if (service?.id) {
-      setSelectedServiceId(service.id);
-    } else if (!selectedServiceId && variableServices[0]?.id) {
-      setSelectedServiceId(variableServices[0].id);
-    }
-  }, [service, variableServices, selectedServiceId]);
+    setSelection('');
+  }, [service?.id, isOpen]);
+
+  useEffect(() => {
+    setAppliedNotice(false);
+    setCreatedNotice(false);
+    setCopiedQuote(false);
+  }, [activeService?.id]);
 
   useEffect(() => {
     const n = noticeTimeoutRef;
@@ -70,15 +73,6 @@ export default function HairLengthMatrixModal({
       setCreatedNotice(false);
     }
   }, [isOpen]);
-
-  const activeService = useMemo(
-    () =>
-      services.find((s) => s.id === selectedServiceId) ||
-      service ||
-      variableServices[0] ||
-      null,
-    [services, selectedServiceId, service, variableServices]
-  );
 
   const fullMatrixData = useMemo(() => {
     if (!isOpen || !activeService) return null;
@@ -210,7 +204,7 @@ export default function HairLengthMatrixModal({
               ) : (
                 <>
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Create 4 Length Entries on Menu</span>
+                  <span>Add 4 lengths to menu</span>
                 </>
               )}
             </Button>
@@ -234,12 +228,12 @@ export default function HairLengthMatrixModal({
               <div className="md:col-span-2">
                 <SelectInput
                   label="Select hair service"
-                  value={selectedServiceId}
-                  onChange={(e) => setSelectedServiceId(e.target.value)}
+                  value={activeService.id}
+                  onChange={(e) => setSelection(e.target.value)}
                 >
                   {variableServices.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} ({s.category} — {curr}{s.currentMenuPrice})
+                      {s.name} · {curr}{s.currentMenuPrice}
                     </option>
                   ))}
                 </SelectInput>
@@ -283,6 +277,7 @@ export default function HairLengthMatrixModal({
                         <button
                           key={k}
                           type="button"
+                          aria-pressed={activeLength === k}
                           onClick={() => setActiveLength(k)}
                           className={`min-h-[44px] px-3 py-2 rounded-lg text-left text-xs font-medium border cursor-pointer ${
                             activeLength === k
@@ -303,6 +298,7 @@ export default function HairLengthMatrixModal({
                         <button
                           key={k}
                           type="button"
+                          aria-pressed={activeDensity === k}
                           onClick={() => setActiveDensity(k)}
                           className={`min-h-[44px] px-3 py-2 rounded-lg text-left text-xs font-medium border cursor-pointer ${
                             activeDensity === k

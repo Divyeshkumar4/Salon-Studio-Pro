@@ -29,11 +29,11 @@ export function Field({
       )}
       {typeof children === 'function' ? children(fieldId) : children}
       {error ? (
-        <p className="text-xs text-[var(--danger)] leading-snug" role="alert">
+        <p id={`${fieldId}-help`} className="text-xs text-[var(--danger)] leading-snug" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-[var(--text-muted)] leading-snug">{hint}</p>
+        <p id={`${fieldId}-help`} className="text-xs text-[var(--text-muted)] leading-snug">{hint}</p>
       ) : null}
     </div>
   );
@@ -65,6 +65,7 @@ export function TextInput({
         id={fieldId}
         required={required}
         aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error || hint ? `${fieldId}-help` : undefined}
         className={`w-full min-h-[44px] py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] rounded-lg placeholder:text-[var(--text-muted)] focus-ring ${
           prefix ? 'pl-8' : 'px-3'
         } ${suffix ? 'pr-10' : prefix ? 'pr-3' : ''} ${inputClassName}`.trim()}
@@ -108,12 +109,12 @@ export function SelectInput({
   const autoId = useId();
   const fieldId = id || autoId;
 
-  // Uses native browser dropdown indicator only (never double-stacked CSS chevrons)
   const core = (
     <select
       id={fieldId}
       required={required}
       aria-invalid={error ? 'true' : undefined}
+      aria-describedby={error || hint ? `${fieldId}-help` : undefined}
       className={`w-full min-h-[44px] px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] rounded-lg focus-ring ${selectClassName}`.trim()}
       {...props}
     >

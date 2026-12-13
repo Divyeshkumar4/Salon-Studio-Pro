@@ -136,6 +136,8 @@ describe('v2 destinations & route resolution', () => {
     expect(resolveDestination('expenses')).toBe('money');
     expect(resolveDestination('grow')).toBe('clients');
     expect(resolveDestination('staff')).toBe('team');
+    expect(resolveRoute('menucard')).toEqual({ destination: 'menu', subTab: 'ratecard' });
+    expect(resolveRoute('staff')).toEqual({ destination: 'team', subTab: 'payroll' });
     expect(resolveRoute('tools')).toEqual({ destination: 'menu', subTab: 'tools' });
   });
 });
@@ -1025,5 +1027,43 @@ describe('Workspace interactions', () => {
     fireEvent.blur(shelf);
     expect(update).not.toHaveBeenCalled();
     expect(shelf.value).toBe(initial);
+  });
+});
+
+describe('Checkout and service controls', () => {
+  it('keeps excluded stylists out of an even split and warns only for an unassigned line', () => {
+    const data = createSampleSalon();
+    const save = vi.fn(() => 'SAMPLE-01');
+    render(<ToastProvider><TodayDestination salonData={data}
+      analytics={calculateSalonAnalytics(data)} onCreateSale={save} /></ToastProvider>);
+    const split = screen.getByRole('group', { name: 'Stylists sharing commission' });
+    const people = within(split).getAllByRole('button');
+    expect(people).toHaveLength(4);
+    fireEvent.click(people[2]);
+    fireEvent.click(people[3]);
+    fireEvent.change(within(split).getAllByRole('spinbutton')[0], { target: { value: '70' } });
+    expect(screen.getByText(/Shares total 120%/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+    expect(within(split).getAllByRole('spinbutton').map(input => input.value)).toEqual(['50', '50']);
+    fireEvent.click(people[0]);
+    fireEvent.click(people[1]);
+    expect(screen.queryByText(/Select a stylist or assign/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Haircut & finish .*min/i }));
+    const complete = screen.getByRole('button', { name: /Complete Bill/ });
+    expect(complete.disabled).toBe(true);
+    expect(screen.getByText(/Select a stylist or assign/)).toBeTruthy();
+    fireEvent.click(people[0]);
+    fireEvent.click(people[1]);
+    fireEvent.click(complete);
+    expect(save.mock.calls[0][0].staffSplits.map(s => s.staffId)).toEqual(data.staff.slice(0, 2).map(s => s.id));
+  });
+
+  it('lets the owner change a preselected hair service without snapping back', () => {
+    const data = createSampleSalon();
+    render(<ToastProvider><HairLengthMatrixModal isOpen salonData={data} service={data.services[0]} /></ToastProvider>);
+    const picker = screen.getByLabelText('Select hair service');
+    const next = picker.options[1].value;
+    fireEvent.change(picker, { target: { value: next } });
+    expect(picker.value).toBe(next);
   });
 });

@@ -39,7 +39,8 @@ import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import MenuPresetsModal from './components/modals/MenuPresetsModal';
 import ShortcutsModal from './components/modals/ShortcutsModal';
 import { ToastProvider, useToast } from './components/Toast';
-import { ModalDialog, Button } from './components/kit';
+import { ModalDialog, Button, ConfirmDialog } from './components/kit';
+import { watchAppUpdates } from './services/appUpdates';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import MobileBottomNav from './components/MobileBottomNav';
 import Sidebar from './components/Sidebar';
@@ -97,7 +98,8 @@ function TabLoadFallback() {
   );
 }
 
-function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
+function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateReady }) {
+  const [confirmRefresh, setConfirmRefresh] = useState(false);
   const { success: toastSuccess, warning: toastWarning } = useToast();
   useEffect(() => {
     const warn = () => toastWarning('Offline setup failed. Keep this tab open until your connection returns.');
@@ -132,6 +134,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
 
   const handleTabChange = useCallback((tab) => {
     const resolved = resolveRoute(sample && tab === 'today' ? 'overview' : tab);
+    setServicesHealthFilter('all');
     setActiveTab(resolved.destination);
     setSubTabHint(resolved.subTab || null);
     setIsEstimatorOpen(false);
@@ -211,12 +214,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
     setTheme(nextTheme);
   }, [theme]);
 
-  const handleSidebarSelect = useCallback((tabId) => {
-    const resolved = resolveRoute(sample && tabId === 'today' ? 'overview' : tabId);
-    setActiveTab(resolved.destination);
-    setSubTabHint(resolved.subTab || null);
-    setIsEstimatorOpen(false);
-  }, [sample]);
+  const handleSidebarSelect = handleTabChange;
 
   const shellBreadcrumb = useMemo(() => {
     const meta = getDestinationMeta(resolveDestination(activeTab));
@@ -1627,7 +1625,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
   const paletteTabs = useMemo(() => {
     const quickRoutes = [
       ...DESTINATIONS.map((d) => ({ id: d.id, label: d.label, hint: d.hint, shortcut: d.shortcut })),
-      { id: 'menucard', label: 'Client Rate Card', hint: 'Printable reception menu & audit' },
+      { id: 'menucard', label: 'Open Client Rate Card', hint: 'Printable reception menu & audit' },
       { id: 'tools', label: 'Pricing Tools', hint: 'Length matrix, combos & discount check' },
       { id: 'planner', label: 'Monthly Profit Planner', hint: 'Daily & monthly sales goal for target profit' },
       { id: 'products', label: 'Products & Stock', hint: 'Chemicals, jars, and purchase orders' },
@@ -1652,19 +1650,19 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
 
   const paletteActions = useMemo(() => [
     { id: 'quote', label: isEstimatorOpen ? 'Close Quick Quote' : 'New Quick Quote (Q)', hint: '10-second chair-side estimator', run: () => setIsEstimatorOpen((v) => !v) },
-    { id: 'ratecard', label: 'Open Client Rate Card', hint: 'Printable reception menu', run: () => handleSidebarSelect('menucard') },
     { id: 'shortcuts', label: 'Keyboard Shortcuts (?)', hint: 'View quick navigation keys', run: () => setIsShortcutsOpen(true) },
     { id: 'theme', label: `Switch to ${theme === 'dark' ? 'Paper (Light)' : 'Graphite (Dark)'} (T)`, hint: 'Toggle light and dark theme', run: toggleTheme },
     { id: 'new-service', label: 'Add New Salon Service', hint: 'Create custom service or chemical treatment', run: () => { setServiceToEdit(null); setIsServiceModalOpen(true); } },
     { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log rent, utilities, or overhead bills', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
     { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Set salary and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
     { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST, loyalty & chairs', run: () => setIsSettingsOpen(true) },
-    { id: 'backup', label: 'Backup & Recovery', hint: 'Export JSON archive or restore snapshot', run: sample ? openSetup : () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, handleSidebarSelect, theme, toggleTheme, sample, openSetup]);
+    { id: 'backup', label: sample ? 'Restore from backup' : 'Backup & Recovery', hint: sample ? 'Open a saved salon from a file' : 'Export JSON archive or restore snapshot', run: sample ? openSetup : () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, theme, toggleTheme, sample, openSetup]);
 
   // Global keyboard shortcuts (1–5 destinations, Q, T, /, ?)
   useEffect(() => {
     const onKey = (e) => {
+      if (e.defaultPrevented || e.isComposing || e.altKey) return;
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
       const isInput = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || document.activeElement?.isContentEditable;
 
@@ -1702,8 +1700,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
 
       if (e.key === '/' && !isMod) {
         e.preventDefault();
-        const searchInput = document.querySelector('input[type="text"][aria-label*="Search"]') || document.querySelector('input[type="text"]');
-        searchInput?.focus();
+        setIsPaletteOpen(true);
         return;
       }
 
@@ -1793,9 +1790,21 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
+      {updateReady && !storageFull && (
+        <aside className="sample-ribbon no-print" aria-label="App update">
+          <strong role="status">Update ready</strong>
+          <button type="button" aria-haspopup="dialog" className="focus-ring" onClick={() => setConfirmRefresh(true)}>
+            Refresh app <ArrowRight size={16} />
+          </button>
+          <ConfirmDialog isOpen={confirmRefresh} title="Refresh this tab?"
+            description="Saved records will stay here. Finish any open bill or unsaved edits first. Other tabs will stay open."
+            tone="brand" confirmLabel="Refresh now" cancelLabel="Keep working"
+            onClose={() => setConfirmRefresh(false)} onConfirm={() => window.location.reload()} />
+        </aside>
+      )}
       {sample && (
         <aside className="sample-ribbon no-print" aria-label="Fictional sample salon">
-          <span><strong>Sample salon</strong> <span>Edits reset on reload.</span></span>
+          <span><strong><Store size={15} aria-hidden="true" /> Sample salon</strong> <span>Edits reset on reload.</span></span>
           <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Start my salon <ArrowRight size={16} /></button>
         </aside>
       )}
@@ -1866,6 +1875,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
             <TodayDestination
               salonData={salonData}
               analytics={analytics}
+              onSectionChange={setSubTabHint}
               initialSubTab={subTabHint || (sample ? 'overview' : 'bill')}
               pendingQuoteDraft={pendingQuoteDraft}
               onClearQuoteDraft={() => setPendingQuoteDraft(null)}
@@ -1887,6 +1897,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
             <MenuDestination
               salonData={salonData}
               analytics={analytics}
+              onSectionChange={setSubTabHint}
               initialSubTab={subTabHint}
               initialHealthFilter={servicesHealthFilter}
               onUpdateServicePrice={handleUpdateServicePrice}
@@ -1915,6 +1926,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
             <MoneyDestination
               salonData={salonData}
               analytics={analytics}
+              onSectionChange={setSubTabHint}
               initialSubTab={subTabHint}
               onAddExpense={() => {
                 setExpenseToEdit(null);
@@ -1943,6 +1955,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
           {resolveDestination(activeTab) === 'clients' && (
             <ClientsDestination
               salonData={salonData}
+              onSectionChange={setSubTabHint}
               initialSubTab={subTabHint}
               onCreateSale={handleCreateSale}
               onSaveClient={handleSaveClient}
@@ -1968,6 +1981,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
           {resolveDestination(activeTab) === 'team' && (
             <TeamDestination
               salonData={salonData}
+              onSectionChange={setSubTabHint}
               initialSubTab={subTabHint}
               onAddStaff={() => {
                 setStaffToEdit(null);
@@ -2267,6 +2281,10 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner }) {
 }
 
 export default function App() {
+  const [updateReady, setUpdateReady] = useState(false);
+  useLayoutEffect(() => {
+    if (import.meta.env.PROD) return watchAppUpdates(setUpdateReady);
+  }, []);
   const [boot, setBoot] = useState(() => {
     try {
       const data = loadSalonData();
@@ -2311,7 +2329,7 @@ export default function App() {
     finally { setBusy(false); }
   };
   if (boot.data) return <ToastProvider>
-    <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample}
+    <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample} updateReady={updateReady}
       openOwner={openOwner} openSetup={() => { setMessage(''); setSetup(true); }} />
     {boot.sample && setup && (
       <ModalDialog isOpen title="Start my salon" icon={Store} className="salon-setup"

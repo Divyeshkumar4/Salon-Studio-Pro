@@ -1,3 +1,4 @@
+import RangeInput from '../kit/RangeInput';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Scissors,
@@ -994,8 +995,8 @@ export default function ServiceEditorDrawer({
                       {cleanMargin}%
                     </span>
                   </div>
-                  <input
-                    type="range"
+                  <RangeInput
+                    aria-label="Target profit margin percentage"
                     min="5"
                     max="80"
                     step="1"

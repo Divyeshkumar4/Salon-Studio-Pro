@@ -29,6 +29,8 @@ Two offline devices cannot coordinate stock, gift balances or simultaneous edits
 
 The [build plugin](../scripts/offline-build.js) generates a versioned list of scripts, styles, fonts and shell assets. The [service worker](../scripts/offline-worker.js) installs them after an online visit. Opening the production build offline requires that installation to finish. Browser storage holds the records, so cached files alone cannot recover sales.
 
+The worker checks that the start page matches its build and the static files have the expected types before taking over. It keeps the previous build’s hashed files so an open register can still load a tool. The [update check](../src/services/appUpdates.js) runs on launch, on return to the tab, on reconnection and every 15 minutes while visible. An untouched launch can reload once during its first 15 seconds. A busy tab offers a refresh after the owner finishes their work. Updating app files never clears site data.
+
 ## Optional owner backup
 
 A new local checkout works with no environment file. To try cloud backup in an isolated project, use the following steps.

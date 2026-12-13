@@ -20,12 +20,10 @@ if not exist node_modules (
   )
 )
 
-echo Starting the local server...
-echo The app will open in your browser in a few seconds.
-echo.
-echo (Keep this window open while using the web app)
-echo To stop the app anytime, close this window.
-echo.
-
-call npm run dev -- --open
-pause
+node scripts\start-app.mjs
+if errorlevel 1 (
+  echo.
+  echo Could not open the local workspace. Your browser records are unchanged.
+  pause
+  exit /b 1
+)

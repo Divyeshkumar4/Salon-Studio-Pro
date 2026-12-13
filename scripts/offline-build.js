@@ -32,6 +32,11 @@ export function offlineBuild() {
         }
         const worker = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8');
         const version = hash.update(worker).digest('hex').slice(0, 24);
+        // Pair the HTML with the worker that can serve all its lazy imports.
+        const page = bundle['index.html'];
+        page.source = Buffer.from(page.source).toString('utf8').replace(
+          '</head>', `<meta name="salon-build" content="${version}">\n  </head>`
+        );
         this.emitFile({
           type: 'asset', fileName: 'sw.js',
           source: worker.replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files.map(name => '/' + name))),

@@ -10,6 +10,12 @@ import { STORAGE_KEY } from '../src/utils/storage.js';
 
 const { chromium } = createRequire(resolve(process.argv[2] || '.', 'package.json'))('playwright');
 const dist = resolve('dist');
+// Simulate consecutive deployments on one origin, with actual browser workers.
+const original = (await readFile(resolve(dist, 'index.html'), 'utf8'))
+  .match(/name="salon-build" content="([a-f0-9]{24})"/)?.[1];
+assert.ok(original, 'Missing offline build marker');
+let release = original;
+let incomplete = false;
 const mime = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = createServer(async (req, res) => {
@@ -17,7 +23,10 @@ const server = createServer(async (req, res) => {
   const file = resolve(dist, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
   if (!file.startsWith(dist + sep)) return res.writeHead(403).end();
   try {
-    const bytes = await readFile(file);
+    let bytes = await readFile(file);
+    if (url.pathname === '/sw.js' || (url.pathname === '/index.html' && !incomplete) || url.pathname === '/') {
+      bytes = Buffer.from(bytes.toString().replace(original, release));
+    }
     res.writeHead(200, { 'Content-Type': mime[extname(file)], 'Content-Encoding': 'gzip', 'Cache-Control': 'no-store' }).end(gzipSync(bytes));
   } catch { res.writeHead(404).end(); }
 });
@@ -83,6 +92,69 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log('PASS: cold offline open, new sale, reload, Reports, all five mobile destinations and static-only cache.');
+
+  await nav.getByRole('button', { name: /Today/ }).click();
+  await cold.getByRole('button', { name: /^Hair Cut .*min/i }).first().click();
+  const client = cold.getByRole('textbox', { name: 'Client name', exact: true });
+  await client.fill('Unfinished bill');
+  const records = p => p.evaluate(key => localStorage.getItem(key), STORAGE_KEY);
+  const before = await records(cold);
+  const version = p => p.locator('meta[name=salon-build]').getAttribute('content');
+  // A deploy in progress can return HTML for a different build.
+  incomplete = true;
+  release = 'b'.repeat(24);
+  await cold.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    window.installResult = new Promise(resolve => {
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        worker.addEventListener('statechange', () => {
+          if (['installed', 'redundant'].includes(worker.state)) resolve(worker.state);
+        });
+      }, { once: true });
+    });
+  });
+  await context.setOffline(false);
+  const failed = await cold.evaluate(() => Promise.race([
+    window.installResult, new Promise(resolve => setTimeout(() => resolve('timeout'), 9000)),
+  ]));
+  assert.equal(failed, 'redundant', 'Do not activate an incomplete deployment');
+  assert.equal(await version(cold), original);
+  assert.equal(await client.inputValue(), 'Unfinished bill');
+  console.log('PASS: mixed deployment rejected, current checkout still usable.');
+
+  incomplete = false;
+  release = 'c'.repeat(24);
+  const fresh = await context.newPage();
+  await fresh.goto(origin);
+  await fresh.locator(`meta[name=salon-build][content="${release}"]`).waitFor({ state: 'attached' });
+  await fresh.getByRole('heading', { name: 'New Bill' }).waitFor();
+  assert.ok(await records(fresh) === before, 'Updating a fresh tab changed stored data');
+  await cold.getByRole('button', { name: 'Refresh app' }).click();
+  await cold.getByRole('button', { name: 'Keep working' }).click();
+  assert.equal(await version(cold), original);
+  assert.equal(await client.inputValue(), 'Unfinished bill');
+  await cold.getByRole('button', { name: /Complete Bill/i }).click();
+  await cold.getByText(/^Saved INV-/).first().waitFor();
+  const checkout = JSON.parse(await records(cold));
+  assert.equal(checkout.sales.length, JSON.parse(before).sales.length + 1);
+  // Cross-tab merges can change activity order. Check all entries, then
+  // isolate the refresh itself and require byte-identical storage.
+  await fresh.close();
+  const saved = await records(cold);
+  const byId = (a, b) => a.id.localeCompare(b.id);
+  const merged = JSON.parse(saved);
+  merged.activityLog.sort(byId);
+  checkout.activityLog.sort(byId);
+  assert.deepEqual(merged, checkout);
+  await context.setOffline(true);
+  await cold.getByRole('button', { name: 'Refresh app' }).click();
+  await cold.getByRole('button', { name: 'Refresh now' }).click();
+  await cold.locator(`meta[name=salon-build][content="${release}"]`).waitFor({ state: 'attached' });
+  await cold.getByRole('heading', { name: 'New Bill' }).waitFor();
+  assert.ok(await records(cold) === saved, 'Offline refresh changed stored data');
+  assert.deepEqual(errors, []);
+  console.log('PASS: fresh tab updated, busy tab kept its bill, offline refresh kept saved records.');
 } finally {
   await browser.close();
   server.close();

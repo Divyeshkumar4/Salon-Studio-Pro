@@ -3,12 +3,10 @@ import {
   Printer,
   FileSpreadsheet,
   CheckCircle2,
-  Award,
   Moon,
   Sun,
   LayoutGrid,
   Table as TableIcon,
-  Clock,
   Search,
   X,
   AlertOctagon,
@@ -35,6 +33,8 @@ import {
   inferServiceGender,
 } from '../utils/pricingCalculations';
 import { sanitizeCsvCell } from '../utils/security';
+import useListLayout from './kit/useListLayout';
+import StatusBadge from './kit/StatusBadge';
 import SectionTabs from './kit/SectionTabs';
 import SmartPriceApply from './SmartPriceApply';
 
@@ -177,7 +177,7 @@ export default function MenuCardTab({
   // Print theme is the ONLY driver of the paper preview — app light/dark
   // never leaks inside .ratecard-paper (isolated WYSIWYG).
   const [printTheme, setPrintTheme] = useState('light'); // 'dark' | 'light'
-  const [auditViewType, setAuditViewType] = useState('auto'); // 'auto' | 'cards' | 'table'
+  const [auditViewType, setAuditViewType] = useListLayout(); // 'auto' | 'cards' | 'table'
 
   const [auditSearch, setAuditSearch] = useState('');
   const [auditHealth, setAuditHealth] = useState('all');
@@ -405,6 +405,8 @@ export default function MenuCardTab({
     URL.revokeObjectURL(url);
   };
 
+  const resultCount = viewMode === 'audit' ? filteredAuditServices.length
+    : viewMode === 'customer' ? customerServices.length : lengthVariableServices.length;
   const isLight = printTheme === 'light';
   const salonName = salonInfo.name || 'Salon Studio Pro';
   const tagline = salonInfo.tagline?.trim();
@@ -434,7 +436,7 @@ export default function MenuCardTab({
           </div>
         )}
         {viewMode === 'audit' ? (
-          <button type="button" onClick={handleExportCSV} className="action-secondary focus-ring">
+          <button type="button" disabled={!resultCount} onClick={handleExportCSV} className="action-secondary focus-ring">
             <FileSpreadsheet size={16} /> Export CSV
           </button>
         ) : (
@@ -447,7 +449,7 @@ export default function MenuCardTab({
             </button>
           </div>
         )}
-        <button type="button" onClick={handlePrint} className="action-primary focus-ring">
+        <button type="button" disabled={!resultCount} onClick={handlePrint} className="action-primary focus-ring">
           <Printer size={16} /> {viewMode === 'audit' ? 'Print audit' : 'Print / PDF'}
         </button>
         {viewMode !== 'audit' && printTheme === 'dark' && (
@@ -501,7 +503,9 @@ export default function MenuCardTab({
             )}
 
             {/* Gender empty state — e.g. no men's services on file yet */}
-            {customerServices.length === 0 && (
+            {evaluatedServices.length === 0 ? (
+              <p className="ratecard-empty" role="status">Add a service in Menu to create your client price list.</p>
+            ) : customerServices.length === 0 && (
               <div className="ratecard-empty print-service-item" role="status">
                 <Sparkles className="w-6 h-6 ratecard-empty-icon" aria-hidden="true" />
                 <p className="ratecard-empty-title">
@@ -718,7 +722,7 @@ export default function MenuCardTab({
               <div className="min-w-0">
                 <div className="font-semibold tracking-tight flex items-center gap-1.5 flex-wrap text-[var(--text-primary)]">
                   <span>Margins and costs</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-widest bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand-line)]">
+                  <span className="text-xs px-2 py-0.5 rounded-md font-medium bg-[var(--bg-surface-2)] text-[var(--text-secondary)]">
                     Owner only
                   </span>
                 </div>
@@ -728,7 +732,7 @@ export default function MenuCardTab({
                 <button
                   type="button"
                   onClick={() => setShowAuditHelp((v) => !v)}
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--brand-text)] hover:underline transition min-h-[28px]"
+                  className="focus-ring no-print inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-text)] hover:underline transition min-h-[28px]"
                   aria-expanded={showAuditHelp}
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
@@ -737,10 +741,10 @@ export default function MenuCardTab({
               </div>
             </div>
 
-            <div className="segments no-print">
+            <div className="segments no-print" role="group" aria-label="Audit layout">
               <button
                 type="button"
-                aria-pressed={auditViewType !== 'table'}
+                aria-pressed={auditViewType === 'cards'}
                 onClick={() => setAuditViewType('cards')}
                 className="focus-ring"
                 title="Visual card grid layout"
@@ -846,13 +850,13 @@ export default function MenuCardTab({
                   inputMode="search"
                   autoComplete="off"
                   aria-label="Search audit services"
-                  className="pro-input w-full pl-9 pr-9 py-2.5 text-sm placeholder:text-[var(--text-muted)] min-h-[48px] sm:min-h-[44px]"
+                  className="pro-input w-full pl-9 pr-12 py-2.5 text-sm placeholder:text-[var(--text-muted)] min-h-[48px] sm:min-h-[44px]"
                 />
                 {auditSearch && (
                   <button
                     type="button"
                     onClick={() => setAuditSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1"
+                    className="focus-ring absolute right-0 top-1/2 -translate-y-1/2 grid place-items-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg"
                     title="Clear search query"
                     aria-label="Clear audit search"
                   >
@@ -903,17 +907,7 @@ export default function MenuCardTab({
                   type="button"
                   onClick={() => setAuditHealth(f.key)}
                   aria-pressed={auditHealth === f.key}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition min-h-[44px] inline-flex items-center gap-1.5 ${
-                    auditHealth === f.key
-                      ? f.key === 'loss'
-                        ? 'pro-badge-danger'
-                        : f.key === 'low-margin'
-                        ? 'pro-badge-warning'
-                        : f.key === 'healthy'
-                        ? 'pro-badge-success'
-                        : 'bg-[var(--brand)] text-[var(--text-on-brand)] border-[var(--brand)]'
-                      : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border-subtle)]'
-                  }`}
+                  className="focus-ring"
                 >
                   {f.key === 'loss' && <AlertOctagon className="w-3.5 h-3.5" />}
                   {f.key === 'low-margin' && <AlertCircle className="w-3.5 h-3.5" />}
@@ -930,13 +924,15 @@ export default function MenuCardTab({
                   Clear Filters
                 </button>
               )}
-              <span className="ml-auto text-[11px] whitespace-nowrap pl-2 text-[var(--text-muted)]">
+              <span role="status" className="ml-auto text-xs text-[var(--text-muted)]">
                 Displaying {filteredAuditServices.length} of {evaluatedServices.length} services
               </span>
             </div>
           </div>
 
-          {filteredAuditServices.length === 0 ? (
+          {evaluatedServices.length === 0 ? (
+            <p className="p-6 text-center">Add a service in Menu to review its margin and costs.</p>
+          ) : filteredAuditServices.length === 0 ? (
             <div className="p-10 text-center">
               <p className="text-sm font-semibold text-[var(--text-primary)]">No services match your filters</p>
               <p className="text-xs mt-1 text-[var(--text-secondary)]">Refine your search term or clear filters to view the complete salon service catalog.</p>
@@ -950,8 +946,8 @@ export default function MenuCardTab({
             </div>
           ) : (
             <>
-              {(auditViewType === 'cards' || auditViewType === 'auto') && (
-                <div className={`${auditViewType === 'auto' ? 'md:hidden' : ''} p-3.5 sm:p-4 space-y-3`}>
+              {auditViewType === 'cards' && (
+                <div className="audit-cards">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {filteredAuditServices.map((service) => {
                       const isLoss = service.eco.healthStatus === 'loss';
@@ -964,42 +960,25 @@ export default function MenuCardTab({
                       return (
                         <div
                           key={service.id}
-                          className={`optimize-card-render p-4 rounded-2xl border transition shadow-md flex flex-col justify-between ${
-                            isLoss ? 'pro-accent-danger bg-[var(--bg-surface-2)]' : isLow ? 'pro-accent-warning bg-[var(--bg-surface-2)]' : 'bg-[var(--bg-surface-2)] border-[var(--border-subtle)]'
-                          }`}
+                          className="audit-item nums-tabular"
                         >
                           <div>
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 flex-1">
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md uppercase tracking-wider border bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]">
-                                  {service.category}
-                                </span>
-                                <h4 className="font-semibold text-[15px] leading-snug mt-1.5 break-words text-[var(--text-primary)]" title={service.name}>
-                                  {service.name}
-                                </h4>
-                                <div className="flex items-center gap-1.5 text-[11px] mt-1 text-[var(--text-secondary)]">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  <span>{service.durationMinutes} mins chair duration</span>
-                                </div>
+                            <div className="flex items-start justify-between gap-2 flex-wrap">
+                              <div className="min-w-0">
+                                <h4>{service.name}</h4>
+                                <p>{service.category} · {service.durationMinutes} min</p>
                               </div>
-                              <div className="shrink-0 pt-0.5">
-                                {isLoss ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 pro-badge-danger"><AlertOctagon className="w-3.5 h-3.5" /> Below Cost</span>
-                                ) : isLow ? (
-                                  <span className="px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 pro-badge-warning"><AlertCircle className="w-3.5 h-3.5" /> Narrow Margin</span>
-                                ) : (
-                                  <span className="px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 pro-badge-success"><CheckCircle2 className="w-3.5 h-3.5" /> Healthy Margin</span>
-                                )}
-                              </div>
+                              <StatusBadge tone={isLoss ? 'loss' : isLow ? 'warning' : 'healthy'}
+                                label={isLoss ? 'Below cost' : isLow ? 'Narrow margin' : 'Healthy'} />
                             </div>
-                            <div className="grid grid-cols-3 gap-1.5 my-3 p-2 rounded-xl border text-[11px] bg-[var(--bg-canvas)] border-[var(--border-subtle)]">
+                            <div className="audit-costs">
                               {[
-                                { label: 'Chemicals', value: num(service.eco?.productCost, 0), tip: 'Direct chemical recipes and disposable consumables' },
-                                { label: 'Stylist Labor', value: num(service.eco?.laborCost, 0), tip: 'Stylist labor compensation for hands-on styling duration' },
-                                { label: 'Chair Overhead', value: num(service.eco?.overheadCost, 0), tip: 'Facility rent, electricity, air conditioning & upkeep allocation' },
+                                { label: 'Products', value: num(service.eco?.productCost, 0), tip: 'Direct chemical recipes and disposable consumables' },
+                                { label: 'Labor', value: num(service.eco?.laborCost, 0), tip: 'Stylist labor compensation for hands-on styling duration' },
+                                { label: 'Overhead', value: num(service.eco?.overheadCost, 0), tip: 'Facility rent, electricity, air conditioning & upkeep allocation' },
                               ].map((c) => (
-                                <div key={c.label} className="text-center p-1.5 rounded-lg bg-[var(--bg-surface-2)]" title={c.tip}>
-                                  <span className="text-[10px] block font-semibold text-[var(--text-secondary)]">{c.label}</span>
+                                <div key={c.label} title={c.tip}>
+                                  <p>{c.label}</p>
                                   <span className="font-semibold font-mono text-[var(--text-primary)]">{curr}{c.value.toFixed(0)}</span>
                                 </div>
                               ))}
@@ -1007,25 +986,25 @@ export default function MenuCardTab({
                           </div>
                           <div className="pt-2.5 border-t space-y-1.5 text-[13px] border-[var(--border-subtle)]">
                             <div className="flex justify-between items-center">
-                              <span className="text-xs text-[var(--text-secondary)]" title="Minimum base cost to salon — pricing below this level causes immediate losses">Base Cost Floor</span>
-                              <span className="font-black font-mono text-[var(--text-primary)]">{curr}{num(service.eco?.baseCost, 0).toFixed(0)}</span>
+                              <span className="text-xs text-[var(--text-secondary)]" title="Minimum base cost to salon — pricing below this level causes immediate losses">Base cost</span>
+                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{curr}{num(service.eco?.baseCost, 0).toFixed(0)}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-xs text-[var(--text-secondary)]">Current Menu Price</span>
-                              <span className="font-black font-mono text-[var(--text-primary)]">{curr}{num(service.currentMenuPrice, 0).toLocaleString('en-IN')}</span>
+                              <span className="text-xs text-[var(--text-secondary)]">Menu price</span>
+                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{curr}{num(service.currentMenuPrice, 0).toLocaleString('en-IN')}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-xs font-semibold text-[var(--brand-text)]" title="Mathematically verified TDABC price covering costs, commissions and target profit">Target Safe Price</span>
-                              <span className="font-black text-[var(--brand-text)] font-mono">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</span>
+                              <span className="text-xs text-[var(--text-secondary)]" title="Covers costs, commission and target profit">Target price</span>
+                              <span className="font-semibold text-[var(--text-primary)] nums-tabular">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</span>
                             </div>
                             {needsFix && gap > 0 && (
                               <p className="text-[11px] text-[var(--text-secondary)]">
-                                Realign by <strong className="font-mono text-[var(--text-primary)]">+{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to eliminate operational deficit.
+                                Raise the menu price by <strong className="font-mono text-[var(--text-primary)]">+{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to meet the target.
                               </p>
                             )}
-                            <div className={`flex justify-between items-center pt-2 border-t border-[var(--border-subtle)] font-semibold ${num(service.eco?.currentNetProfit, 0) >= 0 ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
-                              <span className="text-xs">{num(service.eco?.currentNetProfit, 0) >= 0 ? 'Retained Net Margin' : 'Net Out-of-Pocket Loss'}</span>
-                              <span className="font-mono text-sm">
+                            <div className="flex flex-wrap gap-1 justify-between items-center pt-2 border-t border-[var(--border-subtle)] font-semibold">
+                              <span className="text-xs">{num(service.eco?.currentNetProfit, 0) >= 0 ? 'Net profit' : 'Net loss'}</span>
+                              <span className="nums-tabular text-sm">
                                 {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${curr}${num(service.eco?.currentNetProfit, 0).toFixed(0)}` : `-${curr}${Math.abs(num(service.eco?.currentNetProfit, 0)).toFixed(0)}`}
                                 {' '}({num(service.eco?.currentNetMarginPercent, 0).toFixed(1)}%)
                               </span>
@@ -1056,30 +1035,26 @@ export default function MenuCardTab({
                 </div>
               )}
 
-              {(auditViewType === 'table' || auditViewType === 'auto') && (
-                <div className={`${auditViewType === 'auto' ? 'hidden md:block' : ''}`}>
+              {auditViewType === 'table' && (
+                <div className="audit-table">
                   <div className="overflow-x-auto touch-scroll mobile-table-scroll">
                     <table className="w-full text-left text-[13px]">
                       <thead className="border-b bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] text-[11px] font-semibold">
                         <tr>
-                          <th className="py-3 px-4 font-semibold min-w-[220px] sm:sticky sm:left-0 bg-[var(--bg-canvas)] z-20">
-                            Service Details
-                            <span className="block text-[10px] font-normal text-[var(--text-muted)]">Name • category • chair duration</span>
+                          <th className="py-3 px-4 font-semibold min-w-[170px] sm:sticky sm:left-0 bg-[var(--bg-canvas)] z-20">
+                            Service
                           </th>
                           <th className="py-3 px-3 whitespace-nowrap text-right" title="Base Cost: Direct chemical formulas + stylist labor + facility overhead share">
-                            Base Cost Floor
-                            <span className="block text-[10px] font-normal text-[var(--text-muted)]">creams + labor + facility</span>
+                            Base cost
                           </th>
-                          <th className="py-3 px-3 whitespace-nowrap text-right" title="Published price currently billed to clients">Current Menu Price</th>
-                          <th className="py-3 px-3 whitespace-nowrap text-right text-[var(--brand-text)]" title="Mathematically verified price covering full costs and profit targets">
-                            Target Safe Price
-                            <span className="block text-[10px] font-normal text-[var(--text-muted)]">covers cost + target margin</span>
+                          <th className="py-3 px-3 whitespace-nowrap text-right" title="Published price currently billed to clients">Menu price</th>
+                          <th className="py-3 px-3 whitespace-nowrap text-right text-[var(--brand-text)]" title="Covers costs, commission and target profit">
+                            Target price
                           </th>
-                          <th className="py-3 px-3 whitespace-nowrap text-right min-w-[150px]" title="Net profit remaining per client booking after all expenses">
-                            Retained Net Profit
-                            <span className="block text-[10px] font-normal text-[var(--text-muted)]">amount + margin %</span>
+                          <th className="py-3 px-3 whitespace-nowrap text-right min-w-[130px]" title="Net profit remaining per client booking after all expenses">
+                            Net profit
                           </th>
-                          <th className="py-3 px-3 whitespace-nowrap" title="Below Cost = immediate loss. Narrow Margin = thin buffer. Healthy = on target.">Margin Status</th>
+                          <th className="py-3 px-3 whitespace-nowrap" title="Below Cost = immediate loss. Narrow Margin = thin buffer. Healthy = on target.">Health</th>
                           <th className="py-3 px-3 whitespace-nowrap text-right no-print">Action</th>
                         </tr>
                       </thead>
@@ -1093,7 +1068,7 @@ export default function MenuCardTab({
                           const barColor = isLoss ? 'bg-[var(--danger)]' : isLow ? 'bg-[var(--warning)]' : 'bg-[var(--success)]';
                           return (
                             <tr key={service.id} className={`transition hover:bg-[var(--bg-surface-2)] ${isLoss ? 'row-alert' : ''}`}>
-                              <td className="py-3 px-4 sm:sticky sm:left-0 bg-[var(--bg-surface-1)] z-10 min-w-[220px]">
+                              <td className="py-3 px-4 sm:sticky sm:left-0 bg-[var(--bg-surface-1)] z-10 min-w-[170px]">
                                 <div className="font-semibold text-[13px] leading-snug break-words text-[var(--text-primary)]">{service.name}</div>
                                 <div className="text-[11px] mt-0.5 text-[var(--text-muted)]">{service.category} • {service.durationMinutes}m chair duration</div>
                               </td>
@@ -1105,15 +1080,15 @@ export default function MenuCardTab({
                               </td>
                               <td className="py-3 px-3 text-right whitespace-nowrap font-semibold font-mono text-[var(--text-primary)]">{curr}{num(service.currentMenuPrice, 0).toLocaleString('en-IN')}</td>
                               <td className="py-3 px-3 text-right whitespace-nowrap">
-                                <div className="font-semibold text-[var(--brand-text)] font-mono">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</div>
+                                <div className="font-semibold text-[var(--text-primary)] nums-tabular">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</div>
                                 {num(service.eco?.priceDifference, 0) > 0 ? (
                                   <div className="text-[10px] font-mono text-[var(--text-secondary)]">+{curr}{Math.round(num(service.eco?.priceDifference, 0)).toLocaleString('en-IN')} needed</div>
                                 ) : (
                                   <div className="text-[10px] text-[var(--success)]">On Target ✓</div>
                                 )}
                               </td>
-                              <td className="py-3 px-3 text-right whitespace-nowrap min-w-[150px]">
-                                <div className={`font-semibold font-mono ${num(service.eco?.currentNetProfit, 0) >= 0 ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
+                              <td className="py-3 px-3 text-right whitespace-nowrap min-w-[130px]">
+                                <div className="font-semibold nums-tabular text-[var(--text-primary)]">
                                   {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${curr}${num(service.eco?.currentNetProfit, 0).toFixed(0)}` : `-${curr}${Math.abs(num(service.eco?.currentNetProfit, 0)).toFixed(0)}`}
                                   <span className="text-[11px] font-semibold"> ({marginPct.toFixed(1)}%)</span>
                                 </div>
@@ -1153,7 +1128,7 @@ export default function MenuCardTab({
                     </table>
                   </div>
                   <p className="px-4 py-2.5 text-[11px] border-t border-[var(--border-subtle)] text-[var(--text-muted)]">
-                    Displaying {filteredAuditServices.length} of {evaluatedServices.length} services • Sorted by highest cash deficit first • Export Audit CSV produces a complete unrounded financial spreadsheet.
+                    Export CSV includes the {filteredAuditServices.length} services shown, in this order.
                   </p>
                 </div>
               )}

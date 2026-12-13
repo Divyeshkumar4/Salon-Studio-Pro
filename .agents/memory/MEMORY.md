@@ -10,6 +10,12 @@
 
 ## 🚀 NEXT SESSION STARTS HERE
 
+**Session 34 · 13 December 2026** — Owner approved the combined private main release. Check GitHub deployments for the final commit before assuming release status.
+
+**13 December 2026 · Session 33** — Local launcher and offline update work alongside Session 32. Stay in Documents / Salon Studio Pro - Main. No release authorised.
+
+**13 December 2026 · Session 32** — Local UI work in Documents / Salon Studio Pro - Main, based on eba7eb2. No push or deployment requested.
+
 **13 December 2026 | Session 31 | Private main recovery**
 
 Use **Documents / Salon Studio Pro - Main** on the owner's PC. Check the private origin, branch and status before editing. All earlier instructions naming Desktop, the old Documents folder or a pending push are historical. The release notes and checks are back in `.agents`. Do not reapply the saved patch. Check GitHub and Vercel for deployment status on the exact commit.
@@ -70,6 +76,12 @@ Design: v2 tokens only (rule 03); CI hex guard `G9` is LIVE (`0` hardcoded hex/r
 
 ## CURRENT STATE (update every session)
 
+Session 34 packages Sessions 32 and 33 together for the authorised private main push.
+
+Session 33 verified the launcher at localhost:3000 with a separate preview running and tested the update path in Chrome. Live behaviour changes after deployment only.
+
+Session 32 reviewed all five destinations and improved shared controls in both themes. The changes are local and use the existing business rules.
+
 Session 31 supersedes the folder and release notes below. Recovered work is based on private main 9749253. The founder requested publication on private main. No public export or database changes.
 
 Session 30 verified the local app and both Desktop archives. The original local main is still f5fb29c with an unstaged update. No remote branch was changed. The release information below is historical.
@@ -95,6 +107,12 @@ Private pull request #2 merged into main as 77cecfe. Post-merge workflow 85 pass
 
 ## OPEN ITEMS (numbered — AI picks up, does not re-derive)
 
+Session 34 supersedes the earlier release hold. No public snapshot publication. Continue physical phone verification separately.
+
+Session 33 is local. Verify the production version and ordinary refresh after an authorised release. Never clear browser records to force an app update.
+
+Session 32 verified responsive sizes in Chrome. Physical iOS Safari and budget Android daylight and night checks are still open. No live sync or release work included.
+
 31. The old history and maintainer paths in items 29 and 30 are reconciled. Keep old folders as archives. Physical Android daylight and night review remains open.
 
 30. Recheck the npm advisory service when available. In a workspace with write access, reconcile the maintainer files with .agents before release and preserve all newer notes. Review the private remote history before publishing. Desktop removal remains pending permissions and approval for any deletion.
@@ -113,6 +131,137 @@ Public source and the live practice checkout were verified on 12 December after 
 ---
 
 ## SESSION LOG (newest first — append your entry at the TOP of this list)
+
+### 2026-12-13 · Session 34 · Private main release
+- **Tool** Codex · **Human** Founder
+- **Request** Owner authorised pushing all Session 32 and 33 work to private main. Base eba7eb2.
+- **Changed** Phase 2 release notes. Desktop and phone controls, menus, billing and navigation improvements. Start-App reopens the local workspace. Live updates preserve open bills and allow a refresh when ready. No schema migration, new dependencies or pricing changes.
+- **Tests** Local release drills used disposable records. No live account edits.
+~~~text
+npm test
+Maintainer checks passed: 8
+35 suites passed (383 assertions)
+PASSED property/fuzz 6240/6240
+🛡️ GUARD VERDICT: 31 passed, 0 failed
+🛡️ SYNC VERDICT: 52 passed, 0 failed
+npm run build
+✓ built in 656ms
+npm run test:budget
+  initial total  : 217KB  / 380KB
+✅ BUNDLE BUDGETS PASS
+npm run test:ui
+      Tests  85 passed (85)
+npm run test:public
+PASS: first visit, checkout, clean start, second tab and reload at 1280px
+PASS: first visit, checkout, clean start, second tab and reload at 390px
+PASS: first visit, checkout, clean start, second tab and reload at 320px
+npm run test:offline
+PASS: cold offline open, new sale, reload, Reports, all five mobile destinations and static-only cache.
+PASS: mixed deployment rejected, current checkout still usable.
+PASS: fresh tab updated, busy tab kept its bill, offline refresh kept saved records.
+npm run test:registers
+PASS: offline checkout on two devices and two tabs with no peer events, reload and Reports. [
+PASS: importing an older backup preserves the register counter.
+PASS: two tabs tried to redeem one gift card, only one was charged.
+PASS: storage failure preserves the cart and never confirms a sale.
+PASS: paid membership and receipt saved together, and voiding disabled the unused benefit.
+npm run test:database
+PASS: owner policy upgrade, repeat run, account ownership and per-statement identity check.
+PASS: owner data and six operational tables isolated by account, anonymous access disabled.
+PASS: PostgreSQL verified six roles, private records, full owner recovery, retained original, stale counter recovery and replay of invoices 10000 and 10001.
+PASS: seeded render crash offered byte-identical backup.
+PASS: byte-identical restore into empty browser.
+~~~
+- **Traps found** Restoring a new workspace with no schema marker adds schemaVersion 3. Current version fixture restored byte for byte.
+- **Next** Check final preview, production, Actions and deployed worker for this commit. Keep public distribution separate. Physical phone checks remain open.
+
+### 2026-12-13 · Session 33 · Windows startup and live app updates
+- **Tool** Codex · **Human** Founder
+- **Request** Repair the Start-App lock error and remove the need to clear site data to see a published update. Trust the System, Phase 2.
+- **Changed** Reproduced the project lock with the existing preview on port 5192. The launcher uses localhost:3000 with its own Vite cache, reopens that address for this project, and leaves unrelated servers alone. ADR-0012 documents verified worker activation, retaining the previous static files, refresh on an untouched launch and a confirmation for an active register. Updated hosting headers, public export and guidance. No changes to records or pricing.
+- **Tests** Chrome with isolated local fixtures including a simulated previous worker, mixed release, second tab, unfinished checkout, and offline refresh.
+
+~~~text
+npm test
+Maintainer checks passed: 8
+35 suites passed (383 assertions)
+PASSED property/fuzz 6240/6240
+🛡️ GUARD VERDICT: 31 passed, 0 failed
+🛡️ SYNC VERDICT: 52 passed, 0 failed
+npm run build
+✓ built in 759ms
+npm run test:budget
+  initial total  : 217KB  / 380KB
+  all JS total   : 284KB  / 900KB
+  lazy chunks    : 11 (largest: TodayDestination-CabpAQS6.js 16.0KB / 180KB)
+✅ BUNDLE BUDGETS PASS
+npm run test:ui
+ Test Files  8 passed (8)
+      Tests  85 passed (85)
+npm run test:public
+PASS: first visit, checkout, clean start, second tab and reload at 1280px
+PASS: first visit, checkout, clean start, second tab and reload at 390px
+PASS: first visit, checkout, clean start, second tab and reload at 320px
+npm run test:offline
+PASS: cold offline open, new sale, reload, Reports, all five mobile destinations and static-only cache.
+PASS: mixed deployment rejected, current checkout still usable.
+PASS: fresh tab updated, busy tab kept its bill, offline refresh kept saved records.
+npm run test:registers
+PASS: offline checkout on two devices and two tabs with no peer events, reload and Reports.
+PASS: importing an older backup preserves the register counter.
+PASS: two tabs tried to redeem one gift card, only one was charged.
+PASS: storage failure preserves the cart and never confirms a sale.
+PASS: paid membership and receipt saved together, and voiding disabled the unused benefit.
+start-app.bat (twice, browser auto-open suppressed for the test)
+Salon Studio Pro is ready at http://localhost:3000/
+Salon Studio Pro is already running. Reopening http://localhost:3000/
+Chrome and launcher drills
+PASS: Start-App sample checkout 1
+PASS: unrelated localhost:3000 server left alone.
+PASS: previous worker upgraded with its old tab open. Normal offline reload used the new build and the old tab could still load its previous file.
+~~~
+
+- **Next** Preserve Session 32 and 33 staged work. Publication requires explicit approval. After deployment an older page may need an ordinary refresh once the new files finish installing.
+- **Traps found** A separate preview can block the CLI. A working register can stay open during an update. Compare all activity entries across tabs because merging may change their order. Require identical saved bytes across the isolated refresh.
+
+### 2026-12-13 · Session 32 · Mobile and desktop controls
+- **Tool** Codex · **Human** Founder
+- **Request** Review the screenshots and the wider workspace for layout, interaction and accessibility problems on phones and desktop.
+- **Changed** Phase 2 design track, Win the Day and Trust the System. Unified navigation and command search, changed the browser icon to the existing scissors mark, improved focus return, mobile sheets, pickers and sliders. Aligned the service and audit layouts, fixed the rate card shortcut, retained the selected team on equal split, clarified the daily target and discounts and made client plan numbers readable on narrow phones. No dependencies, pricing engine, storage or database changes.
+- **Tests** Chrome profiles with fictional records only. Inspected all 22 sections, both themes, widths from 320 to 1440, keyboard and touch paths. Checked service sorting in both directions, three print views, filtered CSV, empty states, offline checkout, recovery and register conflicts. Receipts below.
+- **Next** Physical phone checks and any publication remain separate. No live account or production changes.
+- **Traps found** See EDGE-CASES for stale section names, selection changes and clipped numeric fields.
+
+```text
+npm test
+Maintainer checks passed: 8
+35 suites passed (383 assertions)
+PASSED property/fuzz 6240/6240
+🛡️ GUARD VERDICT: 31 passed, 0 failed
+🛡️ SYNC VERDICT: 52 passed, 0 failed
+npm run build
+✓ built in 698ms
+npm run test:budget
+initial total  : 217KB  / 380KB
+all JS total   : 284KB  / 900KB
+lazy chunks    : 11 (largest: TodayDestination-C1McNaxR.js 16.0KB / 180KB)
+✅ BUNDLE BUDGETS PASS
+npm run test:ui
+Test Files  8 passed (8)
+Tests  85 passed (85)
+npm run test:public
+PASS: first visit, checkout, clean start, second tab and reload at 1280px
+PASS: first visit, checkout, clean start, second tab and reload at 390px
+PASS: first visit, checkout, clean start, second tab and reload at 320px
+npm run test:offline
+PASS: cold offline open, new sale, reload, Reports, all five mobile destinations and static-only cache.
+npm run test:registers
+PASS: offline checkout on two devices and two tabs with no peer events, reload and Reports.
+PASS: importing an older backup preserves the register counter.
+PASS: two tabs tried to redeem one gift card, only one was charged.
+PASS: storage failure preserves the cart and never confirms a sale.
+PASS: paid membership and receipt saved together, and voiding disabled the unused benefit.
+```
 
 ### 2026-12-13 | Session 31 | Recover the working project
 - **Tool** Codex with the founder.

@@ -1,3 +1,5 @@
+import useSection from '../kit/useSection';
+import RangeInput from '../kit/RangeInput';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
@@ -96,6 +98,7 @@ const BILLS_PAGE_SIZE = 20;
 export default function TodayDestination({
   salonData,
   analytics,
+  onSectionChange,
   initialSubTab = 'bill',
   pendingQuoteDraft = null,
   onClearQuoteDraft,
@@ -126,11 +129,8 @@ export default function TodayDestination({
     [salonData?.clients]
   );
 
-  const [sub, setSub] = useState(initialSubTab || 'bill');
+  const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'bill');
 
-  useEffect(() => {
-    if (initialSubTab) setSub(initialSubTab);
-  }, [initialSubTab]);
 
   // POS Bill State
   const [billSearch, setBillSearch] = useState('');
@@ -457,18 +457,18 @@ export default function TodayDestination({
   }, [billStaffId, availableTodayStaff, splitCustomized, billSplitStaffIds]);
 
   const effectiveSplitPercents = useMemo(() => {
-    const ids = activeSplitStaffIds;
-    if (ids.length === 0) return {};
-    const equalShare = Math.floor(100 / ids.length);
     const out = {};
-    ids.forEach((id, i) => {
+    activeSplitStaffIds.forEach((id, i) => {
       const customVal = Number(billSplitPercents[id]);
       out[id] = splitCustomized && Number.isFinite(customVal) && customVal >= 0
-        ? customVal
-        : (i === 0 ? 100 - equalShare * (ids.length - 1) : equalShare);
+        ? customVal : equalShare(activeSplitStaffIds.length, i);
     });
     return out;
   }, [activeSplitStaffIds, billSplitPercents, splitCustomized]);
+
+  const needsStylist = staff.length > 0 && billStaffId === 'blended' &&
+    activeSplitStaffIds.length === 0 &&
+    cartDetailed.some(c => !c.staffId || c.staffId === 'blended');
 
   const billSplitResult = useMemo(() => {
     const staffRate = billStaffId === 'blended' ? null : staff.find((s) => s.id === billStaffId) || null;
@@ -540,18 +540,11 @@ export default function TodayDestination({
       toastError('This stylist is marked Leave or Absent today.');
       return;
     }
-    const baseIds = splitCustomized ? billSplitStaffIds : availableTodayStaff.map((s) => s.id);
-    const nextIds = baseIds.includes(stId) ? baseIds.filter((id) => id !== stId) : [...baseIds, stId];
+    const nextIds = activeSplitStaffIds.includes(stId)
+      ? activeSplitStaffIds.filter(id => id !== stId) : [...activeSplitStaffIds, stId];
     setSplitCustomized(true);
     setBillSplitStaffIds(nextIds);
-    const nextPcts = {};
-    if (nextIds.length > 0) {
-      const eq = Math.floor(100 / nextIds.length);
-      nextIds.forEach((id, i) => {
-        nextPcts[id] = i === 0 ? 100 - eq * (nextIds.length - 1) : eq;
-      });
-    }
-    setBillSplitPercents(nextPcts);
+    setBillSplitPercents({});
   };
 
   // Invalidate the confirmation immediately if the price, quantity or service changes.
@@ -603,11 +596,7 @@ export default function TodayDestination({
       toastError(`${bSt?.name || 'Stylist'} assigned to ${blockedCartLine.svc.name} is marked Leave/Absent today.`);
       return;
     }
-    if (
-      staff.length > 0 && billStaffId === 'blended' &&
-      activeSplitStaffIds.length === 0 &&
-      !cartDetailed.every((c) => c.staffId && c.staffId !== 'blended')
-    ) {
+    if (needsStylist) {
       toastError('Select at least 1 available stylist in Team Split (or assign stylists per service) so commission is credited.');
       return;
     }
@@ -977,48 +966,36 @@ export default function TodayDestination({
             </div>
 
             {/* Single daily break-even readout in currency */}
-            <div className="pro-panel p-4 space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  {breakEvenAchievable ? (
+            <div className="day-target">
+              {!breakEvenAchievable ? (
+                <p className="text-[var(--danger)]">
+                  Daily break-even unreachable — menu cost exceeds price (-{curr}
+                  {Math.abs(Math.round(breakEvenRawCM)).toLocaleString('en-IN')} per client)
+                </p>
+              ) : (
+                <>
+                  <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                    <h3>Daily break-even</h3>
+                    {breakEvenTarget > 0 && <strong className="nums-tabular">
+                      {curr}{breakEvenEarned.toLocaleString('en-IN')} / {curr}{breakEvenTarget.toLocaleString('en-IN')}
+                    </strong>}
+                  </div>
+                  {breakEvenTarget > 0 ? (
                     <>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        Daily break-even
-                      </span>
-                      <span className="font-semibold text-[var(--text-primary)] nums-tabular">
-                        {curr}
-                        {breakEvenEarned.toLocaleString('en-IN')} / {curr}
-                        {breakEvenTarget.toLocaleString('en-IN')}
-                      </span>
+                      <div role="progressbar" aria-label="Daily break-even progress" aria-valuenow={breakEvenPct}>
+                        <div style={{ width: `${breakEvenPct}%` }} />
+                      </div>
+                      {breakEvenTarget > breakEvenEarned
+                        ? <strong>{curr}{(breakEvenTarget - breakEvenEarned).toLocaleString('en-IN')} remaining today</strong>
+                        : <strong><Check size={15} /> Target reached · {curr}{(breakEvenEarned - breakEvenTarget).toLocaleString('en-IN')} surplus</strong>}
                     </>
-                  ) : (
-                    <span className="font-semibold text-[var(--danger)]">
-                      Daily break-even unreachable — menu cost exceeds price (-{curr}
-                      {Math.abs(Math.round(breakEvenRawCM)).toLocaleString('en-IN')} per client)
-                    </span>
-                  )}
-                </div>
-                {breakEvenAchievable && (
-                  <span className="text-[var(--text-muted)] nums-tabular">
-                    {hasTodayServiceSales
-                      ? `${todayKeepPct}% kept today after products & commission${todayKeepPct !== menuKeepPct ? ` (menu ~${menuKeepPct}%)` : ''}`
-                      : `~${menuKeepPct}% menu mix kept after products & commission`}{' '}
-                    ·{' '}
-                    {breakEvenTarget > breakEvenEarned
-                      ? `${curr}${(breakEvenTarget - breakEvenEarned).toLocaleString('en-IN')} remaining today`
-                      : `Reached · +${curr}${(breakEvenEarned - breakEvenTarget).toLocaleString('en-IN')} surplus`}
-                  </span>
-                )}
-              </div>
-
-              <div className="h-2 w-full rounded-full bg-[var(--bg-surface-3)] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[var(--brand)] transition-[width] duration-200"
-                  style={{ width: `${breakEvenPct}%` }}
-                />
-              </div>
+                  ) : <p>Check fixed costs to see your daily target.</p>}
+                  <p>{hasTodayServiceSales
+                    ? `${todayKeepPct}% kept today after products & commission${todayKeepPct !== menuKeepPct ? ` (menu ~${menuKeepPct}%)` : ''}`
+                    : `~${menuKeepPct}% menu mix kept after products & commission`}</p>
+                </>
+              )}
             </div>
-
           </div>
         </details>}
         {/* Clean sub-navigation */}
@@ -1090,7 +1067,7 @@ export default function TodayDestination({
                   type="text"
                   value={billSearch}
                   onChange={(e) => setBillSearch(e.target.value)}
-                  placeholder="Find a service"
+                  placeholder="Find service"
                   aria-label="Search service"
                   className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
                 />
@@ -1428,128 +1405,47 @@ export default function TodayDestination({
                   </div>
                 )}
 
-                {billStaffId === 'blended' && staff.length > 0 && (
-                  <div className="pro-panel p-3 space-y-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        Team Split Commission ({activeSplitStaffIds.length} active)
-                      </span>
-                      {activeSplitStaffIds.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSplitCustomized(false);
-                            setBillSplitStaffIds([]);
-                            setBillSplitPercents({});
-                          }}
-                          className="text-[11px] font-medium text-[var(--brand-text)] hover:underline cursor-pointer"
-                        >
-                          Split evenly
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {staff.map((st) => {
-                        const attSt = attendanceStatusForDate(salonData?.attendance, st.id, todayKeyStr);
-                        const unavail = attSt === 'leave' || attSt === 'absent';
-                        const active = !unavail && activeSplitStaffIds.includes(st.id);
-                        return (
-                          <button
-                            key={st.id}
-                            type="button"
-                            disabled={unavail}
-                            aria-pressed={active}
-                            onClick={() => toggleSplitStaff(st.id)}
-                            className={`px-3 py-2 min-h-[36px] rounded-md font-medium border transition-colors ${
-                              unavail
-                                ? 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-muted)] opacity-60 cursor-not-allowed'
-                                : active
-                                  ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)] cursor-pointer'
-                                  : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)] cursor-pointer'
-                            }`}
-                          >
-                            {st.name}
-                            {attSt === 'leave' ? ' (Leave)' : attSt === 'absent' ? ' (Absent)' : active ? ` · ${effectiveSplitPercents[st.id] ?? 0}%` : ''}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {activeSplitStaffIds.length > 1 && (
-                      <div className="space-y-2 pt-1">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {activeSplitStaffIds.map((sid) => {
-                            const st = staff.find((x) => x.id === sid);
-                            return (
-                              <label key={sid} className="space-y-1 text-xs text-[var(--text-secondary)]">
-                                <span className="truncate block">{st?.name} %</span>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  max="100"
-                                  aria-label={`Split % for ${st?.name}`}
-                                  value={effectiveSplitPercents[sid] ?? 0}
-                                  onChange={(e) => {
-                                    const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                                    setSplitCustomized(true);
-                                    setBillSplitStaffIds(activeSplitStaffIds);
-                                    setBillSplitPercents({ ...effectiveSplitPercents, [sid]: val });
-                                  }}
-                                  className="w-full min-h-[36px] px-2 rounded-md text-xs nums-tabular"
-                                />
-                              </label>
-                            );
-                          })}
-                        </div>
-                        {(() => {
-                          const rawSum = activeSplitStaffIds.reduce((acc, sid) => acc + (Number(effectiveSplitPercents[sid]) || 0), 0);
-                          return rawSum !== 100 && rawSum > 0 ? (
-                            <div className="text-xs text-[var(--text-muted)]">
-                              Shares entered sum to {rawSum}% and balance cleanly to 100%
-                            </div>
-                          ) : null;
-                        })()}
-                      </div>
-                    )}
-                    {billSplitResult.staffSplits.length > 0 ? (
-                      <div className="text-[11px] text-[var(--text-secondary)] pt-1 border-t border-[var(--border-subtle)]">
-                        Credited commission:{' '}
-                        {billSplitResult.staffSplits
-                          .map((sp) => `${sp.staffName} ${Math.round(sp.sharePercent)}% (${curr}${sp.commissionAmount})`)
-                          .join(' · ')}
-                      </div>
-                    ) : (
-                      <div className="text-[11px] text-[var(--warning)]">
-                        Tap at least 1 available stylist above (or assign on services) so commission goes to their payout.
-                      </div>
-                    )}
-                  </div>
+                {billStaffId === 'blended' && availableTodayStaff.length > 0 && (
+                  <CommissionSplit staff={staff} ids={activeSplitStaffIds} shares={effectiveSplitPercents}
+                    attendance={salonData?.attendance} date={todayKeyStr} needsStylist={needsStylist}
+                    onToggle={toggleSplitStaff}
+                    onEqualize={() => setBillSplitPercents({})}
+                    onEdit={(id, value) => {
+                      setSplitCustomized(true);
+                      setBillSplitStaffIds(activeSplitStaffIds);
+                      setBillSplitPercents({ ...effectiveSplitPercents, [id]: value });
+                    }}
+                    credited={billSplitResult.staffSplits} currency={curr} />
                 )}
               </div>}
 
               {/* Discount */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">Discount (%)</span>
+                  <span className="text-[var(--text-secondary)]">Manual discount</span>
                   <span className="font-mono font-semibold text-[var(--text-primary)]">
-                    {effDiscount}%{usesMembership ? ` (${memberDeal.planName || 'Member'})` : usesCoupon ? ` (${couponDeal.code})` : ''}
+                    {manual}%
                   </span>
                 </div>
-                <input
+                <RangeInput
                   aria-label="Bill discount percentage"
-                  type="range"
                   min="0"
                   max={discountCap}
                   step="1"
-                  value={billDiscount}
+                  value={manual}
                   onChange={(e) => setBillDiscount(Number(e.target.value))}
                   className="w-full"
                 />
+                {discountCap === 0 && <p className="stat-sub">Manual discounts are off in Salon Settings.</p>}
+                {(usesMembership || usesCoupon) && (
+                  <p className="stat-sub">Applied {effDiscount}% from {usesMembership ? memberDeal.planName || 'membership' : couponDeal.code}. The highest discount applies.</p>
+                )}
               </div>
 
               {/* Payment modes */}
               <div className="space-y-1.5">
                 <div className="text-xs text-[var(--text-secondary)]">Payment method</div>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="payment-options" role="group" aria-label="Payment method">
                   {PAYMENT_MODES.map((m) => (
                     <button
                       key={m}
@@ -1562,7 +1458,7 @@ export default function TodayDestination({
                           : 'bg-[var(--bg-surface-2)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                       }`}
                     >
-                      {m}
+                      {billPayMode === m && <Check size={14} aria-hidden="true" />} {m}
                     </button>
                   ))}
                 </div>
@@ -1678,7 +1574,7 @@ export default function TodayDestination({
                 <Button
                   variant={confirmingBill ? 'danger' : 'primary'}
                   className="w-full"
-                  disabled={cartDetailed.length === 0 || saving}
+                  disabled={cartDetailed.length === 0 || saving || needsStylist}
                   onClick={handleSaveBill}
                 >
                   {confirmingBill
@@ -2266,6 +2162,66 @@ export default function TodayDestination({
         confirmLabel="Export CSV & Archive"
         tone="warning"
       />
+    </div>
+  );
+}
+
+function equalShare(count, index) {
+  const whole = Math.floor(100 / count);
+  return index === 0 ? 100 - whole * (count - 1) : whole;
+}
+
+function CommissionSplit({ staff, ids, shares, attendance, date, needsStylist, onToggle, onEqualize, onEdit, credited, currency }) {
+  const total = ids.reduce((sum, id) => sum + shares[id], 0);
+  const even = ids.every((id, i) => shares[id] === equalShare(ids.length, i));
+  return (
+    <div className="split-panel">
+      <div className="flex items-center justify-between gap-2">
+        <h3>Commission split <span>· {ids.length} selected</span></h3>
+        {ids.length > 1 && (
+          <button type="button" className="focus-ring" disabled={even} onClick={onEqualize}>
+            Split evenly
+          </button>
+        )}
+      </div>
+      <div className="split-list" role="group" aria-label="Stylists sharing commission">
+        {staff.map(st => {
+          const status = attendanceStatusForDate(attendance, st.id, date);
+          const unavailable = status === 'leave' || status === 'absent';
+          const active = ids.includes(st.id);
+          return (
+            <div key={st.id} className="split-row">
+              <button type="button" className="focus-ring" disabled={unavailable}
+                aria-pressed={active} onClick={() => onToggle(st.id)}>
+                <span aria-hidden="true">{active && <Check size={13} strokeWidth={3} />}</span>
+                {st.name}{unavailable && (status === 'leave' ? ' (Leave)' : ' (Absent)')}
+              </button>
+              {active && (ids.length > 1 ? (
+                <label>
+                  <input type="number" min="0" max="100" inputMode="decimal" step="any"
+                    aria-label={`Split % for ${st.name}`}
+                    value={shares[st.id]}
+                    onFocus={event => event.target.select()}
+                    onChange={event => onEdit(st.id, Math.max(0, Math.min(100, Number(event.target.value))))}
+                    className="nums-tabular focus-ring" />
+                  <span>%</span>
+                </label>
+              ) : <strong>100%</strong>)}
+            </div>
+          );
+        })}
+      </div>
+      {ids.length > 1 && Math.abs(total - 100) > 0.0001 && (
+        <p role="status">{total === 0 ? 'All shares are zero. Commission will be split equally.'
+          : `Shares total ${Number(total.toFixed(2))}%. Each share will be scaled to total 100%.`}</p>
+      )}
+      {needsStylist ? (
+        <p role="alert"><AlertTriangle size={15} /> Select a stylist or assign one to each service.</p>
+      ) : credited.length > 0 && (
+        <p>Credited commission: {credited
+          .map(sp => `${sp.staffName} ${Math.round(sp.sharePercent)}% (${currency}${sp.commissionAmount})`)
+          .join(' · ')}</p>
+      )}
     </div>
   );
 }

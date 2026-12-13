@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { offlineBuild } from './scripts/offline-build.js';
@@ -25,6 +26,8 @@ export default defineConfig({
   ],
   server: {
     host: 'localhost',
+    // The Windows launcher must distinguish this checkout from an archive.
+    headers: { 'X-Salon-Workspace': createHash('sha256').update(process.cwd()).digest('hex') },
     strictPort: true,
     port: 3000,
     open: false

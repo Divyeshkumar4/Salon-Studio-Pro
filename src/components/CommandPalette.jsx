@@ -25,6 +25,7 @@ export default function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const resultsRef = useRef(null);
+  const searchRef = useRef(null);
 
   useLayoutEffect(() => {
     if (!open) return undefined;
@@ -46,12 +47,13 @@ export default function CommandPalette({
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = [];
+    const matchesHint = hint => String(hint || '').toLowerCase().includes(q);
 
     const matchedTabs = effectiveTabs.filter(
       (t) =>
         !q ||
         t.label.toLowerCase().includes(q) ||
-        String(t.hint || '').toLowerCase().includes(q) ||
+        matchesHint(t.hint) ||
         String(t.id || '').toLowerCase().includes(q)
     );
     matchedTabs.forEach((t) => {
@@ -72,7 +74,7 @@ export default function CommandPalette({
       (a) =>
         !q ||
         a.label.toLowerCase().includes(q) ||
-        String(a.hint || '').toLowerCase().includes(q)
+        matchesHint(a.hint)
     );
     matchedActions.forEach((a) => {
       list.push({
@@ -88,6 +90,13 @@ export default function CommandPalette({
     });
 
     const serviceLimit = q ? 12 : 6;
+    const rank = (title, subtitle) => {
+      const text = String(title || '').toLowerCase();
+      if (text === q) return 0;
+      if (text.startsWith(q)) return 1;
+      if (text.includes(q)) return 2;
+      return String(subtitle || '').toLowerCase().startsWith(q) ? 3 : 4;
+    };
     const matchedServices = (services || [])
       .filter(
         (s) =>
@@ -95,6 +104,7 @@ export default function CommandPalette({
           String(s.name || '').toLowerCase().includes(q) ||
           String(s.category || '').toLowerCase().includes(q)
       )
+      .sort((a, b) => rank(a.name) - rank(b.name))
       .slice(0, serviceLimit);
 
     matchedServices.forEach((s) => {
@@ -111,7 +121,8 @@ export default function CommandPalette({
       });
     });
 
-    return list;
+    // A search for "hair" should surface hair services before a hint about a chair.
+    return q ? list.sort((a, b) => rank(a.title, a.subtitle) - rank(b.title, b.subtitle)) : list;
   }, [query, effectiveTabs, actions, services, onClose, onSelectService]);
 
   const changeQuery = (value) => {
@@ -143,21 +154,22 @@ export default function CommandPalette({
       className="flex items-start justify-center pt-[10vh] px-3 sm:px-4"
     >
       <div className="w-full max-w-xl flex flex-col max-h-[85dvh] rounded-2xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] overflow-hidden animate-fade-up">
-        <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-3">
+        <div className="command-search px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-3">
           <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" strokeWidth={1.75} />
           <input
+            ref={searchRef}
             type="text"
             value={query}
             onKeyDown={handleSearchKey}
             onChange={(e) => changeQuery(e.target.value)}
             placeholder="Find services or actions"
             aria-label="Search destinations, services, and actions"
-            className="unstyled-input flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[36px]"
+            className="unstyled-input flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[44px]"
           />
           {query && (
             <button
               type="button"
-              onClick={() => changeQuery('')}
+              onClick={() => { changeQuery(''); searchRef.current?.focus(); }}
               aria-label="Clear search"
               className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
@@ -184,13 +196,13 @@ export default function CommandPalette({
               const isSelected = idx === activeIndex;
               const eco = item.service?.eco;
               const marginPct = Number(eco?.currentNetMarginPercent ?? 0);
-              const netProfit = Number(eco?.currentNetProfit ?? 0);
               const tone =
-                netProfit < 0 ? 'loss' : marginPct < 20 ? 'warning' : 'healthy';
+                eco?.healthStatus === 'loss' ? 'loss' : eco?.healthStatus === 'low-margin' ? 'warning' : 'healthy';
 
               return (
                 <button
                   key={item.key}
+                  data-result={item.type}
                   type="button"
                   onMouseMove={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
@@ -212,7 +224,7 @@ export default function CommandPalette({
                       <Scissors className="w-4 h-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
                     )}
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-[var(--text-primary)] truncate">
+                      <div className="text-sm font-medium text-[var(--text-primary)] break-words">
                         {item.title}
                       </div>
                       {item.subtitle && (
@@ -223,7 +235,7 @@ export default function CommandPalette({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="search-result-meta flex items-center gap-2 shrink-0">
                     {item.type === 'service' && item.service && (
                       <>
                         <MoneyText
@@ -234,7 +246,7 @@ export default function CommandPalette({
                         {eco && (
                           <StatusBadge
                             tone={tone}
-                            label={netProfit < 0 ? 'Loss' : `${Math.round(marginPct)}%`}
+                            label={tone === 'loss' ? 'Loss' : `${Math.round(marginPct)}% ${tone === 'warning' ? 'tight' : 'healthy'}`}
                           />
                         )}
                       </>
@@ -251,7 +263,7 @@ export default function CommandPalette({
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-          <span>Use arrow keys and Enter to jump</span>
+          <span className="hidden sm:block">Use arrow keys and Enter to jump</span>
           <button
             type="button"
             onClick={() => {
@@ -260,7 +272,7 @@ export default function CommandPalette({
             }}
             className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            <span>Open full menu table</span>
+            <span>Open service menu</span>
             <ArrowRight className="w-3 h-3" />
           </button>
         </div>

@@ -23,7 +23,7 @@ const manifest = new Set([
   'scripts/check-bundle-budget.js', 'scripts/check-invoice-sync.mjs',
   'scripts/check-offline.mjs', 'scripts/check-public-app.mjs', 'scripts/check-registers.mjs',
   'scripts/check-team-database.mjs', 'scripts/design-hex-baseline.json',
-  'scripts/offline-build.js', 'scripts/offline-worker.js', 'src/utils/teamFields.json',
+  'scripts/offline-build.js', 'scripts/offline-worker.js', 'scripts/start-app.mjs', 'src/utils/teamFields.json',
   'supabase/owner-grants.sql', 'supabase/owner-policies.sql',
   'supabase/phase2-hot-tables.sql', 'supabase/phase2-tenancy.sql',
 ]);

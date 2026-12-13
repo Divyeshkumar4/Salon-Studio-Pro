@@ -1,20 +1,5 @@
 import React from 'react';
-import {
-  CalendarCheck,
-  Scissors,
-  Wallet,
-  Users,
-  UserCheck,
-} from 'lucide-react';
 import { DESTINATIONS, resolveDestination } from '../navigation/destinations.js';
-
-const DEST_ICONS = {
-  today: CalendarCheck,
-  menu: Scissors,
-  money: Wallet,
-  clients: Users,
-  team: UserCheck,
-};
 
 export default function MobileBottomNav({
   activeTab,
@@ -30,7 +15,7 @@ export default function MobileBottomNav({
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         {DESTINATIONS.map((dest) => {
-          const Icon = DEST_ICONS[dest.id] || CalendarCheck;
+          const Icon = dest.icon;
           const isActive = activeDest === dest.id;
           return (
             <button

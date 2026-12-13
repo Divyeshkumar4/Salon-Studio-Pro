@@ -1,3 +1,4 @@
+import useSection from '../kit/useSection';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -65,6 +66,7 @@ const PAGE_SIZE = 24;
 
 export default function ClientsDestination({
   salonData,
+  onSectionChange,
   initialSubTab = 'directory',
   onCreateSale,
   onSaveClient,
@@ -114,10 +116,7 @@ export default function ClientsDestination({
     [salonData?.coupons]
   );
 
-  const [sub, setSub] = useState(initialSubTab || 'directory');
-  useEffect(() => {
-    if (initialSubTab) setSub(initialSubTab);
-  }, [initialSubTab]);
+  const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'directory');
   const [search, setSearch] = useState('');
   const [visibleClients, setVisibleClients] = useState(PAGE_SIZE);
   const [selectedClient, setSelectedClient] = useState(null);
@@ -157,6 +156,7 @@ export default function ClientsDestination({
   const [pValue, setPValue] = useState(6000);
   const [pDays, setPDays] = useState(180);
   const [sellPackId, setSellPackId] = useState(() => packagePlans[0]?.id || '');
+  const selectedPackage = packagePlans.find(plan => plan.id === sellPackId) || packagePlans[0];
   const [sellPackClient, setSellPackClient] = useState('');
   const [sellPackPhone, setSellPackPhone] = useState('');
   const [sellPackPayMode, setSellPackPayMode] = useState('UPI');
@@ -348,7 +348,7 @@ export default function ClientsDestination({
 
   const handleSellPackage = async (e) => {
     e.preventDefault();
-    const plan = packagePlans.find((p) => p.id === sellPackId) || packagePlans[0];
+    const plan = selectedPackage;
     if (!plan) {
       toastError('Create a prepaid package plan first before selling it.');
       return;
@@ -533,14 +533,14 @@ export default function ClientsDestination({
               </Button>
             </div>
           )}
-          <div className="p-4 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="client-tools p-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex-1 max-w-sm">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Name, phone or formula"
+                placeholder="Search clients"
                 aria-label="Search clients"
                 className="w-full min-h-[44px] pl-9 pr-3 text-sm rounded-lg"
               />
@@ -673,7 +673,7 @@ export default function ClientsDestination({
               onChange={(e) => setMPlanName(e.target.value)}
               placeholder="e.g. Gold Annual Club"
             />
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="plan-values">
               <TextInput label="Fee" prefix={curr} type="number" value={mPlanPrice} onChange={(e) => setMPlanPrice(e.target.value)} />
               <TextInput label="Discount %" suffix="%" type="number" value={mPlanDisc} onChange={(e) => setMPlanDisc(e.target.value)} />
               <TextInput label="Valid days" type="number" value={mPlanDays} onChange={(e) => setMPlanDays(e.target.value)} />
@@ -697,12 +697,12 @@ export default function ClientsDestination({
 
           <form onSubmit={handleSellMembership} className="pro-card p-5 space-y-3.5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Assign membership to client</h2>
-            <SelectInput label="Membership plan" value={sellMemPlanId} onChange={(e) => setSellMemPlanId(e.target.value)}>
+            <SelectInput label="Membership plan" disabled={!membershipPlans.length} value={sellMemPlanId} onChange={(e) => setSellMemPlanId(e.target.value)}>
               {membershipPlans.map((p) => (
                 <option key={p.id} value={p.id}>{p.name} ({p.discountPercent}% off)</option>
               ))}
             </SelectInput>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="plan-values">
               <TextInput label="Client name" required value={sellMemClient} onChange={(e) => setSellMemClient(e.target.value)} />
               <TextInput label="Phone" type="tel" value={sellMemPhone} onChange={(e) => setSellMemPhone(e.target.value)} />
               <SelectInput label="Payment mode" value={sellMemPayMode} onChange={(e) => setSellMemPayMode(e.target.value)}>
@@ -716,7 +716,7 @@ export default function ClientsDestination({
             </Button>
             {membershipPlans.length === 0 && (
               <p className="text-xs text-[var(--text-muted)]">
-                Create a membership tier on the left first to assign it here.
+                Create a membership tier before assigning one to a client.
               </p>
             )}
 
@@ -743,8 +743,8 @@ export default function ClientsDestination({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <form onSubmit={handleAddPackPlan} className="pro-card p-5 space-y-3.5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Create prepaid package wallet</h2>
-            <TextInput label="Package title" required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="e.g. Pay 5,000 Get 6,000 Value" />
-            <div className="grid grid-cols-3 gap-2.5">
+            <TextInput label="Package title" required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="Pay 5,000, get 6,000" />
+            <div className="plan-values">
               <TextInput label="Client pays" prefix={curr} type="number" value={pPrice} onChange={(e) => setPPrice(e.target.value)} />
               <TextInput label="Wallet credit" prefix={curr} type="number" value={pValue} onChange={(e) => setPValue(e.target.value)} />
               <TextInput label="Days valid" type="number" value={pDays} onChange={(e) => setPDays(e.target.value)} />
@@ -766,16 +766,17 @@ export default function ClientsDestination({
           </form>
 
           <form onSubmit={handleSellPackage} className="pro-card p-5 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">Sell package &amp; sold ledger</h2>
-              <StatusBadge tone="info" label={`${curr}${Math.round(packLiability)} bal owed`} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Sell a package</h2>
+              <StatusBadge tone="info" label={`${curr}${Math.round(packLiability)} outstanding`} />
             </div>
-            <SelectInput label="Package plan" value={sellPackId} onChange={(e) => setSellPackId(e.target.value)}>
+            <SelectInput label="Package plan" disabled={!packagePlans.length} value={sellPackId} onChange={(e) => setSellPackId(e.target.value)}
+              hint={selectedPackage && `Client pays ${curr}${selectedPackage.price} for ${curr}${selectedPackage.value} in credit.`}>
               {packagePlans.map((p) => (
                 <option key={p.id} value={p.id}>{p.name} ({curr}{p.price} → {curr}{p.value})</option>
               ))}
             </SelectInput>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="plan-values">
               <TextInput label="Client name" required value={sellPackClient} onChange={(e) => setSellPackClient(e.target.value)} />
               <TextInput label="Phone" type="tel" value={sellPackPhone} onChange={(e) => setSellPackPhone(e.target.value)} />
               <SelectInput label="Payment mode" value={sellPackPayMode} onChange={(e) => setSellPackPayMode(e.target.value)}>
@@ -787,7 +788,7 @@ export default function ClientsDestination({
             <Button type="submit" variant="primary" size="sm" disabled={packagePlans.length === 0}>Sell Prepaid Package</Button>
             {packagePlans.length === 0 && (
               <p className="text-xs text-[var(--text-muted)]">
-                Create a prepaid package plan on the left first to sell it here.
+                Create a prepaid package before selling one to a client.
               </p>
             )}
 
@@ -815,7 +816,7 @@ export default function ClientsDestination({
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Issue gift voucher</h2>
             <TextInput label="Recipient name" required value={giftTo} onChange={(e) => setGiftTo(e.target.value)} />
             <TextInput label="Phone (optional)" type="tel" value={giftPhone} onChange={(e) => setGiftPhone(e.target.value)} />
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="plan-values">
               <TextInput label="Gift value" prefix={curr} type="number" min="50" value={giftAmt} onChange={(e) => setGiftAmt(e.target.value)} />
               <TextInput label="Expiry days" type="number" min="30" value={giftDays} onChange={(e) => setGiftDays(e.target.value)} />
             </div>

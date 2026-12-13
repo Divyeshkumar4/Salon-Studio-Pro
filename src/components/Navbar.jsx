@@ -60,6 +60,22 @@ export default function Navbar({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const menuContainerRef = useRef(null);
 
+  const trigger = useRef(null);
+  const openAtEnd = useRef(false);
+  const studioActions = [
+    { Icon: Settings, label: 'Salon Settings', hint: 'Margins, GST, loyalty & chairs', fn: onOpenSettings },
+    { Icon: DatabaseBackup, label: sample ? 'Restore from backup' : 'Backup & Recovery',
+      hint: sample ? 'Open a saved salon from a file' : 'Export, restore or reset your records', fn: onOpenBackup },
+    { Icon: BookOpen, label: 'How Pricing Works', hint: 'See how time and costs affect profit', fn: onOpenHowItWorks },
+    { Icon: Keyboard, label: 'Keyboard Shortcuts', hint: 'Keys 1–5, search & theme', fn: onOpenShortcuts, desktopOnly: true },
+    { Icon: Cloud, label: currentUser ? 'Cloud Account & Sync' : 'Connect Cloud Sync',
+      hint: currentUser ? 'Manage your signed-in account' : 'Optional multi-device sign-in', fn: onOpenAuth, divider: true },
+    ...(currentUser ? [
+      { Icon: RefreshCw, label: 'Sync now', fn: onForceSync },
+      { Icon: LogOut, label: 'Sign out', hint: 'Records stay in this browser', fn: onSignOut, danger: true },
+    ] : []),
+  ];
+
   const destId = resolveDestination(activeTab);
   const destMeta = getDestinationMeta(destId);
   const salonName = salonData?.salonInfo?.name || 'Salon Studio Pro';
@@ -76,21 +92,41 @@ export default function Navbar({
 
   useEffect(() => {
     if (!accountMenuOpen) return undefined;
-    const onPointerDown = (e) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
-        setAccountMenuOpen(false);
-      }
+    const container = menuContainerRef.current;
+    const items = container.querySelectorAll('[role=menuitem]');
+    items[openAtEnd.current ? items.length - 1 : 0]?.focus();
+    openAtEnd.current = false;
+    const dismissOutside = (e) => {
+      if (!container.contains(e.target)) setAccountMenuOpen(false);
     };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setAccountMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
+    const mobile = window.matchMedia?.('(max-width: 47.999rem)');
+    const closeOnMobile = () => { if (mobile?.matches) setAccountMenuOpen(false); };
+    mobile?.addEventListener('change', closeOnMobile);
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
+      mobile?.removeEventListener('change', closeOnMobile);
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
     };
   }, [accountMenuOpen]);
+
+  const navigateMenu = (event) => {
+    const items = [...event.currentTarget.querySelectorAll('[role=menuitem]')];
+    const index = items.indexOf(document.activeElement);
+    const next = {
+      ArrowDown: (index + 1) % items.length, ArrowUp: (index - 1 + items.length) % items.length,
+      Home: 0, End: items.length - 1,
+    }[event.key];
+    if (event.key === 'Tab' || event.key === 'Escape') {
+      trigger.current.focus();
+      setAccountMenuOpen(false);
+      if (event.key === 'Escape') event.preventDefault();
+    } else if (next !== undefined) {
+      event.preventDefault();
+      items[next].focus();
+    }
+  };
 
   const syncLabel = storageFull
     ? 'Device save failed'
@@ -230,6 +266,14 @@ export default function Navbar({
           <div className="studio-menu relative" ref={menuContainerRef}>
             <button
               type="button"
+              ref={trigger}
+              onKeyDown={event => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault();
+                  openAtEnd.current = event.key === 'ArrowUp';
+                  setAccountMenuOpen(true);
+                }
+              }}
               onClick={() => setAccountMenuOpen((v) => !v)}
               aria-expanded={accountMenuOpen}
               aria-haspopup="menu"
@@ -242,6 +286,7 @@ export default function Navbar({
             {accountMenuOpen && (
               <div
                 role="menu"
+                onKeyDown={navigateMenu}
                 aria-label="Studio settings and tools"
                 className="absolute right-0 mt-2 overflow-y-auto max-h-[calc(100dvh-76px)] w-80 max-w-[calc(100vw-24px)] rounded-xl bg-[var(--bg-surface-1)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] p-2 z-[var(--z-overlay)]"
               >
@@ -250,124 +295,24 @@ export default function Navbar({
                     {salonName}
                   </div>
                   <div className="text-xs text-[var(--text-muted)] truncate">
-                    {currentUser?.email || 'Local device storage'}
+                    {currentUser?.email || (sample ? 'Sample salon · Temporary edits' : 'Saved on this device')}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onOpenSettings?.();
-                  }}
-                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
-                >
-                  <Settings className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-[var(--text-primary)]">Salon Settings</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Margins, GST, loyalty &amp; chairs</div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onOpenBackup?.();
-                  }}
-                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
-                >
-                  <DatabaseBackup className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-[var(--text-primary)]">Backup &amp; Recovery</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Export JSON, restore, or reset</div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onOpenHowItWorks?.();
-                  }}
-                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
-                >
-                  <BookOpen className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-[var(--text-primary)]">How Pricing Works</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">See how time and costs affect profit</div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onOpenShortcuts?.();
-                  }}
-                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
-                >
-                  <Keyboard className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-[var(--text-primary)]">Keyboard Shortcuts</div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">Keys 1–5, search &amp; theme</div>
-                  </div>
-                </button>
-
-                <div className="my-1 border-t border-[var(--border-subtle)]" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    onOpenAuth?.();
-                  }}
-                  className="w-full px-3 py-2 rounded-lg text-left hover:bg-[var(--bg-surface-2)] flex items-center gap-3 focus-ring cursor-pointer transition-colors"
-                >
-                  <Cloud className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-[var(--text-primary)]">
-                      {currentUser ? 'Cloud Account & Sync' : 'Connect Cloud Sync'}
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] whitespace-nowrap truncate">
-                      {currentUser ? 'Signed in · multi-device sync' : 'Optional multi-device sign-in'}
-                    </div>
-                  </div>
-                </button>
-
-                {currentUser && (
-                  <>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
+                {studioActions.map(({ Icon, label, hint, fn, divider, danger }) => (
+                  <React.Fragment key={label}>
+                    {divider && <div role="separator" className="my-1 border-t border-[var(--border-subtle)]" />}
+                    <button type="button" role="menuitem" tabIndex={-1} className="studio-action focus-ring"
+                      data-danger={danger} onClick={() => {
+                        trigger.current.focus();
                         setAccountMenuOpen(false);
-                        onForceSync?.();
-                      }}
-                      className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] flex items-center gap-2.5 focus-ring cursor-pointer"
-                    >
-                      <RefreshCw className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.5} />
-                      <span>Sync now</span>
+                        fn?.();
+                      }}>
+                      <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
+                      <span>{label}{hint && <small>{hint}</small>}</span>
                     </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setAccountMenuOpen(false);
-                        onSignOut?.();
-                      }}
-                      className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-[var(--danger)] hover:bg-[var(--danger-soft)] flex items-center gap-2.5 focus-ring cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" strokeWidth={1.5} />
-                      <span>Sign out<span className="block text-[var(--text-secondary)] font-normal">Records stay in this browser</span></span>
-                    </button>
-                  </>
-                )}
+                  </React.Fragment>
+                ))}
               </div>
             )}
           </div>
@@ -425,7 +370,7 @@ export default function Navbar({
           className="flex justify-end"
           onClose={() => onToggleMobileMenu?.(false)}
         >
-          <div className="w-[86vw] max-w-xs h-full bg-[var(--bg-surface-1)] border-l border-[var(--border-strong)] flex flex-col overflow-hidden">
+          <div className="studio-drawer w-[90vw] max-w-sm h-full bg-[var(--bg-surface-1)] border-l border-[var(--border-strong)] flex flex-col overflow-hidden">
             <div className="h-[var(--header-height)] px-4 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
               <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
                 {salonName}
@@ -440,7 +385,7 @@ export default function Navbar({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3 space-y-5">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-4">
               <div className="space-y-1">
                 <div className="px-2 text-xs font-medium text-[var(--text-muted)]">
                   Destinations
@@ -455,14 +400,11 @@ export default function Navbar({
                         setActiveTab?.(d.id);
                         onToggleMobileMenu?.(false);
                       }}
-                      className={`w-full min-h-[44px] px-3 rounded-lg text-left text-sm font-medium flex items-center justify-between cursor-pointer focus-ring ${
-                        isActive
-                          ? 'bg-[var(--brand-soft)] text-[var(--text-primary)] border border-[var(--brand-line)]'
-                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)]'
-                      }`}
+                      aria-current={isActive ? 'page' : undefined}
+                      className="studio-action focus-ring"
                     >
-                      <span>{d.label}</span>
-                      <span className="text-xs text-[var(--text-muted)]">{d.hint}</span>
+                      <d.icon size={19} strokeWidth={1.7} aria-hidden="true" />
+                      <span>{d.label}<small>{d.hint}</small></span>
                     </button>
                   );
                 })}
@@ -474,15 +416,8 @@ export default function Navbar({
                 </div>
                 {[
                   { label: 'Search workspace', Icon: Search, fn: onOpenPalette },
-                  { label: 'Salon Settings', Icon: Settings, fn: onOpenSettings },
-                  { label: 'Backup & Recovery', Icon: DatabaseBackup, fn: onOpenBackup },
-                  { label: 'How Pricing Works', Icon: BookOpen, fn: onOpenHowItWorks },
-                  {
-                    label: currentUser ? 'Cloud Account & Sync' : 'Connect Cloud Sync',
-                    Icon: Cloud,
-                    fn: onOpenAuth,
-                  },
-                ].map(({ label, Icon, fn }) => (
+                  ...studioActions.filter(action => !action.desktopOnly),
+                ].map(({ label, Icon, fn, danger }) => (
                   <button
                     key={label}
                     type="button"
@@ -490,9 +425,10 @@ export default function Navbar({
                       onToggleMobileMenu?.(false);
                       fn?.();
                     }}
-                    className="w-full min-h-[44px] px-3 rounded-lg text-left text-sm text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] flex items-center gap-3 cursor-pointer focus-ring"
+                    className="studio-action focus-ring"
+                    data-danger={danger}
                   >
-                    <Icon className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.5} />
+                    <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
                     <span>{label}</span>
                   </button>
                 ))}

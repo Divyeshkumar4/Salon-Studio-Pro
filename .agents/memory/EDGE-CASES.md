@@ -182,3 +182,12 @@
 ## Consolidation · 13 December 2026
 
 Check saved changes as well as branches when archiving a checkout. The public Desktop stash contains a hosted-build fix already in the update. The protected Documents .agents folder is older than maintainers. Keep local recovery archives private.
+
+## Studio controls · 13 December 2026
+- Test a palette route twice with a different section selected in between. The rate card previously pointed at an obsolete section and a repeated request could leave a different tab active.
+- Check selected people before and after splitting a bill evenly. Clearing all selection state restores the full available team. Empty bills have no commission lines yet.
+- A form can fit the phone while the amount inside an input is clipped. Check the actual space for digits after currency, suffix and numeric stepper padding at 320px.
+
+## Launch and updates · 13 December 2026
+- A Vite preview for testing can hold the project development lock. Keep Start-App on localhost:3000 and reuse only the matching checkout. Changing the address changes the browser storage visible to the owner.
+- Verify a mixed deployment fails installation. Exercise two tabs with a bill in progress, then reload offline. The previous page may need one normal refresh after initial rollout. Never clear site data for an app update.

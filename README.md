@@ -56,6 +56,10 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000/). Local use needs no cloud credentials. For optional Supabase setup and data flow, see [Architecture](docs/DATA-FLOW.md).
 
+On Windows, double-click `start-app.bat` to open the local workspace. Opening it again reuses the server at [localhost:3000](http://localhost:3000/). Keep using the same browser profile and address to see the same records. Changes to the local copy only reach the live site after publication.
+
+The live app checks for updates online. A fresh launch can switch versions automatically. If **Update ready** appears while you are working, finish your bill or edits and choose **Refresh app**. Avoid clearing browser data for an update. Doing so can erase locally saved salon records.
+
 To try offline startup, run `npm run build` followed by `npm run preview`. Visit [localhost:4173](http://localhost:4173/) online first and let the service worker install. Development and preview use different browser storage because they run on different ports.
 
 ## Data and limits

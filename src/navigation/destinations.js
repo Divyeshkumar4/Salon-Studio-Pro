@@ -1,4 +1,4 @@
-import { Sun, BookOpen, Wallet, Users, UserCheck } from 'lucide-react';
+import { CalendarCheck, Scissors, Wallet, Users, UserCheck } from 'lucide-react';
 
 /**
  * Canonical 5 destinations (IA v2 — ADR-0010, REDESIGN-IA-V2.md §2).
@@ -10,7 +10,7 @@ export const DESTINATIONS = [
     id: 'today',
     label: 'Today',
     shortcut: '1',
-    icon: Sun,
+    icon: CalendarCheck,
     hint: 'Billing, appointments, reports and day close',
     absorbs: ['today', 'overview', 'daily'],
   },
@@ -18,7 +18,7 @@ export const DESTINATIONS = [
     id: 'menu',
     label: 'Menu',
     shortcut: '2',
-    icon: BookOpen,
+    icon: Scissors,
     hint: 'Service prices, margins, combos & rate card',
     absorbs: ['menu', 'services', 'menucard', 'formulas', 'tools'],
   },
@@ -55,7 +55,7 @@ const LEGACY_TO_ROUTE = {
   menu: { destination: 'menu', subTab: 'services' },
   services: { destination: 'menu', subTab: 'services' },
   tools: { destination: 'menu', subTab: 'tools' },
-  menucard: { destination: 'menu', subTab: 'share' },
+  menucard: { destination: 'menu', subTab: 'ratecard' },
   formulas: { destination: 'menu', subTab: 'how' },
   money: { destination: 'money', subTab: 'pnl' },
   planner: { destination: 'money', subTab: 'planner' },
@@ -64,7 +64,7 @@ const LEGACY_TO_ROUTE = {
   clients: { destination: 'clients', subTab: 'directory' },
   grow: { destination: 'clients', subTab: 'memberships' },
   team: { destination: 'team', subTab: 'scorecards' },
-  staff: { destination: 'team', subTab: 'scorecards' },
+  staff: { destination: 'team', subTab: 'payroll' },
 };
 
 export function resolveDestination(tabId) {

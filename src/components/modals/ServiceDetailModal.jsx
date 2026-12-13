@@ -1,3 +1,4 @@
+import RangeInput from '../kit/RangeInput';
 import React, { useMemo, useState, useEffect } from 'react';
 import { Scissors, Trash2, Check, Layers } from 'lucide-react';
 import {
@@ -296,8 +297,8 @@ export default function ServiceDetailModal({
                   <span className="text-[var(--text-secondary)]">Chair duration</span>
                   <span className="font-mono text-[var(--text-primary)]">{tempDuration} min</span>
                 </div>
-                <input
-                  type="range"
+                <RangeInput
+                  aria-label="Chair duration in minutes"
                   min="10"
                   max="240"
                   step="5"
@@ -312,8 +313,8 @@ export default function ServiceDetailModal({
                   <span className="text-[var(--text-secondary)]">Target net margin</span>
                   <span className="font-mono text-[var(--text-primary)]">{tempMargin}%</span>
                 </div>
-                <input
-                  type="range"
+                <RangeInput
+                  aria-label="Target net margin percentage"
                   min="5"
                   max="80"
                   step="1"

@@ -1,3 +1,4 @@
+import useSection from '../kit/useSection';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -57,6 +58,7 @@ const SUBTABS = [
 export default function MoneyDestination({
   salonData,
   analytics,
+  onSectionChange,
   initialSubTab = 'pnl',
   onAddExpense,
   onEditExpense,
@@ -84,10 +86,7 @@ export default function MoneyDestination({
     [salonData?.purchases]
   );
 
-  const [sub, setSub] = useState(initialSubTab || 'pnl');
-  useEffect(() => {
-    if (initialSubTab) setSub(initialSubTab);
-  }, [initialSubTab]);
+  const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'pnl');
   // Local calendar month key (never UTC sliced!)
   const [plMonth, setPlMonth] = useState(() => todayKey().slice(0, 7));
 

@@ -75,6 +75,28 @@ try {
       return bar;
     };
     const paper = await checkTheme('light');
+    if (width < 768) {
+      await button('Open studio menu').click();
+      const drawer = page.getByRole('dialog', { name: 'Studio menu' });
+      const links = drawer.locator('button:has(small)');
+      assert.equal(await links.count(), 5);
+      assert.equal(await drawer.locator('[aria-current=page]').count(), 1);
+      assert.ok(await links.evaluateAll(rows => rows.every(row => {
+        const label = row.querySelector('span');
+        const hint = row.querySelector('small');
+        return hint.getBoundingClientRect().top >= label.getBoundingClientRect().top + parseFloat(getComputedStyle(label).lineHeight) - 1 &&
+          row.scrollWidth <= row.clientWidth && row.offsetHeight >= 44;
+      })), 'Drawer descriptions must sit below their labels');
+      await button('Close studio menu').click();
+    } else {
+      await button('Studio').focus();
+      await page.keyboard.press('ArrowDown');
+      await page.getByRole('menuitem').first().waitFor();
+      await page.keyboard.press('End');
+      assert.ok(await page.getByRole('menuitem').last().evaluate(el => el === document.activeElement));
+      await page.keyboard.press('Escape');
+      assert.ok(await button('Studio').evaluate(el => el === document.activeElement));
+    }
     await button('Switch to dark theme').click();
     const graphite = await checkTheme('dark');
     assert.notEqual(graphite, paper);
@@ -84,10 +106,37 @@ try {
       const sections = page.locator('.studio-heading [role="tab"]');
       for (let i = 1; i < await sections.count(); i++) {
         await sections.nth(i).click();
+        if (label === 'Clients') {
+          const prices = page.locator('.plan-values input[type=number]');
+          assert.ok(await prices.evaluateAll(inputs => inputs.every(input => {
+            const style = getComputedStyle(input);
+            const area = input.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const context = document.createElement('canvas').getContext('2d');
+            context.font = style.font;
+            return area >= context.measureText(input.value).width + 16;
+          })), 'Plan and voucher amounts must be readable at ' + width);
+        }
         assert.doesNotMatch(await page.locator('main').innerText(), /NaN|undefined|Invalid Date|Infinity/);
       }
       await sections.first().click();
       if (label === 'Menu') {
+        for (let repeat = 0; repeat < 2; repeat++) {
+          await page.keyboard.press('/');
+          await page.getByPlaceholder('Find services or actions').fill('Client Rate Card');
+          await page.keyboard.press('Enter');
+          await tab('Margin audit').click();
+          const layout = width < 768 ? 'Cards' : 'Table';
+          assert.equal(await button(layout).getAttribute('aria-pressed'), 'true');
+          await page.locator(width < 768 ? '.audit-cards' : '.audit-table').waitFor();
+          await button(width < 768 ? 'Table' : 'Cards').click();
+          await page.locator(width < 768 ? '.audit-table' : '.audit-cards').waitFor();
+          await page.getByLabel('Search audit services').fill('no-such-service');
+          assert.ok(await button('Export CSV').isDisabled());
+          assert.ok(await button('Print audit').isDisabled());
+          await button('Clear audit search').click();
+          assert.ok(await button('Export CSV').isEnabled());
+          await tab('Services').click();
+        }
         await page.getByRole('textbox', { name: 'Search services' }).fill('Haircut');
         await button('Haircut & finish').click();
         const dialog = page.getByRole('dialog');
@@ -95,6 +144,7 @@ try {
         assert.equal(await surface(dialog), graphite);
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'hidden' });
+        assert.ok(await button('Haircut & finish').evaluate(el => el === document.activeElement));
         await button('Switch to light theme').click();
         await page.locator('html.light').waitFor({ state: 'attached' });
       }
@@ -102,6 +152,16 @@ try {
     await visit('Today', 'Today at a glance');
     await tab('New Bill').click();
     await page.getByRole('button', { name: /^Haircut & finish .*min/i }).first().click();
+    await tab('Reports').click();
+    await page.keyboard.press('/');
+    await page.getByPlaceholder('Find services or actions').fill('New POS Bill');
+    await page.keyboard.press('Enter');
+    const discount = page.getByRole('slider', { name: 'Bill discount percentage' });
+    assert.ok(await discount.evaluate(el => el.offsetHeight >= 44));
+    await discount.press('ArrowRight');
+    assert.equal(await discount.inputValue(), '1');
+    await discount.press('Home');
+    assert.equal(await discount.inputValue(), '0');
     await page.getByRole('button', { name: /Complete Bill/i }).click();
     await page.getByText(/SAMPLE-/).first().waitFor();
     assert.equal(await stored(), null);

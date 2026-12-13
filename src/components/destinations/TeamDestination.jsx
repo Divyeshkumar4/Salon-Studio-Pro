@@ -1,5 +1,6 @@
+import useSection from '../kit/useSection';
 import SectionTabs from '../kit/SectionTabs';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { UserCheck, CalendarCheck, Plus, Download, Printer, Wallet, History } from 'lucide-react';
 import {
   calculateStaffLaborRate,
@@ -34,6 +35,7 @@ const ATT_STATUSES = [
 
 export default function TeamDestination({
   salonData,
+  onSectionChange,
   initialSubTab = 'scorecards',
   onAddStaff,
   onEditStaff,
@@ -57,10 +59,7 @@ export default function TeamDestination({
     [salonData?.payouts]
   );
 
-  const [sub, setSub] = useState(initialSubTab || 'scorecards');
-  useEffect(() => {
-    if (initialSubTab) setSub(initialSubTab);
-  }, [initialSubTab]);
+  const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'scorecards');
   // Local calendar date & month
   const [attDate, setAttDate] = useState(() => todayKey());
   const [payMonth, setPayMonth] = useState(() => todayKey().slice(0, 7));
@@ -361,7 +360,7 @@ export default function TeamDestination({
                       <div className="text-sm font-medium text-[var(--text-primary)]">{st.name}</div>
                       <div className="text-xs text-[var(--text-muted)]">{st.role}</div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div role="group" aria-label={`Attendance for ${st.name}`} className="attendance-options flex flex-wrap gap-1.5">
                       {ATT_STATUSES.map((s) => (
                         <button
                           key={s.id}

@@ -1,22 +1,7 @@
 import React from 'react';
-import {
-  CalendarCheck,
-  Scissors,
-  Wallet,
-  Users,
-  UserCheck,
-  Keyboard,
-} from 'lucide-react';
+import { Keyboard } from 'lucide-react';
 import { DESTINATIONS, resolveDestination } from '../navigation/destinations.js';
 import SalonLogo from './SalonLogo.jsx';
-
-const DEST_ICONS = {
-  today: CalendarCheck,
-  menu: Scissors,
-  money: Wallet,
-  clients: Users,
-  team: UserCheck,
-};
 
 export default function Sidebar({
   activeTab,
@@ -53,7 +38,7 @@ export default function Sidebar({
       {/* Five destinations */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1" aria-label="Primary destinations">
         {DESTINATIONS.map((dest) => {
-          const Icon = DEST_ICONS[dest.id] || CalendarCheck;
+          const Icon = dest.icon;
           const isActive = activeDest === dest.id;
           const showLossPill = !collapsed && dest.id === 'menu' && lossCount > 0;
 

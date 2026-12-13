@@ -11,7 +11,24 @@
 .day-details[open] { grid-row: 2; width: 100%; }
 .studio-heading:has(.day-details[open]) > div:first-child:has(button) { padding-right: 0; }
 .day-details[open] summary { color: var(--brand-text); }
-.work-summary { padding: 14px; background: var(--bg-surface-1); border-radius: var(--radius-card); border: 1px solid var(--border-subtle); }
+.day-details summary { border-radius: var(--radius-inner); padding-inline: 10px; }
+.day-details summary:hover { background: var(--bg-surface-2); }
+.day-target { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.day-target strong, .day-target h3 { font-weight: 600; }
+.day-target strong:has(svg) { display: inline-flex; align-items: center; gap: 4px; }
+.day-target svg { color: var(--success); }
+.day-target p { font-size: 12px; margin-top: 4px; }
+.day-target p:not([class]) { color: var(--text-secondary); }
+.day-target [role=progressbar] { overflow: hidden; margin-block: 10px; border-radius: 6px; background: var(--bg-surface-3); }
+.day-target [role=progressbar] div { height: 6px; border-radius: inherit; background: var(--chart-1); }
+.day-target:has(strong svg) [role=progressbar] div { background: var(--success); }
+@media (min-width:1081px) {
+  .day-target { padding-left: 22px; border-left: 1px solid var(--border-subtle); }
+}
+@media (max-width:1080px) {
+  .day-target { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+}
+.work-summary { padding: clamp(15px, 2vw, 22px); gap: 20px; background: var(--bg-surface-1); border-radius: var(--radius-card); border: 1px solid var(--border-subtle); }
 .register { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(370px, .76fr); align-items: start; }
 .register > * { scroll-margin-top: 14px; min-width: 0; }
 .register-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -106,7 +123,7 @@
 @media (max-width: 1140px) {
   .stock-table, .stock-table tbody { display: block; width: 100%; }
   .stock-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .stock-table tr {
+  .stock-table tbody tr {
     display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px;
     align-items: center; padding: 14px 16px;
   }
@@ -130,7 +147,7 @@
   .report-actions input { grid-column: 1 / -1; width: 100%; }
   .stock-tools { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 12px; }
   .stock-tools > div { grid-column: 1 / -1; width: 100%; }
-  .stock-table tr { grid-template-columns: minmax(0,1fr) auto; padding: 12px; }
+  .stock-table tbody tr { grid-template-columns: minmax(0,1fr) auto; padding: 12px; }
   .stock-table td:first-child { grid-area: 1 / 1; }
   .stock-table td:last-child { grid-area: 1 / 2; }
   .studio-shell .stock-table tbody tr td:nth-child(3) { min-width: 110px; }
@@ -173,4 +190,57 @@
 }
 @media (max-width: 360px) {
   .booking-time { grid-template-columns: minmax(0,1fr); }
+}
+
+/* One selector and one editable share per person. */
+.split-panel { font-size: 13px; }
+.split-panel h3 { font-weight: 600; }
+.split-panel h3 span, .split-panel p { font-size: 12px; color: var(--text-secondary); font-weight: 450; }
+.split-panel > div:first-child { min-height: 44px; }
+.split-panel > div:first-child button { color: var(--brand-text); font-size: 12px; font-weight: 550; flex: none; }
+.split-panel > div:first-child button:enabled:hover { text-decoration: underline; }
+.split-panel p { margin-top: 9px; line-height: 1.55; }
+.split-panel [role=alert] { color: var(--warning); display: flex; align-items: center; gap: 6px; }
+.split-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,195px),1fr)); gap: 7px; }
+.split-row { display: flex; align-items: center; border-radius: var(--radius-inner); border: 1px solid var(--border-subtle); }
+.split-row:has([aria-pressed=true]) { border-color: var(--brand-line); }
+.split-row button {
+  flex: 1; display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 9px;
+  font-weight: 520; border-radius: 7px; overflow-wrap: anywhere;
+}
+.split-row button span {
+  display: grid; place-items: center; flex: none; width: 17px; height: 17px;
+  border: 1px solid var(--border-strong); border-radius: 5px;
+}
+.split-row button[aria-pressed=true] span { color: var(--text-on-brand); background: var(--brand-deep); border-color: transparent; }
+.split-row label { position: relative; width: 84px; flex: none; }
+.split-row label span { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-secondary); }
+.split-row label input {
+  width: 100%; text-align: right; font-size: 14px; padding: 0 23px 0 4px; appearance: textfield;
+}
+.destination .split-row label input { border: 0; border-left: 1px solid var(--border-subtle); border-radius: 0 7px 7px 0; }
+.split-row input::-webkit-inner-spin-button { appearance: none; }
+.split-row strong { padding: 0 12px; font-weight: 550; }
+.split-row:has(strong) button { border-radius: 7px 0 0 7px; }
+.split-row:has(label) button { border-radius: 7px 0 0 7px; }
+.payment-options { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+.payment-options button { display: flex; gap: 4px; justify-content: center; align-items: center; }
+@container (max-width: 350px) {
+  .payment-options { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+.client-tools > div:first-child { flex: 1 1 250px; min-width: 0; }
+.client-tools > div:last-child { flex: 1 1 auto; }
+.client-tools > div:last-child > span { margin-left: auto; }
+.plan-values { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); }
+.plan-values input { font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .client-tools > div:last-child > span { margin-left: 0; }
+  .client-tools > div:first-child { max-width: none; }
+  .destination form:has(.plan-values) { padding: 14px; }
+  .plan-values { gap: 8px; }
+}
+@media (min-width:1024px) and (max-width:1110px) {
+  .catalogue-search { flex-direction: column; }
+  .catalogue .catalogue-search select { width: 100%; }
 }

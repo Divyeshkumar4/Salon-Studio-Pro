@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
 const MAX_WIDTHS = {
@@ -34,22 +34,15 @@ export default function ModalDialog({
     typeof HTMLDialogElement !== 'undefined' &&
     typeof HTMLDialogElement.prototype.showModal === 'function';
 
-  useEffect(() => {
+  // Close while the dialog is still connected, so the browser can restore
+  // focus to its trigger even when the parent unmounts it on dismissal.
+  useLayoutEffect(() => {
     const el = dialogRef.current;
-    if (!el || !isNativeSupported) return undefined;
-
-    if (isOpen) {
-      if (!el.open) {
-        try {
-          el.showModal();
-        } catch {
-          // Safe fallback if already open or detached in tests
-        }
-      }
-    } else if (el.open) {
-      el.close();
-    }
-    return undefined;
+    if (!isOpen || !el || !isNativeSupported) return;
+    if (!el.open) el.showModal();
+    return () => {
+      if (el.open) el.close();
+    };
   }, [isOpen, isNativeSupported]);
 
   useEffect(() => {

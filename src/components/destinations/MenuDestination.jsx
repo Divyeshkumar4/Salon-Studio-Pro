@@ -1,7 +1,11 @@
+import useSection from '../kit/useSection';
+import useListLayout from '../kit/useListLayout';
+import RangeInput from '../kit/RangeInput';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Scissors,
+  Pencil,
   Plus,
   Search,
   Wrench,
@@ -53,6 +57,7 @@ const PAGE_SIZE = 25;
 export default function MenuDestination({
   salonData,
   analytics,
+  onSectionChange,
   initialSubTab = 'services',
   initialHealthFilter = 'all',
   onUpdateServicePrice,
@@ -77,19 +82,16 @@ export default function MenuDestination({
     [salonData?.services]
   );
 
-  const [sub, setSub] = useState(initialSubTab || 'services');
+  const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'services');
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
   const [healthFilter, setHealthFilter] = useState(initialHealthFilter || 'all');
 
-  useEffect(() => {
-    if (initialSubTab) setSub(initialSubTab);
-  }, [initialSubTab]);
 
   useEffect(() => {
     if (initialHealthFilter) setHealthFilter(initialHealthFilter);
   }, [initialHealthFilter]);
-  const [viewMode, setViewMode] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ? 'cards' : 'table');
+  const [viewMode, setViewMode] = useListLayout();
   const [sortCol, setSortCol] = useState(() =>
     (analytics?.lossCount || 0) > 0 ? 'margin' : 'name'
   );
@@ -482,16 +484,15 @@ export default function MenuDestination({
                             <button
                               type="button"
                               onClick={() => onSelectServiceDetail?.(service)}
+                              aria-label={service.name}
                               className="service-name focus-ring"
                             >
                               {service.name}
+                              <small>{service.category}</small>
                             </button>
-                            <span className="text-xs text-[var(--text-muted)]">
-                              {service.category}
-                            </span>
                           </td>
-                          <td className="px-2.5 sm:px-3 py-3 text-[var(--text-secondary)] font-mono whitespace-nowrap">
-                            {service.durationMinutes || 30}m
+                          <td className="px-2.5 sm:px-3 py-3 text-[var(--text-secondary)] nums-tabular whitespace-nowrap">
+                            {service.durationMinutes || 30} min
                           </td>
                           <td className="px-2.5 sm:px-3 py-3 whitespace-nowrap">
                             <MoneyText value={eco.totalCurrentCost} currency={curr} className="text-[var(--text-secondary)]" />
@@ -525,13 +526,13 @@ export default function MenuDestination({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => onEditService?.(service)}
+                                aria-label={`Edit ${service.name}`} onClick={() => onEditService?.(service)}
                               >
-                                Edit
+                                <Pencil size={14} aria-hidden="true" /> Edit
                               </Button>
                               <ConfirmDeleteButton
                                 onConfirm={() => onDeleteService?.(service.id, service.name)}
-                                label="Delete"
+                                ariaLabel={`Delete ${service.name}`}
                               />
                             </div>
                           </td>
@@ -559,13 +560,12 @@ export default function MenuDestination({
                         <button
                           type="button"
                           onClick={() => onSelectServiceDetail?.(service)}
+                          aria-label={service.name}
                           className="service-name focus-ring"
                         >
                           {service.name}
+                          <small>{service.category} · {service.durationMinutes || 30} min</small>
                         </button>
-                        <div className="text-xs text-[var(--text-muted)]">
-                          {service.category} · {service.durationMinutes || 30} min
-                        </div>
                       </div>
                       <StatusBadge tone={tone} label={`${Math.round(eco.currentNetMarginPercent)}% ${isLoss ? 'loss' : tone === 'warning' ? 'tight' : 'healthy'}`} />
                     </div>
@@ -599,12 +599,12 @@ export default function MenuDestination({
                           {sug.targetPrice}
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => onEditService?.(service)}>
-                        Edit
+                      <Button variant="ghost" size="sm" aria-label={`Edit ${service.name}`} onClick={() => onEditService?.(service)}>
+                        <Pencil size={14} aria-hidden="true" /> Edit
                       </Button>
                       <ConfirmDeleteButton
                         onConfirm={() => onDeleteService?.(service.id, service.name)}
-                        label="Delete"
+                        ariaLabel={`Delete ${service.name}`}
                       />
                     </div>
                   </div>
@@ -632,12 +632,17 @@ export default function MenuDestination({
       )}
 
       {/* 2. PRICING TOOLS (Combo Builder, Discount Check, Profit Target Planner, Hair Length) */}
-      {sub === 'tools' && (
+      {sub === 'tools' && !services.length && (
+        <EmptyState icon={Scissors} title="Add a service to use pricing tools"
+          description="Check a discount, build a combo or compare hair length prices with your service costs."
+          actionLabel="Add Service" onAction={onAddNewService} />
+      )}
+      {sub === 'tools' && services.length > 0 && (
         <div className="space-y-5">
           {/* Hair Length Matrix shortcut */}
           <div className="pro-card p-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Ruler className="w-5 h-5 text-[var(--brand-text)]" strokeWidth={1.5} />
+              <Ruler className="shrink-0 w-5 h-5 text-[var(--brand-text)]" strokeWidth={1.5} />
               <div>
                 <h2 className="text-base font-semibold text-[var(--text-primary)]">
                   Hair length &amp; density quote matrix
@@ -647,7 +652,7 @@ export default function MenuDestination({
                 </p>
               </div>
             </div>
-            <Button variant="secondary" onClick={() => onOpenHairLengthModal?.(services[0] || null)}>
+            <Button variant="secondary" onClick={() => onOpenHairLengthModal?.()}>
               Open Length Matrix
             </Button>
           </div>
@@ -680,8 +685,8 @@ export default function MenuDestination({
                     {discPercent}%
                   </span>
                 </div>
-                <input
-                  type="range"
+                <RangeInput
+                  aria-label="Promo discount percentage"
                   min="0"
                   max="50"
                   step="1"
@@ -763,8 +768,8 @@ export default function MenuDestination({
                   <span className="text-[var(--text-secondary)]">Bundle discount</span>
                   <span className="font-mono font-semibold text-[var(--text-primary)]">{comboDiscount}%</span>
                 </div>
-                <input
-                  type="range"
+                <RangeInput
+                  aria-label="Bundle discount percentage"
                   min="0"
                   max="40"
                   step="1"

@@ -1,3 +1,4 @@
+import RangeInput from './kit/RangeInput';
 import React, { useState, useEffect } from 'react';
 import { Calculator, Clock, FlaskConical, Users, Check, Copy, ArrowRight, X } from 'lucide-react';
 import {
@@ -193,9 +194,8 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
               {safeMinutes} min
             </span>
           </div>
-          <input
+          <RangeInput
             aria-label="Chair time in minutes"
-            type="range"
             min="10"
             max="240"
             step="5"
@@ -207,6 +207,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
             {[15, 30, 45, 60, 90, 120].map((m) => (
               <button
                 key={m}
+                aria-pressed={safeMinutes === m}
                 type="button"
                 onClick={() => setEstMinutes(m)}
                 className={`min-h-[36px] rounded-md text-xs font-medium border cursor-pointer ${
@@ -240,9 +241,8 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
               />
             </div>
           </div>
-          <input
+          <RangeInput
             aria-label="Products cost"
-            type="range"
             min="0"
             max="800"
             step="10"
@@ -254,6 +254,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
             {[0, 80, 200, 350, 500, 800].map((val) => (
               <button
                 key={val}
+                aria-pressed={safeProductCost === val}
                 type="button"
                 onClick={() => setEstProductCost(val)}
                 className={`min-h-[36px] rounded-md text-xs font-medium border cursor-pointer nums-tabular ${
@@ -296,6 +297,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
             {[25, 35, 50].map((lvl) => (
               <button
                 key={lvl}
+                aria-pressed={estProfitLevel === lvl}
                 type="button"
                 onClick={() => setEstProfitLevel(lvl)}
                 className={`min-h-[44px] rounded-lg text-xs font-medium border cursor-pointer ${
