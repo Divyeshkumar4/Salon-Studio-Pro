@@ -38,44 +38,21 @@ import StatusBadge from './kit/StatusBadge';
 import SectionTabs from './kit/SectionTabs';
 import SmartPriceApply from './SmartPriceApply';
 
-/* ─────────────────────────────────────────────────────────────
-   Rate Cards & Audit — world-class premium menu edition
-   Expert team contract:
-   • Software Engineer: isolated WYSIWYG preview (identical in app
-     light/dark), WYSIWYG print (dark prints dark, light prints
-     light) with perfect pagination, defensive math, zero blank
-     screens, fixed CSV + tier fallbacks + ₹0 handling + gender
-     empty states.
-   • UI/UX: one hero strip, numbered categories, dotted price
-     leaders, icon+word badges, tabular prices, 44px targets.
-     Screen richness is flattened to solid print-safe inks so the
-     PDF looks exactly like the preview, minus shadows/gradients.
-   • Salon Business: canonical category flow, combos live INLINE
-     only (no top showcase — menu opens directly on rituals),
-     SAVE badges only on real savings, *-legend, GST only when
-     enabled, phone/address footer when present, "On Consultation"
-     never ₹0.
-   ───────────────────────────────────────────────────────────── */
-
 const num = (v, fallback = 0) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
 };
 
-const fmtINR = (v, curr) => `${curr}${Math.round(num(v, 0)).toLocaleString(curr === '₹' ? 'en-IN' : 'en-US')}`;
+const fmtINR = (v, curr) => `${curr}${num(v).toLocaleString(curr === '₹' ? 'en-IN' : 'en-US', { maximumFractionDigits: 2 })}`;
 
-const priceOrConsult = (v, curr, isLight) => {
-  const n = Number(v);
-  if (!Number.isFinite(n) || n <= 0) {
-    return { text: 'On Consultation', isConsult: true };
-  }
-  return { text: fmtINR(n, curr), isConsult: false };
+const RATE_LABELS = {
+  short: 'Short', medium: 'Medium', long: 'Long', extraLong: 'Extra long', thick: 'Thick · medium',
 };
 
 const CARD_VIEWS = [
   { id: 'customer', label: 'Client menu' },
-  { id: 'lengthRates', label: 'Hair Length Matrix' },
-  { id: 'audit', label: 'Margin audit' },
+  { id: 'lengthRates', label: 'Hair Length Matrix', short: 'Lengths' },
+  { id: 'audit', label: 'Margin audit', short: 'Audit' },
 ];
 
 /* Canonical luxury menu flow — Hair first, chemical artistry next,
@@ -139,28 +116,65 @@ function getDiscount(service, allServices) {
   return { reg, cur, amt, pct };
 }
 
-function safeTiers(service, salonData, currentPrice) {
+// Show the same owner prices and length choices as New Bill. A missing
+// client price must never be replaced by an internal recommendation.
+function clientRates(service, salonData) {
+  if (!(num(service.currentMenuPrice) > 0)) return null;
   try {
-    const t = getServiceLengthTiers(service, null, salonData);
-    if (t && num(t.short, 0) > 0 && num(t.medium, 0) > 0) {
-      return {
-        short: num(t.short, currentPrice),
-        medium: num(t.medium, currentPrice),
-        long: num(t.long, currentPrice) > 0 ? num(t.long, currentPrice) : currentPrice,
-        extraLong: num(t.extraLong, 0) > 0 ? num(t.extraLong, 0) : num(t.long, currentPrice),
-      };
-    }
+    const tiers = getServiceLengthTiers(service, service.currentMenuPrice, salonData);
+    if (!tiers) return null;
+    const thick = calculateLengthAdjustedPricing({ ...service, lengthTiers: tiers }, 'medium', salonData, 'thick');
+    return { ...tiers, thick: thick.tierMenuPrice };
   } catch {
-    /* fall through to proportional fallback */
+    return null;
   }
-  const base = num(currentPrice, 0);
-  if (!(base > 0)) return { short: 0, medium: 0, long: 0, extraLong: 0 };
-  return {
-    short: Math.max(10, Math.round((base * 0.82) / 10) * 10),
-    medium: base,
-    long: Math.round((base * 1.22) / 10) * 10,
-    extraLong: Math.round((base * 1.5) / 10) * 10,
-  };
+}
+
+function MenuCover({ salonName, title, tagline, stylist, gstLine }) {
+  return (
+    <header className="ratecard-cover print-category-header">
+      <svg className="ratecard-emblem" viewBox="0 0 96 36" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M0 32H96 M12 28H32 M64 28H84 M19 28a29 29 0 0 1 58 0" />
+        <path d="M48 32Q33 18 48 4Q63 18 48 32Z M48 32Q29 32 26 13Q45 15 48 32Z M48 32Q67 32 70 13Q51 15 48 32Z M48 32V12" />
+      </svg>
+      <h1 className="ratecard-brand">{salonName}</h1>
+      {(tagline || stylist) && <p className="ratecard-tagline">{[tagline, stylist].filter(Boolean).join(' · ')}</p>}
+      <p className="ratecard-eyebrow">{title}</p>
+      {gstLine && <p className="ratecard-tax">{gstLine}</p>}
+    </header>
+  );
+}
+
+function MenuItem({ service, services, curr, rates }) {
+  const discount = getDiscount(service, services);
+  const price = num(service.currentMenuPrice);
+  return (
+    <li className="ratecard-item print-service-item">
+      <div className="ratecard-item-row">
+        <p className="ratecard-item-name">{service.name || 'Service'}</p>
+        <span className="ratecard-leader" aria-hidden="true" />
+        <div className="ratecard-item-price nums-tabular">
+          {discount && <s>{fmtINR(discount.reg, curr)}</s>}
+          {rates && <small>Medium</small>}
+          {price > 0 ? <strong>{fmtINR(price, curr)}</strong> : <span>On Consultation</span>}
+        </div>
+      </div>
+      {service.description && <p className="ratecard-item-desc">{service.description}</p>}
+      <div className="ratecard-details nums-tabular">
+        {num(service.durationMinutes) > 0 && <span>{service.durationMinutes} min</span>}
+        {service.isCombo && <span>Combo</span>}
+        {discount && <span className="ratecard-saving"><Tag size={12} aria-hidden="true" /> Save {fmtINR(discount.amt, curr)} ({discount.pct}%)</span>}
+      </div>
+      {rates && (
+        <dl className="ratecard-tiers nums-tabular">
+          {['short', 'long', 'extraLong'].map(key => (
+            <div key={key}><dt>{key === 'extraLong' ? 'XL' : RATE_LABELS[key]}</dt>
+              <dd>{rates[key] > 0 ? fmtINR(rates[key], curr) : 'Ask'}</dd></div>
+          ))}
+        </dl>
+      )}
+    </li>
+  );
 }
 
 export default function MenuCardTab({
@@ -169,13 +183,15 @@ export default function MenuCardTab({
   onApplyAllRecommendedPrices,
   onApplyThinRecommendedPrices,
 }) {
-  const { salonInfo = {}, services = [] } = salonData || {};
+  const salonInfo = salonData?.salonInfo || {};
+  const services = useMemo(() => Array.isArray(salonData?.services)
+    ? salonData.services.filter(service => service && typeof service === 'object')
+    : [], [salonData?.services]);
   const curr = salonInfo.currency || '₹';
 
   const [viewMode, setViewMode] = useState('customer'); // 'customer' | 'lengthRates' | 'audit'
   const [menuGender, setMenuGender] = useState('all'); // 'all' | 'women' | 'men'
-  // Print theme is the ONLY driver of the paper preview — app light/dark
-  // never leaks inside .ratecard-paper (isolated WYSIWYG).
+  // Paper stays independent of the operator theme.
   const [printTheme, setPrintTheme] = useState('light'); // 'dark' | 'light'
   const [auditViewType, setAuditViewType] = useListLayout(); // 'auto' | 'cards' | 'table'
 
@@ -218,40 +234,29 @@ export default function MenuCardTab({
     });
   }, [services, salonData]);
 
-  const lengthVariableServices = useMemo(() => {
-    return evaluatedServices.filter((s) => {
-      try {
-        return isHairVariableService(s);
-      } catch {
-        return Boolean(s?.hasHairLengthMatrix);
-      }
-    });
-  }, [evaluatedServices]);
+  const lengthVariableServices = useMemo(() => evaluatedServices.filter(service =>
+    service.hasHairLengthMatrix || service.isVariableLength || isHairVariableService(service)
+  ), [evaluatedServices]);
+  const ratesByService = useMemo(() => new Map(lengthVariableServices.map(service =>
+    [service, clientRates(service, salonData)]
+  )), [lengthVariableServices, salonData]);
 
-  // Gender counts drive filter labels; unisex/all belong to both menus.
-  const genderCounts = useMemo(() => {
-    let women = 0;
-    let men = 0;
-    for (const s of evaluatedServices) {
-      const g = String(s.gender || '').toLowerCase() || (() => { try { return inferServiceGender(s); } catch { return 'women'; } })();
-      if (g === 'all' || g === 'unisex') { women += 1; men += 1; }
-      else if (g === 'men') men += 1;
-      else women += 1;
+  // Use the same membership for counts and filtering, including imported labels.
+  const menus = useMemo(() => {
+    const groups = { all: evaluatedServices, women: [], men: [] };
+    for (const service of evaluatedServices) {
+      const label = String(service.gender || '').trim().toLowerCase();
+      if (label === 'all' || label === 'unisex') {
+        groups.women.push(service);
+        groups.men.push(service);
+      } else {
+        const gender = label === 'women' || label === 'men' ? label : inferServiceGender(service);
+        groups[gender].push(service);
+      }
     }
-    return { all: evaluatedServices.length, women, men };
+    return groups;
   }, [evaluatedServices]);
-
-  const customerServices = useMemo(() => {
-    if (menuGender === 'all') return evaluatedServices;
-    return evaluatedServices.filter((s) => {
-      let g = String(s.gender || '').toLowerCase();
-      if (!g) {
-        try { g = inferServiceGender(s); } catch { g = 'women'; }
-      }
-      if (g === 'all' || g === 'unisex') return true;
-      return g === menuGender;
-    });
-  }, [evaluatedServices, menuGender]);
+  const customerServices = menus[menuGender];
 
   const groupedCategories = useMemo(() => {
     const groups = Object.create(null);
@@ -267,17 +272,7 @@ export default function MenuCardTab({
 
   const categoryNames = useMemo(() => Object.keys(groupedCategories), [groupedCategories]);
 
-  const menuStats = useMemo(() => {
-    const priced = customerServices.map((s) => num(s.currentMenuPrice, 0)).filter((p) => p > 0);
-    return {
-      total: customerServices.length,
-      categories: categoryNames.length,
-      from: priced.length ? Math.min(...priced) : 0,
-      hasLength: customerServices.some((s) => {
-        try { return Boolean(s?.eco?.hasHairLengthMatrix ?? s?.hasHairLengthMatrix); } catch { return false; }
-      }),
-    };
-  }, [customerServices, categoryNames]);
+  const hasLength = customerServices.some(service => ratesByService.get(service));
 
   const auditCategories = useMemo(() => {
     const cats = new Set(evaluatedServices.map((s) => s.category || 'General'));
@@ -409,11 +404,10 @@ export default function MenuCardTab({
     : viewMode === 'customer' ? customerServices.length : lengthVariableServices.length;
   const isLight = printTheme === 'light';
   const salonName = salonInfo.name || 'Salon Studio Pro';
-  const tagline = salonInfo.tagline?.trim();
-  const stylist = salonInfo.stylistName?.trim();
+  const tagline = String(salonInfo.tagline || '').trim();
+  const stylist = String(salonInfo.stylistName || '').trim();
   const phone = String(salonInfo.phone || '').trim();
   const address = String(salonInfo.address || '').trim();
-  const todayTag = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   const gstLine =
     salonInfo.gstEnabled && num(salonInfo.taxRatePercent, 0) > 0
       ? salonInfo.taxInclusive !== false
@@ -430,7 +424,7 @@ export default function MenuCardTab({
             {['all', 'women', 'men'].map(group => (
               <button type="button" key={group} className="focus-ring capitalize"
                 aria-pressed={menuGender === group} onClick={() => setMenuGender(group)}>
-                {group} · {genderCounts[group]}
+                {group} · {menus[group].length}
               </button>
             ))}
           </div>
@@ -464,41 +458,22 @@ export default function MenuCardTab({
             style={{ colorScheme: isLight ? 'light' : 'dark' }}
             className={`ratecard-paper print-menu-card-container ${isLight ? 'ratecard-paper--light' : 'ratecard-paper--dark'}`}
           >
-            {/* Cover header */}
-            <header className="ratecard-cover print-category-header">
-              <p className="ratecard-eyebrow">
-                {menuGender === 'women' ? "Women's services" : menuGender === 'men' ? "Men's services" : 'Service menu'}
-              </p>
-              <h1 className="ratecard-brand">{salonName}</h1>
-              <div className="ratecard-rule" aria-hidden="true"><span className="ratecard-diamond" /></div>
-              {tagline && <p className="ratecard-tagline">“{tagline}”</p>}
-              {stylist && <p className="ratecard-stylist">{stylist}</p>}
-              {(phone || address) && (
-                <p className="ratecard-contact">
-                  {phone && <span className="ratecard-contact-item"><Phone className="w-3 h-3" aria-hidden="true" />{phone}</span>}
-                  {address && <span className="ratecard-contact-item"><MapPin className="w-3 h-3" aria-hidden="true" />{address}</span>}
-                </p>
-              )}
-              {/* Hero strip — the one answer: what is this menu, at a glance */}
-              <div className="ratecard-hero">
-                <span><strong>{menuStats.total}</strong> services</span>
-                <span className="ratecard-dot" aria-hidden="true">•</span>
-                <span><strong>{menuStats.categories}</strong> categories</span>
-                <span className="ratecard-dot" aria-hidden="true">•</span>
-                <span>{menuStats.from > 0 ? (<>from <strong>{fmtINR(menuStats.from, curr)}</strong></>) : 'Priced on consultation'}</span>
-                <span className="ratecard-dot" aria-hidden="true">•</span>
-                <span>Updated {todayTag}</span>
-              </div>
-            </header>
-
-            {/* Category jump nav — screen only */}
+            <MenuCover salonName={salonName} tagline={tagline} stylist={stylist} gstLine={gstLine}
+              title={menuGender === 'women' ? "Women's services" : menuGender === 'men' ? "Men's services" : 'Service menu'} />
             {categoryNames.length > 1 && (
               <nav className="ratecard-jump no-print" aria-label="Jump to menu section">
-                {categoryNames.map((c, index) => (
-                  <a key={c} href={`#rc-cat-${index}`} className="ratecard-jump-link">
-                    {c}
-                  </a>
-                ))}
+                <span>{customerServices.length} services</span>
+                <select aria-label="Jump to category" className="focus-ring" value=""
+                  onChange={event => {
+                    const target = document.getElementById(event.target.value);
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView?.({ block: 'start' });
+                  }}>
+                  <option value="" disabled>Jump to category</option>
+                  {categoryNames.map((name, index) => (
+                    <option key={name} value={'rc-cat-' + index}>{name}</option>
+                  ))}
+                </select>
               </nav>
             )}
 
@@ -509,112 +484,45 @@ export default function MenuCardTab({
               <div className="ratecard-empty print-service-item" role="status">
                 <Sparkles className="w-6 h-6 ratecard-empty-icon" aria-hidden="true" />
                 <p className="ratecard-empty-title">
-                  {menuGender === 'men' && genderCounts.men === 0
+                  {menuGender === 'men' && menus.men.length === 0
                     ? "No men’s services yet"
                     : 'No services in this view'}
                 </p>
                 <p className="ratecard-empty-sub">
-                  {menuGender === 'men' && genderCounts.men === 0
+                  {menuGender === 'men' && menus.men.length === 0
                     ? 'View the full menu or add a service for men.'
                     : 'Try a different clientele filter to view the complete salon catalogue.'}
                 </p>
-                <button type="button" onClick={() => setMenuGender('all')} className="ratecard-empty-btn no-print">
-                  View full menu · {genderCounts.all} services
+                <button type="button" onClick={() => setMenuGender('all')} className="ratecard-empty-btn focus-ring no-print">
+                  View full menu · {menus.all.length} services
                 </button>
               </div>
             )}
 
-            {/* Grouped menu — numbered sections, dotted leaders, tabular prices.
-                Combos live inline inside their categories with SAVE badges;
-                no top showcase, so the menu opens directly on rituals. */}
             {customerServices.length > 0 && (
               <div className="ratecard-columns print-menu-columns">
                 {Object.entries(groupedCategories).map(([category, items], ci) => (
-                  <section key={category} id={`rc-cat-${ci}`} className="ratecard-section" aria-label={category}>
+                  <section key={category} id={`rc-cat-${ci}`} tabIndex={-1} className="ratecard-section focus-ring" aria-label={category}>
                     <div className="ratecard-cat-head print-category-header">
-                      <span className="ratecard-cat-index">{String(ci + 1).padStart(2, '0')}</span>
-                      <h3 className="ratecard-cat-name">{category}</h3>
-                      <span className="ratecard-cat-count">{items.length}</span>
-                      <span className="ratecard-cat-rule" aria-hidden="true" />
+                      <span className="ratecard-cat-index nums-tabular" aria-hidden="true">{String(ci + 1).padStart(2, '0')}</span>
+                      <h2 className="ratecard-cat-name">{category}</h2>
                     </div>
-                    <ul className="ratecard-items">
-                      {items.map((service) => {
-                        const d = getDiscount(service, services);
-                        const cur = num(service.currentMenuPrice, 0);
-                        const price = priceOrConsult(cur, curr);
-                        const tiers = service?.eco?.hasHairLengthMatrix || service?.hasHairLengthMatrix
-                          ? safeTiers(service, salonData, cur)
-                          : null;
-                        const showTiers = tiers && cur > 0 && tiers.medium > 0;
-                        return (
-                          <li key={service.id} className="ratecard-item print-service-item print-border-light">
-                            <div className="ratecard-item-row">
-                              <div className="ratecard-item-main">
-                                <p className="ratecard-item-name">
-                                  {service.name}
-                                  {(service?.eco?.hasHairLengthMatrix || service?.hasHairLengthMatrix) && cur > 0 && (
-                                    <sup className="ratecard-star" title="Price varies with hair length — see guide below">*</sup>
-                                  )}
-                                  {service.isCombo && (
-                                    <span className="ratecard-badge ratecard-badge--combo">Combo</span>
-                                  )}
-                                  {d && (
-                                    <span className="ratecard-badge ratecard-badge--save">
-                                      <Tag className="w-2.5 h-2.5" aria-hidden="true" /> SAVE {fmtINR(d.amt, curr)} · {d.pct}% OFF
-                                    </span>
-                                  )}
-                                </p>
-                                {service.description && <p className="ratecard-item-desc">{service.description}</p>}
-                                {showTiers && (
-                                  <p className="ratecard-item-tiers">
-                                    <Ruler className="w-3 h-3" aria-hidden="true" />
-                                    Short {fmtINR(tiers.short, curr)} · Medium {fmtINR(tiers.medium, curr)} · Long {fmtINR(tiers.long, curr)} · XL {fmtINR(tiers.extraLong, curr)}
-                                  </p>
-                                )}
-                              </div>
-                              <span className="ratecard-leader" aria-hidden="true" />
-                              <div className="ratecard-item-price">
-                                {price.isConsult ? (
-                                  <span className="ratecard-consult">On Consultation</span>
-                                ) : d ? (
-                                  <>
-                                    <s className="ratecard-was">{fmtINR(d.reg, curr)}</s>
-                                    <strong className="ratecard-now">{fmtINR(cur, curr)}{(service?.eco?.hasHairLengthMatrix || service?.hasHairLengthMatrix) ? '*' : ''}</strong>
-                                  </>
-                                ) : (
-                                  <strong className="ratecard-now">{fmtINR(cur, curr)}{(service?.eco?.hasHairLengthMatrix || service?.hasHairLengthMatrix) ? '*' : ''}</strong>
-                                )}
-                              </div>
-                            </div>
-                          </li>
-                        );
-                      })}
+                    <ul>
+                      {items.map(service => <MenuItem key={service.id} service={service} services={services}
+                        rates={ratesByService.get(service)} curr={curr} />)}
                     </ul>
                   </section>
                 ))}
               </div>
             )}
-
-            {/* Length legend — plain English, always when *-pricing exists */}
-            {menuStats.hasLength && customerServices.length > 0 && (
+            {hasLength && (
               <aside className="ratecard-legend print-service-item" aria-label="Hair length pricing guide">
-                <p className="ratecard-legend-title"><Ruler className="w-3.5 h-3.5" aria-hidden="true" /> * Hair-length pricing — simple guide</p>
-                <p className="ratecard-legend-body">
-                  Short (chin / bob) · <strong>Medium (shoulder — base rate)</strong> · Long (mid-back) · Extra-long (waist).
-                  Very thick or dense hair adds ~15% for extra product. Your stylist confirms the exact quote before billing — no surprises.
-                </p>
+                <p className="ratecard-legend-title"><Ruler size={16} aria-hidden="true" /> Hair length guide</p>
+                <p>Short · chin, Medium · shoulders, Long · mid-back, XL · waist. Thick hair may cost about 15% more. Your stylist will confirm the price before you begin.</p>
               </aside>
             )}
-
-            {/* Footer — contact, GST, terms */}
-            <footer className="ratecard-footer print-service-item print-border-light">
-              {tagline && <p className="ratecard-footer-line">{tagline}</p>}
-              <div className="ratecard-footer-meta">
-                <span className="ratecard-footer-terms">Terms &amp; conditions apply</span>
-                <span className="ratecard-footer-note">
-                  {gstLine ? `${gstLine} • ` : ''}Rates vary with hair length &amp; volume.
-                </span>
-              </div>
+            <footer className="ratecard-footer print-service-item">
+              <p>{salonName} · Terms &amp; conditions apply</p>
               {(phone || address) && (
                 <p className="ratecard-footer-contact">
                   {phone && <span><Phone className="w-3 h-3" aria-hidden="true" /> {phone}</span>}
@@ -634,12 +542,7 @@ export default function MenuCardTab({
             style={{ colorScheme: isLight ? 'light' : 'dark' }}
             className={`ratecard-paper print-menu-card-container ${isLight ? 'ratecard-paper--light' : 'ratecard-paper--dark'}`}
           >
-            <header className="ratecard-cover print-category-header">
-              <p className="ratecard-eyebrow">Hair Length Rate Card</p>
-              <h1 className="ratecard-brand ratecard-brand--sm">{salonName}</h1>
-              <div className="ratecard-rule" aria-hidden="true"><span className="ratecard-diamond" /></div>
-              <p className="ratecard-tagline">Prices adjust with hair length &amp; density • Consult your stylist for the exact quote</p>
-            </header>
+            <MenuCover salonName={salonName} title="Hair length rates" tagline={tagline} stylist={stylist} gstLine={gstLine} />
 
             {lengthVariableServices.length === 0 ? (
               <div className="ratecard-empty print-service-item" role="status">
@@ -650,54 +553,32 @@ export default function MenuCardTab({
             ) : (
               <div className="ratecard-matrix-wrap">
                 <div className="ratecard-matrix-scroll">
-                  <table className="ratecard-matrix">
+                  <table className="ratecard-matrix nums-tabular">
                     <thead>
                       <tr>
                         <th scope="col" className="ratecard-matrix-service">Service</th>
-                        <th scope="col">Short</th>
-                        <th scope="col" className="ratecard-matrix-base">Medium · base</th>
-                        <th scope="col">Long</th>
-                        <th scope="col">Extra Long</th>
-                        <th scope="col" className="ratecard-matrix-right">Thick Hair</th>
+                        {Object.entries(RATE_LABELS).map(([key, label]) => (
+                          <th key={key} scope="col" className={key === 'medium' ? 'ratecard-matrix-base' : undefined}>
+                            {label}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
                       {lengthVariableServices.map((s) => {
-                        let shortPrice = 0; let medPrice = 0; let longPrice = 0; let xlPrice = 0; let thickPrice = 0;
-                        try {
-                          const shortEco = calculateLengthAdjustedPricing(s, 'short', salonData, 'normal');
-                          const medEco = calculateLengthAdjustedPricing(s, 'medium', salonData, 'normal');
-                          const longEco = calculateLengthAdjustedPricing(s, 'long', salonData, 'normal');
-                          const xlEco = calculateLengthAdjustedPricing(s, 'extraLong', salonData, 'normal');
-                          const thickEco = calculateLengthAdjustedPricing(s, 'medium', salonData, 'thick');
-                          shortPrice = num(shortEco?.tierMenuPrice, 0) || num(shortEco?.recommendedPrice, 0);
-                          medPrice = num(medEco?.tierMenuPrice, 0) || num(medEco?.recommendedPrice, 0);
-                          longPrice = num(longEco?.tierMenuPrice, 0) || num(longEco?.recommendedPrice, 0);
-                          xlPrice = num(xlEco?.tierMenuPrice, 0) || num(xlEco?.recommendedPrice, 0);
-                          thickPrice = num(thickEco?.tierMenuPrice, 0) || num(thickEco?.recommendedPrice, 0);
-                        } catch {
-                          const fb = safeTiers(s, salonData, num(s.currentMenuPrice, 0));
-                          shortPrice = fb.short; medPrice = fb.medium; longPrice = fb.long; xlPrice = fb.extraLong;
-                          thickPrice = medPrice > 0 ? Math.round((medPrice * 1.15) / 10) * 10 : 0;
-                        }
-                        if (!(medPrice > 0)) {
-                          const fb = safeTiers(s, salonData, num(s.currentMenuPrice, 0));
-                          shortPrice = shortPrice || fb.short; medPrice = medPrice || fb.medium;
-                          longPrice = longPrice || fb.long; xlPrice = xlPrice || fb.extraLong;
-                          thickPrice = thickPrice || (medPrice > 0 ? Math.round((medPrice * 1.15) / 10) * 10 : 0);
-                        }
-                        const cell = (v) => (v > 0 ? fmtINR(v, curr) : '—');
+                        const rates = ratesByService.get(s);
                         return (
                           <tr key={s.id}>
-                            <td className="ratecard-matrix-service">
+                            <th scope="row" className="ratecard-matrix-service">
                               <div className="ratecard-matrix-name">{s.name}</div>
-                              <div className="ratecard-matrix-sub">{num(s.durationMinutes, 0)} min • {s.category || 'General'}</div>
-                            </td>
-                            <td>{cell(shortPrice)}</td>
-                            <td className="ratecard-matrix-base">{cell(medPrice)}</td>
-                            <td>{cell(longPrice)}</td>
-                            <td>{cell(xlPrice)}</td>
-                            <td className="ratecard-matrix-right">{cell(thickPrice)}</td>
+                              <div className="ratecard-matrix-sub">{s.category || 'General'}</div>
+                            </th>
+                            {rates ? Object.entries(RATE_LABELS).map(([key, label]) => (
+                              <td key={key} data-label={label}
+                                className={key === 'medium' ? 'ratecard-matrix-base' : undefined}>
+                                {rates[key] > 0 ? fmtINR(rates[key], curr) : 'Ask'}
+                              </td>
+                            )) : <td colSpan={5}>On Consultation</td>}
                           </tr>
                         );
                       })}
@@ -706,7 +587,7 @@ export default function MenuCardTab({
                 </div>
                 <aside className="ratecard-legend print-service-item">
                   <p className="ratecard-legend-title"><Info className="w-3.5 h-3.5" aria-hidden="true" /> Please consult your stylist before billing</p>
-                  <p className="ratecard-legend-body">Final price depends on measured length, density and extra product used. Medium length is the base rate{stylist ? ` · ${stylist}` : ''}.</p>
+                  <p className="ratecard-legend-body">Final price depends on measured length, density and extra product used. Medium length is the base rate.</p>
                 </aside>
               </div>
             )}

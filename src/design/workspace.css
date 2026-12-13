@@ -259,23 +259,6 @@
 }
 .rate-tools .paper-choice { margin-left: auto; }
 .rate-tools > p { flex-basis: 100%; text-align: end; }
-.ratecard-paper { overflow-wrap: anywhere; border-radius: 5px; }
-.ratecard-brand { font-weight: 500; letter-spacing: -.025em; font-size: clamp(30px, 4vw, 46px); }
-.ratecard-cat-name { font: 20px/1.25 Georgia, serif; letter-spacing: -.015em; }
-.ratecard-paper .ratecard-cat-index, .ratecard-paper .ratecard-cat-count { border: 0; background: transparent; padding: 0; }
-.ratecard-paper .ratecard-hero { background: transparent; border: 0; padding: 0; }
-.ratecard-paper .ratecard-jump-link { background: transparent; border: 0; border-radius: 0; min-height: 44px; padding-inline: 6px; }
-.ratecard-jump-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.ratecard-paper .ratecard-item-tiers { flex-wrap: wrap; }
-.ratecard-paper .ratecard-section { scroll-margin-top: 16px; }
-.ratecard-stage { container-type: inline-size; }
-@container (max-width: 680px) {
-  .ratecard-paper { padding: 24px 16px; }
-  .ratecard-columns { grid-template-columns: minmax(0,1fr); }
-  .ratecard-paper .ratecard-jump { margin-top: 2px; row-gap: 0; }
-  .ratecard-item-row { gap: 5px; }
-  .ratecard-leader { flex: 0 1 14px; min-width: 6px; }
-}
 @media (max-width: 1100px) {
   .rate-tools .section-tabs { flex-basis: 100%; }
   .rate-tools .section-tabs button { flex: auto; }
