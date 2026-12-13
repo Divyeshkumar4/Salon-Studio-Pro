@@ -1,18 +1,19 @@
-# Contributing
+# Contributing to Salon Studio Pro
 
-Start with [local setup](README.md#run-locally). Use a disposable browser profile and the sample menu. Please keep client records, staff details, exported reports and credentials out of examples.
+Start with the task the salon owner was trying to complete. For example, if a discount changed a bill unexpectedly, include the sample service, menu price, discount and expected total. Use **Willow & Co.** in a separate browser profile.
 
-## Before making a change
+For a security concern, follow the [private reporting instructions](SECURITY.md). Keep client names, real screenshots, exported records and credentials out of issues and pull requests.
 
-Describe the salon workflow and the result you expect. For a calculation, include the inputs and work out the expected result independently. For a save or recovery problem, say what was open, which device was offline and what survived a reload.
+## Making a change
 
-Keep calculations in [pricingCalculations.js](src/utils/pricingCalculations.js) and route workspace persistence through [dataAccess.js](src/services/dataAccess.js). A new screen should use the shared [interface components](src/components/kit/) and [theme tokens](src/index.css).
+1. Follow the [local setup](README.md#run-locally). Reproduce the issue with fictional records and write a test that fails for the original behaviour.
+2. Keep service maths in [pricingCalculations.js](src/utils/pricingCalculations.js). Work out the expected result independently. Route saved records through [dataAccess.js](src/services/dataAccess.js).
+3. Use the [shared controls](src/components/kit/) and [interface guidelines](docs/DESIGN-SYSTEM.md). Check keyboard navigation, narrow screens and both themes.
+4. Run the relevant [verification steps](docs/VERIFICATION.md). For checkout changes, include a sale with the network disconnected and confirm the receipt survives a reload.
 
-## Before review
+## Review checklist
 
-- Add a regression test that distinguishes the old and new behaviour. Preserve existing calculations, saved records and intentional empty lists.
-- Run the [verification steps](docs/VERIFICATION.md) that cover your change. Include the command results and any gaps in the pull request.
-- For interface changes, check both themes, narrow widths and keyboard navigation. Use the sample workspace for screenshots.
-- Explain any new dependency, schema change, migration or effect on exported files. Include a recovery plan if existing data could change.
-
-AI-assisted contributions are welcome. Review generated changes, verify them against the application and describe the work accurately. Use the [private reporting process](SECURITY.md) for security issues.
+- Describe what changed for the person using the app and list the checks you ran.
+- Explain any effect on existing records, exported files or offline use. Include a recovery plan for changes to saved data.
+- Discuss new dependencies, migrations and changes to costing assumptions with the maintainer before implementation.
+- Review generated code and describe contributions accurately. Respect the [project’s ownership terms](README.md#project-ownership).

@@ -18,6 +18,12 @@ Build before running the budget and browser checks. To refresh the two README sc
 
 The [verification workflow](../.github/workflows/verify-math.yml) also builds with a loopback-only cloud fixture and checks retries against a [local service](../scripts/check-invoice-sync.mjs). It does not require a live salon account.
 
+## Check what will ship
+
+The standard checks compare the README figures with the sample salon and require exactly three regular files in `public/`. The build emits the icon, web manifest and theme script individually. Keep backups, reports and local configuration outside the project. If a file appears unexpectedly, stop and review it before continuing.
+
+A passing build checks the app output only. Review the files staged in Git separately, including documentation and images. Anything pushed to a public repository can be copied, even if it never appears on the live site.
+
 ## Before a release
 
 1. In a separate browser profile, create a salon with the editable menu, enter a test bill, export a backup and restore it into another empty profile. Compare the receipt number, totals and stock.

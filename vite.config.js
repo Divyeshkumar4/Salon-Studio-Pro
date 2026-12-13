@@ -38,6 +38,8 @@ export default defineConfig({
     port: 4173
   },
   build: {
+    // The offline plugin emits the three reviewed files from public/ explicitly.
+    copyPublicDir: false,
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {

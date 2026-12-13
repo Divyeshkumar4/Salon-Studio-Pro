@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
+
+const publicFiles = ['theme-init.js', 'manifest.webmanifest', 'icon.svg'];
 
 // Only files produced by this build can enter the application cache.
 export function offlineBuild() {
@@ -26,9 +28,15 @@ export function offlineBuild() {
           const item = bundle[name];
           hash.update(name).update(item.type === 'chunk' ? item.code : item.source);
         }
-        for (const name of ['theme-init.js', 'manifest.webmanifest', 'icon.svg']) {
+        // Hash and publish the same bytes. A stray report or backup in public/
+        // must never become a downloadable asset in a production build.
+        for (const name of publicFiles) {
+          const path = new URL('../public/' + name, import.meta.url);
+          if (!lstatSync(path).isFile()) this.error('Expected a regular file: ' + name);
+          const source = readFileSync(path);
+          this.emitFile({ type: 'asset', fileName: name, source });
           files.push(name);
-          hash.update(name).update(readFileSync(new URL('../public/' + name, import.meta.url)));
+          hash.update(name).update(source);
         }
         const worker = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8');
         const version = hash.update(worker).digest('hex').slice(0, 24);

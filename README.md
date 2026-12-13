@@ -1,49 +1,53 @@
 # Salon Studio Pro
 
-[Open Salon Studio Pro](https://salon-studio-pro.vercel.app/)
+[Try the sample salon](https://salon-studio-pro.vercel.app/) · [Run locally](#run-locally) · [Data and privacy](SECURITY.md) · [Test guide](docs/VERIFICATION.md)
 
-What does a salon keep from a ₹650 haircut? Salon Studio Pro connects pricing with the appointment book, checkout, stock and payroll so an owner can follow a service from the chair to the daily report.
+Salon Studio Pro helps salon owners price services, take payments and see what each appointment earns. The same service menu drives the cost estimate, the bill and the stock deduction. After the first online setup, checkout also works offline.
 
-## Explore Willow & Co.
+I started with eight months of accounts from a local salon and a costing model in Google Sheets. One question shaped the app. When a stylist applies hair colour and then moves to another client, how much of the original appointment should count as labour?
 
-A first visit opens a fictional four-person salon. No account is needed. The menu has 16 services, from a fringe trim to a keratin treatment. Appointments and bills use dates relative to the day you open the app.
+![Willow & Co. showing nine sample payments, seven days of sales and four upcoming appointments](docs/practice.png)
 
-![Willow & Co. overview with daily collections, seven days of sales and appointments](docs/practice.png)
+## Two ways to measure time
 
-1. Open **Today → Overview**. Nine payments total ₹10,150. Four more visits are booked.
-2. In **New Bill**, add **Haircut & finish** and complete a walk-in sale. Open **Reports** to find the receipt and **Money** to review product stock.
-3. Check a returning client's history in **Clients** and compare the stylists' sales and attendance in **Team**.
+Open **Menu** and choose **Full colour**. In the sample salon, the appointment takes **110 minutes**. The stylist spends **65 minutes** working directly with the client. The chair stays occupied for the remaining 45 minutes while the colour develops.
 
-Sample edits disappear on reload. **Start my salon** creates a separate browser record. Choose a blank menu, keep the 16 services with their product costs, or restore a backup. Sample clients, stock levels, staff and sales stay behind. Add your own costs and staff before relying on the estimates. An existing device record opens automatically. If you see the older **Hair Cut** service, your original catalogue and prices are still in place. To explore Willow & Co. without touching them, use a private browsing window.
+The [pricing model](src/utils/pricingCalculations.js) allocates overheads to the full appointment and labour to hands-on time. Change either duration in the preview to see the effect on cost.
 
-## Check a service price
+## What does a ₹650 haircut earn?
 
-Search for **Haircut & finish** in **Menu → Services** and select its name. The 40-minute appointment costs an estimated ₹288.30 including commission. Change the duration in the preview to see how the cost changes.
+For **Haircut & finish**, a 40-minute service, the sample salon estimates **₹361.70 in profit before tax**.
 
-![Service prices, estimated costs and margins in the sample salon](docs/menu.png)
-
-The distinction between **chair time** and **hands-on time** matters during colour treatments. While colour develops, the chair is occupied even if the stylist can help another client. The [pricing calculation](src/utils/pricingCalculations.js) charges overhead for the full appointment and labour for the time the stylist works.
-
-For the haircut example, the margin model uses the following figures before tax.
-
-| Component | Amount |
+| Item | Amount |
 | --- | ---: |
 | Products and disposables | ₹32.32 |
-| Stylist time | ₹119.66 |
-| Chair overhead | ₹71.32 |
-| Base cost | **₹223.30** |
-| Commission at the ₹650 menu price | ₹65.00 |
-| Estimated profit at that price | **₹361.70** |
+| Stylist labour | ₹119.66 |
+| Chair overheads | ₹71.32 |
+| Commission at 10% | ₹65.00 |
+| **Total estimated cost** | **₹288.30** |
+| **Menu price less estimated cost** | **₹361.70** |
 
-With 35% reserved for the target margin and 10% for commission, 55% remains to cover the base cost. Dividing the base cost by 0.55 gives about ₹406. The suggested price rounds to ₹410. The actual menu price stays at ₹650 until edited.
+The owner chooses the price. Estimates depend on product quantities, pay, commission and how much of the salon’s available time is booked. A profitable haircut alone does not guarantee a profitable month.
 
-## Run a day at the salon
+![The sample menu compares service duration, cost, selling price and estimated profit](docs/menu.png)
 
-- **Today** handles appointments, walk-in bills, receipts, reports and closing the day.
-- **Menu** compares costs with prices, previews changes and prepares a printable rate card.
-- **Money** brings together stock, overheads and monthly profit estimates.
-- **Clients** tracks visits, memberships, packages and gift cards.
-- **Team** records attendance, commissions and payouts.
+## Try a sale
+
+Open the [live app](https://salon-studio-pro.vercel.app/) in a private window. Look for **Willow & Co.** and the **Sample salon** banner. The demo uses fictional clients and bills. No account is required.
+
+1. Open **Today**. Nine payments total ₹10,150.
+2. Choose **New Bill**, select **Haircut & finish** and complete the bill at ₹650.
+3. Find the receipt in **Reports** and check product stock in **Money**. Reload to reset the sample.
+
+A browser with a saved salon opens that salon instead. **Start my salon** leaves the demo and creates a separate workspace. If your menu includes the earlier **Hair Cut** entry, your existing catalogue is still in place.
+
+## Working with real records
+
+- **Device storage.** A saved salon lives in the current browser profile. Signing out leaves that copy in place. Before changing devices, use **Studio → Backup & Recovery → Download JSON**. Store the file privately. Clearing site data can erase records.
+- **Offline checkout.** Open the app online first and let the offline files install. If **Update ready** appears during a sale, finish the bill before choosing **Refresh app**.
+- **Optional cloud backup.** An owner can sync a workspace through Supabase. Two disconnected devices can make conflicting edits. Use one active register while offline. Shared team billing is experimental.
+
+Read [how a sale is saved](docs/DATA-FLOW.md) and [security and data handling](SECURITY.md) before entering customer information.
 
 ## Run locally
 
@@ -54,22 +58,18 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000/). Local use needs no cloud credentials. For optional Supabase setup and data flow, see [Architecture](docs/DATA-FLOW.md).
+Open [localhost:3000](http://localhost:3000/). No cloud credentials are needed. On Windows, `start-app.bat` opens the workspace and reuses an existing server for this checkout.
 
-On Windows, double-click `start-app.bat` to open the local workspace. Opening it again reuses the server at [localhost:3000](http://localhost:3000/). Keep using the same browser profile and address to see the same records. Changes to the local copy only reach the live site after publication.
+For an offline trial, run `npm run build` and `npm run preview`. Visit [localhost:4173](http://localhost:4173/) online first. The preview, development server and hosted app each have separate browser storage.
 
-The live app checks for updates online. A fresh launch can switch versions automatically. If **Update ready** appears while you are working, finish your bill or edits and choose **Refresh app**. Avoid clearing browser data for an update. Doing so can erase locally saved salon records.
+## Development and verification
 
-To try offline startup, run `npm run build` followed by `npm run preview`. Visit [localhost:4173](http://localhost:4173/) online first and let the service worker install. Development and preview use different browser storage because they run on different ports.
+The interface uses React, Vite and Tailwind CSS. [Service calculations](src/utils/pricingCalculations.js) are separate from [record storage](src/services/dataAccess.js). Supabase provides optional authentication and PostgreSQL storage.
 
-## Data and limits
+Run `npm test` for pricing, generated cases, application checks and sync behaviour. The [verification guide](docs/VERIFICATION.md) covers browser tests, offline checkout and database checks. See [Contributing](CONTRIBUTING.md) for review expectations.
 
-Once you create your salon, the app saves to browser storage first. Signing out leaves the device copy in place. Clearing site data can erase it. Use **Studio → Backup & Recovery → Download JSON** before switching browsers or devices. The file includes private records. Store it securely.
+## Project ownership
 
-Signed-in owners can sync a whole workspace. Independent devices can make conflicting changes while offline. Shared team billing is still experimental. See [Security and data handling](SECURITY.md) before using real records.
+I designed the costing model and salon workflows and used AI tools to help implement, test and document the app.
 
-## Development
-
-The app uses React, Vite and Tailwind CSS. Supabase provides optional authentication and PostgreSQL storage. The project grew from a salon rate card and the practical question of what each appointment costs. The project owner set the workflows and pricing assumptions. AI assistants helped with implementation, tests and documentation.
-
-Run `npm test` for calculations, generated cases, application checks and sync behaviour. The [test guide](docs/VERIFICATION.md) covers interface tests, database isolation and the offline checkout drill. See [Contributing](CONTRIBUTING.md) for change and review guidelines.
+© 2026 [Divyeshkumar Patel](https://github.com/Divyeshkumar4). All rights reserved in my original work. I have not granted an open-source licence. Please request permission before redistributing or selling the project. GitHub’s terms and third-party licences still apply.
