@@ -1,34 +1,10 @@
 /* Daily register */
-.day-details { grid-row: 1; grid-column: 1; justify-self: end; align-self: center; max-width: 100%; }
-.studio-heading:has(.day-details) > div:first-child { grid-row: 1; grid-column: 1; }
-.studio-heading:has(.day-details) > div:first-child:has(button) { padding-right: 214px; }
-.day-details summary, .stock-order summary {
+.stock-order summary {
   display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13px;
   color: var(--text-secondary); min-height: 44px; font-weight: 500; list-style: none;
 }
-.day-details summary::-webkit-details-marker, .stock-order summary::-webkit-details-marker { display: none; }
-.day-details[open] summary svg, .stock-order[open] summary svg:last-child { transform: rotate(180deg); }
-.day-details[open] { grid-row: 2; width: 100%; }
-.studio-heading:has(.day-details[open]) > div:first-child:has(button) { padding-right: 0; }
-.day-details[open] summary { color: var(--brand-text); }
-.day-details summary { border-radius: var(--radius-inner); padding-inline: 10px; }
-.day-details summary:hover { background: var(--bg-surface-2); }
-.day-target { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
-.day-target strong, .day-target h3 { font-weight: 600; }
-.day-target strong:has(svg) { display: inline-flex; align-items: center; gap: 4px; }
-.day-target svg { color: var(--success); }
-.day-target p { font-size: 12px; margin-top: 4px; }
-.day-target p:not([class]) { color: var(--text-secondary); }
-.day-target [role=progressbar] { overflow: hidden; margin-block: 10px; border-radius: 6px; background: var(--bg-surface-3); }
-.day-target [role=progressbar] div { height: 6px; border-radius: inherit; background: var(--chart-1); }
-.day-target:has(strong svg) [role=progressbar] div { background: var(--success); }
-@media (min-width:1081px) {
-  .day-target { padding-left: 22px; border-left: 1px solid var(--border-subtle); }
-}
-@media (max-width:1080px) {
-  .day-target { padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-}
-.work-summary { padding: clamp(15px, 2vw, 22px); gap: 20px; background: var(--bg-surface-1); border-radius: var(--radius-card); border: 1px solid var(--border-subtle); }
+.stock-order summary::-webkit-details-marker { display: none; }
+.stock-order[open] summary svg:last-child { transform: rotate(180deg); }
 .register { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(370px, .76fr); align-items: start; }
 .register > * { scroll-margin-top: 14px; min-width: 0; }
 .register-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -95,10 +71,6 @@
 }
 @media (max-width: 767px) {
   .review-bill { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-  .day-details { grid-row: auto; justify-self: start; margin-block: -9px; }
-  .studio-heading:has(.day-details) > div:first-child:has(button) { padding-right: 0; }
-  .day-details summary { font-size: 12px; }
-  .day-details[open] { margin-bottom: 0; }
 }
 
 /* Accounts and inventory */
@@ -180,13 +152,6 @@
   .bill-table td select { width: 100%; max-width: 100%; font-size: 14px; }
   .expense-table td:nth-child(3)::before { content: 'Entered'; }
   .expense-table td:nth-child(4)::before { content: 'Monthly cost'; }
-  .payroll-table td:nth-child(2)::before { content: 'Payable days'; }
-  .payroll-table td:nth-child(3)::before { content: 'Prorated pay'; }
-  .payroll-table td:nth-child(4)::before { content: 'Commission'; }
-  .payroll-table td:nth-child(5)::before { content: 'Earned'; }
-  .payroll-table td:nth-child(6)::before { content: 'Paid'; }
-  .payroll-table td:nth-child(7) { grid-column: 1 / -1; }
-  .payroll-table td:nth-child(7) > div { display: inline-block; margin-right: 8px; }
 }
 @media (max-width: 360px) {
   .booking-time { grid-template-columns: minmax(0,1fr); }
@@ -243,4 +208,202 @@
 @media (min-width:1024px) and (max-width:1110px) {
   .catalogue-search { flex-direction: column; }
   .catalogue .catalogue-search select { width: 100%; }
+}
+
+.day-heading, .day-toggle, .day-book button, .collection-sum, .payment-list dt {
+  display: flex; align-items: center; gap: 10px;
+}
+.day-heading { flex-wrap: wrap; gap: 12px 16px; }
+.day-heading > div:first-child { margin-right: auto; }
+.day-toggle {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 14px;
+  text-align: left; padding: 5px 12px; min-height: var(--touch-target); max-width: 100%;
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  border-radius: var(--radius-inner); line-height: 1.35;
+}
+.day-toggle [data-money] { font-size: 20px; font-weight: 600; letter-spacing: -.035em; overflow-wrap: anywhere; white-space: normal; }
+.day-toggle svg { grid-area: 1 / 2 / 3 / 3; }
+.day-toggle:hover, .day-toggle[aria-expanded=true] { background: var(--bg-surface-2); }
+.day-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+.day-heading[data-billing=true] { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+.day-heading[data-billing=true] .day-toggle { max-width: min(44vw, 240px); }
+@media (max-width: 680px), (min-width: 768px) and (max-width: 960px) {
+  .day-heading[data-billing=false] .day-toggle {
+    display: flex; order: 3; width: 100%; padding-inline: 12px; gap: 10px;
+    border: 1px solid var(--border-subtle); background: var(--bg-surface-1);
+  }
+  .day-heading[data-billing=false] .day-toggle [data-money] { margin-left: auto; font-size: 16px; }
+}
+@media (max-width: 430px) {
+  .day-heading { column-gap: 8px; }
+  .day-toggle { gap: 2px 7px; padding-inline: 8px; }
+  .day-toggle [data-money] { font-size: 18px; }
+}
+.collection-overlay::backdrop { background: color-mix(in srgb, var(--ink) 18%, transparent); backdrop-filter: none; }
+.day-book {
+  --inset: 22px;
+  --top: clamp(12px, calc(var(--trigger-bottom) + 8px), max(12px, 100dvh - 540px));
+  position: absolute; top: var(--top); right: clamp(12px, var(--trigger-right), 100vw - 418px);
+  width: 406px; max-height: calc(100dvh - var(--top) - 12px); display: flex; flex-direction: column;
+  color: var(--text-primary); background: var(--bg-surface-1); border: 1px solid var(--border-strong);
+  border-radius: 16px; box-shadow: var(--shadow-popover), var(--inner-highlight); overflow: hidden;
+  text-align: left; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere;
+}
+.day-book header { display: flex; align-items: start; justify-content: space-between; padding: 18px var(--inset) 0; }
+.day-book h2, .day-book h3 { color: var(--text-secondary); font-size: 13px; font-weight: 520; }
+.day-book button { font-size: 13px; font-weight: 570; min-height: var(--touch-target); }
+.day-book button:focus-visible, .collection-body:focus-visible { box-shadow: none; outline: 2px solid var(--brand-text); outline-offset: -3px; }
+.day-book header button {
+  justify-content: center; color: var(--text-secondary); border-radius: var(--radius-inner);
+  margin: -10px -12px 0 0; flex: none;
+}
+.day-book header button:hover, .day-book footer button:hover { background: var(--bg-surface-2); color: var(--text-primary); }
+.collection-sum { flex-wrap: wrap; align-items: baseline; gap: 0 12px; color: var(--text-secondary); font-size: 13px; }
+.day-book [data-money] { white-space: normal; overflow-wrap: anywhere; }
+.collection-sum [data-money] { font-size: 32px; font-weight: 610; letter-spacing: -.045em; }
+.collection-body { padding: 0 var(--inset) 16px; overflow-y: auto; overscroll-behavior: contain; }
+.payment-mix { margin: 12px 0 10px; display: flex; height: 7px; border-radius: 3px; overflow: hidden; gap: 3px; }
+.payment-mix span { border-radius: 1px; flex-basis: 0; }
+.day-book dl > div { display: flex; align-items: baseline; justify-content: space-between; padding-block: 4px; gap: 12px; }
+.day-book dt, .day-book dd { font-size: 14px; font-weight: 450; margin: 0; letter-spacing: -.01em; }
+.day-book dd { font-weight: 550; text-align: right; }
+.payment-list dt { color: var(--text-primary); }
+.payment-list i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.payment-list dt span { color: var(--text-muted); font-size: 12px; }
+.collection-bills, .collection-target { border-top: 1px solid var(--border-subtle); padding-top: 12px; margin-top: 12px; }
+.day-book p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 3px; }
+.collection-target { display: flex; gap: 14px; align-items: start; margin-top: 16px; padding-top: 16px; }
+.target-ring {
+  display: grid; place-items: center; flex: none; height: 44px; width: 44px; position: relative;
+  color: var(--text-primary); font-size: 11px; font-weight: 600;
+}
+.target-ring svg:first-child { position: absolute; inset: 0; width: 100%; color: var(--chart-1); }
+.target-ring[aria-valuenow="100"], .target-ring[aria-valuenow="100"] svg { color: var(--success); }
+.target-amount { font-weight: 580; font-size: 16px; letter-spacing: -.025em; }
+.collection-body > button { color: var(--warning); text-align: left; margin-top: 6px; }
+.day-book footer { flex-shrink: 0; border-top: 1px solid var(--border-subtle); }
+.day-book footer button { justify-content: space-between; color: var(--brand-text); width: 100%; min-height: 50px; padding-inline: var(--inset); }
+@media (max-width: 680px) {
+  .collection-overlay::backdrop { background: var(--bg-overlay); backdrop-filter: blur(2px); }
+  .day-book {
+    --inset: clamp(16px,5vw,22px);
+    inset: auto 0 0; margin-inline: auto; width: min(100%,480px); max-height: 92dvh;
+    border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .collection-target { gap: 10px; }
+}
+@media (max-height: 630px) {
+  .collection-bills, .collection-target { margin-top: 10px; padding-top: 10px; }
+  .collection-body { padding-bottom: 10px; }
+  .day-book dl > div { padding-block: 3px; }
+  .payment-mix { margin-block: 8px; }
+}
+@media (max-height: 420px) {
+  .day-book header { padding-top: 10px; }
+  .collection-sum [data-money] { font-size: 24px; }
+}
+
+/* Team and payroll use the space available beside the navigation rail. */
+.team-workspace { container-type: inline-size; }
+.team-line, .team-actions, .pay-history, .pay-name, .attendance-options button {
+  display: flex; align-items: center; gap: 8px;
+}
+.team-line, .team-actions { justify-content: space-between; flex-wrap: wrap; }
+.team-actions { justify-content: flex-end; }
+.team-book {
+  --gutter: clamp(14px, 2.2cqw, 26px);
+  background: var(--bg-surface-1); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card); font-size: 14px; overflow-wrap: anywhere;
+}
+.team-book header, .team-book article { padding: 16px var(--gutter); }
+.team-book article, .pay-ledger tbody, .pay-detail .team-line { border-top: 1px solid var(--border-subtle); }
+.team-book h2 { font-size: 18px; font-weight: 600; }
+.team-book h3, .pay-name { font-size: 15px; font-weight: 580; }
+.team-book p, .team-book small, .team-book dt { font-size: 12px; color: var(--text-secondary); font-weight: 450; }
+.team-book p, .team-book small { margin-top: 3px; }
+.team-book header p, .team-book header dt { font-size: 13px; }
+.team-book header input { font-size: 14px; padding-inline: 10px; min-width: 0; max-width: 100%; }
+.team-book [data-money] { white-space: normal; overflow-wrap: anywhere; }
+.team-member { display: grid; grid-template-columns: minmax(150px,1fr) 4fr auto; gap: 16px; align-items: center; }
+.team-member dl, .pay-detail dl, .pay-totals { display: grid; gap: 14px; }
+.team-member dl { grid-template-columns: 1fr 1fr 1fr 1.55fr 1.45fr; }
+.team-member dd, .pay-detail dd { margin-top: 4px; font-weight: 550; }
+.team-member .team-actions, .pay-ledger .team-actions { gap: 2px; }
+.attendance-options {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3px;
+  padding: 3px; border-radius: var(--radius-inner); background: var(--bg-canvas); width: 390px;
+}
+.attendance-options button {
+  font-size: 13px; font-weight: 510; border-radius: 6px; justify-content: center;
+  color: var(--text-secondary); gap: 4px;
+}
+.attendance-options [aria-pressed=true] { color: var(--brand-text); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-line); }
+.pay-totals { grid-template-columns: 1.2fr 1fr 1fr; align-items: baseline; margin: 14px 0 4px; }
+.pay-totals dd { font-size: clamp(18px,2.25cqw,26px); font-weight: 550; letter-spacing: -.035em; }
+.pay-totals > div:first-child dd { font-size: clamp(24px,3cqw,34px); font-weight: 620; }
+.pay-ledger { width: 100%; text-align: right; border-collapse: collapse; }
+.pay-ledger thead { font-size: 12px; background: var(--bg-surface-2); }
+.pay-ledger :is(th,td) { padding-inline: 10px; }
+.pay-ledger :is(th,td):first-child { text-align: left; padding-left: var(--gutter); }
+.pay-ledger :is(th,td):last-child { padding-right: var(--gutter); }
+.pay-ledger th:first-child { max-width: 240px; }
+.pay-ledger th:last-child { width: 172px; }
+.pay-ledger tbody .pay-name { text-align: left; width: 100%; color: var(--text-primary); }
+.pay-name svg { color: var(--text-secondary); }
+.pay-name:hover svg, .pay-ledger .pay-action, .pay-history svg { color: var(--brand-text); }
+.pay-name[aria-expanded=true] svg { transform: rotate(180deg); }
+.pay-ledger small { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.pay-name small { justify-content: flex-start; }
+.pay-history { margin-left: auto; justify-content: end; gap: 5px; }
+.pay-history:hover [data-money] { text-decoration: underline; text-underline-offset: 4px; }
+.pay-ledger strong { font-weight: 620; }
+.pay-ledger .pay-detail { background: var(--bg-surface-2); }
+.pay-detail dl { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 600px; margin-block: 10px; }
+.pay-detail .team-line { margin-top: 8px; padding-top: 6px; font-size: 13px; }
+@container (min-width: 961px) {
+  .team-member:not(:first-of-type) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@container (max-width: 1040px) {
+  .pay-extra { display: none; }
+}
+@container (max-width: 960px) {
+  .team-member { grid-template-columns: 1fr auto; gap: 12px; }
+  .team-member dl { grid-area: 2 / 1 / 3 / -1; }
+}
+@container (max-width: 780px) {
+  .pay-ledger, .pay-ledger tbody { display: block; }
+  .pay-ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pay-ledger tr:not(.pay-detail) {
+    display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: start;
+    padding: 12px var(--gutter) 16px; gap: 12px 8px; text-align: left;
+  }
+  .studio-shell .pay-ledger tr:not(.pay-detail) > :is(th,td) { padding: 0; max-width: none; }
+  .pay-ledger tbody th { grid-column: 1 / 3; }
+  .pay-ledger tbody td:last-child { grid-area: 1 / 3 / 2 / -1; }
+  .pay-ledger td[data-label]::before {
+    content: attr(data-label); display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;
+  }
+  .pay-ledger small { justify-content: start; }
+  .pay-history { margin: -11px 0; justify-content: start; }
+  .pay-detail, .pay-detail td { display: block; }
+  .pay-ledger .pay-action { padding-inline: 6px; }
+}
+@container (max-width: 640px) {
+  .team-member dl { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .attendance-options { width: 100%; }
+  .team-book header .team-actions { width: 100%; justify-content: space-between; }
+  .team-book header input { flex: 1; min-width: 150px; width: 145px; }
+  .team-book header .team-actions button { padding-inline: 7px; }
+}
+@container (max-width: 470px) {
+  .team-member dl, .pay-detail dl, .pay-totals { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .team-member dl div:last-child, .pay-totals div:first-child { grid-column: 1 / -1; }
+  .pay-ledger tr:not(.pay-detail) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pay-ledger tbody th { grid-column: 1 / 2; }
+  .pay-ledger tbody td:last-child { grid-column: 2 / 3; }
+  .attendance-options button { font-size: 12px; }
+}
+@container (max-width: 350px) {
+  .attendance-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .team-workspace .section-tabs svg { display: none; }
 }

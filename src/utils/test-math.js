@@ -1,3 +1,4 @@
+import { newSalon } from '../data/sampleSalon.js';
 import {
   calculateTotalOverheads,
   calculateHourlyOverheadRate,
@@ -277,6 +278,15 @@ assert(fixedCurtainBangs.currentMenuPrice === 70, 'Below-cost Curtain Bangs is r
 // -------------------------------------------------------------
 console.log('\n--- TEST 10: MATHEMATICAL INVARIANT ENGINE (ALL 74 SERVICES) ---');
 const integrityCheck = verifyMathematicalIntegrity(defaultSalonData);
+for (const includeMenu of [false, true]) {
+  const setup = newSalon('Test salon', includeMenu);
+  assert(verifyMathematicalIntegrity(setup).isHealthy, 'No false error for a new salon with zero overhead and ' + setup.services.length + ' services');
+  setup.expenses.push({ amount: -100, frequency: 'monthly' });
+  assert(!verifyMathematicalIntegrity(setup).isHealthy, 'Invalid expense data still triggers review');
+}
+const commissionOnly = newSalon('Commission only', true);
+commissionOnly.staff = [{ ...defaultSalonData.staff[0], monthlyBaseSalary: 0 }];
+assert(verifyMathematicalIntegrity(commissionOnly).errors.some(e => e.includes('rounds to zero')), 'Zero suggestions still prompt a service cost review');
 assert(integrityCheck.isHealthy, 'Mathematical Invariant Verification passes on default salon data');
 assert(integrityCheck.errors.length === 0, 'Zero mathematical invariant errors across portfolio');
 assert(integrityCheck.verifiedServicesCount === 74, 'All 74 services verified for finite numbers and margin inversion');

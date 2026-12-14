@@ -33,13 +33,13 @@ The owner chooses the price. Estimates depend on product quantities, pay, commis
 
 ## Try a sale
 
-Open the [live app](https://salon-studio-pro.vercel.app/) in a private window. Look for **Willow & Co.** and the **Sample salon** banner. The demo uses fictional clients and bills. No account is required.
+Open the [live app](https://salon-studio-pro.vercel.app/) in a private window. Look for **Willow & Co.** and the **Sample data** banner. The demo uses fictional clients and bills. No account is required.
 
 1. Open **Today**. Nine payments total ₹10,150.
 2. Choose **New Bill**, select **Haircut & finish** and complete the bill at ₹650.
 3. Find the receipt in **Reports** and check product stock in **Money**. Reload to reset the sample.
 
-A browser with a saved salon opens that salon instead. **Start my salon** leaves the demo and creates a separate workspace. If your menu includes the earlier **Hair Cut** entry, your existing catalogue is still in place.
+A browser with a saved salon opens that salon instead. **Set up my salon** takes you through your menu, working hours, monthly overheads and team. Review your choices before creating the separate workspace. If your menu includes the earlier **Hair Cut** entry, your existing catalogue is still in place.
 
 ## Working with real records
 

@@ -186,7 +186,7 @@ export default function Navbar({
           {integrity && !integrity.isHealthy && (
             <button
               type="button"
-              aria-label="Review math"
+              aria-label="Check pricing"
               onClick={() =>
                 toastWarning(
                   integrity.errors?.[0] ||
@@ -196,7 +196,7 @@ export default function Navbar({
               className="min-h-[36px] px-2.5 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning-line)] text-[var(--warning)] text-xs font-medium inline-flex items-center gap-1.5 focus-ring cursor-pointer"
             >
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="hidden lg:inline">Review math</span>
+              <span className="hidden lg:inline">Check pricing</span>
             </button>
           )}
 
@@ -295,7 +295,7 @@ export default function Navbar({
                     {salonName}
                   </div>
                   <div className="text-xs text-[var(--text-muted)] truncate">
-                    {currentUser?.email || (sample ? 'Sample salon · Temporary edits' : 'Saved on this device')}
+                    {currentUser?.email || (sample ? 'Sample data · Temporary edits' : 'Saved on this device')}
                   </div>
                 </div>
 

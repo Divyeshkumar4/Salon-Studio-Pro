@@ -1,10 +1,10 @@
 import useSection from '../kit/useSection';
+import TodayTotals from './TodayTotals';
 import RangeInput from '../kit/RangeInput';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   Receipt,
-  ChevronDown,
   ArrowUp,
   CalendarDays,
   BarChart3,
@@ -311,18 +311,17 @@ export default function TodayDestination({
 
   const breakEvenTarget = sensitivity.dailyRevenueMix ?? 0;
   const breakEvenAchievable = sensitivity.isAchievableMix !== false;
-  const breakEvenRawCM = sensitivity.rawMixCM ?? sensitivity.mixCM ?? 0;
+  const [totalsOpen, setTotalsOpen] = useState(false);
+  useEffect(() => setTotalsOpen(false), [sub]);
   const menuKeepPct = Math.round((sensitivity.cmrMix || 0) * 100);
   const hasTodayServiceSales = todayAccounting.serviceBills > 0 && todayAccounting.serviceKeepRatio !== null;
   const todayKeepPct = hasTodayServiceSales
     ? Math.round(todayAccounting.serviceKeepRatio * 100)
     : menuKeepPct;
-  const breakEvenEarned = Math.round(todayAccounting.serviceBilledExclExtraTax);
-  const breakEvenPct = !breakEvenAchievable
-    ? 0
-    : breakEvenTarget > 0
-      ? Math.min(100, Math.round((breakEvenEarned / breakEvenTarget) * 100))
-      : 100;
+  const breakEvenEarned = todayAccounting.serviceBilledExclExtraTax;
+  const breakEvenPct = breakEvenAchievable && breakEvenTarget > 0
+    ? Math.min(100, Math.floor((breakEvenEarned / breakEvenTarget) * 100))
+    : 0;
 
   // Cart Details + Billing Math routed strictly through pricingCalculations.js
   const cartDetailed = useMemo(() => {
@@ -902,11 +901,11 @@ export default function TodayDestination({
     }
   };
   useEffect(() => {
-    if (sub === 'reports' && focusReport.current) {
+    if (sub === 'reports' && !totalsOpen && focusReport.current) {
       focusReport.current = false;
       reportHeading.current?.focus({ preventScroll: true });
     }
-  }, [sub]);
+  }, [sub, totalsOpen]);
   const paymentSplit = useMemo(() => getPaymentSplit(reportSales), [reportSales]);
   const staffBoard = useMemo(() => getStaffLeaderboard(reportSales, staff), [reportSales, staff]);
   const topServices = useMemo(() => getTopServices(reportSales, 5), [reportSales]);
@@ -981,90 +980,25 @@ export default function TodayDestination({
   return (
     <div className="destination space-y-5">
       <section className="studio-heading">
-        <div className="flex justify-between items-center gap-2">
+        <div className="day-heading" data-billing={sub === 'bill'}>
           <div>
             <h1>{sub === 'overview' ? 'Today at a glance' : SUBTABS.find(item => item.id === sub)?.label}</h1>
-            <p className="studio-date">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <p className="studio-date">
+              <time dateTime={todayStr} className="hidden xs:inline">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</time>
+              <time dateTime={todayStr} className="xs:hidden">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</time>
+            </p>
           </div>
+          {sub !== 'overview' && <TodayTotals open={totalsOpen} setOpen={setTotalsOpen}
+            accounting={todayAccounting} currency={curr} hasMenu={services.length > 0}
+            target={breakEvenTarget} achievable={breakEvenAchievable} earned={breakEvenEarned}
+            progress={breakEvenPct} menuKeep={menuKeepPct} todayKeep={hasTodayServiceSales ? todayKeepPct : null}
+            lossCount={analytics?.lossCount} onReview={onNavigateToMenu}
+            onReport={() => {
+              focusReport.current = true;
+              showReport(todayStr);
+            }} />}
           {sub !== 'bill' && <Button variant="primary" onClick={() => setSub('bill')}><Plus className="size-4" />New Bill</Button>}
         </div>
-        {sub !== 'overview' && <details className="day-details">
-          <summary className="focus-ring">
-            <span>Today’s totals</span>
-            <MoneyText value={todayAccounting.receiptsCollected} currency={curr} />
-            <ChevronDown size={16} />
-          </summary>
-          <div className="work-summary">
-            <div className="flex flex-col gap-2">
-              <div className="space-y-1.5">
-
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <MoneyText value={todayAccounting.receiptsCollected} currency={curr} className="kpi-hero" />
-                  <span className="text-sm text-[var(--text-secondary)]">
-                    collected across <strong className="text-[var(--text-primary)] nums-tabular">{todayAccounting.receiptCount}</strong>{' '}
-                    {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
-                    {todayAccounting.prepaidCollected > 0 && (
-                      <>
-                        {' '}including {curr}{Math.round(todayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
-                      </>
-                    )}
-                  </span>
-                </div>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Recognized service profit today:{' '}
-                  <MoneyText
-                    value={todayAccounting.recognizedProfit}
-                    currency={curr}
-                    tone={todayAccounting.recognizedProfit < 0 ? 'danger' : 'ink'}
-                    className="font-semibold"
-                  />{' '}
-                  after products, labor, overhead &amp; commission
-                  {todayAccounting.prepaidSold > 0 ? ' (prepaid deposits excluded until redeemed).' : '.'}
-                </p>
-              </div>
-
-              {analytics?.lossCount > 0 && onNavigateToMenu && (
-                  <Button variant="danger-soft" size="md" onClick={onNavigateToMenu}>
-                    <AlertTriangle className="w-4 h-4" />
-                    <span>{analytics.lossCount} losing services</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Button>
-              )}
-            </div>
-
-            {/* Single daily break-even readout in currency */}
-            <div className="day-target">
-              {!breakEvenAchievable ? (
-                <p className="text-[var(--danger)]">
-                  Daily break-even unreachable — menu cost exceeds price (-{curr}
-                  {Math.abs(Math.round(breakEvenRawCM)).toLocaleString('en-IN')} per client)
-                </p>
-              ) : (
-                <>
-                  <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                    <h3>Daily break-even</h3>
-                    {breakEvenTarget > 0 && <strong className="nums-tabular">
-                      {curr}{breakEvenEarned.toLocaleString('en-IN')} / {curr}{breakEvenTarget.toLocaleString('en-IN')}
-                    </strong>}
-                  </div>
-                  {breakEvenTarget > 0 ? (
-                    <>
-                      <div role="progressbar" aria-label="Daily break-even progress" aria-valuenow={breakEvenPct}>
-                        <div style={{ width: `${breakEvenPct}%` }} />
-                      </div>
-                      {breakEvenTarget > breakEvenEarned
-                        ? <strong>{curr}{(breakEvenTarget - breakEvenEarned).toLocaleString('en-IN')} remaining today</strong>
-                        : <strong><Check size={15} /> Target reached · {curr}{(breakEvenEarned - breakEvenTarget).toLocaleString('en-IN')} surplus</strong>}
-                    </>
-                  ) : <p>Check fixed costs to see your daily target.</p>}
-                  <p>{hasTodayServiceSales
-                    ? `${todayKeepPct}% kept today after products & commission${todayKeepPct !== menuKeepPct ? ` (menu ~${menuKeepPct}%)` : ''}`
-                    : `~${menuKeepPct}% menu mix kept after products & commission`}</p>
-                </>
-              )}
-            </div>
-          </div>
-        </details>}
         {/* Clean sub-navigation */}
         <SectionTabs label="Today workspace sections" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
@@ -1076,9 +1010,9 @@ export default function TodayDestination({
               <small>{todayAccounting.receiptCount} {todayAccounting.receiptCount === 1 ? 'payment' : 'payments'} today</small></div>
             <div><dt>Service profit</dt><dd><MoneyText value={todayAccounting.recognizedProfit} currency={curr} /></dd>
               <small>After costs &amp; commission</small></div>
-            <div><dt>Daily break-even</dt><dd>{breakEvenAchievable && breakEvenTarget > 0
+            <div><dt>Daily break-even</dt><dd>{services.length > 0 && breakEvenAchievable && breakEvenTarget > 0
               ? <MoneyText value={breakEvenTarget} currency={curr} /> : '—'}</dd>
-              <small>{!breakEvenAchievable ? 'Review service costs' : !breakEvenTarget ? 'Check fixed costs' :
+              <small>{!services.length ? 'Add a service' : !breakEvenAchievable ? 'Review service costs' : !breakEvenTarget ? 'Check fixed costs' :
                 breakEvenEarned >= breakEvenTarget ? 'Target reached' : Math.min(99, breakEvenPct) + '% of target billed'}</small></div>
             <div><dt>Appointments</dt><dd>{appointmentsToday.filter(a => a.status !== 'cancelled').length}</dd>
               <small>{agenda.length} still booked</small></div>
@@ -1119,7 +1053,7 @@ export default function TodayDestination({
               <h2>Services</h2>
               <span>{filteredServices.length} available</span>
             </div>
-            <div className="catalogue-search">
+            {services.length > 0 && <div className="catalogue-search">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -1144,7 +1078,7 @@ export default function TodayDestination({
                   </option>
                 ))}
               </select>
-            </div>
+            </div>}
 
             <div className="service-picker">
               {billServiceResults.map((svc) => (

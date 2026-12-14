@@ -1740,7 +1740,9 @@ export function verifyMathematicalIntegrity(salonData) {
   if (!Number.isFinite(overhead.billableHours) || overhead.billableHours <= 0) {
     errors.push(`Invalid billable chair hours: ${overhead.billableHours}`);
   }
-  if (!Number.isFinite(overhead.minuteRate) || overhead.minuteRate <= 0) {
+  // An empty expense list is valid during setup and for rent-free salons.
+  if (!Number.isFinite(overhead.minuteRate) || overhead.minuteRate < 0 ||
+      (overhead.minuteRate === 0 && salonData.expenses?.length)) {
     errors.push(`Invalid overhead minute rate: ${overhead.minuteRate}`);
   }
 
@@ -1772,7 +1774,9 @@ export function verifyMathematicalIntegrity(salonData) {
     if (!Number.isFinite(eco.baseCost) || eco.baseCost < 0) {
       errors.push(`Service ${s.name}: invalid base cost ${eco.baseCost}`);
     }
-    if (!Number.isFinite(eco.recommendedPrice) || eco.recommendedPrice <= 0) {
+    if (eco.recommendedPrice === 0) {
+      errors.push(`The suggested price for ${s.name} rounds to zero. Check service costs in Menu and rounding in Settings before using this suggestion.`);
+    } else if (!Number.isFinite(eco.recommendedPrice) || eco.recommendedPrice < 0) {
       errors.push(`Service ${s.name}: invalid recommended price ${eco.recommendedPrice}`);
     }
     if (!Number.isFinite(eco.clientDisplayPrice) || eco.clientDisplayPrice <= 0) {

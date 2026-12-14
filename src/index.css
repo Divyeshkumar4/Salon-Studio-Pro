@@ -951,10 +951,8 @@ html.light, :root.light {
   .sales-chart { grid-template-columns: repeat(4, 1fr); row-gap: 8px; }
   .sales-chart button { height: 126px; background-image: none; border-bottom: 1px solid var(--border-subtle); }
 }
-.work-summary { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 14px; }
-.work-summary .kpi-hero { font-size: 24px; }
 @media (max-width: 1080px) {
-  .studio-grid, .work-summary { grid-template-columns: minmax(0,1fr); }
+  .studio-grid { grid-template-columns: minmax(0,1fr); }
   .studio-heading > div:first-child { flex-wrap: wrap; }
 }
 @media (max-width: 640px) {

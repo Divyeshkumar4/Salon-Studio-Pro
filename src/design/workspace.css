@@ -168,7 +168,6 @@
 @media (max-width: 639px) {
   .dialog-heading, .dialog-body { padding-block: 15px; }
   .salon-setup .dialog-heading p { font-size: 12px; }
-  .salon-setup .dialog-heading > div:first-child > div:first-child { display: none; }
   .salon-setup h2 { font-size: 23px; }
 }
 
@@ -218,13 +217,13 @@
 .segments button[aria-pressed=true], .rate-tools .section-tabs [role=tab][aria-selected=true] {
   background: var(--bg-surface-1); color: var(--brand-text); font-weight: 620; box-shadow: var(--shadow-card), 0 0 0 1px var(--border-subtle);
 }
-.service-cards, .team-cards {
+.service-cards {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px),1fr)); gap: 14px;
 }
 .service-card { display: flex; flex-direction: column; padding: 16px 16px 6px; gap: 12px; }
-.service-prices, .team-metrics { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+.service-prices { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
 .service-prices { margin-top: auto; }
-.service-prices [data-money], .team-metrics [data-money] { font-weight: 570; display: block; font-size: 15px; margin-top: 3px; }
+.service-prices [data-money] { font-weight: 570; display: block; font-size: 15px; margin-top: 3px; }
 .service-prices > div:not(:first-child) { border-left: 1px solid var(--border-subtle); padding-left: 12px; }
 .service-card > div:last-child { border-top: 1px solid var(--border-subtle); padding-top: 6px; flex-wrap: wrap; }
 .service-card > div:last-child > .action-secondary { margin-right: auto; }
@@ -329,9 +328,6 @@
 @media (min-width: 1041px) {
   .audit-summary > div + div { border-left: 1px solid var(--border-subtle); padding-left: 18px; }
 }
-.team-cards .action-ghost { white-space: nowrap; min-width: 48px; }
-.team-cards h2 { overflow-wrap: anywhere; }
-.team-cards .pro-card > div:first-child > div:last-child { flex-shrink: 0; }
 @media (max-width: 639px) {
   .dialog-heading { position: relative; gap: 8px; }
   .dialog-heading > div:first-child > div:has(> svg) { display: none; }
@@ -355,7 +351,6 @@
 }
 @media (max-width: 385px) {
   .editor-actions button svg, .editor-steps button svg { display: none; }
-  .team-cards .pro-card { padding: 14px; }
 }
 @media (max-height: 530px) {
   dialog:has(.dialog-body) { max-height: 97dvh; overflow-y: auto; }
@@ -387,12 +382,57 @@
   [data-result=service] { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
   .search-result-meta { margin-left: 26px; flex-wrap: wrap; }
   .search-result-meta > svg { margin-left: auto; }
-  .attendance-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 100%; }
-  .attendance-options button { padding-inline: 2px; }
   .catalogue .catalogue-search select { width: 150px; }
 }
 @media (max-width: 379px) {
-  .attendance-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .catalogue .catalogue-search, .service-query { flex-direction: column; align-items: stretch; }
   .catalogue .catalogue-search select, .service-query select { width: 100%; }
 }
+
+/* The sample is a workspace mode. Only the setup action takes the brand color. */
+.demo-notice, .demo-notice > div, .demo-notice button {
+  display: flex; align-items: center; gap: 10px;
+}
+.demo-notice {
+  flex: none; justify-content: space-between; font-size: 13px; line-height: 1.4;
+  padding: 4px clamp(12px, 3vw, 32px);
+  color: var(--text-secondary); background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.demo-notice > div > svg { flex: none; color: var(--text-primary); }
+.demo-notice strong { color: var(--text-primary); font-size: 14px; font-weight: 620; white-space: nowrap; }
+.demo-notice > div > span { margin-left: 6px; border-left: 1px solid var(--border-strong); padding-left: 16px; }
+.demo-notice button {
+  flex: none; gap: 8px; color: var(--brand-text); font-weight: 600; min-height: var(--touch-target);
+  padding-inline: 12px; margin-right: -12px; border-radius: var(--radius-inner);
+}
+.demo-notice button:hover { background: var(--brand-soft); }
+@media (max-width: 950px) {
+  .demo-notice > div { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; }
+  .demo-notice > div > svg { grid-row: span 2; }
+  .demo-notice > div > span { border: 0; margin: 0; padding: 0; font-size: 12px; }
+}
+@media (max-width: 620px) {
+  .demo-notice > div > span > span { display: none; }
+  .demo-notice button { font-size: 12px; gap: 5px; }
+}
+@media (max-width: 365px) {
+  .demo-notice > div { column-gap: 6px; }
+  .demo-notice > div > svg { width: 15px; }
+}
+.salon-setup p, .setup-review dt, .setup-person small { font-size: 13px; color: var(--text-secondary); }
+.salon-setup [role=alert] { color: var(--danger); }
+.salon-setup .setup-check { color: var(--warning); display: flex; align-items: start; gap: 8px; }
+.salon-setup .setup-check svg { flex: none; }
+.setup-progress { display: flex; gap: 5px; }
+.setup-progress span { flex: 1; height: 3px; border-radius: 2px; background: var(--border-strong); }
+.setup-progress [data-done=true] { background: var(--brand); }
+.setup-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.setup-fields .studio-field { display: flex; flex-direction: column; justify-content: space-between; }
+.setup-person, .setup-review > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle); padding-block: 10px;
+}
+.setup-review dd { text-align: right; font-weight: 550; margin-left: auto; }
+.setup-person span:first-child { margin-right: auto; }
+.setup-person small { display: block; }

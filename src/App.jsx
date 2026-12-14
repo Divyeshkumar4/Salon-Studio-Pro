@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, lazy, Suspense } from 'react';
-import { ArrowRight, FileUp, Store } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { THEME_COLORS, confettiPalette } from './design/tokens';
-import { createSampleSalon, newSalon } from './data/sampleSalon';
+import SalonSetup from './components/modals/SalonSetup';
+import { createSampleSalon } from './data/sampleSalon';
 import { defaultSalonData } from './data/defaultSalonData';
 import {
   calculateSalonAnalytics,
@@ -1812,9 +1813,13 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         </aside>
       )}
       {sample && (
-        <aside className="sample-ribbon no-print" aria-label="Fictional sample salon">
-          <span><strong><Store size={15} aria-hidden="true" /> Sample salon</strong> <span>Edits reset on reload.</span></span>
-          <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Start my salon <ArrowRight size={16} /></button>
+        <aside className="demo-notice no-print" aria-label="Sample data">
+          <div>
+            <Layers aria-hidden="true" size={18} strokeWidth={1.65} />
+            <strong>Sample data</strong>
+            <span><span>Clients and bills are fictional. </span>Edits reset on reload.</span>
+          </div>
+          <button className="focus-ring" type="button" aria-haspopup="dialog" onClick={openSetup}>Set up my salon <ArrowRight size={16} aria-hidden="true" /></button>
         </aside>
       )}
 
@@ -2303,8 +2308,6 @@ export default function App() {
   });
   const [message, setMessage] = useState('');
   const [setup, setSetup] = useState(false);
-  const [name, setName] = useState('');
-  const [menu, setMenu] = useState(false);
   const [busy, setBusy] = useState(false);
   const openOwner = useCallback(() => {
     setSetup(false);
@@ -2320,12 +2323,12 @@ export default function App() {
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
   }, [boot.sample, openOwner]);
-  const begin = async file => {
-    if (busy || (!file && !name.trim())) return;
+  const begin = async ({ file, draft }) => {
+    if (busy || (!file && !draft)) return;
     setBusy(true);
     setMessage('');
     try {
-      const data = file ? await parseBackupFile(file) : newSalon(name, menu);
+      const data = file ? await parseBackupFile(file) : draft;
       const create = () => {
         if (localStorage.getItem(STORAGE_KEY) === null && !saveSalonData(data)) {
           throw new Error('Could not save your salon. Check browser storage and try again.');
@@ -2340,41 +2343,8 @@ export default function App() {
   if (boot.data) return <ToastProvider>
     <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample} updateReady={updateReady}
       openOwner={openOwner} openSetup={() => { setMessage(''); setSetup(true); }} />
-    {boot.sample && setup && (
-      <ModalDialog isOpen title="Start my salon" icon={Store} className="salon-setup"
-        onClose={busy ? undefined : () => setSetup(false)} closeOnBackdrop={!busy} size="md"
-        subtitle="Your salon is saved in this browser. Sample clients, staff and transactions stay separate.">
-        <form className="space-y-5 text-sm" onSubmit={e => { e.preventDefault(); begin(); }}>
-          <label className="block font-medium">Salon name
-            <input required autoComplete="organization" maxLength={80} value={name} disabled={busy}
-              onChange={e => setName(e.target.value)} placeholder="Name as it should appear on bills"
-              className="focus-ring w-full min-h-11 block px-3 mt-2 font-normal" />
-          </label>
-          <fieldset disabled={busy} className="space-y-2">
-            <legend className="font-medium mb-1">Service menu</legend>
-            {[false, true].map(keep => (
-              <label className="menu-choice" key={String(keep)}>
-                <input type="radio" className="focus-ring" name="menu" checked={menu === keep} onChange={() => setMenu(keep)} />
-                <span>
-                  <strong>{keep ? 'Keep 16 editable services' : 'Start with an empty menu'}</strong>
-                  <small>{keep ? 'Use the sample prices and product costs as a starting point.' : 'Add your own services and prices as you go.'}</small>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <p className="text-[13px] text-[var(--text-secondary)]">For accurate margins, add your team, overheads and opening stock after setup.</p>
-          {message && <p role="alert" className="text-[var(--danger)]">{message}</p>}
-          <Button className="w-full" type="submit" variant="primary" disabled={!name.trim() || busy}>
-            {busy ? 'Opening salon…' : 'Create salon'} <ArrowRight size={16} />
-          </Button>
-          <label className="backup-link">
-            <FileUp size={17} /> Restore from a backup
-            <input type="file" accept=".json,application/json" disabled={busy} className="sr-only"
-              onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) begin(file); }} />
-          </label>
-        </form>
-      </ModalDialog>
-    )}
+    {boot.sample && <SalonSetup open={setup} busy={busy} message={message} onBegin={begin}
+      onClose={() => setSetup(false)} clearMessage={() => setMessage('')} />}
   </ToastProvider>;
 
   const recover = (data) => {

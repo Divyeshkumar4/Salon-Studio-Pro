@@ -251,13 +251,13 @@ describe('five workspace destinations render safely', () => {
     expect(saved.handsOnMinutes).toBeGreaterThan(0);
   });
 
-  it('displays non-zero stylist cost per chair minute on Team cards', () => {
+  it('displays non-zero stylist cost per hands-on minute in Team', () => {
     render(
       <ToastProvider>
         <TeamDestination salonData={defaultSalonData} />
       </ToastProvider>
     );
-    const rateCells = screen.getAllByText(/Cost per chair min/i);
+    const rateCells = screen.getAllByText(/Cost per hands-on min/i);
     expect(rateCells.length).toBeGreaterThan(0);
     expect(rateCells[0].parentElement.textContent).not.toContain('₹0.00');
   });
@@ -814,8 +814,11 @@ describe('Founder Audit fixes — Attendance blocking, Payout settlement, Loyalt
         />
       </ToastProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: /^Collected today/ }));
     expect(screen.getByText(/^Daily break-even$/i)).toBeTruthy();
     expect(screen.queryByText(/Daily break-even pace:.*clients/i)).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Daily break-even progress' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close totals' }));
 
     const firstSvc = defaultSalonData.services[0];
     fireEvent.click(screen.getByRole('button', { name: new RegExp(firstSvc.name, 'i') }));
@@ -920,6 +923,7 @@ describe('Founder Audit fixes — Attendance blocking, Payout settlement, Loyalt
         />
       </ToastProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: /^Collected today/ }));
     expect(screen.getByText(/menu mix kept after products & commission/i)).toBeTruthy();
 
     const withTodayLowMarginBill = {
@@ -1065,5 +1069,72 @@ describe('Checkout and service controls', () => {
     const next = picker.options[1].value;
     fireEvent.change(picker, { target: { value: next } });
     expect(picker.value).toBe(next);
+  });
+});
+
+describe('Daily receipts and payroll', () => {
+  it('keeps earlier receipts, pending balances and prepaid sales separate from service profit', () => {
+    const today = todayKey();
+    const salon = newSalon('Test studio');
+    salon.sales = [
+      { id: 'past', kind: 'service', localDate: '2020-01-01', paymentReceivedDate: today,
+        total: 800, giftAmount: 300, paymentMode: 'Cash', profit: 60 },
+      { id: 'owed', kind: 'service', localDate: today, total: 700, paymentMode: 'Pending', profit: 120 },
+      { id: 'plan', kind: 'package-sale', localDate: today, total: 200, paymentMode: 'UPI', profit: 200 },
+      { id: 'void', voided: true, localDate: today, total: 900, paymentMode: 'Card' },
+    ];
+    render(<ToastProvider><TodayDestination salonData={salon} analytics={calculateSalonAnalytics(salon)} /></ToastProvider>);
+    const toggle = screen.getByRole('button', { name: /Collected today/ });
+    expect(toggle.textContent).toContain('₹700');
+    fireEvent.click(toggle);
+    const totals = within(screen.getByRole('region', { name: 'Today’s totals' }));
+    expect(totals.getByText('Cash').parentElement.textContent).toContain('₹500');
+    expect(totals.getByText('UPI').parentElement.textContent).toContain('₹200');
+    expect(totals.queryByText('Card')).toBeNull();
+    expect(totals.getByText('Still unpaid').parentElement.textContent).toContain('₹700');
+    expect(totals.getByText('Total billed').parentElement.textContent).toContain('₹900');
+    expect(totals.getByText('Service profit').parentElement.textContent).toContain('₹120');
+    expect(totals.getByText(/earlier bills/)).toBeTruthy();
+    expect(totals.getByText(/Add a service to estimate/)).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Collected today' }), { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Today’s totals' })).toBeNull();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('fills only unmarked attendance and opens payroll for the selected month', () => {
+    const onMarkAttendance = vi.fn();
+    const dateISO = '2026-01-10';
+    const salon = { ...defaultSalonData, attendance: ['leave', 'half', 'absent'].map((status, i) =>
+      ({ staffId: defaultSalonData.staff[i].id, dateISO, status })) };
+    render(<ToastProvider><TeamDestination salonData={salon} initialSubTab="attendance"
+      onMarkAttendance={onMarkAttendance} /></ToastProvider>);
+    fireEvent.change(screen.getByLabelText('Attendance date'), { target: { value: dateISO } });
+    fireEvent.click(screen.getByRole('button', { name: 'Mark remaining present' }));
+    expect(onMarkAttendance).toHaveBeenCalledWith([{ staffId: salon.staff[3].id, dateISO, status: 'present' }]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Payroll' }));
+    expect(screen.getByLabelText('Payroll month').value).toBe('2026-01');
+    expect(screen.getByText('0.5 / 26')).toBeTruthy();
+  });
+
+  it('shows the screenshot totals and blocks a stale payment if the balance changes', () => {
+    const salon = createSampleSalon(new Date(2026, 11, 13, 12));
+    const onSavePayout = vi.fn();
+    const panel = data => <ToastProvider><TeamDestination salonData={data} initialSubTab="payroll"
+      onSavePayout={onSavePayout} /></ToastProvider>;
+    const { rerender } = render(panel(salon));
+    fireEvent.change(screen.getByLabelText('Payroll month'), { target: { value: '2026-12' } });
+    expect(screen.getByText('₹57,927')).toBeTruthy();
+    expect(screen.getByText('₹57,277')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark paid for Asha Rao' }));
+    const amount = screen.getByLabelText(/Amount to pay/);
+    expect(amount.value).toBe('20474');
+    fireEvent.change(amount, { target: { value: '21000' } });
+    expect(screen.getByText(/Includes an advance/).textContent).toContain('₹526');
+    rerender(panel({ ...salon, payouts: [{ ...salon.payouts[0], amount: 1000 }] }));
+    expect(screen.getByRole('alert').textContent).toContain('Payroll changed');
+    const confirm = screen.getByRole('button', { name: 'Confirm Payment' });
+    expect(confirm.disabled).toBe(true);
+    fireEvent.submit(amount.closest('form'));
+    expect(onSavePayout).not.toHaveBeenCalled();
   });
 });

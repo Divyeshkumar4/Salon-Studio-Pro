@@ -58,6 +58,10 @@ try {
     assert.match(await page.title(), /^Salon Studio Pro/);
     assert.equal(await stored(), null);
     await checkPage('today');
+    const notice = page.getByRole('complementary', { name: 'Sample data' });
+    await notice.getByText('Sample data').waitFor();
+    assert.match(await notice.innerText(), /Edits reset on reload/);
+    assert.ok(await notice.evaluate(el => el.scrollWidth <= el.clientWidth));
 
     // Check actual painted surfaces. A local CSS variable on the shell once
     // caused navigation, cards and native dialogs to use different palettes.
@@ -129,6 +133,16 @@ try {
       const sections = page.locator('.studio-heading [role="tab"]');
       for (let i = 1; i < await sections.count(); i++) {
         await sections.nth(i).click();
+        if (label === 'Team') {
+          await checkPage('Team section ' + i);
+          if (await page.locator('.pay-ledger').count()) {
+            const details = page.getByRole('button', { name: 'Pay details for Asha Rao' });
+            await details.click();
+            await page.getByText('Commission advance').waitFor();
+            await checkPage('Pay details');
+            await details.click();
+          }
+        }
         if (label === 'Clients') {
           const prices = page.locator('.plan-values input[type=number]');
           assert.ok(await prices.evaluateAll(inputs => inputs.every(input => {
@@ -184,7 +198,35 @@ try {
     }
     await visit('Today', 'Today at a glance');
     await tab('New Bill').click();
+    const toggle = page.getByRole('button', { name: /^Collected today/ });
     await page.getByRole('button', { name: /^Haircut & finish .*min/i }).first().click();
+    const ticket = page.locator('.ticket');
+    await ticket.getByText('Haircut & finish', { exact: true }).waitFor();
+    const originalBill = await ticket.innerText();
+    await toggle.focus();
+    const serviceList = page.locator('.catalogue');
+    const before = await serviceList.boundingBox();
+    await toggle.press('Enter');
+    const summary = page.getByRole('dialog', { name: 'Collected today' });
+    await summary.waitFor();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual(await serviceList.boundingBox(), before, 'Opening the summary must keep the bill in place');
+    const sheet = await summary.getByRole('region', { name: 'Today’s totals' }).boundingBox();
+    assert.ok(sheet.x >= 0 && sheet.x + sheet.width <= width + 1 && sheet.y + sheet.height <= 821);
+    assert.equal(await summary.locator('.payment-list dt').count(), 3);
+    await page.keyboard.press('Escape');
+    await summary.waitFor({ state: 'hidden' });
+    assert.ok(await toggle.evaluate(el => el === document.activeElement));
+    await toggle.click();
+    await page.mouse.click(4, 4);
+    await summary.waitFor({ state: 'hidden' });
+    await toggle.click();
+    await checkPage('Today totals');
+    await button('View today’s report').click();
+    assert.equal(await week.last().getAttribute('aria-pressed'), 'true');
+    await tab('New Bill').click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await ticket.innerText(), originalBill, 'The original bill must survive the report shortcut');
     await tab('Reports').click();
     await page.keyboard.press('/');
     await page.getByPlaceholder('Find services or actions').fill('New POS Bill');
@@ -203,11 +245,18 @@ try {
     const other = await context.newPage();
     await other.goto(origin);
     await other.getByRole('heading', { name: 'Today at a glance' }).waitFor();
-    await button('Start my salon').click();
+    await button('Set up my salon').click();
     const setup = page.getByRole('dialog');
     assert.equal(await surface(setup), paper);
+    await setup.getByRole('heading', { name: 'Your salon' }).waitFor();
+    await setup.getByText(/Step 1 of 4/).waitFor();
+    await page.keyboard.press('Escape');
+    await setup.waitFor({ state: 'hidden' });
+    assert.equal(await stored(), null);
+    await button('Set up my salon').click();
     await setup.getByLabel('Salon name').fill('   ');
-    assert.ok(await button('Create salon').isDisabled());
+    assert.ok(await button('Continue').isDisabled());
+    assert.equal(await button('Create salon').count(), 0);
     await setup.getByLabel('Salon name').fill('Rose Studio');
     const keep = width === 390;
     if (keep) await setup.getByText(/Keep 16/).click();
@@ -223,6 +272,23 @@ try {
       saved.services[0].currentMenuPrice = 571;
       await restore({ salonData: saved });
     } else {
+      await button('Continue').click();
+      await setup.getByRole('heading', { name: 'Hours & space' }).waitFor();
+      await setup.getByLabel('Styling chairs').fill('0');
+      assert.ok(await button('Continue').isDisabled());
+      await setup.getByLabel('Treatment rooms').fill('2');
+      await setup.getByLabel('Open days per month').fill('23');
+      await button('Continue').click();
+      assert.ok(await button('Review salon').isDisabled());
+      await setup.getByLabel('Monthly overheads').fill(keep ? '12000' : '0');
+      assert.ok(await button('Review salon').isDisabled());
+      await setup.getByText('Use an estimate for now').click();
+      await button('Review salon').click();
+      await setup.getByRole('heading', { name: 'Review your salon' }).waitFor();
+      await button('Back').click();
+      assert.equal(await setup.getByLabel('Monthly overheads').inputValue(), keep ? '12000' : '0');
+      await button('Review salon').click();
+      assert.equal(await stored(), null);
       if (width === 320) {
         await page.evaluate(key => {
           const write = Storage.prototype.setItem;
@@ -253,9 +319,14 @@ try {
     } else {
       assert.equal(salon.salonInfo.name, 'Rose Studio');
       assert.equal(salon.services.length, keep ? 16 : 0);
+      assert.equal(salon.capacity.hairStations, 0);
+      assert.equal(salon.capacity.treatmentRooms, 2);
+      assert.equal(salon.capacity.workingDaysPerMonth, 23);
+      assert.deepEqual(salon.expenses.map(expense => expense.amount), keep ? [12000] : []);
+      assert.equal(await page.locator('[aria-label="Review math"],[aria-label="Check pricing"]').count(), 0);
       assert.equal(salon.sales.length + salon.staff.length + salon.clients.length, 0);
     }
-    assert.equal(await button('Start my salon').count(), 0);
+    assert.equal(await button('Set up my salon').count(), 0);
     if (keep) {
       // An owner working alone has no team commission to assign.
       await page.getByRole('button', { name: /^Haircut & finish .*min/i }).first().click();

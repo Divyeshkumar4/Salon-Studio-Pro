@@ -6,7 +6,7 @@ Without a saved record, [the sample generator](../src/data/sampleSalon.js) build
 
 While the sample is open, edits stay in memory, the invoice allocator is bypassed, and cloud writes and register broadcasts are disabled. Display preferences can still be saved. Reloading recreates the sample. Signing in leaves the sample before cloud hydration. A damaged local record opens recovery instead.
 
-**Start my salon** checks for an existing device record again before writing. Browsers that support Web Locks serialize setup and checkout. Open sample tabs switch to the saved salon on a storage event. The original catalogue remains available to existing workspaces and through the explicit factory reset.
+**Set up my salon** keeps draft choices in memory until confirmation and checks for an existing device record again before writing. Browsers that support Web Locks serialize setup and checkout. Open sample tabs switch to the saved salon on a storage event. The original catalogue remains available to existing workspaces and through the explicit factory reset.
 
 The examples draw on [Indian salon menu categories](https://www.enrichbeauty.com/stores/surat/lal-bungalow), [published hair services](https://www.gvhair.com/prices), [Square's explanation of processing time](https://squareup.com/help/us/en/article/6756-add-gap-times-to-your-square-appointments-services) and [Fresha's stock controls](https://www.fresha.com/help-center/knowledge-base/inventory/101332-track-and-manage-your-stock). The rupee amounts, timings and stock levels are illustrative. Enter the salon's own costs and supplier quantities before quoting customers.
 

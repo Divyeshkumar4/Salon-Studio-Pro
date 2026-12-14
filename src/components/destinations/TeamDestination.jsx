@@ -1,7 +1,7 @@
 import useSection from '../kit/useSection';
 import SectionTabs from '../kit/SectionTabs';
 import React, { useMemo, useState } from 'react';
-import { UserCheck, CalendarCheck, Plus, Download, Printer, Wallet, History } from 'lucide-react';
+import { UserCheck, CalendarCheck, Plus, Download, Printer, Wallet, History, Info, Check, Clock, ChevronDown } from 'lucide-react';
 import {
   calculateStaffLaborRate,
   calculateBlendedSalonLaborRate,
@@ -17,13 +17,14 @@ import {
   escapeHtml,
 } from '../../utils/opsExtended';
 import { openPrintDocument } from '../../utils/printTemplate';
-import { Button, MoneyText, EmptyState, StatusBadge, ModalDialog, TextInput, SelectInput } from '../kit';
+import { Button, MoneyText, EmptyState, ModalDialog, TextInput, SelectInput } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
 const SUBTABS = [
-  { id: 'scorecards', label: 'Scorecards', Icon: UserCheck },
-  { id: 'payroll', label: 'Attendance & Payouts', Icon: CalendarCheck },
+  { id: 'scorecards', label: 'Stylists', Icon: UserCheck },
+  { id: 'attendance', label: 'Attendance', Icon: CalendarCheck },
+  { id: 'payroll', label: 'Payroll', Icon: Wallet },
 ];
 
 const ATT_STATUSES = [
@@ -62,13 +63,13 @@ export default function TeamDestination({
   const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'scorecards');
   // Local calendar date & month
   const [attDate, setAttDate] = useState(() => todayKey());
-  const [payMonth, setPayMonth] = useState(() => todayKey().slice(0, 7));
+  const payMonth = attDate.slice(0, 7);
   const [payoutModalRow, setPayoutModalRow] = useState(null);
   const [payoutAmt, setPayoutAmt] = useState('');
   const [payoutMode, setPayoutMode] = useState('UPI');
   const [payoutDate, setPayoutDate] = useState(() => todayKey());
   const [payoutNote, setPayoutNote] = useState('');
-  const [historyRowId, setHistoryRowId] = useState('');
+  const [expandedId, setExpandedId] = useState('');
 
   const blended = useMemo(
     () => calculateBlendedSalonLaborRate(staff, capacity),
@@ -115,14 +116,15 @@ export default function TeamDestination({
           earned: acc.earned + r.totalPayable,
           paid: acc.paid + r.payout.paidAmount,
           balance: acc.balance + r.payout.balanceDue,
+          advance: acc.advance + r.payout.overpaid,
         }),
-        { earned: 0, paid: 0, balance: 0 }
+        { earned: 0, paid: 0, balance: 0, advance: 0 }
       ),
     [payrollRows]
   );
 
   const openPayoutModal = (r) => {
-    setPayoutModalRow(r);
+    setPayoutModalRow({ ...r, month: payMonth });
     setPayoutAmt(String(Math.max(0, r.payout?.balanceDue ?? r.totalPayable)));
     setPayoutMode('UPI');
     setPayoutDate(todayKey());
@@ -131,21 +133,20 @@ export default function TeamDestination({
 
   const handleConfirmPayout = (e) => {
     e.preventDefault();
-    if (!payoutModalRow || !onSavePayout) return;
-    const amt = Math.round(Number(payoutAmt) || 0);
-    if (amt <= 0) {
+    if (!payoutModalRow || !onSavePayout || payoutChanged || !payoutDate) return;
+    const amt = Number(payoutAmt);
+    if (!validAmount) {
       toastError('Enter a payout amount greater than zero.');
       return;
     }
-    const cleanDate = payoutDate || todayKey();
     onSavePayout({
       staffId: payoutModalRow.staff.id,
       staffName: payoutModalRow.staff.name,
       monthKey: payMonth,
       amount: amt,
       paymentMode: payoutMode,
-      localDate: cleanDate,
-      dateISO: new Date(`${cleanDate}T12:00:00`).toISOString(),
+      localDate: payoutDate,
+      dateISO: new Date(`${payoutDate}T12:00:00`).toISOString(),
       note: payoutNote.trim(),
     });
     toastSuccess(`Recorded ${curr}${amt.toLocaleString('en-IN')} payout for ${payoutModalRow.staff.name}.`);
@@ -201,7 +202,7 @@ export default function TeamDestination({
       `<p>${escapeHtml(r.staff.name)} (${escapeHtml(r.staff.role)})</p>` +
       `<table>` +
       `<tr><td>Payable days (${r.payableDays} of ${r.workingDays})</td><td class="r">${escapeHtml(curr)}${r.proratedSalary}</td></tr>` +
-      `<tr><td>Commission (${r.comm.pct}% on ${escapeHtml(curr)}${Math.round(r.comm.revenue)})</td><td class="r">${escapeHtml(curr)}${r.comm.due}</td></tr>` +
+      `<tr><td>Commission on ${escapeHtml(curr)}${Math.round(r.comm.revenue)} in services</td><td class="r">${escapeHtml(curr)}${r.comm.due}</td></tr>` +
       `<tr><td>Total earned</td><td class="r">${escapeHtml(curr)}${r.totalPayable}</td></tr>` +
       `<tr><td>Already paid</td><td class="r">${escapeHtml(curr)}${r.payout?.paidAmount || 0}</td></tr>` +
       `<tr><td><strong>Balance due (${escapeHtml(String(r.payout?.status || 'unpaid').toUpperCase())})</strong></td><td class="r"><strong>${escapeHtml(curr)}${r.payout?.balanceDue ?? r.totalPayable}</strong></td></tr>` +
@@ -218,367 +219,192 @@ export default function TeamDestination({
     }
   };
 
+  const unmarked = staff.filter(st => !dayMarksMap.has(st.id));
+  const liveRow = payoutModalRow && payrollRows.find(r => r.staff.id === payoutModalRow.staff.id);
+  const payoutChanged = payoutModalRow && (!liveRow || liveRow.staff.name !== payoutModalRow.staff.name ||
+    liveRow.totalPayable !== payoutModalRow.totalPayable || liveRow.payout.paidAmount !== payoutModalRow.payout.paidAmount ||
+    payoutModalRow.month !== payMonth);
+  const validAmount = Number.isSafeInteger(Number(payoutAmt)) && Number(payoutAmt) > 0;
+  const remaining = (liveRow?.payout.balanceDue ?? 0) - Number(payoutAmt);
+  const money = value => <MoneyText value={value} currency={curr} />;
+  const monthName = new Date(payMonth + '-01T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
   return (
-    <div className="destination space-y-5">
+    <div className="destination team-workspace space-y-5">
       <section className="studio-heading">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-              Team &amp; Pay
-            </h1>
-          </div>
-          <Button variant="primary" size="md" onClick={onAddStaff} className="whitespace-nowrap shrink-0">
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Stylist</span>
-          </Button>
+        <div className="team-line">
+          <h1>Team &amp; Pay</h1>
+          {sub === 'scorecards' && staff.length > 0 && (
+            <Button variant="primary" onClick={onAddStaff}><Plus size={16} />Add stylist</Button>
+          )}
         </div>
-
-        <dl className="studio-stats">
-          <div><dt>Stylists</dt><dd>{staff.length}</dd></div>
-          <div><dt>Monthly base pay</dt><dd><MoneyText value={totalBaseSalaries} currency={curr} /></dd></div>
-          <div><dt>Blended hourly rate</dt><dd><MoneyText value={blended.hourlyRate} currency={curr} /></dd></div>
-        </dl>
-
         <SectionTabs label="Team sections" items={SUBTABS} value={sub} onChange={setSub} />
       </section>
 
-      {/* 1. STYLIST SCORECARDS */}
-      {sub === 'scorecards' && (
-        staff.length === 0 ? (
-          <EmptyState
-            icon={UserCheck}
-            title="No stylists added yet"
-            description="Add your team members with salary and commission percentage to calculate accurate labor costs."
-            actionLabel="Add Stylist"
-            onAction={onAddStaff}
-          />
-        ) : (
-          <div className="team-cards">
-            {staff.map((st) => {
-              const rate = calculateStaffLaborRate(st, capacity);
-              const stats = leaderboard.find((x) => x.staffId === st.id) || {
-                bills: 0,
-                revenue: 0,
-                profit: 0,
-              };
-              return (
-                <div key={st.id} className="pro-card p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                        {st.name}
-                      </h2>
-                      <div className="text-xs text-[var(--text-muted)]">
-                        {st.role} · {st.commissionPercent || 0}% commission
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => onEditStaff?.(st)}>
-                        Edit
-                      </Button>
-                      <ConfirmDeleteButton
-                        onConfirm={() => onDeleteStaff?.(st.id, st.name)}
-                        label="Remove"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="team-metrics grid grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <div className="text-[var(--text-muted)]">Monthly base</div>
-                      <MoneyText value={st.monthlyBaseSalary} currency={curr} className="text-sm font-semibold" />
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)]">Cost per chair min</div>
-                      <MoneyText value={rate.minuteRate} currency={curr} showDecimals className="text-sm font-semibold" />
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)]">Sales logged ({stats.bills})</div>
-                      <MoneyText value={stats.revenue} currency={curr} className="text-sm font-semibold" />
-                    </div>
-                    <div>
-                      <div className="text-[var(--text-muted)]">Hands-on share</div>
-                      <div className="text-sm font-semibold text-[var(--text-primary)] nums-tabular">
-                        {st.billableEfficiencyPercent || 65}%
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )
-      )}
-
-      {/* 2. ATTENDANCE & PAYOUTS */}
-      {sub === 'payroll' && (
-        <div className="space-y-5">
-          {/* 1-tap attendance bar */}
-          <div className="pro-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+      {!staff.length ? (
+        <EmptyState icon={UserCheck} title="No stylists added yet"
+          description="Add yourself or a team member to track attendance, pay and the time spent on each service."
+          actionLabel="Add stylist" onAction={onAddStaff} />
+      ) : sub === 'scorecards' ? (
+        <section className="team-book">
+          <header className="team-line">
+            <h2>{staff.length} {staff.length === 1 ? 'stylist' : 'stylists'}</h2>
+            <p>Monthly base pay {money(totalBaseSalaries)} <span aria-hidden="true"> · </span> Average labor per hour {money(blended.hourlyRate)}</p>
+          </header>
+          {staff.map(st => {
+            const rate = calculateStaffLaborRate(st, capacity);
+            const stats = leaderboard.find(x => x.staffId === st.id);
+            return <article className="team-member" key={st.id}>
               <div>
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  Daily attendance register
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Tap Present, Half, Leave, or Absent to compute prorated pay accurately.
-                </p>
+                <h3>{st.name}</h3>
+                <p>{st.role}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {staff.length > 0 && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() =>
-                      onMarkAttendance?.(
-                        staff.map((st) => ({ staffId: st.id, dateISO: attDate, status: 'present' }))
-                      )
-                    }
-                  >
-                    Mark all present
-                  </Button>
-                )}
-                <input
-                  type="date"
-                  aria-label="Attendance date"
-                  value={attDate}
-                  onChange={(e) => setAttDate(e.target.value || todayKey())}
-                  className="min-h-[40px] px-3 rounded-lg text-sm"
-                />
+              <dl className="nums-tabular">
+                <div><dt>Monthly base</dt><dd>{money(st.monthlyBaseSalary)}</dd></div>
+                <div><dt>Commission</dt><dd>{rate.commissionPercent}%</dd></div>
+                <div><dt>Hands-on time</dt><dd>{st.billableEfficiencyPercent || 65}%</dd></div>
+                <div><dt>Cost per hands-on min</dt><dd><MoneyText value={rate.minuteRate} currency={curr} showDecimals /></dd></div>
+                <div><dt>All-time sales</dt><dd>{money(stats?.revenue)} <small>({stats?.bills || 0} {stats?.bills === 1 ? 'bill' : 'bills'})</small></dd></div>
+              </dl>
+              <div className="team-actions">
+                <Button variant="ghost" size="sm" aria-label={`Edit ${st.name}`} onClick={() => onEditStaff?.(st)}>Edit</Button>
+                <ConfirmDeleteButton onConfirm={() => onDeleteStaff?.(st.id, st.name)}
+                  title="Remove stylist" ariaLabel={`Remove ${st.name}`} />
               </div>
+            </article>;
+          })}
+        </section>
+      ) : sub === 'attendance' ? (
+        <section className="team-book">
+          <header className="team-line">
+            <div>
+              <h2>{staff.length - unmarked.length} of {staff.length} marked</h2>
+              <p>Present adds one paid day. Half adds half a day. Select again to clear.</p>
             </div>
-
-            <div className="space-y-2.5">
-              {staff.map((st) => {
-                const current = dayMarksMap.get(st.id) || '';
-                return (
-                  <div
-                    key={st.id}
-                    className="pro-panel p-3 flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="text-sm font-medium text-[var(--text-primary)]">{st.name}</div>
-                      <div className="text-xs text-[var(--text-muted)]">{st.role}</div>
-                    </div>
-                    <div role="group" aria-label={`Attendance for ${st.name}`} className="attendance-options flex flex-wrap gap-1.5">
-                      {ATT_STATUSES.map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          aria-pressed={current === s.id}
-                          onClick={() =>
-                            onMarkAttendance?.({
-                              staffId: st.id,
-                              dateISO: attDate,
-                              status: current === s.id ? 'clear' : s.id,
-                            })
-                          }
-                          className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer ${
-                            current === s.id
-                              ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
-                              : 'bg-[var(--bg-surface-1)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          {s.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="team-actions">
+              <input type="date" aria-label="Attendance date" value={attDate} className="focus-ring"
+                onChange={e => {
+                  setAttDate(e.target.value || todayKey());
+                  setExpandedId('');
+                }} />
+              <Button size="sm" disabled={!unmarked.length} onClick={() =>
+                onMarkAttendance?.(unmarked.map(st => ({ staffId: st.id, dateISO: attDate, status: 'present' })))}>
+                {unmarked.length === staff.length ? 'Mark all present' : unmarked.length ? 'Mark remaining present' : 'All marked'}
+              </Button>
             </div>
-          </div>
-
-          {/* Monthly Payout Table */}
-          <div className="pro-card overflow-hidden">
-            <div className="px-4 py-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  Monthly payout register
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Earned: <MoneyText value={payrollTotals.earned} currency={curr} className="font-semibold" /> · Paid:{' '}
-                  <MoneyText value={payrollTotals.paid} currency={curr} className="font-semibold" /> · Balance due:{' '}
-                  <MoneyText value={payrollTotals.balance} currency={curr} tone={payrollTotals.balance > 0 ? 'warning' : 'ink'} className="font-semibold" />
-                </p>
+          </header>
+          {staff.map(st => {
+            const current = dayMarksMap.get(st.id);
+            return <article className="team-line shift-row" key={st.id}>
+              <div><h3>{st.name}</h3><p>{st.role}</p></div>
+              <div role="group" aria-label={`Attendance for ${st.name}`} className="attendance-options">
+                {ATT_STATUSES.map(s => <button key={s.id} type="button" className="focus-ring"
+                  aria-pressed={current === s.id} onClick={() => onMarkAttendance?.({
+                    staffId: st.id, dateISO: attDate, status: current === s.id ? 'clear' : s.id,
+                  })}>{current === s.id && <Check size={14} />}{s.label}</button>)}
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="month"
-                  aria-label="Payroll month"
-                  value={payMonth}
-                  onChange={(e) => setPayMonth(e.target.value || todayKey().slice(0, 7))}
-                  className="min-h-[40px] px-3 rounded-lg text-sm"
-                />
-                <Button variant="secondary" size="sm" onClick={handleExportPayroll}>
-                  <Download className="w-3.5 h-3.5" />
-                  <span>CSV</span>
-                </Button>
+            </article>;
+          })}
+        </section>
+      ) : (
+        <section className="team-book">
+          <header>
+            <div className="team-line">
+              <h2>Monthly payroll</h2>
+              <div className="team-actions">
+                <input type="month" aria-label="Payroll month" value={payMonth} className="focus-ring"
+                  onChange={e => {
+                    const month = e.target.value || todayKey().slice(0, 7);
+                    setExpandedId('');
+                    if (month !== payMonth) setAttDate(todayKey().startsWith(month) ? todayKey() : month + '-01');
+                  }} />
+                <Button size="sm" variant="ghost" onClick={handleExportPayroll}><Download size={15} />CSV</Button>
               </div>
             </div>
-            <div className="mobile-table-scroll">
-              <table className="ledger-table payroll-table w-full text-left text-xs border-collapse">
-                <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-medium">Stylist</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Days</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Prorated pay</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Commission</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Earned</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Paid</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Balance / Status</th>
-                    <th scope="col" className="px-4 py-3 font-medium text-right">Settlement</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {payrollRows.map((r) => {
-                    const pStatus = r.payout.status;
-                    const badgeTone =
-                      pStatus === 'paid'
-                        ? 'healthy'
-                        : pStatus === 'partial' || pStatus === 'overpaid'
-                        ? 'warning'
-                        : 'info';
-                    const badgeLabel =
-                      pStatus === 'paid'
-                        ? 'Paid'
-                        : pStatus === 'partial'
-                        ? 'Partial'
-                        : pStatus === 'overpaid'
-                        ? 'Advance'
-                        : pStatus === 'zero'
-                        ? 'No pay due'
-                        : 'Unpaid';
-                    return (
-                      <tr key={r.staff.id} className="hover:bg-[var(--bg-surface-2)]">
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-[var(--text-primary)] text-sm">{r.staff.name}</div>
-                          <div className="text-[var(--text-muted)]">{r.staff.role}</div>
-                        </td>
-                        <td className="px-4 py-3 nums-tabular text-[var(--text-secondary)]">
-                          {r.payableDays} / {r.workingDays}
-                        </td>
-                        <td className="px-4 py-3">
-                          <MoneyText value={r.proratedSalary} currency={curr} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <MoneyText value={r.comm.due} currency={curr} />
-                        </td>
-                        <td className="px-4 py-3 font-semibold">
-                          <MoneyText value={r.totalPayable} currency={curr} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <MoneyText value={r.payout.paidAmount} currency={curr} />
-                        </td>
-                        <td className="px-4 py-3 space-y-1">
-                          <div>
-                            <StatusBadge tone={badgeTone} label={badgeLabel} />
-                          </div>
-                          {r.payout.balanceDue > 0 && (
-                            <div className="text-[11px] text-[var(--text-secondary)] nums-tabular">
-                              Due: {curr}{r.payout.balanceDue.toLocaleString('en-IN')}
-                            </div>
-                          )}
-                          {r.payout.overpaid > 0 && (
-                            <div className="text-[11px] text-[var(--warning)] nums-tabular">
-                              +{curr}{r.payout.overpaid.toLocaleString('en-IN')} advance
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="inline-flex flex-wrap items-center justify-end gap-2">
-                            {onSavePayout && r.totalPayable > 0 && r.payout.balanceDue > 0 && (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => openPayoutModal(r)}
-                              >
-                                <Wallet className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                                <span>Mark Paid</span>
-                              </Button>
-                            )}
-                            {r.payout.records.length > 0 && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setHistoryRowId(historyRowId === r.staff.id ? '' : r.staff.id)}
-                              >
-                                <History className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                                <span>{r.payout.records.length} paid</span>
-                              </Button>
-                            )}
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              disabled={r.totalPayable <= 0}
-                              title={
-                                r.totalPayable <= 0
-                                  ? 'Mark attendance or record sales first'
-                                  : 'Print payslip'
-                              }
-                              onClick={() => handlePrintSlip(r)}
-                            >
-                              <Printer className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-                              <span>Slip</span>
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {historyRowId && (() => {
-              const targetRow = payrollRows.find((r) => r.staff.id === historyRowId);
-              if (!targetRow || targetRow.payout.records.length === 0) return null;
-              return (
-                <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)] space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      Payout history for {targetRow.staff.name} ({payMonth})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setHistoryRowId('')}
-                      className="text-[var(--brand-text)] hover:underline cursor-pointer"
-                    >
-                      Close
+            <dl className="pay-totals">
+              <div><dt>Balance due</dt><dd>{money(payrollTotals.balance)}</dd></div>
+              <div><dt>Earned</dt><dd>{money(payrollTotals.earned)}</dd></div>
+              <div><dt>Paid</dt><dd>{money(payrollTotals.paid)}</dd></div>
+            </dl>
+            {payrollTotals.advance > 0 && <p>Paid includes {money(payrollTotals.advance)} in advances. Other stylists’ balances stay separate.</p>}
+            {!payrollTotals.earned && <p>Mark attendance or record services to see earnings for this month.</p>}
+          </header>
+          <table className="pay-ledger" aria-label={`Payroll for ${monthName}`}>
+            <thead><tr>
+              {['Stylist', 'Payable days', 'Base pay', 'Commission', 'Earned', 'Paid', 'Balance due', 'Actions'].map(title =>
+                <th key={title} className={title === 'Base pay' || title === 'Commission' ? 'pay-extra' : undefined} scope="col">{title}</th>)}
+            </tr></thead>
+            {payrollRows.map(r => {
+              const { staff: person, payout } = r;
+              const open = expandedId === person.id;
+              const toggle = () => setExpandedId(open ? '' : person.id);
+              const count = payout.records.length;
+              return <tbody key={person.id}>
+                <tr>
+                  <th scope="row">
+                    <button type="button" className="pay-name focus-ring" onClick={toggle} aria-expanded={open}
+                      aria-label={`Pay details for ${person.name}`}>
+                      <ChevronDown size={16} /><span>{person.name}<small>{person.role}</small></span>
                     </button>
-                  </div>
-                  <div className="space-y-2">
-                    {targetRow.payout.records.map((rec) => (
-                      <div key={rec.id} className="pro-panel p-3 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <span className="font-semibold text-[var(--text-primary)] nums-tabular">
-                            {curr}{Math.round(toFinite(rec.amount, 0)).toLocaleString('en-IN')}
-                          </span>{' '}
-                          <span className="text-[var(--text-secondary)]">
-                            via {rec.paymentMode || 'UPI'} on {rec.localDate || String(rec.dateISO || '').slice(0, 10)}
-                          </span>
-                          {rec.note && <span className="text-[var(--text-muted)]"> · {rec.note}</span>}
-                        </div>
-                        {onDeletePayout && (
-                          <ConfirmDeleteButton
-                            onConfirm={() => onDeletePayout(rec.id)}
-                            label="Undo payout"
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        </div>
+                  </th>
+                  <td data-label="Payable days" className="nums-tabular">{r.payableDays} / {r.workingDays}</td>
+                  <td className="pay-extra">{money(r.proratedSalary)}</td>
+                  <td className="pay-extra">{money(r.comm.due)}</td>
+                  <td data-label="Earned">{money(r.totalPayable)}</td>
+                  <td data-label="Paid">{count ?
+                    <button className="pay-history focus-ring" type="button" onClick={toggle} aria-expanded={open}
+                      aria-label={`${count} paid ${count === 1 ? 'installment' : 'installments'} for ${person.name}, ${curr}${payout.paidAmount.toLocaleString('en-IN')}`}>
+                      <History size={14} />{money(payout.paidAmount)}
+                    </button> : money(0)}
+                  </td>
+                  <td data-label="Balance due">
+                    <strong>{money(payout.balanceDue)}</strong>
+                    {payout.status === 'paid' && <small><Check size={14} />Paid</small>}
+                    {payout.status === 'partial' && <small><Clock size={13} />Part paid</small>}
+                    {payout.overpaid > 0 && <small><Info size={13} />Advance {money(payout.overpaid)}</small>}
+                    {payout.status === 'zero' && <small>No earnings</small>}
+                  </td>
+                  <td>
+                    <div className="team-actions">
+                      {onSavePayout && payout.balanceDue > 0 && <Button size="sm" variant="ghost"
+                        className="pay-action" aria-label={`Mark paid for ${person.name}`}
+                        onClick={() => openPayoutModal(r)}>Mark paid</Button>}
+                      <Button size="icon" variant="ghost" disabled={r.totalPayable <= 0}
+                        title={r.totalPayable > 0 ? 'Print payslip' : 'No earnings to print'}
+                        aria-label={`Print payslip for ${person.name}`} onClick={() => handlePrintSlip(r)}>
+                        <Printer size={16} />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+                {open && <tr className="pay-detail"><td colSpan={8}>
+                  <h3>Pay breakdown for {person.name}</h3>
+                  <dl>
+                    <div><dt>Base for {r.payableDays} days</dt><dd>{money(r.proratedSalary)}</dd></div>
+                    <div><dt>Commission</dt><dd>{money(r.comm.due)}</dd></div>
+                    <div><dt>Total earned</dt><dd>{money(r.totalPayable)}</dd></div>
+                  </dl>
+                  <p>{r.present} present · {r.half} half days · {r.leave} on leave · {r.absent} absent</p>
+                  {count === 0 && <p>No payments recorded for {monthName}.</p>}
+                  {payout.records.map(rec => <div className="team-line" key={rec.id}>
+                    <div>{money(rec.amount)} · {rec.paymentMode || 'UPI'} · {rec.localDate || String(rec.dateISO || '').slice(0, 10)}
+                      {rec.note && <p>{rec.note}</p>}</div>
+                    {onDeletePayout && <div className="team-actions"><span>Undo payout</span>
+                      <ConfirmDeleteButton label="Undo payout" onConfirm={() => onDeletePayout(rec.id)} />
+                    </div>}
+                  </div>)}
+                </td></tr>}
+              </tbody>;
+            })}
+          </table>
+        </section>
       )}
 
       <ModalDialog
         isOpen={Boolean(payoutModalRow)}
         onClose={() => setPayoutModalRow(null)}
         title={`Pay ${payoutModalRow?.staff?.name || 'Stylist'}`}
-        subtitle={`Month ${payMonth} · Balance remaining: ${curr}${(payoutModalRow?.payout?.balanceDue ?? 0).toLocaleString('en-IN')}`}
+        subtitle={`${monthName} · ${curr}${(liveRow?.payout.balanceDue ?? 0).toLocaleString('en-IN')} due`}
         icon={Wallet}
         size="sm"
         footer={
@@ -586,7 +412,7 @@ export default function TeamDestination({
             <Button variant="secondary" onClick={() => setPayoutModalRow(null)}>
               Cancel
             </Button>
-            <Button type="submit" form="payout-settle-form" variant="primary">
+            <Button type="submit" form="payout-settle-form" variant="primary" disabled={!!payoutChanged || !payoutDate || !validAmount}>
               Confirm Payment
             </Button>
           </div>
@@ -601,9 +427,16 @@ export default function TeamDestination({
             required
             value={payoutAmt}
             onChange={(e) => setPayoutAmt(e.target.value)}
-            hint="Pay full remaining balance or enter a partial installment / advance."
+            hint="Record a payment you have made. No money is transferred."
           />
-          <div className="grid grid-cols-2 gap-2.5">
+          {payoutChanged ? <p role="alert" className="text-sm text-[var(--warning)]">Payroll changed. Close this window and check the updated balance before paying.</p>
+            : validAmount && (
+              <p role="status" className="text-sm">
+                {remaining < 0 ? <>Includes an advance of {money(-remaining)}</>
+                  : remaining > 0 ? <>{money(remaining)} will remain due</> : 'This clears the balance.'}
+              </p>
+            )}
+          <div className="grid sm:grid-cols-2 gap-2.5">
             <SelectInput
               label="Payment mode"
               value={payoutMode}
@@ -614,7 +447,7 @@ export default function TeamDestination({
               <option value="Bank Transfer">Bank Transfer</option>
             </SelectInput>
             <TextInput
-              label="Payment date"
+              label="Payment date" required
               type="date"
               value={payoutDate}
               onChange={(e) => setPayoutDate(e.target.value)}
@@ -624,7 +457,7 @@ export default function TeamDestination({
             label="Note (optional)"
             value={payoutNote}
             onChange={(e) => setPayoutNote(e.target.value)}
-            placeholder="e.g. Oct salary + commission"
+            placeholder="Salary or commission advance"
           />
         </form>
       </ModalDialog>
