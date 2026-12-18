@@ -26,7 +26,7 @@ const tasks = [
 
 const questions = [
   ['How does the app estimate profit?', 'You set your service times, product quantities, pay rates and monthly expenses. The app subtracts those costs and commission from each service price. Review these settings when your costs change. An estimate for one service won’t tell you whether the whole month was profitable.'],
-  ['How do I start with my own salon?', 'Choose Set up my salon. Enter your hours, chairs, monthly expenses and team costs. Start with an empty menu or customise 16 starter services. Check the prices and product quantities before you bill your first client.'],
+  ['How do I start with my own salon?', 'Choose Set up my salon. Enter your salon details, hours, costs and team. Choose your pricing, GST and loyalty settings. Add your own services or edit 16 starter prices. Review everything before you create the salon.'],
   ['Can I use it if I work alone?', 'Yes. Set up one chair and add yourself to the team to include the cost of your own time. Keep client notes, see previous visits and issue bills from the same workspace.'],
   ['Can each staff member sign in separately?', 'The salon owner manages one shared workspace. It does not provide separate staff logins or hide costs from people who use the same device.'],
   ['Can I keep billing without internet?', 'Yes. Open the app online first so it can save the files it needs. Reopen it on the same device to bill offline. Use one register while disconnected. Cloud sync needs a connection.'],
