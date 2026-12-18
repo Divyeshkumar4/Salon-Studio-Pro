@@ -427,19 +427,99 @@
   .demo-notice > div > a span, .demo-notice button svg { display: none; }
   .demo-notice button { padding-inline: 6px; margin-right: -6px; }
 }
-.salon-setup p, .setup-review dt, .setup-person small { font-size: 13px; color: var(--text-secondary); }
-.salon-setup [role=alert] { color: var(--danger); }
+/* The same fields appear in setup and in the owner's settings. */
+.salon-fields, .salon-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; font-size: 14px; }
+.salon-fields p, .setup-review dt, .setup-layout small, .salon-settings .salon-note p {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.55;
+}
+.salon-fields h3, .salon-fields legend { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.salon-fields h3 + p { margin-top: 4px; }
+.salon-fields .studio-field > p { font-size: 12px; }
+:is(.salon-setup,.salon-settings) [role=alert] { color: var(--danger); }
 .salon-setup .setup-check { color: var(--warning); display: flex; align-items: start; gap: 8px; }
 .salon-setup .setup-check svg { flex: none; }
-.setup-progress { display: flex; gap: 5px; }
-.setup-progress span { flex: 1; height: 3px; border-radius: 2px; background: var(--border-strong); }
-.setup-progress [data-done=true] { background: var(--brand); }
-.setup-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.setup-fields .studio-field { display: flex; flex-direction: column; justify-content: space-between; }
-.setup-person, .setup-review > div {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  border-bottom: 1px solid var(--border-subtle); padding-block: 10px;
+.salon-block { border-top: 1px solid var(--border-subtle); padding-top: 16px; gap: 12px; }
+.salon-block > h3 + p { margin-top: -7px; }
+.salon-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 14px; }
+.salon-trio { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.salon-pair > .studio-field { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 5px; margin-bottom: -5px; }
+.salon-pair .studio-field > * { margin-block: 0; }
+.salon-pair.items-end > :is(button, .salon-choices) { align-self: end; }
+.salon-pair.items-end .studio-field { display: block; grid-row: auto; margin: 0; }
+.salon-pair.items-end .studio-field label { margin-bottom: 5px; }
+.salon-pair.items-end .studio-field p { margin-top: 5px; }
+.salon-fields .studio-field input[type=number], .setup-price input { appearance: textfield; font-variant-numeric: tabular-nums; }
+.salon-fields input[type=number]::-webkit-inner-spin-button { appearance: none; }
+.salon-fields .studio-field input.pl-8 { padding-left: 40px; }
+.salon-note { border-radius: var(--radius-inner); background: var(--bg-surface-2); padding: 16px; }
+.salon-choices {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px;
+  padding: 4px; border-radius: 11px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
 }
-.setup-review dd { text-align: right; font-weight: 550; margin-left: auto; }
-.setup-person span:first-child { margin-right: auto; }
-.setup-person small { display: block; }
+.salon-choices.rates { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.salon-choices.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.salon-choices button {
+  color: var(--text-secondary); padding: 5px; min-height: var(--touch-target); font-size: 12px;
+  border-radius: var(--radius-inner); font-weight: 540; border: 1px solid transparent; cursor: pointer;
+}
+.salon-choices button:hover { color: var(--text-primary); background: var(--bg-surface-3); }
+.salon-choices button[aria-pressed=true] { background: var(--bg-surface-1); border-color: var(--border-strong); color: var(--brand-text); }
+.salon-check, .salon-switch { display: flex; min-height: var(--touch-target); align-items: center; gap: 12px; }
+.salon-check { font-size: 13px; cursor: pointer; }
+.salon-check input { width: 17px; height: 17px; flex: none; }
+.salon-switch { justify-content: space-between; }
+.salon-switch button { flex: none; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: var(--touch-target); font-size: 13px; }
+.salon-switch button[role=switch]::after { content: none; }
+.salon-switch button[role=switch][aria-checked=false] { box-shadow: none; }
+.salon-switch button span { width: 42px; border-radius: 15px; background: var(--text-muted); padding: 3px; }
+.salon-switch button span::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--text-on-brand); }
+.salon-switch [aria-checked=true] span { background: var(--brand); }
+.salon-switch [aria-checked=true] span::before { margin-left: auto; }
+.setup-layout { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: 26px; }
+.setup-progress { border-right: 1px solid var(--border-subtle); padding-right: 16px; }
+.setup-progress li { margin-bottom: 4px; }
+.setup-progress button {
+  display: flex; width: 100%; gap: 10px; align-items: center; color: var(--text-secondary); padding: 8px;
+  min-height: var(--touch-target); font-size: 13px; font-weight: 510; border-radius: var(--radius-inner);
+}
+.setup-progress button:disabled { opacity: 1; cursor: default; }
+.setup-progress button:enabled { cursor: pointer; }
+.setup-progress button:enabled:hover { background: var(--bg-surface-2); }
+.setup-progress span {
+  display: grid; place-items: center; width: 23px; height: 23px; font-size: 12px;
+  border: 1px solid var(--border-strong); border-radius: 50%; font-variant-numeric: tabular-nums;
+}
+.setup-progress [aria-current] button { background: var(--brand-soft); color: var(--brand-text); }
+.setup-progress [aria-current] span { background: var(--brand); color: var(--text-on-brand); border-color: transparent; }
+.setup-progress [data-done=true] span { color: var(--success); border-color: var(--success-line); }
+.setup-person, .setup-price, .setup-review > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle); padding-block: 9px;
+}
+.setup-price { display: grid; grid-template-columns: 1fr minmax(126px,32%); }
+.setup-layout small { display: block; font-weight: 400; }
+.setup-review dd { flex: 1; text-align: right; font-weight: 550; min-width: 0; }
+.setup-review button { color: var(--brand-text); }
+.setup-review [data-money] { white-space: normal; }
+@media (min-width: 768px) and (min-height: 610px) {
+  .salon-setup .dialog-body { min-height: min(440px, 58dvh); }
+  .setup-progress { position: sticky; top: 0; align-self: start; }
+}
+@media (max-width: 767px) {
+  .setup-layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .setup-progress { display: flex; gap: 4px; border: none; padding: 0; }
+  .setup-progress li { flex: 1; height: 3px; border-radius: 2px; background: var(--border-strong); margin: 0; }
+  .setup-progress button { display: none; }
+  .setup-progress [data-done=true], .setup-progress [aria-current] { background: var(--brand); }
+}
+@media (max-width: 550px) {
+  .salon-pair { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .salon-pair > .studio-field { display: block; margin-bottom: 0; }
+  .salon-pair .studio-field > * + * { margin-top: 5px; }
+  .salon-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .salon-fields :is(input,select) { font-size: 16px; }
+  .setup-review > div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px; }
+  .setup-review dd { text-align: left; }
+  .setup-review button { grid-column: 2; grid-row: 1/3; }
+  .salon-setup .dialog-actions button { padding-inline: 12px; }
+}

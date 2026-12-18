@@ -23,6 +23,7 @@ export default function ModalDialog({
   icon: Icon,
   size = 'lg',
   closeOnBackdrop = true,
+  confirmClose = false,
   footer,
   headerExtra,
   className = '',
@@ -149,7 +150,7 @@ export default function ModalDialog({
   return (
     <dialog
       ref={dialogRef}
-      closedby={closeOnBackdrop ? 'any' : 'closerequest'}
+      closedby={closeOnBackdrop && !confirmClose ? 'any' : 'closerequest'}
       aria-labelledby={title ? titleId : undefined}
       className={`m-auto w-[calc(100%-16px)] sm:w-full ${widthClass} max-h-[90dvh] rounded-2xl bg-[var(--bg-surface-1)] text-[var(--text-primary)] border border-[var(--border-strong)] shadow-[var(--shadow-popover)] open:flex flex-col overflow-hidden no-print ${className}`.trim()}
     >

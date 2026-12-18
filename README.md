@@ -39,7 +39,9 @@ Open the [live app](https://salon-studio-pro.vercel.app/) in a private window an
 2. Choose **New Bill**, select **Haircut & finish** and complete the bill at ₹650.
 3. Find the receipt in **Reports** and check product stock in **Money**. Reload to reset the sample.
 
-A browser with a saved salon opens that salon instead. **Set up my salon** takes you through your menu, working hours, monthly overheads and team. Review your choices before creating the separate workspace. If your menu includes the earlier **Hair Cut** entry, your existing catalogue is still in place.
+A browser with a saved salon opens that salon instead. Choose **Set up my salon** for a new workspace. Enter the details for your receipts, hours and work spaces, then add one monthly total or list your bills separately. Add yourself or your team, or use an estimated hourly cost. Review pricing, GST and loyalty before adding your own services or choosing from 16 starter services.
+
+Keep the page open until you choose **Create salon**. Your draft stays in this tab and closing the page loses it. Use **Edit** on the review page to change an answer. Later, open **Studio → Salon Settings** for receipt details, hours, pricing and loyalty. Change expenses in Money, staff in Team and services in Menu. If your menu includes the earlier **Hair Cut** entry, your existing catalogue is still in place.
 
 ## Working with real records
 

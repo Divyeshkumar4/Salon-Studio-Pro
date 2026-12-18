@@ -9,10 +9,11 @@ export default function AddEditStaffModal({
   onClose,
   onSave,
   staffToEdit,
+  initialName = '',
   capacity,
   currency = '₹',
 }) {
-  const [name, setName] = useState(staffToEdit?.name || '');
+  const [name, setName] = useState(staffToEdit?.name || initialName);
   const [role, setRole] = useState(staffToEdit?.role || 'Senior Stylist');
   const [monthlyBaseSalary, setMonthlyBaseSalary] = useState(
     staffToEdit?.monthlyBaseSalary ?? 25000
@@ -33,7 +34,7 @@ export default function AddEditStaffModal({
 
   useEffect(() => {
     if (isOpen) {
-      setName(staffToEdit?.name || '');
+      setName(staffToEdit?.name || initialName);
       setRole(staffToEdit?.role || 'Senior Stylist');
       setMonthlyBaseSalary(staffToEdit?.monthlyBaseSalary ?? 25000);
       setCommissionPercent(staffToEdit?.commissionPercent ?? 8);
@@ -46,7 +47,7 @@ export default function AddEditStaffModal({
       setBillableEfficiencyPercent(staffToEdit?.billableEfficiencyPercent ?? 65);
       setFormError('');
     }
-  }, [isOpen, staffToEdit?.id, staffToEdit, capacity?.workingDaysPerMonth, capacity?.operatingHoursPerDay]);
+  }, [isOpen, initialName, staffToEdit?.id, staffToEdit, capacity?.workingDaysPerMonth, capacity?.operatingHoursPerDay]);
 
   const previewRate = calculateStaffLaborRate(
     {
