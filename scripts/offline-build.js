@@ -33,6 +33,12 @@ export function offlineBuild() {
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             '  <url><loc>' + home + '</loc></url>\n</urlset>\n',
         });
+        // Keep Google's public proof on this project only, never on a fork.
+        // Its contents must match the downloaded HTML file exactly, without a newline.
+        if (process.env.VERCEL_PROJECT_PRODUCTION_URL === new URL(home).hostname) {
+          const fileName = 'google00790ea79a47e2ad.html';
+          this.emitFile({ type: 'asset', fileName, source: 'google-site-verification: ' + fileName });
+        }
         const hash = createHash('sha256');
         const files = Object.keys(bundle).filter(file =>
           file === 'index.html' || /^assets\/[\w.-]+\.(js|css|woff2)$/.test(file)).sort();
