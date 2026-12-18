@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import App from '../../App';
 import { defaultSalonData } from '../../data/defaultSalonData';
-import { LAST_GOOD_KEY, IMPORT_UNDO_KEY, OUTBOX_KEY, loadOutbox, saveLastGoodSnapshot, writeImportUndoSnapshot } from '../../services/dataAccess';
+import { STORAGE_KEY, LAST_GOOD_KEY, IMPORT_UNDO_KEY, OUTBOX_KEY, loadOutbox, saveLastGoodSnapshot, writeImportUndoSnapshot } from '../../services/dataAccess';
 import BackupModal from '../modals/BackupModal';
 import SettingsModal from '../modals/SettingsModal';
 import CommandPalette from '../CommandPalette';
@@ -15,6 +15,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('Recovery under storage pressure', () => {
@@ -72,8 +73,19 @@ describe('Recovery under storage pressure', () => {
 });
 
 describe('Workspace keyboard and settings workflows', () => {
+  it('keeps workspace shortcuts and salon records out of the landing page', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Explore demo' }).hash).toBe('#demo');
+    fireEvent.keyDown(window, { key: '?' });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
   it('keeps the active dialog focused when the owner presses the search shortcut', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Explore demo' }));
+    await screen.findByRole('complementary', { name: 'Sample data' });
     fireEvent.keyDown(window, { key: '?' });
     await screen.findByRole('heading', { name: /Keyboard shortcuts/i });
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });

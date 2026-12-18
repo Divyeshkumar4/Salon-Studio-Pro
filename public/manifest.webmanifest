@@ -1,7 +1,7 @@
 {
   "name": "Salon Studio Pro",
   "short_name": "Salon Studio",
-  "description": "Price salon services using product costs, stylist time and chair time. Create bills, track stock and review daily sales, even when the connection drops.",
+  "description": "Salon management software for appointments, billing, client records, stock and staff pay. Estimate profit per service after supplies, pay and salon expenses.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
