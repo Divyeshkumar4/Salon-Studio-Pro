@@ -1,6 +1,6 @@
 // Exercise the README walkthrough with a disposable profile and no remote services.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
 import { STORAGE_KEY } from '../src/utils/storage.js';
@@ -24,6 +24,14 @@ assert.deepEqual(schema['@graph'].map(item => [item['@type'], item.name, item.ur
 assert.equal(asset('robots.txt').trim(), 'User-agent: *\nAllow: /\n\nSitemap: ' + home + 'sitemap.xml');
 assert.deepEqual([...asset('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]), [home]);
 assert.doesNotMatch(asset('sw.js'), /robots\.txt|sitemap\.xml/);
+const verification = 'google00790ea79a47e2ad.html';
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL === new URL(home).hostname) {
+  assert.equal(asset(verification), 'google-site-verification: ' + verification);
+} else {
+  assert.ok(!existsSync(resolve(dist, verification)), 'Unrelated builds must omit Google ownership proof');
+}
+assert.ok(!asset('sw.js').includes(verification), 'Google must fetch verification directly from the host');
+console.log('PASS: Search Console proof is scoped to the site and excluded from the offline cache.');
 assert.ok(!config.rewrites?.some(rule => rule.source === '/(.*)'), 'Missing URLs must return 404');
 console.log('PASS: public HTML, canonical URL, site and app metadata, robots and single-page sitemap.');
 const browser = await chromium.launch({ channel: process.env.SALON_BROWSER || 'chrome' });
