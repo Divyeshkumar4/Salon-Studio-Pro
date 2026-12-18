@@ -53,7 +53,138 @@ try {
       }
     };
     if (width === 1280) await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto(origin + '/?check=price#pricing-example');
+    await page.locator('#pricing-example').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.locator('#pricing-example').evaluate(el => Math.abs(el.getBoundingClientRect().top) < 120), 'Shared price link missed its section');
     await page.goto(origin);
+    const landing = page.locator('.landing');
+    await heading('Manage your salon from booking to bill.');
+    assert.equal(await stored(), null);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await landing.evaluate(el => el.scrollWidth <= el.clientWidth), 'Landing overflow at ' + width);
+    const tour = landing.locator('#tour');
+    const answer = tour.locator('.tour-detail');
+    assert.match(await tour.innerText(), /₹10,150/);
+    assert.match(await landing.locator('.landing-intro').innerText(), /client records, stock and staff pay in one app/);
+    assert.match(await tour.locator('.tour-intro').innerText(), /Maya Patel paid ₹2,900[\s\S]*estimated profit is ₹1,696\.35/);
+    assert.match(await answer.innerText(), /Full colour[\s\S]*13:00 · Asha Rao[\s\S]*Wash & blow-dry/);
+    assert.match(await page.title(), /Salon management software/);
+    const task = name => tour.getByRole('tab', { name, exact: true });
+    await task('Client visit').press('ArrowRight');
+    assert.equal(await task('Billing').getAttribute('aria-selected'), 'true');
+    assert.match(await answer.innerText(), /Paid by UPI/);
+    await button('Check stock used').click();
+    assert.equal(await task('Stock used').getAttribute('aria-selected'), 'true');
+    await task('Stock used').press('End');
+    assert.match(await answer.innerText(), /₹1,696\.35/);
+    assert.match(await answer.innerText(), /₹1,203\.65/);
+    for (const [label, evidence, destination] of [
+      ['Billing', /Paid by UPI[\s\S]*₹7,900/, 'Today at a glance'],
+      ['Commission', /₹290[\s\S]*Asha Rao gets 10%/, 'Team & Pay'],
+      ['Stock used', /Permanent hair colour\s+70 g/, 'Money & Stock'],
+      ['Client visit', /Maya Patel[\s\S]*Wash & blow-dry/, 'Clients'],
+      ['Profit', /Products and supplies\s+₹523\.08/, 'Menu & Pricing'],
+    ]) {
+      await task(label).click();
+      assert.match(await answer.innerText(), evidence);
+      if (width === 1280) {
+        await tour.locator('.tour-bar a').click();
+        await heading(destination);
+        await page.goBack();
+        await heading('Manage your salon from booking to bill.');
+      }
+    }
+    if (width === 1280) {
+      await task('Profit').click();
+      const bills = tour.getByRole('group', { name: 'Choose a bill' });
+      const last = bills.getByRole('button').last();
+      await last.click();
+      await task('Stock used').click();
+      const list = await bills.boundingBox();
+      const row = await last.boundingBox();
+      assert.equal(await last.getAttribute('aria-pressed'), 'true');
+      assert.ok(row.y >= list.y && row.y + row.height <= list.y + list.height + 1, 'Selected bill was clipped after changing tasks');
+    }
+    await task('Client visit').click();
+    const chooseBill = async (client, service) => {
+      if (width < 768) await tour.locator('select').selectOption({ label: client + ' · ' + service });
+      else await tour.getByRole('button', { name: new RegExp(client) }).click();
+    };
+    await chooseBill('Tanvi Joshi', 'Root touch-up');
+    assert.equal(await answer.locator('.tour-answer').innerText(), 'Root touch-up');
+    assert.match(await answer.locator('dl').innerText(), /Client\s+Tanvi Joshi\s+Booking\s+10:15 · Kabir Sen/);
+    assert.match(await tour.locator('.tour-intro').innerText(), /Tanvi Joshi paid ₹1,450[\s\S]*estimated profit is ₹873\.53/);
+    await task('Profit').click();
+    assert.match(await answer.innerText(), /₹1,450/);
+    const sampleService = landing.getByLabel('Sample service');
+    assert.equal(await sampleService.locator('option:checked').innerText(), 'Root touch-up');
+    await landing.getByLabel('Try a price').fill('1200');
+    await tour.locator('.tour-bar a').click();
+    await heading('Menu & Pricing');
+    await page.getByRole('link', { name: 'Back to tour' }).click();
+    await heading('Manage your salon from booking to bill.');
+    assert.equal(await task('Profit').getAttribute('aria-selected'), 'true');
+    assert.match(await answer.innerText(), /₹1,450/);
+    assert.equal(await landing.getByLabel('Try a price').inputValue(), '1200');
+    await chooseBill('Maya Patel', 'Full colour');
+    assert.equal(await sampleService.locator('option:checked').innerText(), 'Full colour');
+    assert.equal(await stored(), null);
+    await button('Set up my salon').click();
+    await page.getByRole('dialog').getByRole('heading', { name: 'Your salon' }).waitFor();
+    await button('Cancel').click();
+    if (width < 768) {
+      await button('Open menu').click();
+      await landing.locator('h1').click();
+      await button('Open menu').click();
+    }
+    await page.getByRole('link', { name: 'Test a price' }).click();
+    await page.waitForFunction(() => Math.abs(document.querySelector('#pricing-example').getBoundingClientRect().top) < 2);
+    if (width < 768) assert.ok(await landing.getByLabel('Try a price').evaluate(el => el.getBoundingClientRect().bottom < innerHeight), 'Price field is below the phone screen');
+    const receipt = landing.locator('#pricing-example dl');
+    assert.match(await landing.locator('#pricing-example').innerText(), /₹1\.78[\s\S]*₹2\.99/);
+    await landing.getByText('How does TDABC work?').click();
+    await landing.getByText(/Time-driven activity-based costing/).waitFor();
+    assert.match(await receipt.innerText(), /₹1,696\.35/);
+    const price = landing.getByLabel('Try a price');
+    await price.fill('₹1,000');
+    assert.match(await receipt.innerText(), /Commission · 10%\s+₹100[\s\S]*Est. loss before tax\s+-₹13\.65/);
+    assert.match(await answer.innerText(), /₹1,696\.35/);
+    await price.fill('12,34');
+    assert.equal(await price.getAttribute('aria-invalid'), 'true');
+    await price.fill('10,00,001');
+    assert.equal(await price.getAttribute('aria-invalid'), 'true');
+    await price.fill('-20');
+    await landing.getByRole('alert').filter({ hasText: /Enter a price/ }).waitFor();
+    assert.equal(await receipt.count(), 0);
+    await landing.getByRole('button', { name: /Reset to/ }).click();
+    assert.equal(await price.inputValue(), '2900');
+    await price.fill('2500.50');
+    assert.match(await receipt.innerText(), /₹1,336\.80/);
+    await landing.getByLabel('Sample service').selectOption({ label: 'Haircut & finish' });
+    assert.equal(await price.inputValue(), '650');
+    assert.match(await receipt.innerText(), /₹361\.70/);
+    await landing.getByLabel('Sample service').selectOption({ label: 'Full colour' });
+    assert.match(await receipt.innerText(), /65 min/);
+    assert.match(await receipt.innerText(), /110 min/);
+    assert.match(await landing.locator('.lesson-example').innerText(), /45 minutes of processing/);
+    await landing.getByLabel('15 min extra waiting').check();
+    assert.match(await receipt.innerText(), /65 min[\s\S]*125 min[\s\S]*₹1,669\.60/);
+    await landing.getByLabel('15 min extra work').check();
+    assert.match(await receipt.innerText(), /80 min[\s\S]*125 min[\s\S]*₹1,624\.73/);
+    await landing.getByRole('link', { name: 'Try a different price or duration' }).click();
+    assert.ok(await landing.getByLabel('Usual time').isChecked());
+    assert.match(await receipt.innerText(), /₹1,696\.35/);
+    await landing.getByText('Can I keep billing without internet?').click();
+    await landing.getByText(/Cloud sync needs a connection/).waitFor();
+    await landing.locator('footer a').click();
+    await page.waitForFunction(() => document.querySelector('.landing').scrollTop === 0);
+    assert.equal(await stored(), null);
+    const demo = page.getByRole('link', { name: 'Explore demo' });
+    await demo.click();
+    await heading('Today at a glance');
+    await page.goBack();
+    await demo.click();
     await heading('Today at a glance');
     assert.match(await page.title(), /^Salon Studio Pro/);
     assert.equal(await stored(), null);
@@ -244,6 +375,7 @@ try {
     await heading('Today at a glance');
     const other = await context.newPage();
     await other.goto(origin);
+    await other.getByRole('link', { name: 'Explore demo' }).click();
     await other.getByRole('heading', { name: 'Today at a glance' }).waitFor();
     await button('Set up my salon').click();
     const setup = page.getByRole('dialog');
@@ -341,7 +473,7 @@ try {
     }
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('PASS: first visit, checkout, clean start, second tab and reload at ' + width + 'px');
+    console.log('PASS: visit tour, bill selection, price and time comparisons, demo, checkout, clean start, second tab and reload at ' + width + 'px');
   }
 } finally {
   await browser.close();

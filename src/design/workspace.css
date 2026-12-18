@@ -399,7 +399,12 @@
   color: var(--text-secondary); background: var(--bg-surface-2);
   border-bottom: 1px solid var(--border-subtle);
 }
-.demo-notice > div > svg { flex: none; color: var(--text-primary); }
+.demo-notice > div > a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: var(--touch-target); min-width: var(--touch-target);
+  color: var(--brand-text); font-weight: 600; border-radius: var(--radius-inner);
+}
+.demo-notice > div > a:hover { background: var(--brand-soft); }
 .demo-notice strong { color: var(--text-primary); font-size: 14px; font-weight: 620; white-space: nowrap; }
 .demo-notice > div > span { margin-left: 6px; border-left: 1px solid var(--border-strong); padding-left: 16px; }
 .demo-notice button {
@@ -409,7 +414,7 @@
 .demo-notice button:hover { background: var(--brand-soft); }
 @media (max-width: 950px) {
   .demo-notice > div { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; }
-  .demo-notice > div > svg { grid-row: span 2; }
+  .demo-notice > div > a { grid-row: span 2; }
   .demo-notice > div > span { border: 0; margin: 0; padding: 0; font-size: 12px; }
 }
 @media (max-width: 620px) {
@@ -418,7 +423,9 @@
 }
 @media (max-width: 365px) {
   .demo-notice > div { column-gap: 6px; }
-  .demo-notice > div > svg { width: 15px; }
+  .demo-notice > div > a { margin-left: -10px; }
+  .demo-notice > div > a span, .demo-notice button svg { display: none; }
+  .demo-notice button { padding-inline: 6px; margin-right: -6px; }
 }
 .salon-setup p, .setup-review dt, .setup-person small { font-size: 13px; color: var(--text-secondary); }
 .salon-setup [role=alert] { color: var(--danger); }

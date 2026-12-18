@@ -1,8 +1,8 @@
 # Salon Studio Pro
 
-[Try the sample salon](https://salon-studio-pro.vercel.app/) · [Run locally](#run-locally) · [Data and privacy](SECURITY.md) · [Test guide](docs/VERIFICATION.md)
+[Try the sample salon](https://salon-studio-pro.vercel.app/#demo) · [Run locally](#run-locally) · [Data and privacy](SECURITY.md) · [Test guide](docs/VERIFICATION.md)
 
-Salon Studio Pro helps salon owners price services, take payments and see what each appointment earns. The same service menu drives the cost estimate, the bill and the stock deduction. After the first online setup, checkout also works offline.
+Salon Studio Pro is salon management software for independent stylists and salon teams. Manage appointments, turn bookings into bills and track client visits, stock and staff commissions. Check what each service earns after supplies, staff time and salon expenses before you change a price. After the first online setup, checkout also works offline.
 
 I started with eight months of accounts from a local salon and a costing model in Google Sheets. One question shaped the app. When a stylist applies hair colour and then moves to another client, how much of the original appointment should count as labour?
 
@@ -33,7 +33,7 @@ The owner chooses the price. Estimates depend on product quantities, pay, commis
 
 ## Try a sale
 
-Open the [live app](https://salon-studio-pro.vercel.app/) in a private window. Look for **Willow & Co.** and the **Sample data** banner. The demo uses fictional clients and bills. No account is required.
+Open the [live app](https://salon-studio-pro.vercel.app/) in a private window and choose **Explore demo**. Look for **Willow & Co.** and the **Sample data** banner. The demo uses fictional clients and bills. No account is required.
 
 1. Open **Today**. Nine payments total ₹10,150.
 2. Choose **New Bill**, select **Haircut & finish** and complete the bill at ₹650.

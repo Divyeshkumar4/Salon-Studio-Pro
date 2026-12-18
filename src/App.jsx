@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, lazy, Suspense } from 'react';
-import { ArrowRight, Layers } from 'lucide-react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useSyncExternalStore, lazy, Suspense } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { THEME_COLORS, confettiPalette } from './design/tokens';
+import LandingPage from './components/LandingPage';
 import SalonSetup from './components/modals/SalonSetup';
 import { createSampleSalon } from './data/sampleSalon';
 import { defaultSalonData } from './data/defaultSalonData';
@@ -97,6 +98,11 @@ function TabLoadFallback() {
       <div className="h-64 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)]" />
     </div>
   );
+}
+
+function subscribeToHash(onChange) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
 }
 
 function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateReady }) {
@@ -1669,8 +1675,16 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     { id: 'backup', label: sample ? 'Restore from backup' : 'Backup & Recovery', hint: sample ? 'Open a saved salon from a file' : 'Export JSON archive or restore snapshot', run: sample ? openSetup : () => setIsBackupOpen(true) },
   ], [isEstimatorOpen, theme, toggleTheme, sample, openSetup]);
 
+  // Only a new device has a landing page. Keep auth, recovery and storage
+  // listeners active while visitors choose between setup and the demo.
+  const demo = useSyncExternalStore(subscribeToHash, () => window.location.hash === '#demo');
+  const landing = sample && !demo && !currentUser && !recoveryPending;
+  // Keep only this tab’s tour position while exploring the sample workspace.
+  const [tourReturn, setTourReturn] = useState(null);
+
   // Global keyboard shortcuts (1–5 destinations, Q, T, /, ?)
   useEffect(() => {
+    if (landing) return;
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing || e.altKey) return;
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
@@ -1742,6 +1756,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [
+    landing,
     handleTabChange,
     toggleTheme,
     activeTab,
@@ -1759,6 +1774,32 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     isHairLengthModalOpen,
     deleteConfirmation
   ]);
+
+  const accountDialog = (isAuthOpen || recoveryPending) && (
+    <AuthModal
+      key={recoveryPending ? 'recovery' : 'account'}
+      isOpen={isAuthOpen || recoveryPending}
+      recoveryPending={recoveryPending}
+      recoveryVerified={recoveryVerified}
+      onSaveNewPassword={finishPasswordRecovery}
+      onCancelRecovery={cancelPasswordRecovery}
+      onClose={() => setIsAuthOpen(false)}
+      currentUser={currentUser}
+      syncStatus={syncStatus}
+      onForceSync={handleForceSync}
+      onSignOut={handleSignOut}
+    />
+  );
+
+  if (landing) return <>
+    <LandingPage salon={initialData} theme={theme} toggleTheme={toggleTheme}
+      onSetup={openSetup} onSignIn={() => setIsAuthOpen(true)} tourReturn={tourReturn}
+      onDemo={(route, position) => {
+        setTourReturn(position);
+        handleTabChange(route);
+      }} />
+    {accountDialog}
+  </>;
 
   return (
     <div className="studio-shell h-[100dvh] w-full max-w-full flex overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]" style={{ height: '100dvh' }}>
@@ -1815,7 +1856,9 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       {sample && (
         <aside className="demo-notice no-print" aria-label="Sample data">
           <div>
-            <Layers aria-hidden="true" size={18} strokeWidth={1.65} />
+            <a href="#tour" className="focus-ring" aria-label="Back to tour" title="Back to tour">
+              <ArrowLeft aria-hidden="true" size={17} /> <span>Tour</span>
+            </a>
             <strong>Sample data</strong>
             <span><span>Clients and bills are fictional. </span>Edits reset on reload.</span>
           </div>
@@ -2168,21 +2211,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         </Suspense>
       )}
 
-      {(isAuthOpen || recoveryPending) && (
-        <AuthModal
-          key={recoveryPending ? 'recovery' : 'account'}
-          isOpen={isAuthOpen || recoveryPending}
-          recoveryPending={recoveryPending}
-          recoveryVerified={recoveryVerified}
-          onSaveNewPassword={finishPasswordRecovery}
-          onCancelRecovery={cancelPasswordRecovery}
-          onClose={() => setIsAuthOpen(false)}
-          currentUser={currentUser}
-          syncStatus={syncStatus}
-          onForceSync={handleForceSync}
-          onSignOut={handleSignOut}
-        />
-      )}
+      {accountDialog}
 
       {isHairLengthModalOpen && (
         <HairLengthMatrixModal

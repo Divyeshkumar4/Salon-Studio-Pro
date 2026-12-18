@@ -8,7 +8,7 @@ import { Check, X } from 'lucide-react';
  */
 // Premium bridal / multi-session packages can legitimately exceed ₹1L.
 // Cap at ₹10L instead: still catches extra-zero typos without blocking real menus.
-const MAX_PRICE = 1000000;
+export const MAX_PRICE = 1000000;
 
 export default function InlinePriceInput({
   value,
