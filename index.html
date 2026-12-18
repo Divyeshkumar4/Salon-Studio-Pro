@@ -17,16 +17,45 @@
     <meta name="application-name" content="Salon Studio Pro" />
     <meta name="apple-mobile-web-app-title" content="Salon Studio Pro" />
     <meta name="description" content="Salon management software for appointments, billing, client records, stock and staff pay. Estimate profit per service after supplies, pay and salon expenses." />
+    <link rel="canonical" href="https://salon-studio-pro.vercel.app/" />
+    <meta property="og:url" content="https://salon-studio-pro.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Salon Studio Pro" />
     <meta property="og:title" content="Salon Studio Pro | Salon management software" />
     <meta property="og:description" content="Salon management software for appointments, billing, client records, stock and staff pay. Estimate profit per service after supplies, pay and salon expenses." />
     <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Salon Studio Pro",
+            "url": "https://salon-studio-pro.vercel.app/",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Salon Studio Pro",
+            "url": "https://salon-studio-pro.vercel.app/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "description": "Manage salon appointments, client visits, billing, supplies and staff commissions. Estimate service profit using product costs, chair time and hands-on work."
+          }
+        ]
+      }
+    </script>
     <title>Salon Studio Pro | Salon management software</title>
   </head>
   <body class="min-h-screen antialiased">
-    <noscript>Enable JavaScript to open Salon Studio Pro. Your workspace uses this browser to save changes.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <main class="landing-intro px-6">
+        <h1 class="text-2xl font-semibold">Salon Studio Pro</h1>
+        <p>Salon management software for independent stylists and salon teams. Book appointments, keep client notes and turn visits into bills. Track stock and staff commissions, then check what each service earns after supplies, wages and rent.</p>
+        <noscript>Enable JavaScript to open your workspace or explore the sample salon. Your records are saved in this browser.</noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

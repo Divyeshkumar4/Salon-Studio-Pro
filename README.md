@@ -1,6 +1,6 @@
 # Salon Studio Pro
 
-[Try the sample salon](https://salon-studio-pro.vercel.app/#demo) · [Run locally](#run-locally) · [Data and privacy](SECURITY.md) · [Test guide](docs/VERIFICATION.md)
+[Open Salon Studio Pro](https://salon-studio-pro.vercel.app/) · [Try the sample salon](https://salon-studio-pro.vercel.app/#demo) · [Run locally](#run-locally) · [Data and privacy](SECURITY.md) · [Test guide](docs/VERIFICATION.md)
 
 Salon Studio Pro is salon management software for independent stylists and salon teams. Manage appointments, turn bookings into bills and track client visits, stock and staff commissions. Check what each service earns after supplies, staff time and salon expenses before you change a price. After the first online setup, checkout also works offline.
 

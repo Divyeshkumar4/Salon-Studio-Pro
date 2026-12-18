@@ -19,6 +19,8 @@
   border-radius: var(--radius-inner);
   transition: color var(--duration-fast), background-color var(--duration-fast);
 }
+.landing-preview { text-align: center; background: var(--bg-surface-1); font-size: 14px; }
+.landing-preview a { color: var(--brand-text); text-decoration: underline; }
 .landing svg { flex: none; }
 .landing :is(a,button,summary):hover { color: var(--brand-text); }
 .landing .landing-wordmark { font-size: 19px; letter-spacing: -.045em; font-weight: 650; }

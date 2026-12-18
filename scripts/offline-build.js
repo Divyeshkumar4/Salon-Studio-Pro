@@ -20,6 +20,19 @@ export function offlineBuild() {
             source: readFileSync(new URL('./LICENSE', manifest)),
           });
         }
+        // Search files describe the public homepage only. They never enter the
+        // offline cache, which must keep working even when a crawler file is missing.
+        const home = 'https://salon-studio-pro.vercel.app/';
+        this.emitFile({
+          type: 'asset', fileName: 'robots.txt',
+          source: 'User-agent: *\nAllow: /\n\nSitemap: ' + home + 'sitemap.xml\n',
+        });
+        this.emitFile({
+          type: 'asset', fileName: 'sitemap.xml',
+          source: '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+            '  <url><loc>' + home + '</loc></url>\n</urlset>\n',
+        });
         const hash = createHash('sha256');
         const files = Object.keys(bundle).filter(file =>
           file === 'index.html' || /^assets\/[\w.-]+\.(js|css|woff2)$/.test(file)).sort();

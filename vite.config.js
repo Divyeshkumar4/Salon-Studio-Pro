@@ -7,6 +7,7 @@ import { validateCloudBuild } from './src/utils/cloudConfig.js';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  define: { 'import.meta.env.SALON_PREVIEW': JSON.stringify(process.env.VERCEL_ENV === 'preview') },
   plugins: [
     react(),
     tailwindcss(),

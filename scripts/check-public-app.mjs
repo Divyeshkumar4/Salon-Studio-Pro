@@ -11,6 +11,21 @@ const origin = 'https://preview.example.test';
 const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const headers = Object.fromEntries(config.headers.find(rule => rule.source === '/(.*)').headers
   .map(({ key, value }) => [key, value]));
+// Crawlers need the public address and product description before React starts.
+const home = 'https://salon-studio-pro.vercel.app/';
+const asset = name => readFileSync(resolve(dist, name), 'utf8');
+const html = asset('index.html');
+assert.ok(html.includes('<link rel="canonical" href="' + home + '"'));
+assert.ok(html.includes('<meta property="og:url" content="' + home + '"'));
+assert.match(html, /<main[^>]*>[\s\S]*Salon management software[\s\S]*<\/main>/);
+const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+assert.deepEqual(schema['@graph'].map(item => [item['@type'], item.name, item.url]),
+  ['WebSite', 'WebApplication'].map(type => [type, 'Salon Studio Pro', home]));
+assert.equal(asset('robots.txt').trim(), 'User-agent: *\nAllow: /\n\nSitemap: ' + home + 'sitemap.xml');
+assert.deepEqual([...asset('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]), [home]);
+assert.doesNotMatch(asset('sw.js'), /robots\.txt|sitemap\.xml/);
+assert.ok(!config.rewrites?.some(rule => rule.source === '/(.*)'), 'Missing URLs must return 404');
+console.log('PASS: public HTML, canonical URL, site and app metadata, robots and single-page sitemap.');
 const browser = await chromium.launch({ channel: process.env.SALON_BROWSER || 'chrome' });
 
 try {
@@ -57,6 +72,7 @@ try {
     await page.locator('#pricing-example').waitFor();
     await page.evaluate(() => document.fonts.ready);
     assert.ok(await page.locator('#pricing-example').evaluate(el => Math.abs(el.getBoundingClientRect().top) < 120), 'Shared price link missed its section');
+    assert.equal(page.url(), origin + '/?check=price');
     await page.goto(origin);
     const landing = page.locator('.landing');
     await heading('Manage your salon from booking to bill.');
@@ -175,12 +191,17 @@ try {
     await landing.getByRole('link', { name: 'Try a different price or duration' }).click();
     assert.ok(await landing.getByLabel('Usual time').isChecked());
     assert.match(await receipt.innerText(), /₹1,696\.35/);
+    if (width < 768) await button('Open menu').click();
+    await landing.getByRole('link', { name: 'FAQ' }).click();
+    await page.waitForFunction(() => document.activeElement.id === 'faq');
+    assert.equal(page.url(), origin + '/');
     await landing.getByText('Can I keep billing without internet?').click();
     await landing.getByText(/Cloud sync needs a connection/).waitFor();
     await landing.locator('footer a').click();
     await page.waitForFunction(() => document.querySelector('.landing').scrollTop === 0);
     assert.equal(await stored(), null);
     const demo = page.getByRole('link', { name: 'Explore demo' });
+    assert.equal(page.url(), origin + '/');
     await demo.click();
     await heading('Today at a glance');
     await page.goBack();
