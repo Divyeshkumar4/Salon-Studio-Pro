@@ -33,6 +33,22 @@ const questions = [
   ['Where are my records saved?', 'Your main copy lives in this browser. Before changing devices or clearing browser data, download a backup from Studio → Backup & Recovery. On a new device, choose Set up my salon, then Restore from a backup.'],
 ];
 
+const sections = ['tour', 'pricing-example', 'faq', 'overview'];
+
+// Keep real anchors for sharing and opening in a new tab. Ordinary clicks
+// only move within the landing page and never add a duplicate history entry.
+function navigateSection(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]');
+  const id = link?.hash.slice(1);
+  if (!sections.includes(id)) return;
+  const section = document.getElementById(id);
+  if (!section) return;
+  event.preventDefault();
+  section.focus({ preventScroll: true });
+  section.scrollIntoView({ block: 'start' });
+}
+
 function LandingHeader({ theme, toggleTheme, onSignIn }) {
   const [expanded, setExpanded] = useState(false);
   const header = useRef(null);
@@ -49,7 +65,7 @@ function LandingHeader({ theme, toggleTheme, onSignIn }) {
     };
   }, [expanded]);
   const dark = theme === 'dark';
-  return <header ref={header} id="overview" className="landing-header" onKeyDown={event => {
+  return <header ref={header} id="overview" tabIndex={-1} className="landing-header" onKeyDown={event => {
     if (event.key === 'Escape' && expanded) {
       setExpanded(false);
       event.currentTarget.querySelector('[aria-expanded]').focus();
@@ -207,7 +223,7 @@ function ProductTour({ salon, onExplain, onDemo, visit, setVisit }) {
     setVisit({ step, billId: id });
     onExplain(bill.items[0].serviceId);
   }
-  return <section id="tour" aria-label="Product tour" className="landing-wrap product-tour">
+  return <section id="tour" tabIndex={-1} aria-label="Product tour" className="landing-wrap product-tour">
     <div className="tour-intro">
       <h2>Follow a sample appointment</h2>
       <p>{sale.clientName} paid <Amount value={sale.total} /> for {sale.items[0].name.toLowerCase()}. Choose a step to see why the estimated profit is <Amount value={sale.profit} />.</p>
@@ -280,7 +296,7 @@ function PricingExample({ salon, example, setExample, onSelect }) {
     durationMinutes: original.durationMinutes + scenario.extra,
     handsOnMinutes: original.handsOnMinutes + scenario.work,
   }, salon);
-  return <section className="pricing-lesson landing-wrap" id="pricing-example" aria-labelledby="lesson-title">
+  return <section className="pricing-lesson landing-wrap" id="pricing-example" tabIndex={-1} aria-labelledby="lesson-title">
     <div className="lesson-intro">
       <h2 id="lesson-title">Does your price cover your costs?</h2>
       <p>Try a discount or a longer appointment. Only this estimate changes. Your bills and menu stay the same.</p>
@@ -352,9 +368,13 @@ export default function LandingPage({ salon, onSetup, onDemo, tourReturn, ...hea
   useLayoutEffect(() => {
     const hash = window.location.hash;
     const target = hash === '#tour' ? 'tour' : tourReturn?.section || hash.slice(1);
-    if (!['tour', 'pricing-example', 'faq', 'overview'].includes(target)) return;
+    if (!sections.includes(target)) return;
     const section = document.getElementById(target);
     section?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    if (sections.includes(hash.slice(1))) {
+      // Never change demo, sign-in or password recovery parameters.
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     if (tourReturn) {
       const selector = target === 'tour' ? '[aria-selected=true]' : '.landing-primary';
       root.current.querySelector(selector)?.focus({ preventScroll: true });
@@ -368,7 +388,11 @@ export default function LandingPage({ salon, onSetup, onDemo, tourReturn, ...hea
   function selectService(serviceId) {
     setExample({ serviceId, scenario: scenarios[0] });
   }
-  return <div className="landing no-print" ref={root}>
+  const preview = import.meta.env.SALON_PREVIEW;
+  return <div className="landing no-print" ref={root} onClick={navigateSection}>
+    {preview && <aside className="landing-preview">
+      Preview only. <a className="focus-ring" href="https://salon-studio-pro.vercel.app/">Open the public site</a>
+    </aside>}
     <LandingHeader {...header} />
     <main>
       <div className="landing-wrap landing-intro">
@@ -381,7 +405,7 @@ export default function LandingPage({ salon, onSetup, onDemo, tourReturn, ...hea
       </div>
       <ProductTour salon={salon} onExplain={selectService} onDemo={explore} visit={visit} setVisit={setVisit} />
       <PricingExample salon={salon} example={example} setExample={setExample} onSelect={selectService} />
-      <section id="faq" className="landing-faq landing-wrap" aria-labelledby="faq-title">
+      <section id="faq" tabIndex={-1} className="landing-faq landing-wrap" aria-labelledby="faq-title">
         <h2 id="faq-title">Common questions</h2>
         <div>{questions.map(([question, answer]) => <details key={question}>
           <summary className="focus-ring">{question}<Plus size={18} aria-hidden="true" /></summary>
