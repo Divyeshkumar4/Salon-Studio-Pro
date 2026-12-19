@@ -32,6 +32,7 @@ import {
   isHairVariableService,
   inferServiceGender,
 } from '../utils/pricingCalculations';
+import { formatMoney } from '../utils/formatMoney';
 import { sanitizeCsvCell } from '../utils/security';
 import useListLayout from './kit/useListLayout';
 import StatusBadge from './kit/StatusBadge';
@@ -389,7 +390,7 @@ export default function MenuCardTab({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    const safeName = String(salonInfo?.name || 'salon').toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 40) || 'salon';
+    const safeName = String(salonInfo?.name || 'salon').toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '').replace(/_+/g, '_').slice(0, 40).replace(/^_|_$/g, '') || 'salon';
     const now = new Date();
     const dateTag = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const filterTag = `${auditHealth !== 'all' ? auditHealth : 'all'}-${auditCategory !== 'all' ? String(auditCategory).toLowerCase().replace(/[^a-z0-9]+/g, '') : 'all'}`.slice(0, 40);
@@ -664,7 +665,7 @@ export default function MenuCardTab({
               <dt><TrendingDown className="text-[var(--danger)]" /> Below cost</dt>
               <dd>{auditSummary.lossCount}</dd>
               <dd>{auditSummary.lossCount > 0
-                ? `Loss of ${curr}${Math.round(auditSummary.totalLossPerBooking).toLocaleString('en-IN')} if each is booked once`
+                ? `Loss of ${formatMoney(Math.round(auditSummary.totalLossPerBooking), curr)} if each is booked once`
                 : 'All services cover costs'}</dd>
             </div>
             <div>
@@ -679,7 +680,7 @@ export default function MenuCardTab({
             </div>
             <div>
               <dt><TrendingUp /> Potential gain</dt>
-              <dd>{curr}{Math.round(auditSummary.recoverablePerBooking).toLocaleString('en-IN')}</dd>
+              <dd>{formatMoney(Math.round(auditSummary.recoverablePerBooking), curr)}</dd>
               <dd>Extra profit if each affected service sells once at its suggested price</dd>
             </div>
           </dl>
@@ -860,7 +861,7 @@ export default function MenuCardTab({
                               ].map((c) => (
                                 <div key={c.label} title={c.tip}>
                                   <p>{c.label}</p>
-                                  <span className="font-semibold font-mono text-[var(--text-primary)]">{curr}{c.value.toFixed(0)}</span>
+                                  <span className="font-semibold font-mono text-[var(--text-primary)]">{formatMoney(c.value, curr)}</span>
                                 </div>
                               ))}
                             </div>
@@ -868,25 +869,25 @@ export default function MenuCardTab({
                           <div className="pt-2.5 border-t space-y-1.5 text-[13px] border-[var(--border-subtle)]">
                             <div className="flex justify-between items-center">
                               <span className="text-xs text-[var(--text-secondary)]" title="Minimum base cost to salon — pricing below this level causes immediate losses">Base cost</span>
-                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{curr}{num(service.eco?.baseCost, 0).toFixed(0)}</span>
+                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{formatMoney(num(service.eco?.baseCost, 0), curr)}</span>
                             </div>
                             <div className="flex justify-between items-center">
                               <span className="text-xs text-[var(--text-secondary)]">Menu price</span>
-                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{curr}{num(service.currentMenuPrice, 0).toLocaleString('en-IN')}</span>
+                              <span className="font-semibold nums-tabular text-[var(--text-primary)]">{formatMoney(num(service.currentMenuPrice, 0), curr)}</span>
                             </div>
                             <div className="flex justify-between items-center">
                               <span className="text-xs text-[var(--text-secondary)]" title="Covers costs, commission and target profit">Target price</span>
-                              <span className="font-semibold text-[var(--text-primary)] nums-tabular">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</span>
+                              <span className="font-semibold text-[var(--text-primary)] nums-tabular">{formatMoney(num(service.eco?.recommendedPrice, 0), curr)}</span>
                             </div>
                             {needsFix && gap > 0 && (
                               <p className="text-[11px] text-[var(--text-secondary)]">
-                                Raise the menu price by <strong className="font-mono text-[var(--text-primary)]">+{curr}{Math.round(gap).toLocaleString('en-IN')}</strong> to meet the target.
+                                Raise the menu price by <strong className="font-mono text-[var(--text-primary)]">+{formatMoney(Math.round(gap), curr)}</strong> to meet the target.
                               </p>
                             )}
                             <div className="flex flex-wrap gap-1 justify-between items-center pt-2 border-t border-[var(--border-subtle)] font-semibold">
                               <span className="text-xs">{num(service.eco?.currentNetProfit, 0) >= 0 ? 'Net profit' : 'Net loss'}</span>
                               <span className="nums-tabular text-sm">
-                                {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${curr}${num(service.eco?.currentNetProfit, 0).toFixed(0)}` : `-${curr}${Math.abs(num(service.eco?.currentNetProfit, 0)).toFixed(0)}`}
+                                {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${formatMoney(num(service.eco?.currentNetProfit, 0), curr)}` : `-${formatMoney(Math.abs(num(service.eco?.currentNetProfit, 0)), curr)}`}
                                 {' '}({num(service.eco?.currentNetMarginPercent, 0).toFixed(1)}%)
                               </span>
                             </div>
@@ -903,9 +904,9 @@ export default function MenuCardTab({
                                 type="button"
                                 onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
                                 className="no-print w-full mt-1 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)] transition min-h-[48px] active:scale-[0.98] focus-ring"
-                                title={`Set ${service.name} to its Target Safe Price of ${curr}${service.eco.recommendedPrice}`}
+                                title={`Set ${service.name} to its Target Safe Price of ${formatMoney(service.eco.recommendedPrice, curr)}`}
                               >
-                                Set to Safe Price {curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}
+                                Set to Safe Price {formatMoney(num(service.eco?.recommendedPrice, 0), curr)}
                               </button>
                             )}
                           </div>
@@ -954,23 +955,23 @@ export default function MenuCardTab({
                                 <div className="text-[11px] mt-0.5 text-[var(--text-muted)]">{service.category} • {service.durationMinutes}m chair duration</div>
                               </td>
                               <td className="py-3 px-3 text-right whitespace-nowrap">
-                                <div className="font-semibold font-mono text-[var(--text-primary)]">{curr}{num(service.eco?.baseCost, 0).toFixed(0)}</div>
-                                <div className="text-[10px] font-mono text-[var(--text-muted)]" title={`Chemicals ${curr}${num(service.eco?.productCost, 0).toFixed(0)} + Stylist labor ${curr}${num(service.eco?.laborCost, 0).toFixed(0)} + Facility overhead ${curr}${num(service.eco?.overheadCost, 0).toFixed(0)}`}>
-                                  {curr}{num(service.eco?.productCost, 0).toFixed(0)} + {curr}{num(service.eco?.laborCost, 0).toFixed(0)} + {curr}{num(service.eco?.overheadCost, 0).toFixed(0)}
+                                <div className="font-semibold font-mono text-[var(--text-primary)]">{formatMoney(num(service.eco?.baseCost, 0), curr)}</div>
+                                <div className="text-[10px] font-mono text-[var(--text-muted)]" title={`Chemicals ${formatMoney(num(service.eco?.productCost, 0), curr)} + Stylist labor ${formatMoney(num(service.eco?.laborCost, 0), curr)} + Facility overhead ${formatMoney(num(service.eco?.overheadCost, 0), curr)}`}>
+                                  {formatMoney(num(service.eco?.productCost, 0), curr)} + {formatMoney(num(service.eco?.laborCost, 0), curr)} + {formatMoney(num(service.eco?.overheadCost, 0), curr)}
                                 </div>
                               </td>
-                              <td className="py-3 px-3 text-right whitespace-nowrap font-semibold font-mono text-[var(--text-primary)]">{curr}{num(service.currentMenuPrice, 0).toLocaleString('en-IN')}</td>
+                              <td className="py-3 px-3 text-right whitespace-nowrap font-semibold font-mono text-[var(--text-primary)]">{formatMoney(num(service.currentMenuPrice, 0), curr)}</td>
                               <td className="py-3 px-3 text-right whitespace-nowrap">
-                                <div className="font-semibold text-[var(--text-primary)] nums-tabular">{curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}</div>
+                                <div className="font-semibold text-[var(--text-primary)] nums-tabular">{formatMoney(num(service.eco?.recommendedPrice, 0), curr)}</div>
                                 {num(service.eco?.priceDifference, 0) > 0 ? (
-                                  <div className="text-[10px] font-mono text-[var(--text-secondary)]">+{curr}{Math.round(num(service.eco?.priceDifference, 0)).toLocaleString('en-IN')} needed</div>
+                                  <div className="text-[10px] font-mono text-[var(--text-secondary)]">+{formatMoney(Math.round(num(service.eco?.priceDifference, 0)), curr)} needed</div>
                                 ) : (
                                   <div className="text-[10px] text-[var(--success)]">On Target ✓</div>
                                 )}
                               </td>
                               <td className="py-3 px-3 text-right whitespace-nowrap min-w-[130px]">
                                 <div className="font-semibold nums-tabular text-[var(--text-primary)]">
-                                  {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${curr}${num(service.eco?.currentNetProfit, 0).toFixed(0)}` : `-${curr}${Math.abs(num(service.eco?.currentNetProfit, 0)).toFixed(0)}`}
+                                  {num(service.eco?.currentNetProfit, 0) >= 0 ? `+${formatMoney(num(service.eco?.currentNetProfit, 0), curr)}` : `-${formatMoney(Math.abs(num(service.eco?.currentNetProfit, 0)), curr)}`}
                                   <span className="text-[11px] font-semibold"> ({marginPct.toFixed(1)}%)</span>
                                 </div>
                                 <div className="h-1.5 rounded-full overflow-hidden mt-1.5 ml-auto max-w-[120px] bg-[var(--bg-canvas)]" title={`Retained Margin: ${marginPct.toFixed(1)}%`}>
@@ -994,9 +995,9 @@ export default function MenuCardTab({
                                     type="button"
                                     onClick={() => onUpdateServicePrice(service.id, service.eco.recommendedPrice)}
                                     className="px-3 py-2 rounded-lg text-[11px] font-semibold bg-[var(--brand)] hover:opacity-90 text-[var(--text-on-brand)] transition min-h-[40px] active:scale-95 focus-ring"
-                                    title={`Set to Target Safe Price ${curr}${service.eco.recommendedPrice}`}
+                                    title={`Set to Target Safe Price ${formatMoney(service.eco.recommendedPrice, curr)}`}
                                   >
-                                    Use {curr}{num(service.eco?.recommendedPrice, 0).toLocaleString('en-IN')}
+                                    Use {formatMoney(num(service.eco?.recommendedPrice, 0), curr)}
                                   </button>
                                 ) : (
                                   <span className="text-[11px] text-[var(--text-muted)]">—</span>

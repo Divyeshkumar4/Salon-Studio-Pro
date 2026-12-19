@@ -8,6 +8,7 @@ import {
   Zap,
   X,
 } from 'lucide-react';
+import { classifySale } from '../utils/pricingCalculations';
 import { DESTINATIONS } from '../navigation/destinations.js';
 import { MoneyText, StatusBadge } from './kit';
 import WorkspaceOverlay from './kit/WorkspaceOverlay';
@@ -18,6 +19,9 @@ export default function CommandPalette({
   tabs = [],
   actions = [],
   services = [],
+  clients = [],
+  sales = [],
+  onSelectRecord,
   onSelectService,
   onNavigateToServices,
   currency = '₹',
@@ -121,9 +125,31 @@ export default function CommandPalette({
       });
     });
 
+    if (open && q) {
+      const addRecord = (type, record, title, subtitle) => list.push({
+        type, key: type + '-' + record.id, title, subtitle,
+        run: () => { onSelectRecord?.(type, record); onClose?.(); },
+      });
+      const digits = /^[\d+() -]+$/.test(q) ? q.replace(/\D/g, '') : '';
+      let count = 0;
+      for (const client of clients) {
+        if (!matchesHint(client.name) && !matchesHint(client.phone) &&
+          !(digits && String(client.phone || '').replace(/\D/g, '').includes(digits))) continue;
+        addRecord('client', client, client.name, 'Client · ' + (client.phone || 'Directory'));
+        if (++count === 10) break;
+      }
+      count = 0;
+      for (let i = sales.length - 1; i >= 0; i--) {
+        const sale = sales[i];
+        if (!sale || classifySale(sale) === 'void' || ![sale.id, sale.billNo, sale.provisionalBillNo, sale.clientName].some(matchesHint)) continue;
+        addRecord('bill', sale, sale.billNo || sale.id, 'Bill · ' + (sale.clientName || 'Walk-in'));
+        if (++count === 10) break;
+      }
+    }
+
     // A search for "hair" should surface hair services before a hint about a chair.
     return q ? list.sort((a, b) => rank(a.title, a.subtitle) - rank(b.title, b.subtitle)) : list;
-  }, [query, effectiveTabs, actions, services, onClose, onSelectService]);
+  }, [open, query, effectiveTabs, actions, services, clients, sales, onSelectRecord, onClose, onSelectService]);
 
   const changeQuery = (value) => {
     setQuery(value);
@@ -163,7 +189,7 @@ export default function CommandPalette({
             onKeyDown={handleSearchKey}
             onChange={(e) => changeQuery(e.target.value)}
             placeholder="Find services or actions"
-            aria-label="Search destinations, services, and actions"
+            aria-label="Search destinations, services, clients, bills and actions"
             className="unstyled-input flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none min-h-[44px]"
           />
           {query && (
@@ -189,7 +215,7 @@ export default function CommandPalette({
         <div ref={resultsRef} className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="py-10 text-center text-sm text-[var(--text-secondary)]">
-              No matching pages, actions, or services found.
+              No matching workspace results.
             </div>
           ) : (
             filteredItems.map((item, idx) => {

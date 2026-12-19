@@ -65,11 +65,24 @@ export default function AddEditProductModal({
       'Makeup',
       'General',
     ]);
+    const aliases = new Map([
+      ['Chemical Treatment', 'Hair Treatment & Straightening'],
+      ['Spa & Treatment', 'Spas & Massage'],
+      ['Disposables', 'Hygiene & Disposables'],
+      ['Waxing', 'Waxing & Hair Removal'],
+    ]);
+    // Keep the original value when editing a legacy product.
+    const original = productToEdit?.category?.trim();
+    if (original) {
+      cats.delete(aliases.get(original));
+      cats.add(original);
+    }
     (existingProducts || []).forEach((p) => {
-      if (p?.category?.trim()) cats.add(p.category.trim());
+      const name = p?.category?.trim();
+      if (name && name !== aliases.get(original) && !aliases.has(name)) cats.add(name);
     });
     return Array.from(cats).sort();
-  }, [existingProducts]);
+  }, [existingProducts, productToEdit]);
 
   const parsedPackSize = Number(packSize);
   const parsedPackCost = Number(packCost);
@@ -247,7 +260,7 @@ export default function AddEditProductModal({
 
         <div className="pro-panel p-3.5 grid grid-cols-2 gap-3 text-xs">
           <div>
-            <div className="text-[var(--text-muted)]">Base rate per {unit}</div>
+            <div className="text-[var(--text-muted)]">Base rate per {unit === 'units' ? 'unit' : unit}</div>
             <MoneyText value={unitCost} currency={currency} showDecimals className="text-sm font-semibold" />
           </div>
           <div>

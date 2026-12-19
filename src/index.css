@@ -983,6 +983,8 @@ html.light, :root.light {
   .studio-heading > div:first-child > div:has(button) { flex-wrap: wrap; }
   .studio-heading > div:first-child h1 { font-size: clamp(23px, 6.4vw, 27px); }
   .studio-heading .studio-date { font-size: 12px; }
+}
+@media (max-width: 1023px) {
   .studio-shell .directory-table, .directory-table tbody { display: block; width: 100%; min-width: 0; }
   .directory-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .directory-table tbody tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 12px 14px; align-items: center; gap: 12px 6px; }

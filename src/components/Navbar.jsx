@@ -83,7 +83,7 @@ export default function Navbar({
 
   useEffect(() => {
     if (!mobileMenuOpen || !window.matchMedia) return;
-    const desktop = window.matchMedia('(min-width: 48rem)');
+    const desktop = window.matchMedia('(min-width: 64rem)');
     const closeOnDesktop = () => { if (desktop.matches) onToggleMobileMenu?.(false); };
     closeOnDesktop();
     desktop.addEventListener('change', closeOnDesktop);
@@ -99,7 +99,7 @@ export default function Navbar({
     const dismissOutside = (e) => {
       if (!container.contains(e.target)) setAccountMenuOpen(false);
     };
-    const mobile = window.matchMedia?.('(max-width: 47.999rem)');
+    const mobile = window.matchMedia?.('(max-width: 63.999rem)');
     const closeOnMobile = () => { if (mobile?.matches) setAccountMenuOpen(false); };
     mobile?.addEventListener('change', closeOnMobile);
     document.addEventListener('pointerdown', dismissOutside);
@@ -150,14 +150,14 @@ export default function Navbar({
 
   return (
     <>
-      <header className="app-topbar h-[var(--header-height)] px-3 md:px-5 flex items-center justify-between gap-2 shrink-0 no-print">
+      <header className="app-topbar h-[var(--header-height)] px-3 lg:px-5 flex items-center justify-between gap-2 shrink-0 no-print">
         {/* Left: Sidebar toggle + Breadcrumb (desktop) OR Compact Brand + Destination (mobile) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] focus-ring cursor-pointer shrink-0"
+            className="hidden lg:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] focus-ring cursor-pointer shrink-0"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-[18px] h-[18px]" strokeWidth={1.5} />
@@ -166,7 +166,7 @@ export default function Navbar({
             )}
           </button>
 
-          <div className="flex items-center gap-2 min-w-0 md:hidden">
+          <div className="flex items-center gap-2 min-w-0 lg:hidden">
             <SalonLogo size={30} />
             <div className="min-w-0">
               <div className="text-sm font-semibold text-[var(--text-primary)] truncate leading-tight">
@@ -178,11 +178,11 @@ export default function Navbar({
             </div>
           </div>
 
-          <span className="hidden md:block text-sm font-medium truncate">{destMeta.label}</span>
+          <span className="hidden lg:block text-sm font-medium truncate">{destMeta.label}</span>
         </div>
 
         {/* Desktop controls */}
-        <div className="studio-tools hidden md:flex items-center gap-1 min-w-0">
+        <div className="studio-tools hidden lg:flex items-center gap-1 min-w-0">
           {integrity && !integrity.isHealthy && (
             <button
               type="button"
@@ -318,8 +318,8 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Mobile controls (< 768px): clean 3 icons, zero squeeze */}
-        <div className="flex md:hidden items-center gap-1 shrink-0">
+        {/* Mobile controls (< 1024px): clean 3 icons, zero squeeze */}
+        <div className="flex lg:hidden items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={onToggleEstimator}

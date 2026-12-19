@@ -153,9 +153,8 @@
   .expense-table td:nth-child(3)::before { content: 'Entered'; }
   .expense-table td:nth-child(4)::before { content: 'Monthly cost'; }
 }
-@media (max-width: 360px) {
-  .booking-time { grid-template-columns: minmax(0,1fr); }
-}
+.booking-time { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.booking-time input { min-width: 0; }
 
 /* One selector and one editable share per person. */
 .split-panel { font-size: 13px; }

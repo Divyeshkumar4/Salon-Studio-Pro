@@ -41,7 +41,7 @@ import HairLengthMatrixModal from './components/modals/HairLengthMatrixModal';
 import MenuPresetsModal from './components/modals/MenuPresetsModal';
 import ShortcutsModal from './components/modals/ShortcutsModal';
 import { ToastProvider, useToast } from './components/Toast';
-import { ModalDialog, Button, ConfirmDialog } from './components/kit';
+import { ModalDialog, Button, ConfirmDialog, formatMoney } from './components/kit';
 import { watchAppUpdates } from './services/appUpdates';
 import QuickPriceEstimator from './components/QuickPriceEstimator';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -66,7 +66,7 @@ import {
   SYNC_CHANNEL,
   STORAGE_KEY,
 } from './services/dataAccess';
-import { appendLog, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV, normalizePhoneKey, getLoyaltyConfig } from './utils/opsExtended';
+import { appendLog, makeUniqueId, localDayKey, giftExpiryStatus, toCSV, downloadCSV, normalizePhoneKey, findCoupon, getLoyaltyConfig } from './utils/opsExtended';
 
 // Stable per-tab identity for cross-tab sync (T-102)
 let _safeConfettiShoot = null;
@@ -105,7 +105,7 @@ function subscribeToHash(onChange) {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateReady }) {
+function SalonStudioProApp({ initialData, sample, openSetup, openRestore, openOwner, updateReady }) {
   const [confirmRefresh, setConfirmRefresh] = useState(false);
   const { success: toastSuccess, warning: toastWarning } = useToast();
   useEffect(() => {
@@ -137,10 +137,12 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
   const [activeTab, setActiveTab] = useState('today');
   const [subTabHint, setSubTabHint] = useState(null);
   const [servicesHealthFilter, setServicesHealthFilter] = useState('all');
+  const [searchTarget, setSearchTarget] = useState(null);
   const [pendingQuoteDraft, setPendingQuoteDraft] = useState(null);
 
   const handleTabChange = useCallback((tab) => {
     const resolved = resolveRoute(sample && tab === 'today' ? 'overview' : tab);
+    setSearchTarget(null);
     setServicesHealthFilter('all');
     setActiveTab(resolved.destination);
     setSubTabHint(resolved.subTab || null);
@@ -1000,7 +1002,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       if (redeem > 0) tenderBits.push(`loyalty ${redeem}`);
       const activityLog = appendLog(history, {
         kind: 'sale',
-        text: `Bill ${finalStamped.billNo} • ${finalStamped.clientName || 'Walk-in'} • Rs.${Math.round(Number(finalStamped.total) || 0)} (${finalStamped.paymentMode || 'Cash'})${tenderBits.length ? ` [${tenderBits.join(', ')}]` : ''}`,
+        text: `Bill ${finalStamped.billNo} • ${finalStamped.clientName || 'Walk-in'} • ${formatMoney(finalStamped.total, prev.salonInfo.currency)} (${finalStamped.paymentMode || 'Cash'})${tenderBits.length ? ` [${tenderBits.join(', ')}]` : ''}`,
         amount: Math.round(Number(finalStamped.total) || 0),
       });
       const appointments = finalStamped?.linkedAppointmentId
@@ -1017,7 +1019,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       salonDataRef.current = snapshot;
       acceptSalonSnapshot(snapshot);
       if (!opts?.silentToast) {
-        toastSuccess?.(`${billingSalonId ? 'Provisional receipt' : 'Bill'} #${billNo} for ${sale.clientName || 'Walk-in'} (₹${Math.round(Number(sale.total) || 0).toLocaleString('en-IN')})`);
+        toastSuccess?.(`${billingSalonId ? 'Provisional receipt' : 'Bill'} #${billNo} for ${sale.clientName || 'Walk-in'} (${formatMoney(sale.total, prev.salonInfo.currency)})`);
       }
       return billNo;
     });
@@ -1056,7 +1058,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       const changedAmount = Math.round(tender.pending + tender.received);
       const activityLog = appendLog(prev.activityLog, {
         kind: 'pay',
-        text: `${target.billNo || target.id} • ${prev.salonInfo?.currency || '₹'}${changedAmount} → ${clean}`,
+        text: `${target.billNo || target.id} • ${formatMoney(changedAmount, prev.salonInfo.currency)} → ${clean}`,
         amount: changedAmount,
       });
       return {
@@ -1158,12 +1160,6 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       }
       merged.lastVisitISO = last;
       merged.notes = notes;
-      if (doomed?.linkedPrepaidType === 'giftCard' && doomed?.linkedPrepaidId) {
-        giftCards = giftCards.map((g) => (g?.id === doomed.linkedPrepaidId && Number(g?.balance) === Number(g?.amount)) ? { ...g, status: 'void', balance: 0 } : g);
-      }
-      if (doomed?.linkedPrepaidType === 'package' && doomed?.linkedPrepaidId) {
-        clientPackages = clientPackages.map((p) => (p?.id === doomed.linkedPrepaidId && Number(p?.balance) === Number(p?.initialValue)) ? { ...p, status: 'void', balance: 0 } : p);
-      }
       const activityLog = appendLog(prev.activityLog, { kind: 'merge', text: `Merged ${drops.length} duplicate${drops.length === 1 ? '' : 's'} into ${keep.name || 'client'}`, amount: 0 });
       return {
         ...prev,
@@ -1257,7 +1253,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       }
       const activityLog = appendLog(prev.activityLog, {
         kind: 'void',
-        text: `VOID ${doomed.billNo || doomed.id} • ${doomed.clientName || ''} • Rs.${Math.round(Number(doomed.total) || 0)} was removed (balances restored)`,
+        text: `VOID ${doomed.billNo || doomed.id} • ${doomed.clientName || ''} • ${formatMoney(doomed.total, prev.salonInfo.currency)} was removed (balances restored)`,
         amount: Math.round(Number(doomed.total) || 0),
       });
 
@@ -1269,17 +1265,11 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     if (!clientObj || typeof clientObj !== 'object') return;
     setSalonData((prev) => {
       const list = Array.isArray(prev.clients) ? [...prev.clients] : [];
-      const targetPhone = normalizePhoneKey(clientObj.phone);
-      const targetName = String(clientObj.name || '').trim().toLowerCase();
-      let idx = clientObj.id ? list.findIndex((c) => c.id === clientObj.id) : -1;
-      if (idx < 0 && targetPhone.length >= 7 && !clientObj.allowSharedPhone) {
-        idx = list.findIndex((c) => normalizePhoneKey(c?.phone) === targetPhone);
-      }
-      if (idx < 0 && targetName && !targetPhone) {
-        idx = list.findIndex((c) => (c?.name || '').trim().toLowerCase() === targetName && !String(c?.phone || '').replace(/\D/g, ''));
-      }
-      if (idx >= 0) list[idx] = { ...list[idx], ...clientObj, id: list[idx].id || clientObj.id || makeUniqueId('client') };
-      else list.push({ ...clientObj, id: clientObj.id || makeUniqueId('client') });
+      // Only an explicit profile ID may update a client. Preserve live balances
+      // and visit history even if a payment arrived while editing their notes.
+      const idx = list.findIndex(c => c.id === clientObj.id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...clientObj };
+      else list.push({ visits: 0, points: 0, totalSpend: 0, totalProfit: 0, ...clientObj });
       return { ...prev, clients: list };
     });
   }, []);
@@ -1377,7 +1367,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     setSalonData((prev) => ({
       ...prev,
       giftCards: [...(Array.isArray(prev.giftCards) ? prev.giftCards : []), { ...g, id: g.id || makeUniqueId('gc') }],
-      activityLog: appendLog(prev.activityLog, { kind: 'gift', text: `Gift ${g.code} Rs.${Math.round(Number(g.amount) || 0)} issued to ${g.issuedTo || ''}`, amount: Math.round(Number(g.amount) || 0) }),
+      activityLog: appendLog(prev.activityLog, { kind: 'gift', text: `Gift ${g.code} ${formatMoney(g.amount, prev.salonInfo.currency)} issued to ${g.issuedTo || ''}`, amount: Math.round(Number(g.amount) || 0) }),
     }));
   }, []);
 
@@ -1393,9 +1383,8 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     if (!c || typeof c !== 'object') return;
     setSalonData((prev) => {
       const list = Array.isArray(prev.coupons) ? [...prev.coupons] : [];
-      const idx = list.findIndex((x) => x.id === c.id || String(x?.code || '').toUpperCase() === String(c?.code || '').toUpperCase());
-      if (idx >= 0) list[idx] = { ...list[idx], ...c };
-      else list.push({ ...c, id: c.id || makeUniqueId('cpn') });
+      if (findCoupon(list, c.code)) return prev;
+      list.push({ ...c, id: c.id || makeUniqueId('cpn') });
       return { ...prev, coupons: list };
     });
   }, []);
@@ -1436,7 +1425,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       products: (Array.isArray(prev.products) ? prev.products : []).map((p) =>
         p.id === po.productId ? { ...p, stockQty: clampStockQty((Number(p?.stockQty) || 0) + (Number(po?.qty) || 0)) } : p
       ),
-      activityLog: appendLog(prev.activityLog, { kind: 'stock', text: `Stock order ${po.productName || ''} x${po.qty || 0} Rs.${Math.round(Number(po.totalCost) || 0)} (${po.supplier || ''})`, amount: Math.round(Number(po.totalCost) || 0) }),
+      activityLog: appendLog(prev.activityLog, { kind: 'stock', text: `Stock order ${po.productName || ''} x${po.qty || 0} ${formatMoney(po.totalCost, prev.salonInfo.currency)} (${po.supplier || ''})`, amount: Math.round(Number(po.totalCost) || 0) }),
     }));
   }, []);
 
@@ -1512,7 +1501,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       payouts: [...(Array.isArray(prev.payouts) ? prev.payouts : []), row],
       activityLog: appendLog(prev.activityLog, {
         kind: 'payout',
-        text: `Payout ${row.staffName || row.staffId} • Rs.${amt} (${row.paymentMode}) [${row.monthKey}]`,
+        text: `Payout ${row.staffName || row.staffId} • ${formatMoney(amt, prev.salonInfo.currency)} (${row.paymentMode}) [${row.monthKey}]`,
         amount: amt,
       }),
     }));
@@ -1528,7 +1517,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         activityLog: doomed
           ? appendLog(prev.activityLog, {
               kind: 'payout-undo',
-              text: `Reversed payout ${doomed.staffName || doomed.staffId} • Rs.${Math.round(Number(doomed.amount) || 0)}`,
+              text: `Reversed payout ${doomed.staffName || doomed.staffId} • ${formatMoney(doomed.amount, prev.salonInfo.currency)}`,
               amount: Math.round(Number(doomed.amount) || 0),
             })
           : prev.activityLog,
@@ -1672,8 +1661,8 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     { id: 'new-expense', label: 'Add Operating Expense', hint: 'Log rent, utilities, or overhead bills', run: () => { setExpenseToEdit(null); setIsExpenseModalOpen(true); } },
     { id: 'new-staff', label: 'Add Salon Stylist', hint: 'Set salary and commission tier', run: () => { setStaffToEdit(null); setIsStaffModalOpen(true); } },
     { id: 'settings', label: 'Salon Settings', hint: 'Margins, GST, loyalty & chairs', run: () => setIsSettingsOpen(true) },
-    { id: 'backup', label: sample ? 'Restore from backup' : 'Backup & Recovery', hint: sample ? 'Open a saved salon from a file' : 'Export JSON archive or restore snapshot', run: sample ? openSetup : () => setIsBackupOpen(true) },
-  ], [isEstimatorOpen, theme, toggleTheme, sample, openSetup]);
+    { id: 'backup', label: sample ? 'Restore from backup' : 'Backup & Recovery', hint: sample ? 'Open a saved salon from a file' : 'Export JSON archive or restore snapshot', run: sample ? openRestore : () => setIsBackupOpen(true) },
+  ], [isEstimatorOpen, theme, toggleTheme, sample, openRestore]);
 
   // Only a new device has a landing page. Keep auth, recovery and storage
   // listeners active while visitors choose between setup and the demo.
@@ -1684,7 +1673,6 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
 
   // Global keyboard shortcuts (1–5 destinations, Q, T, /, ?)
   useEffect(() => {
-    if (landing) return;
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing || e.altKey) return;
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
@@ -1710,11 +1698,20 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
       );
       if (isMod && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        if (isPaletteOpen || !isAnyModalOpen) setIsPaletteOpen((v) => !v);
+        if (isPaletteOpen || !isAnyModalOpen) {
+          if (landing) window.location.hash = 'demo';
+          setIsPaletteOpen(v => !v);
+        }
         return;
       }
 
-      if (isInput || isAnyModalOpen) return;
+      if (landing || isAnyModalOpen) return;
+      if (e.key === 'Escape' && isEstimatorOpen) {
+        e.preventDefault();
+        setIsEstimatorOpen(false);
+        return;
+      }
+      if (isInput) return;
 
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();
@@ -1757,6 +1754,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
     return () => window.removeEventListener('keydown', onKey);
   }, [
     landing,
+    isEstimatorOpen,
     handleTabChange,
     toggleTheme,
     activeTab,
@@ -1807,6 +1805,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         activeTab={activeTab}
         onSelect={handleSidebarSelect}
         collapsed={sidebarCollapsed}
+        staffCount={salonData.staff.length}
         lossCount={analytics.lossCount}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         salonName={workspaceName}
@@ -1818,7 +1817,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         activeTab={activeTab}
         setActiveTab={handleTabChange}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenBackup={sample ? openSetup : () => setIsBackupOpen(true)}
+        onOpenBackup={sample ? openRestore : () => setIsBackupOpen(true)}
         onOpenHowItWorks={() => setGuideView('Pricing')}
         onToggleEstimator={() => setIsEstimatorOpen(!isEstimatorOpen)}
         isEstimatorOpen={isEstimatorOpen}
@@ -1868,7 +1867,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
 
       {/* Sole content scroll container — footer sits cleanly at bottom of scroll flow */}
       <main key={activeTab} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain [-webkit-overflow-scrolling:touch]">
-        <div className="max-w-7xl w-full mx-auto px-3 py-4 md:px-8 md:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col min-h-full">
+        <div className="max-w-7xl w-full mx-auto px-3 py-4 md:px-8 md:py-7 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8 flex flex-col min-h-full">
         {storageFull && (
           <div role="alert" className="mb-4 p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-line)] text-sm text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1904,7 +1903,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
                   Free up space ({archiveCandidates(salonData.sales, 6).length} old bills)
                 </Button>
               )}
-              <Button variant="secondary" size="sm" onClick={sample ? openSetup : () => setIsBackupOpen(true)}>
+              <Button variant="secondary" size="sm" onClick={sample ? openRestore : () => setIsBackupOpen(true)}>
                 Open Backup &amp; Recovery
               </Button>
             </div>
@@ -1926,7 +1925,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
           </div>
         )}
 
-        <div key={activeTab} className="animate-fade-up flex-1" role="tabpanel" id={`panel-${activeTab}`} aria-label={getDestinationMeta(resolveDestination(activeTab)).label} tabIndex={0}>
+        <div key={activeTab} className="animate-fade-up flex-1" role="tabpanel" id={`panel-${activeTab}`} aria-label={getDestinationMeta(resolveDestination(activeTab)).label}>
           <Suspense fallback={<TabLoadFallback />}>
           {resolveDestination(activeTab) === 'today' && (
             <TodayDestination
@@ -1934,6 +1933,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
               analytics={analytics}
               onSectionChange={setSubTabHint}
               initialSubTab={subTabHint || (sample ? 'overview' : 'bill')}
+              searchTarget={searchTarget}
               pendingQuoteDraft={pendingQuoteDraft}
               onClearQuoteDraft={() => setPendingQuoteDraft(null)}
               onCreateSale={handleCreateSale}
@@ -1969,7 +1969,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
                 setIsServiceModalOpen(true);
               }}
               onEditService={(srv) => {
-                setServiceToEdit(srv);
+                setServiceToEdit(salonData.services.find(s => s.id === srv.id));
                 setIsServiceModalOpen(true);
               }}
               onDeleteService={handleDeleteService}
@@ -2011,6 +2011,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
 
           {resolveDestination(activeTab) === 'clients' && (
             <ClientsDestination
+              searchTarget={searchTarget}
               salonData={salonData}
               onSectionChange={setSubTabHint}
               initialSubTab={subTabHint}
@@ -2069,7 +2070,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation Dock (< 768px) */}
+      {/* Mobile Bottom Navigation Dock (< 1024px) */}
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={handleTabChange}
@@ -2082,9 +2083,16 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
         onClose={() => setIsPaletteOpen(false)}
         tabs={paletteTabs}
         actions={paletteActions}
+        clients={salonData.clients}
+        sales={salonData.sales}
+        onSelectRecord={(type, record) => {
+          handleTabChange(type === 'client' ? 'clients' : 'today');
+          if (type === 'bill') setSubTabHint('reports');
+          setSearchTarget({ type, record });
+        }}
         services={evaluatedPaletteServices}
         onSelectService={(srv) => {
-          setSelectedServiceDetail(srv);
+          setSelectedServiceDetail(salonData.services.find(s => s.id === srv.id));
           setIsPaletteOpen(false);
         }}
         onNavigateToServices={handleNavigateToServices}
@@ -2105,7 +2113,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
           onSaveService={handleSaveService}
           onEditService={(srv) => {
             setSelectedServiceDetail(null);
-            setServiceToEdit(srv);
+            setServiceToEdit(salonData.services.find(s => s.id === srv.id));
             setIsServiceModalOpen(true);
           }}
           onDeleteService={(srvId, srvName) => {
@@ -2169,6 +2177,7 @@ function SalonStudioProApp({ initialData, sample, openSetup, openOwner, updateRe
           }}
           onSave={handleSaveStaff}
           staffToEdit={staffToEdit}
+          staff={salonData.staff}
           capacity={salonData.capacity}
           currency={salonData.salonInfo.currency}
         />
@@ -2371,8 +2380,20 @@ export default function App() {
   };
   if (boot.data) return <ToastProvider>
     <SalonStudioProApp key={boot.sample ? 'sample' : 'owner'} initialData={boot.data} sample={!!boot.sample} updateReady={updateReady}
-      openOwner={openOwner} openSetup={() => { setMessage(''); setSetup(true); }} />
-    {boot.sample && <SalonSetup open={setup} busy={busy} message={message} onBegin={begin}
+      openOwner={openOwner} openRestore={() => { setMessage(''); setSetup('restore'); }} openSetup={() => { setMessage(''); setSetup(true); }} />
+    {boot.sample && setup === 'restore' && <ModalDialog isOpen title="Restore from backup" size="sm"
+      onClose={() => { if (!busy) setSetup(false); }}>
+      <label className="block text-sm">Choose a salon backup to open on this device
+        <input type="file" accept=".json,application/json" disabled={busy} className="block w-full mt-4 focus-ring"
+          onChange={event => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) begin({ file });
+          }} />
+      </label>
+      {message && <p role="alert">{message}</p>}
+    </ModalDialog>}
+    {boot.sample && <SalonSetup open={setup === true} busy={busy} message={message} onBegin={begin}
       onClose={() => setSetup(false)} clearMessage={() => setMessage('')} />}
   </ToastProvider>;
 

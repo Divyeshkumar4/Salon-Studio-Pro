@@ -30,10 +30,11 @@ import {
   calculateComboEconomics,
   getEffectiveTaxRate,
 } from '../../utils/pricingCalculations';
-import { makeUniqueId } from '../../utils/opsExtended';
+import { makeUniqueId, pluralize } from '../../utils/opsExtended';
 import {
   Button,
   MoneyText,
+  formatMoney,
   StatusBadge,
   TextInput,
   SelectInput,
@@ -107,6 +108,7 @@ export default function MenuDestination({
   const [discServiceId, setDiscServiceId] = useState(() => services[0]?.id || '');
   const [discPercent, setDiscPercent] = useState(0);
   const [comboIds, setComboIds] = useState(() => services.slice(0, 2).map((s) => s.id));
+  const [customComboName, setCustomComboName] = useState(null);
   const [comboSearch, setComboSearch] = useState('');
   const [comboDiscount, setComboDiscount] = useState(15);
 
@@ -191,7 +193,7 @@ export default function MenuDestination({
   const handleFixSinglePrice = (service, targetPrice) => {
     const prevPrice = service.currentMenuPrice;
     onUpdateServicePrice?.(service.id, targetPrice);
-    toastSuccess(`Updated ${service.name} to ${curr}${targetPrice}.`, {
+    toastSuccess(`Updated ${service.name} to ${formatMoney(targetPrice, curr)}.`, {
       duration: 10000,
       action: {
         label: 'Undo',
@@ -268,6 +270,9 @@ export default function MenuDestination({
     () => calculateComboEconomics(comboIds, salonData, comboDiscount),
     [comboIds, salonData, comboDiscount]
   );
+  const comboName = customComboName ?? (comboEco.chosen
+    .map(item => String(item.serviceName || item.name || 'Service').trim().replace(/[\s&+,.:;!?/–-]+$/u, ''))
+    .join(' + ').slice(0, 114).replace(/[\s&+,.:;!?/–-]+$/u, '') + ' Combo');
 
   return (
     <div className="destination space-y-5">
@@ -301,11 +306,11 @@ export default function MenuDestination({
               <div>
                 <div className="font-semibold text-[var(--text-primary)]">
                   {portfolioPlan.lossCount > 0
-                    ? `${portfolioPlan.lossCount} services are priced below delivery cost`
+                    ? `${portfolioPlan.lossCount} ${pluralize(portfolioPlan.lossCount, 'service is', 'services are')} priced below delivery cost`
                     : `${portfolioPlan.fixableCount} services have suggested price changes`}
                 </div>
                 <div className="text-xs text-[var(--text-secondary)]">
-                  Booking each of the {portfolioPlan.fixableCount} services once at the suggested prices could add <MoneyText value={portfolioPlan.totalGainPerBooking} currency={curr} className="font-semibold" /> in profit.
+                  Booking each of the {portfolioPlan.fixableCount} {pluralize(portfolioPlan.fixableCount, 'service')} once at the suggested prices could add <MoneyText value={portfolioPlan.totalGainPerBooking} currency={curr} className="font-semibold" /> in profit.
                   {portfolioPlan.skippedDegenerateCount > 0 && (
                     <span className="ml-1.5 text-[var(--warning)]">
                       ({portfolioPlan.skippedDegenerateCount} skipped — target margin + commission reaches 95%+)
@@ -519,8 +524,7 @@ export default function MenuDestination({
                                   size="sm"
                                   onClick={() => handleFixSinglePrice(service, sug.targetPrice)}
                                 >
-                                  Set {curr}
-                                  {sug.targetPrice}
+                                  Set {formatMoney(sug.targetPrice, curr)}
                                 </Button>
                               )}
                               <Button
@@ -595,8 +599,7 @@ export default function MenuDestination({
                           size="sm"
                           onClick={() => handleFixSinglePrice(service, sug.targetPrice)}
                         >
-                          Set {curr}
-                          {sug.targetPrice}
+                          Set {formatMoney(sug.targetPrice, curr)}
                         </Button>
                       )}
                       <Button variant="ghost" size="sm" aria-label={`Edit ${service.name}`} onClick={() => onEditService?.(service)}>
@@ -673,8 +676,7 @@ export default function MenuDestination({
               >
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({curr}
-                    {s.currentMenuPrice})
+                    {s.name} ({formatMoney(s.currentMenuPrice, curr)})
                   </option>
                 ))}
               </SelectInput>
@@ -786,7 +788,7 @@ export default function MenuDestination({
                 </div>
                 <div>
                   <div className="text-[var(--text-muted)]">Salon cost</div>
-                  <MoneyText value={comboEco.combinedBaseCost} currency={curr} className="font-semibold text-sm" />
+                  <MoneyText value={comboEco.totalCurrentCost} currency={curr} className="font-semibold text-sm" />
                 </div>
                 <div>
                   <div className="text-[var(--text-muted)]">Profit kept</div>
@@ -799,43 +801,19 @@ export default function MenuDestination({
                 </div>
               </div>
 
+              {comboEco.chosen.length >= 2 && <TextInput label="Combo name" maxLength={120} value={comboName}
+                onChange={e => setCustomComboName(e.target.value)} />}
               {onApplyComboAsService && comboEco.chosen.length >= 2 && (
                 <Button
+                  disabled={!comboName.trim()}
                   variant="primary"
                   size="sm"
                   onClick={() => {
-                    const totalRawDur = comboEco.chosen.reduce(
-                      (sum, c) => sum + (Number(c.durationMinutes) || 0),
-                      0
-                    );
-                    const totalRawHands = comboEco.chosen.reduce(
-                      (sum, c) => sum + (Number(c.handsOnMinutes ?? c.durationMinutes) || 0),
-                      0
-                    );
-                    const comboDur = comboEco.totalDuration || 60;
-                    const scaledHandsOn =
-                      totalRawDur > 0
-                        ? Math.max(1, Math.min(comboDur, Math.round(totalRawHands * (comboDur / totalRawDur))))
-                        : comboDur;
+                    setCustomComboName(null);
                     onApplyComboAsService({
+                      ...comboEco.service,
                       id: makeUniqueId('combo'),
-                      name:
-                        comboEco.chosen
-                          .map((c) => {
-                            const words = String(c.serviceName || c.name || 'Service').trim().split(/\s+/);
-                            return words.slice(0, 2).join(' ');
-                          })
-                          .join(' + ') + ' Combo',
-                      category: 'Combos',
-                      durationMinutes: comboDur,
-                      handsOnMinutes: scaledHandsOn,
-                      regularPrice: comboEco.regularTotal,
-                      currentMenuPrice: comboEco.discountedOfferPrice,
-                      targetMarginPercent: salonInfo.defaultTargetMargin || 35,
-                      materials: comboEco.consolidatedMaterials || [],
-                      isCombo: true,
-                      comboServiceIds: comboIds,
-                      comboDiscountPercent: comboDiscount,
+                      name: comboName.trim(),
                     });
                   }}
                 >
@@ -915,7 +893,7 @@ export default function MenuDestination({
           const svc = services.find((s) => s.id === item.serviceId);
           return {
             label: svc?.name || item.serviceId,
-            value: `${curr}${item.currentPrice} -> ${curr}${item.targetPrice}`,
+            value: `${formatMoney(item.currentPrice, curr)} → ${formatMoney(item.targetPrice, curr)}`,
           };
         })}
         confirmLabel={`Apply ${portfolioPlan.fixableCount} Price Updates`}

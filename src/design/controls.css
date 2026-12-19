@@ -17,7 +17,10 @@ input:is([type=date],[type=month],[type=time]) { font-variant-numeric: tabular-n
 input::-webkit-calendar-picker-indicator { cursor: pointer; padding: 4px; margin-inline-start: 2px; }
 @media (forced-colors: none) {
   /* One inset chevron, with the browser's own list, keyboard and touch picker. */
-  .studio-shell select:not([multiple],[size]), dialog select:not([multiple],[size]) {
+  :is(.studio-shell, dialog, .landing) select:not([multiple],[size]) {
+    -webkit-appearance: none;
+    min-width: 0;
+    max-width: 100%;
     appearance: none;
     padding-right: 32px;
     text-overflow: ellipsis;
@@ -25,6 +28,7 @@ input::-webkit-calendar-picker-indicator { cursor: pointer; padding: 4px; margin
       linear-gradient(45deg, transparent 42%, var(--text-secondary) 43% 65%, transparent 66%),
       linear-gradient(-45deg, transparent 42%, var(--text-secondary) 43% 65%, transparent 66%);
     background-size: 6px 6px;
+    white-space: nowrap;
     background-position: right 16px center, right 11px center;
     background-repeat: no-repeat;
   }

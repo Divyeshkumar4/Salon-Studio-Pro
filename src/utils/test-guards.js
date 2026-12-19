@@ -166,7 +166,8 @@ check('README includes the walkthrough, setup, verification, safety and developm
 
 check('Production publishes only the reviewed public files, even with local exports present', () => {
   assert.match(readProject('vite.config.js'), /copyPublicDir:\s*false/);
-  const approved = ['icon.svg', 'manifest.webmanifest', 'theme-init.js'];
+  assert.doesNotMatch(readProject('public/404.html'), /<script|\son\w+\s*=/i);
+  const approved = ['404.html', 'icon.svg', 'manifest.webmanifest', 'theme-init.js'];
   const entries = readdirSync(join(root, 'public'), { withFileTypes: true });
   assert.ok(entries.length === approved.length && entries.every(entry =>
     entry.isFile() && approved.includes(entry.name)), 'Review unexpected files or links in public/ before building');

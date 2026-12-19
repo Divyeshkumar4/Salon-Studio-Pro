@@ -1,5 +1,5 @@
 import RangeInput from '../kit/RangeInput';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Scissors,
   Clock,
@@ -67,7 +67,10 @@ export default function ServiceEditorDrawer({
   const stepper = useRef(null);
   useEffect(() => {
     const body = stepper.current?.closest('.dialog-body');
-    if (body) body.scrollTop = 0;
+    if (body) {
+      body.scrollTop = 0;
+      body.parentElement.scrollTop = 0;
+    }
   }, [step]);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Hair');
@@ -77,9 +80,9 @@ export default function ServiceEditorDrawer({
   const [handsOnMinutes, setHandsOnMinutes] = useState(30);
   const [preferredStaffId, setPreferredStaffId] = useState('blended');
   const [materials, setMaterials] = useState([]);
-  const [currentMenuPrice, setCurrentMenuPrice] = useState(300);
+  const [currentMenuPrice, setCurrentMenuPrice] = useState(serviceToEdit ? (serviceToEdit.currentMenuPrice ?? 0) : 300);
   const [targetMarginPercent, setTargetMarginPercent] = useState(35);
-  const [autoSyncPrice, setAutoSyncPrice] = useState(true);
+  const [autoSyncPrice, setAutoSyncPrice] = useState(!serviceToEdit);
 
   const [hasHairLengthMatrix, setHasHairLengthMatrix] = useState(false);
   const [lengthTiers, setLengthTiers] = useState({ short: 300, medium: 390, long: 480, extraLong: 570 });
@@ -100,7 +103,7 @@ export default function ServiceEditorDrawer({
   const [customQuantity, setCustomQuantity] = useState('20');
   const [formError, setFormError] = useState('');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) return;
     setStep('identity');
     setName(serviceToEdit?.name || '');
@@ -113,10 +116,10 @@ export default function ServiceEditorDrawer({
       serviceToEdit?.handsOnMinutes !== undefined ? serviceToEdit.handsOnMinutes : dur
     );
     setPreferredStaffId(
-      serviceToEdit?.preferredStaffId || salonInfo.defaultCostingStaffId || staff[0]?.id || 'blended'
+      serviceToEdit?.preferredStaffId || salonInfo.defaultCostingStaffId || 'blended'
     );
-    setMaterials(Array.isArray(serviceToEdit?.materials) ? serviceToEdit.materials : []);
-    const baseP = serviceToEdit?.currentMenuPrice ?? 300;
+    setMaterials(Array.isArray(serviceToEdit?.materials) ? serviceToEdit.materials.filter(Boolean) : []);
+    const baseP = serviceToEdit ? (serviceToEdit.currentMenuPrice ?? 0) : 300;
     setCurrentMenuPrice(baseP);
     setTargetMarginPercent(
       serviceToEdit?.targetMarginPercent ?? salonInfo.defaultTargetMargin ?? 35
@@ -170,7 +173,7 @@ export default function ServiceEditorDrawer({
     Math.max(0, handsOnMinutes === '' ? totalMins : Number(handsOnMinutes) || 0)
   );
   const cleanPrice = Math.max(0, Number(currentMenuPrice) || 0);
-  const cleanMargin = Math.max(5, Math.min(90, Number(targetMarginPercent) || 35));
+  const cleanMargin = Math.max(0, Math.min(90, Number(targetMarginPercent) || 0));
 
   const simulatedService = useMemo(
     () => ({
@@ -384,8 +387,8 @@ export default function ServiceEditorDrawer({
       return;
     }
     const priceNum = Number(currentMenuPrice);
-    if (!Number.isFinite(priceNum) || priceNum < 0 || priceNum > 100000) {
-      setFormError('Menu price must be between 0 and 1,00,000.');
+    if (currentMenuPrice === '' || !Number.isFinite(priceNum) || priceNum < 0 || priceNum > 100000) {
+      setFormError('Enter a menu price between 0 and 1,00,000. Use 0 for consultation.');
       setStep('pricing');
       return;
     }
@@ -426,7 +429,8 @@ export default function ServiceEditorDrawer({
       ...(isCombo
         ? {
             comboServiceIds,
-            comboDiscountPercent: Number(comboDiscountPercent) || 15,
+            comboDiscountPercent: Number(comboDiscountPercent),
+            ...(serviceToEdit?.regularPrice != null ? { regularPrice: serviceToEdit.regularPrice } : {}),
           }
         : {}),
       materials: materials
@@ -443,9 +447,9 @@ export default function ServiceEditorDrawer({
   const deductionTotal = cleanMargin + Number(eco?.commissionPercent || 0);
   const divisorGuardHit = deductionTotal >= 90;
   const healthTone =
-    eco?.healthStatus === 'loss'
+    eco?.currentNetProfit < 0 || eco?.healthStatus === 'loss'
       ? 'loss'
-      : eco?.healthStatus === 'low-margin'
+      : Math.round(eco?.currentNetMarginPercent || 0) <= 0 || eco?.healthStatus === 'low-margin'
       ? 'warning'
       : 'healthy';
 
@@ -556,6 +560,8 @@ export default function ServiceEditorDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <TextInput
                   label="Service name"
+                  maxLength={120}
+                  hint={`${name.length}/120 characters`}
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -997,14 +1003,11 @@ export default function ServiceEditorDrawer({
                   </div>
                   <RangeInput
                     aria-label="Target profit margin percentage"
-                    min="5"
-                    max="80"
+                    min={Math.min(5, cleanMargin)}
+                    max={Math.max(80, cleanMargin)}
                     step="1"
                     value={cleanMargin}
-                    onChange={(e) => {
-                      setTargetMarginPercent(Number(e.target.value));
-                      setAutoSyncPrice(true);
-                    }}
+                    onChange={(e) => setTargetMarginPercent(Number(e.target.value))}
                     className="w-full"
                   />
                   <div className="flex flex-wrap gap-1.5">
@@ -1012,10 +1015,7 @@ export default function ServiceEditorDrawer({
                       <button
                         key={m}
                         type="button"
-                        onClick={() => {
-                          setTargetMarginPercent(m);
-                          setAutoSyncPrice(true);
-                        }}
+                        onClick={() => setTargetMarginPercent(m)}
                         className={`px-2.5 py-1 rounded-md text-xs font-medium border cursor-pointer ${
                           cleanMargin === m
                             ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
@@ -1055,7 +1055,7 @@ export default function ServiceEditorDrawer({
                       size="sm"
                       onClick={() => {
                         setCurrentMenuPrice(suggestion?.targetPrice ?? eco?.recommendedPrice ?? 0);
-                        setAutoSyncPrice(true);
+                        setAutoSyncPrice(false);
                       }}
                     >
                       Use Safe Price

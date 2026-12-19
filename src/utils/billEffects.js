@@ -1,4 +1,4 @@
-import { HAIR_LENGTH_TIERS, HAIR_DENSITY_TIERS } from './pricingCalculations.js';
+import { classifySale, HAIR_LENGTH_TIERS, HAIR_DENSITY_TIERS } from './pricingCalculations.js';
 import { activeMembershipFor, activePackagesFor, giftExpiryStatus, findCoupon, validateCoupon } from './opsExtended.js';
 import { clampStockQty } from './storage.js';
 
@@ -47,6 +47,9 @@ export function restoreSaleStock(salon, sale) {
 }
 
 export function checkoutProblem(salon, sale, client) {
+  if (sale.linkedPrepaidType === 'membership' && activeMembershipFor(salon.clientMemberships, sale)) {
+    return 'This client already has an active membership.';
+  }
   if (sale.membershipId) {
     const plan = activeMembershipFor(salon.clientMemberships, sale);
     if (plan?.id !== sale.membershipId || Math.min(50, Number(plan.discountPercent)) !== sale.memberDiscountApplied) {
@@ -72,8 +75,8 @@ export function checkoutProblem(salon, sale, client) {
   if (sale.loyaltyPointsUsed > (Number(client?.points) || 0)) return 'The loyalty balance changed. Review the points before billing.';
   if (sale.linkedAppointmentId) {
     const appointment = salon.appointments.find(a => a.id === sale.linkedAppointmentId);
-    if (!appointment || ['no-show', 'cancelled'].includes(appointment.status) ||
-        salon.sales.some(s => s.linkedAppointmentId === sale.linkedAppointmentId)) {
+    if (!appointment || ['done', 'no-show', 'cancelled'].includes(appointment.status) ||
+        salon.sales.some(s => s?.linkedAppointmentId === sale.linkedAppointmentId && classifySale(s) !== 'void')) {
       return 'This appointment is no longer available for billing. Check its status and recent bills.';
     }
   }

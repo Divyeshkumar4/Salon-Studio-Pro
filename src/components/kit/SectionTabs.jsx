@@ -12,11 +12,27 @@ export default function SectionTabs({ label, items, value, onChange }) {
     }
     const selected = el.querySelector('[aria-selected=true]');
     if (!selected) return;
-    const tab = selected.getBoundingClientRect();
-    const viewport = el.getBoundingClientRect();
-    if (tab.left < viewport.left || tab.right > viewport.right) {
-      el.scrollLeft += tab.left - viewport.left - (viewport.width - tab.width) / 2;
-    }
+    const edges = () => {
+      el.toggleAttribute('data-left', el.scrollLeft > 1);
+      el.toggleAttribute('data-right', el.scrollWidth - el.clientWidth - el.scrollLeft > 1);
+    };
+    const reveal = () => {
+      const tab = selected.getBoundingClientRect();
+      const viewport = el.getBoundingClientRect();
+      if (tab.left < viewport.left || tab.right > viewport.right) {
+        el.scrollLeft += tab.left - viewport.left - (viewport.width - tab.width) / 2;
+      }
+      edges();
+    };
+    reveal();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(reveal) : null;
+    observer?.observe(el);
+    observer?.observe(selected);
+    el.addEventListener('scroll', edges, { passive: true });
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener('scroll', edges);
+    };
   }, [value]);
 
   function navigate(event, index) {

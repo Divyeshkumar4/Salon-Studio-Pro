@@ -2,15 +2,28 @@
    their colours from :root. Printed cards use their own paper palette. */
 .studio-stats > div { display: flex; flex-direction: column; }
 .studio-stats dt { flex: 1; }
-/* Keep every destination tab visible, including the seven client sections. */
-@media (max-width: 767px) {
-  .studio-heading > .section-tabs { flex-wrap: wrap; row-gap: 0; }
-  .studio-heading > .section-tabs:has(:nth-child(6)) { column-gap: 6px; }
-  .studio-heading > .section-tabs:has(:nth-child(6)) [role=tab] { padding-inline: 2px; }
+/* Tie the active underline to its tab even when a narrow strip scrolls. */
+.studio-shell [role=tabpanel] { cursor: auto; }
+.studio-heading > .section-tabs {
+  flex-wrap: nowrap;
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(to right, transparent, currentColor var(--start, 0px),
+    currentColor calc(100% - var(--end, 0px)), transparent);
 }
-@media (max-width: 355px) {
+.section-tabs[data-left] { --start: 18px; }
+.section-tabs[data-right] { --end: 18px; }
+.studio-heading > .section-tabs [role=tab] { scroll-snap-align: start; }
+.studio-heading > .section-tabs:has(:nth-child(6)) { column-gap: 12px; }
+@media (max-width: 1150px) {
+  .studio-heading > .section-tabs:has(:nth-child(6)) svg { display: none; }
+}
+
+@media (max-width: 767px) {
   .studio-heading > .section-tabs { column-gap: 6px; }
   .studio-heading > .section-tabs [role=tab] { padding-inline: 2px; }
+  .studio-heading > .section-tabs:has(:nth-child(6)) { column-gap: 6px; }
+}
+@media (max-width: 355px) {
   .catalogue-search { flex-direction: column; }
   .catalogue .catalogue-search select { width: 100%; }
 }
@@ -358,6 +371,18 @@
   .dialog-heading p { display: none; }
 }
 
+/* The software keyboard may occupy part of the layout viewport. */
+:is(dialog, [role=dialog] > div)[data-viewport]:has(> .dialog-body) {
+  position: fixed;
+  top: var(--sheet-top);
+  bottom: calc(100% - var(--sheet-top) - var(--sheet-height));
+  max-height: var(--sheet-height);
+  overscroll-behavior: contain;
+}
+[data-viewport="short"]:has(> .dialog-body) { overflow-y: auto; }
+[data-viewport="short"] > .dialog-body { flex: none; overflow: visible; min-height: 0; }
+[data-viewport="short"] > .dialog-heading p { display: none; }
+
 .audit-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); }
 .audit-item { padding: 18px; min-width: 0; break-inside: avoid; border-bottom: 1px solid var(--border-subtle); }
 .audit-item h4 { font-size: 15px; font-weight: 600; }
@@ -462,6 +487,7 @@
   color: var(--text-secondary); padding: 5px; min-height: var(--touch-target); font-size: 12px;
   border-radius: var(--radius-inner); font-weight: 540; border: 1px solid transparent; cursor: pointer;
 }
+.salon-settings .salon-choices button[aria-pressed=false] { background: transparent; }
 .salon-choices button:hover { color: var(--text-primary); background: var(--bg-surface-3); }
 .salon-choices button[aria-pressed=true] { background: var(--bg-surface-1); border-color: var(--border-strong); color: var(--brand-text); }
 .salon-check, .salon-switch { display: flex; min-height: var(--touch-target); align-items: center; gap: 12px; }

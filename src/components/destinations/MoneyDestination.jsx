@@ -37,6 +37,7 @@ import { openPrintDocument } from '../../utils/printTemplate';
 import {
   Button,
   MoneyText,
+  formatMoney,
   StatusBadge,
   TextInput,
   SelectInput,
@@ -359,7 +360,7 @@ export default function MoneyDestination({
                 {plAccounting.serviceBills} {plAccounting.serviceBills === 1 ? 'bill' : 'bills'}
                 {plAccounting.prepaidSold > 0 && (
                   <>
-                    {' '}· +{curr}{Math.round(plAccounting.prepaidSold).toLocaleString('en-IN')} prepaid
+                    {' '}· +{formatMoney(plAccounting.prepaidSold, curr)} prepaid
                   </>
                 )}
               </div>
@@ -382,7 +383,7 @@ export default function MoneyDestination({
               />
               {plCommissions > 0 && (
                 <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                  Incl. {curr}{plCommissions.toLocaleString('en-IN')} staff comm.
+                  Incl. {formatMoney(plCommissions, curr)} staff comm.
                 </div>
               )}
             </div>
@@ -396,8 +397,7 @@ export default function MoneyDestination({
               />
               {plGst > 0 && (
                 <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                  Incl. {curr}
-                  {plGst} GST
+                  Incl. {formatMoney(plGst, curr)} GST
                 </div>
               )}
             </div>
@@ -454,8 +454,8 @@ export default function MoneyDestination({
               label="Average service bill before tax"
               hint={
                 serviceTickets.serviceBills > 0
-                  ? `Defaults to your live bill average (${curr}${liveAvgTicket})`
-                  : `Defaults to your menu average (${curr}${liveAvgTicket})`
+                  ? `Defaults to your live bill average (${formatMoney(liveAvgTicket, curr)})`
+                  : `Defaults to your menu average (${formatMoney(liveAvgTicket, curr)})`
               }
               prefix={curr}
               type="number"
@@ -475,7 +475,7 @@ export default function MoneyDestination({
               <div className="text-[var(--text-muted)]">Required monthly sales</div>
               <MoneyText value={targetPlan.requiredRevenue} currency={curr} className="text-base font-semibold mt-1 block" />
               <div className="text-[var(--text-muted)] mt-1 nums-tabular">
-                Covers {curr}{Math.round(targetPlan.monthlyFixedCommitment).toLocaleString('en-IN')} fixed bills
+                Covers {formatMoney(targetPlan.monthlyFixedCommitment, curr)} fixed bills
               </div>
             </div>
             <div className="pro-panel p-4">
@@ -516,7 +516,7 @@ export default function MoneyDestination({
                 Where fixed monthly money goes
               </h2>
               <div className="space-y-2.5">
-                {expenseCategories.slice(0, 6).map((c) => {
+                {expenseCategories.map((c) => {
                   const pct =
                     totalMonthlyExpenses > 0
                       ? Math.round((c.monthly / totalMonthlyExpenses) * 100)
@@ -724,7 +724,7 @@ export default function MoneyDestination({
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <MoneyText value={p.costPerUnit} currency={curr} showDecimals />
-                          <span className="text-[var(--text-muted)]">/{p.unit}</span>
+                          <span className="text-[var(--text-muted)]">/{p.unit === 'units' ? 'unit' : p.unit}</span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">

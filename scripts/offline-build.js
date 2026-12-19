@@ -49,11 +49,12 @@ export function offlineBuild() {
         }
         // Hash and publish the same bytes. A stray report or backup in public/
         // must never become a downloadable asset in a production build.
-        for (const name of publicFiles) {
+        for (const name of [...publicFiles, '404.html']) {
           const path = new URL('../public/' + name, import.meta.url);
           if (!lstatSync(path).isFile()) this.error('Expected a regular file: ' + name);
           const source = readFileSync(path);
           this.emitFile({ type: 'asset', fileName: name, source });
+          if (name === '404.html') continue; // Hosted errors are outside the app shell.
           files.push(name);
           hash.update(name).update(source);
         }
