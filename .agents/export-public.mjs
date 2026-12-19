@@ -19,7 +19,7 @@ const manifest = new Set([
   'README.md', 'SECURITY.md', 'CONTRIBUTING.md', 'index.html', 'package.json',
   'package-lock.json', 'start-app.bat', 'vercel.json', 'vite.config.js',
   'docs/DATA-FLOW.md', 'docs/DESIGN-SYSTEM.md', 'docs/VERIFICATION.md', 'docs/menu.png', 'docs/practice.png',
-  'public/icon.svg', 'public/theme-init.js', 'public/manifest.webmanifest',
+  'Start App.bat', 'public/404.html', 'public/icon.svg', 'public/theme-init.js', 'public/manifest.webmanifest',
   'scripts/check-bundle-budget.js', 'scripts/check-invoice-sync.mjs',
   'scripts/check-offline.mjs', 'scripts/check-public-app.mjs', 'scripts/check-registers.mjs',
   'scripts/check-team-database.mjs', 'scripts/design-hex-baseline.json',

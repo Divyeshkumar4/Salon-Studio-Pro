@@ -9,6 +9,7 @@ export default function AddEditStaffModal({
   onClose,
   onSave,
   staffToEdit,
+  staff = [],
   initialName = '',
   capacity,
   currency = '₹',
@@ -61,6 +62,10 @@ export default function AddEditStaffModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (staff.some(s => s.id !== staffToEdit?.id && s.name?.trim().toLowerCase() === name.trim().slice(0, 100).toLowerCase())) {
+      setFormError('A stylist with this name already exists. Add a surname or initial.');
+      return;
+    }
     if (!name.trim()) {
       setFormError('Enter the stylist name.');
       return;

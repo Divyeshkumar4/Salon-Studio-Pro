@@ -328,7 +328,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
       )}
 
       {/* Result strip */}
-      <div className="pro-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pro-panel p-4 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs text-[var(--text-secondary)]">Safe quote</span>
@@ -346,7 +346,7 @@ export default function QuickPriceEstimator({ salonData, onClose, onConvertToBil
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           {onConvertToBill && (
             <Button
               variant="secondary"

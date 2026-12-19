@@ -15,6 +15,9 @@ const headers = Object.fromEntries(config.headers.find(rule => rule.source === '
 const home = 'https://salon-studio-pro.vercel.app/';
 const asset = name => readFileSync(resolve(dist, name), 'utf8');
 const html = asset('index.html');
+assert.match(asset('404.html'), /Page not found/);
+assert.doesNotMatch(asset('404.html'), /<script|\son\w+\s*=/i);
+assert.ok(!asset('sw.js').includes('404.html'));
 assert.ok(html.includes('<link rel="canonical" href="' + home + '"'));
 assert.ok(html.includes('<meta property="og:url" content="' + home + '"'));
 assert.match(html, /<main[^>]*>[\s\S]*Salon management software[\s\S]*<\/main>/);
@@ -290,6 +293,14 @@ try {
     for (const [label, title] of [['Menu','Menu & Pricing'],['Money','Money & Stock'],['Clients','Clients'],['Team','Team & Pay']]) {
       await visit(label, title);
       await checkPage(label.toLowerCase());
+      if (width === 390 && (label === 'Clients' || label === 'Team')) {
+        await button(label === 'Clients' ? 'Edit / View' : 'Add stylist').tap();
+        const editor = page.getByRole('dialog');
+        await editor.locator('input').first().tap();
+        await editor.getByRole('button', { name: 'Cancel', exact: true }).tap();
+        await editor.waitFor({ state: 'hidden' });
+        assert.equal(await page.locator('[role=tabpanel]:focus').count(), 0);
+      }
       const sections = page.locator('.studio-heading [role="tab"]');
       for (let i = 1; i < await sections.count(); i++) {
         await sections.nth(i).click();
@@ -317,6 +328,66 @@ try {
       }
       await sections.first().click();
       if (label === 'Menu') {
+        if (width < 500) {
+          const editor = page.getByRole('dialog');
+          const panel = page.locator('[role=tabpanel]').first();
+          assert.equal(await panel.evaluate(el => el.tabIndex), -1);
+          for (const [name, margin] of [['Brow threading', 49], ['Full face threading', 57]]) {
+            const card = page.locator('.service-card').filter({ has: button(name) });
+            assert.ok((await card.innerText()).includes(margin + '% healthy'));
+            await button('Edit ' + name).tap();
+            assert.ok((await editor.innerText()).includes(margin + '% margin'));
+            await button('Cancel').tap();
+            await editor.waitFor({ state: 'hidden' });
+            assert.equal(await panel.evaluate(el => el.matches(':focus')), false);
+          }
+
+          // Simulate Safari's panned visual viewport while the layout stays tall.
+          await button('Edit Hydrating hair spa').tap();
+          await button('4. Pricing').tap();
+          const price = editor.getByLabel(/Your menu price/);
+          await price.tap();
+          await page.evaluate(() => {
+            Object.defineProperties(visualViewport, {
+              height: { configurable: true, value: 300 },
+              offsetTop: { configurable: true, value: 47 },
+            });
+            visualViewport.dispatchEvent(new Event('resize'));
+          });
+          await page.waitForFunction(() => {
+            const field = document.activeElement.getBoundingClientRect();
+            const sheet = document.querySelector('dialog[open]').getBoundingClientRect();
+            return sheet.top >= 47 && sheet.bottom <= 348 && field.top >= sheet.top && field.bottom <= sheet.bottom;
+          });
+          assert.ok(await price.evaluate(el => el === document.activeElement));
+          await page.evaluate(() => {
+            delete visualViewport.height;
+            delete visualViewport.offsetTop;
+            visualViewport.dispatchEvent(new Event('resize'));
+          });
+          await page.waitForFunction(() => document.querySelector('dialog[open]').getBoundingClientRect().height > 300);
+          await button('Close dialog').tap();
+          await editor.waitFor({ state: 'hidden' });
+          console.log('PASS: service margins, touch dismissal and simulated phone keyboard at ' + width + 'px');
+          if (width === 390) {
+            // Exercise the actual save handler and audit UI as well as the pricing function.
+            await tab('Pricing Tools').tap();
+            await page.getByLabel('Combo name').fill('QA cut and wash');
+            const profit = page.getByText('Profit kept', { exact: true });
+            assert.match(await profit.evaluate(el => el.parentElement.innerText), /₹425/);
+            await button('Save Combo to Menu').tap();
+            await tab('Rate Card').tap();
+            await tab('Margin audit').tap();
+            const saved = page.locator('.audit-item').filter({ hasText: 'QA cut and wash' });
+            assert.match(await saved.innerText(), /\+₹425 \(55\.2%\)/);
+            await page.reload();
+            await heading('Today at a glance');
+            await visit('Menu', 'Menu & Pricing');
+            await button('Edit Brow threading').waitFor();
+            assert.equal(await button('Edit QA cut and wash').count(), 0);
+            console.log('PASS: combo preview, saved margin audit and demo reset agree at 390px');
+          }
+        }
         for (let repeat = 0; repeat < 2; repeat++) {
           await page.keyboard.press('/');
           await page.getByPlaceholder('Find services or actions').fill('Client Rate Card');

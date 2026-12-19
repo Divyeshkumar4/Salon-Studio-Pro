@@ -13,6 +13,7 @@
 // - Guard rails: finite-number coercion, 0-100% clamps on rates, divisor floor
 //   MIN_MARGIN_DIVISOR, hands-on <= duration. Never throw on partial data.
 
+import { formatMoney } from './formatMoney.js';
 import { localDayKey } from './calendar.js';
 
 /**
@@ -1263,7 +1264,7 @@ export const HAIR_LENGTH_TIERS = Object.freeze({
   short: Object.freeze({ label: 'Short (Neck / Bob)', shortLabel: 'Short', productMultiplier: 0.75, timeMultiplier: 0.85 }),
   medium: Object.freeze({ label: 'Medium (Shoulder Length)', shortLabel: 'Medium', productMultiplier: 1.0, timeMultiplier: 1.0 }),
   long: Object.freeze({ label: 'Long (Mid-Back)', shortLabel: 'Long', productMultiplier: 1.45, timeMultiplier: 1.25 }),
-  extraLong: Object.freeze({ label: 'Extra Long / Thick (Waist Length)', shortLabel: 'Extra Long', productMultiplier: 1.85, timeMultiplier: 1.5 }),
+  extraLong: Object.freeze({ label: 'Extra Long (Waist Length)', shortLabel: 'Extra Long', productMultiplier: 1.85, timeMultiplier: 1.5 }),
 });
 
 export const HAIR_DENSITY_TIERS = Object.freeze({
@@ -1568,6 +1569,8 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
       chosen: [],
       totalCurrentPrice: 0,
       totalDuration: 0,
+      service: null,
+      totalCurrentCost: 0,
       combinedBaseCost: 0,
       totalProductCost: 0,
       totalLaborCost: 0,
@@ -1586,57 +1589,16 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
 
   const evaluatedList = chosenServices.map((s) => calculateServiceEconomics(s, data));
   const totalCurrentPrice = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.currentMenuPrice, 0), 0);
-  const totalProductCost = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.productCost, 0), 0);
-  const totalLaborCost = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.laborCost, 0), 0);
-
   // In a package bundle, turnaround setup buffer is shared.
   // Coerce efficiency to a finite number so NaN/null can never produce NaN duration at scale.
   const rawTotalDuration = evaluatedList.reduce((sum, s) => sum + toFiniteNumber(s.durationMinutes, 0), 0);
   const effNum = toFiniteNumber(durationEfficiency, 0.85);
   const totalDuration = Math.round(rawTotalDuration * Math.max(0.5, Math.min(1.0, effNum)));
 
-  const overheadRates = calculateHourlyOverheadRate(data.expenses, data.capacity);
-  const combinedOverheadCost = overheadRates.minuteRate * totalDuration;
-  const combinedBaseCost = totalProductCost + totalLaborCost + combinedOverheadCost;
-
-  // Average commission across the bundled services
-  const commPercent = evaluatedList.length > 0
-    ? evaluatedList.reduce((sum, s) => sum + s.commissionPercent, 0) / evaluatedList.length
-    : 8;
-
-  const targetMargin = toFiniteNumber(salonInfo.defaultTargetMargin ?? 35, 35);
-  const divisor = Math.max(PRICING_GUARDS.MIN_MARGIN_DIVISOR, 1 - (targetMargin + commPercent) / 100);
-  const rawRecommendedPrice = combinedBaseCost / divisor;
-  const comboRounding = salonInfo.roundingMethod || 'nearest-50';
-
-  const taxRate = getEffectiveTaxRate(salonInfo);
-  const isTaxInclusive = salonInfo.taxInclusive !== false;
-
-  let regularCombinedPrice = 0;
-  if (taxRate > 0 && isTaxInclusive) {
-    regularCombinedPrice = applyRounding(rawRecommendedPrice * (1 + taxRate / 100), comboRounding);
-  } else {
-    regularCombinedPrice = applyRounding(rawRecommendedPrice, comboRounding);
-  }
-
+  const rawHands = evaluatedList.reduce((sum, s) => sum + s.handsOnMinutes, 0);
+  const handsOnMinutes = Math.max(1, Math.min(totalDuration, Math.round(rawHands * (totalDuration / rawTotalDuration))));
   const discount = Math.max(0, Math.min(90, toFiniteNumber(comboDiscountPercent, 0)));
-  const rawDiscountedPrice = totalCurrentPrice * (1 - discount / 100);
-  const discountedOfferPrice = applyRounding(rawDiscountedPrice, comboRounding);
-
-  let netRevenue = discountedOfferPrice;
-  let taxAmount = 0;
-  if (taxRate > 0) {
-    if (isTaxInclusive) {
-      netRevenue = discountedOfferPrice / (1 + taxRate / 100);
-      taxAmount = discountedOfferPrice - netRevenue;
-    } else {
-      taxAmount = discountedOfferPrice * (taxRate / 100);
-    }
-  }
-
-  const commissionAmt = netRevenue * (commPercent / 100);
-  const comboNetProfit = netRevenue - (combinedBaseCost + commissionAmt);
-  const comboMarginPercent = netRevenue > 0 ? (comboNetProfit / netRevenue) * 100 : 0;
+  const discountedOfferPrice = applyRounding(totalCurrentPrice * (1 - discount / 100), salonInfo.roundingMethod || 'nearest-50');
 
   // Consolidate recipe materials across chosen services by productId
   const aggregatedMaterialsMap = new Map();
@@ -1656,22 +1618,39 @@ export function calculateComboEconomics(selectedServiceIds = [], salonData = {},
     quantity,
   }));
 
+  // Price the same single appointment that Save Combo adds to the menu.
+  // It uses the salon's costing stylist and the shorter hands-on time.
+  const service = {
+    category: 'Combos',
+    durationMinutes: totalDuration,
+    handsOnMinutes,
+    regularPrice: totalCurrentPrice,
+    currentMenuPrice: discountedOfferPrice,
+    targetMarginPercent: salonInfo.defaultTargetMargin ?? 35,
+    materials: consolidatedMaterials,
+    isCombo: true,
+    comboServiceIds: chosenServices.map(s => s.id),
+    comboDiscountPercent: discount,
+  };
+  const eco = calculateServiceEconomics(service, data);
   return {
+    service,
     chosen: evaluatedList,
     totalCurrentPrice,
     totalDuration,
-    combinedBaseCost,
-    totalProductCost,
-    totalLaborCost,
-    combinedOverheadCost,
-    regularCombinedPrice,
+    combinedBaseCost: eco.baseCost,
+    totalCurrentCost: eco.totalCurrentCost,
+    totalProductCost: eco.productCost,
+    totalLaborCost: eco.laborCost,
+    combinedOverheadCost: eco.overheadCost,
+    regularCombinedPrice: eco.recommendedPrice,
     discountedOfferPrice,
-    taxAmount,
-    netRevenue,
-    comboNetProfit,
-    comboMarginPercent,
-    commissionAmt,
-    commissionPercent: commPercent,
+    taxAmount: eco.currentTaxAmount,
+    netRevenue: eco.currentNetRevenue,
+    comboNetProfit: eco.currentNetProfit,
+    comboMarginPercent: eco.currentNetMarginPercent,
+    commissionAmt: eco.currentCommissionAmt,
+    commissionPercent: eco.commissionPercent,
     consolidatedMaterials,
   };
 }
@@ -2113,36 +2092,36 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
     // ---- Plain-English reasons (simple: zero jargon / pro: exact terms) ----
     const simpleReasons = [];
     const proReasons = [];
-    const inr = (v) => `₹${Math.round(Math.abs(toFiniteNumber(v, 0))).toLocaleString('en-IN')}`;
+    const money = v => formatMoney(Math.abs(toFiniteNumber(v, 0)), data.salonInfo?.currency);
 
     if (action === 'keep' && trivial) {
       simpleReasons.push(`Already at safe price — no change needed.`);
-      proReasons.push(`Current price is within tolerance of target (|Δ| < ₹${G.MIN_MEANINGFUL_RUPEES} and < ${G.MIN_MEANINGFUL_PCT}%). No action.`);
+      proReasons.push(`Current price is within tolerance of target (|Δ| < ${money(G.MIN_MEANINGFUL_RUPEES)} and < ${G.MIN_MEANINGFUL_PCT}%). No action.`);
     } else if (action === 'keep') {
       simpleReasons.push(`Your price already covers all costs and profit — keep it. Lowering would cut money you already earn.`);
-      proReasons.push(`Current ₹${Math.round(current).toLocaleString('en-IN')} ≥ target ₹${Math.round(target).toLocaleString('en-IN')} with ${marginNow.toFixed(0)}% net margin. Auto-lowering suppressed to protect revenue.`);
+      proReasons.push(`Current ${money(current)} ≥ target ${money(target)} with ${marginNow.toFixed(0)}% net margin. Auto-lowering suppressed to protect revenue.`);
     } else if (action === 'set-new') {
       simpleReasons.push(`No menu price set yet — safe price covers all costs plus profit.`);
-      proReasons.push(`Current price is 0/unset. Floor ${inr(floor)}, target ${inr(target)} at ${targetMargin}% margin + ${commissionPercent}% commission.`);
+      proReasons.push(`Current price is 0/unset. Floor ${money(floor)}, target ${money(target)} at ${targetMargin}% margin + ${commissionPercent}% commission.`);
     } else if (action === 'fix-urgent' || action === 'fix-urgent-phased') {
-      simpleReasons.push(`You lose ${inr(profitNow)} on every booking (costs more than you charge).`);
-      simpleReasons.push(`Safe price ${inr(target)} fixes the leak — you would keep ${inr(profitAfter)} per client instead.`);
-      proReasons.push(`Loss: net ${inr(profitNow)} (${marginNow.toFixed(1)}% margin) vs target net ${inr(profitAfter)} (${marginAfter.toFixed(1)}%). Gap +${inr(diff)} (+${diffPct.toFixed(0)}%).`);
+      simpleReasons.push(`You lose ${money(profitNow)} on every booking (costs more than you charge).`);
+      simpleReasons.push(`Safe price ${money(target)} fixes the leak — you would keep ${money(profitAfter)} per client instead.`);
+      proReasons.push(`Loss: net ${money(profitNow)} (${marginNow.toFixed(1)}% margin) vs target net ${money(profitAfter)} (${marginAfter.toFixed(1)}%). Gap +${money(diff)} (+${diffPct.toFixed(0)}%).`);
       if (phasedPrice !== null) {
-        simpleReasons.push(`The full jump (+${diffPct.toFixed(0)}%) is big for regulars — Step-1 at ${inr(phasedPrice)} stops most of the loss first.`);
-        proReasons.push(`Phased path: Step-1 ${inr(phasedPrice)} → final ${inr(target)} caps single-step at ${G.MAX_SINGLE_STEP_PCT}%.`);
+        simpleReasons.push(`The full jump (+${diffPct.toFixed(0)}%) is big for regulars — Step-1 at ${money(phasedPrice)} stops most of the loss first.`);
+        proReasons.push(`Phased path: Step-1 ${money(phasedPrice)} → final ${money(target)} caps single-step at ${G.MAX_SINGLE_STEP_PCT}%.`);
       }
     } else if (action === 'raise' || action === 'raise-phased' || action === 'nudge') {
       if (health === 'low-margin') {
-        simpleReasons.push(`Profit is thin — you keep only ${inr(profitNow)} per client.`);
+        simpleReasons.push(`Profit is thin — you keep only ${money(profitNow)} per client.`);
       } else {
-        simpleReasons.push(`You are below the safe price by ${inr(diff)} (+${diffPct.toFixed(0)}%).`);
+        simpleReasons.push(`You are below the safe price by ${money(diff)} (+${diffPct.toFixed(0)}%).`);
       }
-      simpleReasons.push(`At safe price ${inr(target)} you would keep ${inr(profitAfter)} per client (+${inr(Math.max(0, profitGain))} more).`);
-      proReasons.push(`Current margin ${marginNow.toFixed(1)}% vs ${targetMargin}% target. Raise +${inr(diff)} (+${diffPct.toFixed(1)}%) lifts net from ${inr(profitNow)} to ${inr(profitAfter)}.`);
+      simpleReasons.push(`At safe price ${money(target)} you would keep ${money(profitAfter)} per client (+${money(Math.max(0, profitGain))} more).`);
+      proReasons.push(`Current margin ${marginNow.toFixed(1)}% vs ${targetMargin}% target. Raise +${money(diff)} (+${diffPct.toFixed(1)}%) lifts net from ${money(profitNow)} to ${money(profitAfter)}.`);
       if (phasedPrice !== null) {
-        simpleReasons.push(`Big jump — start with Step-1 at ${inr(phasedPrice)}, then move to ${inr(target)} next month.`);
-        proReasons.push(`Phased path: Step-1 ${inr(phasedPrice)} → final ${inr(target)}.`);
+        simpleReasons.push(`Big jump — start with Step-1 at ${money(phasedPrice)}, then move to ${money(target)} next month.`);
+        proReasons.push(`Phased path: Step-1 ${money(phasedPrice)} → final ${money(target)}.`);
       }
     } else if (action === 'review-lower') {
       simpleReasons.push(`You charge well above the safe price — that is fine if clients pay happily. Review only if bookings drop.`);
@@ -2155,19 +2134,19 @@ export function calculatePriceSuggestion(service = {}, salonData = {}, ecoOverri
       proReasons.push(`Degenerate margin divisor guard (T-107): targetMargin (${targetMargin}%) + commission (${commissionPercent}%) >= 95%. Auto-apply suppressed.`);
     } else {
       simpleReasons.push(`Costs look incomplete — check the recipe and timing before changing the price.`);
-      proReasons.push(`Unknown health / incomplete costs (base ${inr(baseCost)}, target ${inr(target)}). Verify inputs first.`);
+      proReasons.push(`Unknown health / incomplete costs (base ${money(baseCost)}, target ${money(target)}). Verify inputs first.`);
     }
     if (riskFlags.includes('crosses-barrier') && barrierCrossed !== null) {
-      simpleReasons.push(`Note: new price crosses ${inr(barrierCrossed)} — clients notice round numbers, so tell them what improved.`);
-      proReasons.push(`Crosses psychological barrier ₹${barrierCrossed.toLocaleString('en-IN')}; expect higher elasticity at the threshold.`);
+      simpleReasons.push(`Note: new price crosses ${money(barrierCrossed)} — clients notice round numbers, so tell them what improved.`);
+      proReasons.push(`Crosses psychological barrier ${money(barrierCrossed)}; expect higher elasticity at the threshold.`);
     }
     if (riskFlags.includes('frequent-service')) {
       simpleReasons.push(`This is a frequent, price-sensitive visit — even a small rise is noticed, so explain the value.`);
       proReasons.push(`High-frequency low-ticket service: demand is elastic; prefer Step-1 + value communication.`);
     }
     if (riskFlags.includes('below-floor')) {
-      simpleReasons.push(`You charge below the minimum cost (${inr(floor)}) — every booking loses cash before profit.`);
-      proReasons.push(`Current ${inr(current)} < floor ${inr(floor)} (0% margin break-even incl. commission).`);
+      simpleReasons.push(`You charge below the minimum cost (${money(floor)}) — every booking loses cash before profit.`);
+      proReasons.push(`Current ${money(current)} < floor ${money(floor)} (0% margin break-even incl. commission).`);
     }
     if (confidence === 'medium' && recipeIncomplete) {
       simpleReasons.push(`Recipe looks incomplete (${recipeTotal - recipeLinked} item(s) missing) — real cost may be higher.`);

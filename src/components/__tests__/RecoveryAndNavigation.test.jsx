@@ -73,12 +73,14 @@ describe('Recovery under storage pressure', () => {
 });
 
 describe('Workspace keyboard and settings workflows', () => {
-  it('keeps workspace shortcuts and salon records out of the landing page', () => {
+  it('keeps ordinary shortcuts inactive on the landing page and opens demo search without saving records', async () => {
     render(<App />);
     expect(screen.getByRole('link', { name: 'Explore demo' }).hash).toBe('#demo');
     fireEvent.keyDown(window, { key: '?' });
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(await screen.findByRole('dialog', { name: 'Command Search' })).toBeTruthy();
+    expect(window.location.hash).toBe('#demo');
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 

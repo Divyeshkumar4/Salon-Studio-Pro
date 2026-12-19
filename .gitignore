@@ -66,6 +66,7 @@ test-results/
 
 # Match the static assets approved for the production build.
 /public/*
+!/public/404.html
 !/public/icon.svg
 !/public/manifest.webmanifest
 !/public/theme-init.js

@@ -345,6 +345,7 @@ function PricingExample({ salon, example, setExample, onSelect }) {
           ['Total cost', <Amount value={cost.totalCurrentCost} />],
           [cost.healthStatus === 'loss' ? 'Est. loss before tax' : 'Est. profit before tax', <Amount value={cost.currentNetProfit} />],
         ]} />
+        <p>Totals use unrounded costs. Adding rounded rows can give a slightly different total.</p>
         <p>{cost.healthStatus === 'loss' ? 'This price doesn’t cover the cost of the service. ' : null}
           {scenario.extra > 0
           ? <>At the usual duration, the estimate is <Amount value={original.currentNetProfit} />. {scenario.work ? 'Both chair time and staff time increase.' : 'The extra wait adds chair cost only.'}</>

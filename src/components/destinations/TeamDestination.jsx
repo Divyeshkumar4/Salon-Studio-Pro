@@ -17,7 +17,7 @@ import {
   escapeHtml,
 } from '../../utils/opsExtended';
 import { openPrintDocument } from '../../utils/printTemplate';
-import { Button, MoneyText, EmptyState, ModalDialog, TextInput, SelectInput } from '../kit';
+import { Button, MoneyText, formatMoney, EmptyState, ModalDialog, TextInput, SelectInput } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
@@ -149,7 +149,7 @@ export default function TeamDestination({
       dateISO: new Date(`${payoutDate}T12:00:00`).toISOString(),
       note: payoutNote.trim(),
     });
-    toastSuccess(`Recorded ${curr}${amt.toLocaleString('en-IN')} payout for ${payoutModalRow.staff.name}.`);
+    toastSuccess(`Recorded ${formatMoney(amt, curr)} payout for ${payoutModalRow.staff.name}.`);
     setPayoutModalRow(null);
   };
 
@@ -353,7 +353,7 @@ export default function TeamDestination({
                   <td data-label="Earned">{money(r.totalPayable)}</td>
                   <td data-label="Paid">{count ?
                     <button className="pay-history focus-ring" type="button" onClick={toggle} aria-expanded={open}
-                      aria-label={`${count} paid ${count === 1 ? 'installment' : 'installments'} for ${person.name}, ${curr}${payout.paidAmount.toLocaleString('en-IN')}`}>
+                      aria-label={`${count} paid ${count === 1 ? 'installment' : 'installments'} for ${person.name}, ${formatMoney(payout.paidAmount, curr)}`}>
                       <History size={14} />{money(payout.paidAmount)}
                     </button> : money(0)}
                   </td>
@@ -404,7 +404,7 @@ export default function TeamDestination({
         isOpen={Boolean(payoutModalRow)}
         onClose={() => setPayoutModalRow(null)}
         title={`Pay ${payoutModalRow?.staff?.name || 'Stylist'}`}
-        subtitle={`${monthName} · ${curr}${(liveRow?.payout.balanceDue ?? 0).toLocaleString('en-IN')} due`}
+        subtitle={`${monthName} · ${formatMoney(liveRow?.payout.balanceDue, curr)} due`}
         icon={Wallet}
         size="sm"
         footer={

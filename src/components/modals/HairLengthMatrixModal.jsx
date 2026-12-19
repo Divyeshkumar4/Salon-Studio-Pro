@@ -2,12 +2,13 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Scissors, Copy, Check, Plus } from 'lucide-react';
 import {
   calculateFullHairMatrix,
+  getServiceLengthTiers,
   calculateLengthAdjustedPricing,
   HAIR_LENGTH_TIERS,
   HAIR_DENSITY_TIERS,
   isHairVariableService,
 } from '../../utils/pricingCalculations';
-import { ModalDialog, Button, MoneyText, SelectInput, StatusBadge } from '../kit';
+import { ModalDialog, Button, MoneyText, formatMoney, SelectInput, StatusBadge } from '../kit';
 import { makeUniqueId, copyTextToClipboard } from '../../utils/opsExtended';
 import { useToast } from '../Toast';
 
@@ -74,27 +75,33 @@ export default function HairLengthMatrixModal({
     }
   }, [isOpen]);
 
+  const hasMenuPrice = Number(activeService?.currentMenuPrice) > 0;
+  const quotedService = useMemo(() => hasMenuPrice ? {
+    ...activeService,
+    lengthTiers: getServiceLengthTiers(activeService, activeService.currentMenuPrice, salonData),
+  } : activeService, [hasMenuPrice, activeService, salonData]);
+
   const fullMatrixData = useMemo(() => {
     if (!isOpen || !activeService) return null;
     try {
-      return calculateFullHairMatrix(activeService, salonData);
+      return calculateFullHairMatrix(quotedService, salonData);
     } catch {
       return null;
     }
-  }, [isOpen, activeService, salonData]);
+  }, [isOpen, activeService, quotedService, salonData]);
 
   const activeQuoteEco = useMemo(() => {
     if (!isOpen || !activeService) return null;
     try {
-      return calculateLengthAdjustedPricing(activeService, activeLength, salonData, activeDensity);
+      return calculateLengthAdjustedPricing(quotedService, activeLength, salonData, activeDensity);
     } catch {
       return null;
     }
-  }, [isOpen, activeService, activeLength, activeDensity, salonData]);
+  }, [isOpen, activeService, quotedService, activeLength, activeDensity, salonData]);
 
   const handleCopyQuote = async () => {
     if (!activeQuoteEco || !activeService) return;
-    const text = `${activeService.name} — ${HAIR_LENGTH_TIERS[activeLength]?.label} / ${HAIR_DENSITY_TIERS[activeDensity]?.label}: ${curr}${activeQuoteEco.recommendedPrice} (${activeQuoteEco.durationMinutes} min)`;
+    const text = `${activeService.name} — ${HAIR_LENGTH_TIERS[activeLength]?.label} / ${HAIR_DENSITY_TIERS[activeDensity]?.label}: ${formatMoney(activeQuoteEco.tierMenuPrice, curr)} (${activeQuoteEco.durationMinutes} min)`;
     const copied = await copyTextToClipboard(text);
     if (copied) {
       setCopiedQuote(true);
@@ -204,7 +211,7 @@ export default function HairLengthMatrixModal({
               ) : (
                 <>
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add 4 lengths to menu</span>
+                  <span>Add 4 lengths at target prices</span>
                 </>
               )}
             </Button>
@@ -233,7 +240,7 @@ export default function HairLengthMatrixModal({
                 >
                   {variableServices.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} · {curr}{s.currentMenuPrice}
+                      {s.name} · {formatMoney(s.currentMenuPrice, curr)}
                     </option>
                   ))}
                 </SelectInput>
@@ -250,19 +257,20 @@ export default function HairLengthMatrixModal({
               <div className="pro-card p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-xs text-[var(--text-muted)]">Chair-side consultation quote</div>
+                    <div className="text-xs text-[var(--text-muted)]">{hasMenuPrice ? 'Current menu quote' : 'On consultation · no menu price'}</div>
                     <div className="flex items-baseline gap-3 mt-1">
-                      <MoneyText value={activeQuoteEco.recommendedPrice} currency={curr} className="kpi-hero-sm" />
+                      {hasMenuPrice && <MoneyText value={activeQuoteEco.tierMenuPrice} currency={curr} className="kpi-hero-sm" />}
                       <StatusBadge tone="info" label={`${activeQuoteEco.durationMinutes} min`} />
                     </div>
                   </div>
+                  <p className="text-xs">Target price by cost: <MoneyText value={activeQuoteEco.recommendedPrice} currency={curr} /></p>
                   <div className="flex flex-wrap gap-2">
                     {onUpdateServiceLengthTiers && (
                       <Button variant="primary" size="sm" onClick={handleApplyCalculatedRates}>
-                        {appliedNotice ? 'Tiers Applied' : 'Apply Tiers to Service'}
+                        {appliedNotice ? 'Tiers Applied' : 'Apply target prices to service'}
                       </Button>
                     )}
-                    <Button variant="secondary" size="sm" onClick={handleCopyQuote}>
+                    <Button variant="secondary" size="sm" disabled={!hasMenuPrice} onClick={handleCopyQuote}>
                       {copiedQuote ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedQuote ? 'Copied' : 'Copy Quote'}</span>
                     </Button>
@@ -324,6 +332,7 @@ export default function HairLengthMatrixModal({
               ];
               return (
                 <div className="pro-card overflow-hidden">
+                  <p className="p-3 text-sm">{hasMenuPrice ? 'Current menu prices' : 'Target prices by cost · consultation required'}</p>
                   <div className="mobile-table-scroll">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead className="bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
@@ -342,11 +351,11 @@ export default function HairLengthMatrixModal({
                             <tr key={len.key} className="hover:bg-[var(--bg-surface-2)]">
                               <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{len.label}</td>
                               <td className="px-4 py-3">
-                                <MoneyText value={normal?.recommendedPrice} currency={curr} className="font-semibold" />
+                                <MoneyText value={hasMenuPrice ? normal?.tierMenuPrice : normal?.recommendedPrice} currency={curr} className="font-semibold" />
                                 <span className="text-[var(--text-muted)] ml-1.5">({normal?.durationMinutes}m)</span>
                               </td>
                               <td className="px-4 py-3">
-                                <MoneyText value={thick?.recommendedPrice} currency={curr} className="font-semibold" />
+                                <MoneyText value={hasMenuPrice ? thick?.tierMenuPrice : thick?.recommendedPrice} currency={curr} className="font-semibold" />
                                 <span className="text-[var(--text-muted)] ml-1.5">({thick?.durationMinutes}m)</span>
                               </td>
                               <td className="px-4 py-3">

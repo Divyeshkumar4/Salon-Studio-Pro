@@ -60,7 +60,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000/). No cloud credentials are needed. On Windows, `start-app.bat` opens the workspace and reuses an existing server for this checkout.
+Open [localhost:3000](http://localhost:3000/). No cloud credentials are needed. On Windows, double-click `Start App.bat` in the app folder. It opens the workspace and reuses an existing server for this checkout.
 
 For an offline trial, run `npm run build` and `npm run preview`. Visit [localhost:4173](http://localhost:4173/) online first. The preview, development server and hosted app each have separate browser storage.
 

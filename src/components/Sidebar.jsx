@@ -8,6 +8,7 @@ export default function Sidebar({
   onSelect,
   collapsed = false,
   lossCount = 0,
+  staffCount = 0,
   onOpenShortcuts,
   salonName = 'Salon Studio Pro',
 }) {
@@ -16,7 +17,7 @@ export default function Sidebar({
   return (
     <aside
       aria-label="Workspace navigation"
-      className={`hidden md:flex flex-col shrink-0 h-full bg-[var(--bg-surface-1)] border-r border-[var(--border-subtle)] transition-[width] duration-150 select-none no-print ${
+      className={`hidden lg:flex flex-col shrink-0 h-full bg-[var(--bg-surface-1)] border-r border-[var(--border-subtle)] transition-[width] duration-150 select-none no-print ${
         collapsed ? 'w-[var(--sidebar-rail-width)]' : 'w-[var(--sidebar-width)]'
       }`}
     >
@@ -47,7 +48,7 @@ export default function Sidebar({
               key={dest.id}
               type="button"
               onClick={() => onSelect?.(dest.id)}
-              aria-label={collapsed ? dest.label : undefined}
+              aria-label={collapsed || dest.id === 'team' ? dest.label : undefined}
               aria-current={isActive ? 'page' : undefined}
               title={collapsed ? `${dest.label} (${dest.shortcut})` : dest.hint}
               className={`group w-full min-h-[44px] rounded-lg flex items-center transition-colors duration-150 focus-ring cursor-pointer ${
@@ -77,12 +78,14 @@ export default function Sidebar({
               </span>
 
               {!collapsed && (
-                showLossPill ? (
+                dest.id === 'team' ? (
+                  <span className="nums-tabular text-xs">{staffCount}</span>
+                ) : showLossPill ? (
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium nums-tabular bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-line)] shrink-0">
                     {lossCount} at loss
                   </span>
                 ) : (
-                  <kbd className="pro-kbd opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+                  <kbd aria-hidden="true" className="pro-kbd opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
                     {dest.shortcut}
                   </kbd>
                 )

@@ -11,7 +11,7 @@ export default function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-[var(--z-nav)] bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] pb-[env(safe-area-inset-bottom,0px)] no-print"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-[var(--z-nav)] bg-[var(--bg-surface-1)] border-t border-[var(--border-subtle)] pb-[env(safe-area-inset-bottom,0px)] no-print"
     >
       <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
         {DESTINATIONS.map((dest) => {

@@ -16,7 +16,7 @@ const SHORTCUT_GROUPS = [
   {
     title: 'Quick actions',
     items: [
-      { keys: ['⌘', 'K'], label: 'Open Command Search' },
+      { keys: [/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl', 'K'], label: 'Open Command Search' },
       { keys: ['/'], label: 'Search services or pages' },
       { keys: ['Q'], label: 'Toggle Quick Quote' },
       { keys: ['T'], label: 'Switch Dark / Light theme' },

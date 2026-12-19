@@ -49,12 +49,15 @@ import {
   getStaffLeaderboard,
   getTopServices,
   getAppointmentsForDate,
+  getClientList,
+  appointmentConflict,
   buildBillText,
   buildWhatsAppLink,
   uniqueBillId,
 } from '../../utils/salesAnalytics';
 import {
   activeMembershipFor,
+  pluralize,
   findCoupon,
   validateCoupon,
   findGiftCard,
@@ -81,7 +84,7 @@ import {
 } from '../../utils/opsExtended';
 import { openPrintDocument } from '../../utils/printTemplate';
 import { archiveCandidates, isProvisionalBill } from '../../services/dataAccess';
-import { Button, MoneyText, StatusBadge, TextInput, SelectInput, ConfirmDialog, EmptyState } from '../kit';
+import { Button, MoneyText, formatMoney, StatusBadge, TextInput, SelectInput, ConfirmDialog, EmptyState } from '../kit';
 import ConfirmDeleteButton from '../ConfirmDeleteButton';
 import { useToast } from '../Toast';
 
@@ -129,6 +132,7 @@ export default function TodayDestination({
   analytics,
   onSectionChange,
   initialSubTab = 'bill',
+  searchTarget,
   pendingQuoteDraft = null,
   onClearQuoteDraft,
   onCreateSale,
@@ -153,10 +157,8 @@ export default function TodayDestination({
     () => (Array.isArray(salonData?.staff) ? salonData.staff : []),
     [salonData?.staff]
   );
-  const clients = useMemo(
-    () => (Array.isArray(salonData?.clients) ? salonData.clients : []),
-    [salonData?.clients]
-  );
+  const clients = getClientList(salonData);
+  const money = value => formatMoney(value, curr);
 
   const [sub, setSub] = useSection(initialSubTab, onSectionChange, 'bill');
 
@@ -193,6 +195,7 @@ export default function TodayDestination({
   const [apptDate, setApptDate] = useState(() => todayKey());
   const [apptClient, setApptClient] = useState('');
   const [apptPhone, setApptPhone] = useState('');
+  const [apptLimit, setApptLimit] = useState(10);
   const [showApptClientPicker, setShowApptClientPicker] = useState(false);
   const [apptTime, setApptTime] = useState('11:00');
   const [apptServiceId, setApptServiceId] = useState(() => services[0]?.id || '');
@@ -348,16 +351,19 @@ export default function TodayDestination({
         const svc = serviceById.get(item.serviceId);
         if (!svc) return null;
         const unitPrice = toFinite(svc.currentMenuPrice, 0);
-        const variableLen = Boolean(svc.hasHairLengthMatrix || svc.isVariableLength || isHairVariableService(svc));
+        const consultation = unitPrice === 0;
+        const variableLen = !consultation && Boolean(svc.hasHairLengthMatrix || svc.isVariableLength || isHairVariableService(svc));
         const tiers = variableLen ? getServiceLengthTiers(svc, unitPrice, salonData) : null;
         const chosenLen = variableLen && item.lengthKey && tiers?.[item.lengthKey] ? item.lengthKey : (variableLen ? 'medium' : null);
-        const effectivePrice = chosenLen && tiers?.[chosenLen] ? toFinite(tiers[chosenLen], unitPrice) : unitPrice;
+        const effectivePrice = consultation ? Math.max(0, toFinite(item.consultationPrice, 0))
+          : chosenLen && tiers?.[chosenLen] ? toFinite(tiers[chosenLen], unitPrice) : unitPrice;
         const lenLabel = chosenLen && chosenLen !== 'medium' && HAIR_LENGTH_TIERS[chosenLen] ? ` (${HAIR_LENGTH_TIERS[chosenLen].shortLabel})` : '';
         return {
           ...item,
           svc: lenLabel ? { ...svc, name: `${svc.name}${lenLabel}` } : svc,
           lengthTiers: tiers,
           isVariableLength: variableLen,
+          consultation,
           lengthKey: chosenLen,
           unitPrice: effectivePrice,
           lineTotal: effectivePrice * (item.qty || 1),
@@ -366,6 +372,8 @@ export default function TodayDestination({
       .filter(Boolean);
   }, [cart, serviceById, salonData]);
 
+  const needsPrice = cartDetailed.some(item => item.consultation &&
+    (!item.consultationPrice || !Number.isSafeInteger(Number(item.consultationPrice)) || Number(item.consultationPrice) < 0));
   const billSubtotal = useMemo(
     () => cartDetailed.reduce((sum, c) => sum + c.lineTotal, 0),
     [cartDetailed]
@@ -401,15 +409,18 @@ export default function TodayDestination({
     const qName = apptClient.trim().toLowerCase();
     const qPhone = normalizePhoneKey(apptPhone);
     const list = [...clients].sort((a, b) => (Number(b?.visits) || 0) - (Number(a?.visits) || 0));
-    if (!qName && !qPhone) return showApptClientPicker ? list.slice(0, 6) : [];
+    if (!qName && !qPhone) return showApptClientPicker ? list : [];
     return list
       .filter((c) => {
         const cn = String(c?.name || '').toLowerCase();
         const cp = normalizePhoneKey(c?.phone);
         return (qName && cn.includes(qName)) || (qPhone && cp.includes(qPhone));
-      })
-      .slice(0, 5);
+      });
   }, [clients, apptClient, apptPhone, showApptClientPicker]);
+  useEffect(() => {
+    setLoyaltyRs(0);
+    setPackageRs(0);
+  }, [matchedClient?.id]);
   const clientPoints = toFinite(matchedClient?.points, 0);
 
   const memberDeal = useMemo(() => {
@@ -427,9 +438,9 @@ export default function TodayDestination({
     const code = couponInput.trim();
     if (!code) return null;
     const c = findCoupon(salonData?.coupons, code);
-    const v = validateCoupon(c, billSubtotal);
+    const v = validateCoupon(c, billSubtotal, undefined, curr);
     return { ...v, code: c?.code || code.toUpperCase() };
-  }, [salonData?.coupons, couponInput, billSubtotal]);
+  }, [salonData?.coupons, couponInput, billSubtotal, curr]);
 
   const discountCap = Math.max(0, Math.min(90, toFinite(salonInfo.maxManualDiscount, 40)));
   const manual = Math.max(0, Math.min(Number(billDiscount) || 0, discountCap));
@@ -492,6 +503,9 @@ export default function TodayDestination({
     ? Math.min(toFinite(topPack.balance, 0), Math.max(0, billTotal - giftApplied))
     : 0;
   const packageUse = Math.max(0, Math.min(maxPackage, Math.floor(toFinite(packageRs, 0))));
+  const tender = { total: billTotal, giftAmount: giftApplied, packageRedeemed: packageUse };
+  // Outstanding before the final payment, including any amount left pending.
+  const { received: due } = saleTenderAmounts(tender);
 
   const activeSplitStaffIds = useMemo(() => {
     if (billStaffId !== 'blended') return [];
@@ -568,6 +582,7 @@ export default function TodayDestination({
   };
 
   const setCartQty = (serviceId, nextQty) => {
+    if (nextQty <= 0 && cart.length === 1) setBillingFromApptId('');
     if (nextQty <= 0) {
       setCart((prev) => prev.filter((c) => c.serviceId !== serviceId));
       return;
@@ -609,7 +624,7 @@ export default function TodayDestination({
   }, [armKey, saveArmed]);
 
   const handleSaveBill = async () => {
-    if (cartDetailed.length === 0 || !onCreateSale || saving) return;
+    if (cartDetailed.length === 0 || needsPrice || !onCreateSale || saving) return;
     if (couponDeal?.ok === false) {
       setShowTenders(true);
       toastError(`${couponDeal.reason} Correct or clear the coupon before billing.`);
@@ -664,7 +679,7 @@ export default function TodayDestination({
             : staff.find((x) => x.id === billStaffId)?.name || 'Team';
 
     const resolvedPayMode =
-      billTotal > 0 && giftApplied + packageUse >= billTotal
+      billTotal > 0 && due === 0
         ? giftApplied > 0 && packageUse > 0
           ? 'Gift + Package'
           : giftApplied > 0
@@ -672,8 +687,7 @@ export default function TodayDestination({
           : 'Package'
         : billPayMode;
 
-    const netLoyaltySpendBase = Math.max(0, billTotal - giftApplied - packageUse);
-    const earnedPts = loyaltyEarnedFor(netLoyaltySpendBase, salonInfo);
+    const earnedPts = loyaltyEarnedFor(due, salonInfo);
     const isPending = resolvedPayMode === 'Pending';
 
     const sale = {
@@ -709,10 +723,8 @@ export default function TodayDestination({
       loyaltyEarned: isPending ? 0 : earnedPts,
       ...(isPending && earnedPts > 0 ? { pendingLoyaltyEarned: earnedPts } : {}),
       giftCardCode: giftTender?.ok ? giftTender.code : '',
-      giftAmount: giftTender?.ok ? giftTender.amount : 0,
+      ...tender,
       packageId: topPack && packageUse > 0 ? topPack.id : '',
-      packageRedeemed: packageUse,
-      total: billTotal,
       taxAmount: roundedBillTax,
       taxInclusive: billTaxInfo.taxInclusive,
       taxRatePercent: billTaxInfo.taxRatePercent,
@@ -827,6 +839,16 @@ export default function TodayDestination({
     [salonData, apptDate]
   );
 
+  const billedAppointments = useMemo(() => new Set(allSales.filter(s => s?.linkedAppointmentId && classifySale(s) !== 'void')
+    .map(s => s.linkedAppointmentId)), [allSales]);
+
+  const canReserve = appt => {
+    const clash = appointmentConflict(salonData, appt);
+    if (!clash) return true;
+    toastError(`${appt.staffName} already has ${clash.clientName} at ${clash.time} on ${clash.dateISO.slice(0, 10)}. Choose another time or stylist.`);
+    return false;
+  };
+
   const handleAddAppt = (e) => {
     e.preventDefault();
     if (!apptClient.trim()) {
@@ -834,6 +856,10 @@ export default function TodayDestination({
       return;
     }
     if (!onSaveAppointment) return;
+    if (!apptDate || apptDate < todayKey() || !apptTime) {
+      toastError('Choose a time and a date from today onwards.');
+      return;
+    }
     if (apptStaffId !== 'blended' && isStaffUnavailableOnDate(salonData?.attendance, apptStaffId, apptDate)) {
       const blocked = staff.find((x) => x.id === apptStaffId);
       const stLabel = attendanceStatusForDate(salonData?.attendance, apptStaffId, apptDate);
@@ -842,27 +868,7 @@ export default function TodayDestination({
     }
     const svc = serviceById.get(apptServiceId) || services[0];
     const st = staff.find((x) => x.id === apptStaffId);
-    const toMins = (tStr) => {
-      const [h, m] = String(tStr || '11:00').split(':').map(Number);
-      return (Number.isFinite(h) ? h : 11) * 60 + (Number.isFinite(m) ? m : 0);
-    };
-    const newStart = toMins(apptTime || '11:00');
-    const newDur = Math.max(15, toFinite(svc?.durationMinutes, 30));
-    if (st?.id) {
-      const clash = dayAppointments.find((a) => {
-        if (a?.staffId !== st.id) return false;
-        if (a?.status === 'cancelled' || a?.status === 'no-show' || a?.status === 'done') return false;
-        const aSvc = serviceById.get(a?.serviceId);
-        const aStart = toMins(a?.time);
-        const aDur = Math.max(15, toFinite(aSvc?.durationMinutes, 30));
-        return newStart < aStart + aDur && newStart + newDur > aStart;
-      });
-      if (clash) {
-        toastError(`${st.name} already has ${clash.clientName} at ${clash.time} on ${apptDate}. Choose another time or stylist.`);
-        return;
-      }
-    }
-    onSaveAppointment({
+    const appointment = {
       id: makeUniqueId('apt'),
       dateISO: apptDate,
       time: apptTime || '11:00',
@@ -873,7 +879,9 @@ export default function TodayDestination({
       staffId: st?.id || 'blended',
       staffName: st?.name || 'Team',
       status: 'booked',
-    });
+    };
+    if (!canReserve(appointment)) return;
+    onSaveAppointment(appointment);
     setApptClient('');
     setApptPhone('');
     setShowApptClientPicker(false);
@@ -883,6 +891,15 @@ export default function TodayDestination({
   // Reports analytics
   const last7Days = useMemo(() => getLast7DaysSeries(salonData), [salonData, todayStr]);
   const [reportKey, setReportKey] = useState(null);
+  const receiptFilter = useRef(null);
+  useEffect(() => {
+    if (searchTarget?.type !== 'bill') return;
+    setReportKey(null);
+    setReceiptSearch(searchTarget.record.billNo || searchTarget.record.id);
+    receiptFilter.current?.scrollIntoView?.({ block: 'center' });
+    setVisibleBillsCount(BILLS_PAGE_SIZE);
+    setTotalsOpen(false);
+  }, [searchTarget]);
   const reportHeading = useRef(null);
   const focusReport = useRef(false);
   const selectedDay = last7Days.find(day => day.key === reportKey);
@@ -1040,7 +1057,7 @@ export default function TodayDestination({
             </section>
           </div>
           {analytics?.lossCount > 0 && onNavigateToMenu && <Button variant="danger-soft" onClick={onNavigateToMenu}>
-            Review {analytics.lossCount} services priced below cost</Button>}
+            Review {analytics.lossCount} {pluralize(analytics.lossCount, 'service')} priced below cost</Button>}
         </div>
       )}
 
@@ -1138,7 +1155,7 @@ export default function TodayDestination({
             {units > 0 && (
               <button type="button" className="review-bill focus-ring no-print" onClick={() => jumpTo(ticket)}>
                 <span>View bill · {units} {units === 1 ? 'item' : 'items'}</span>
-                <MoneyText value={billTotal} currency={curr} />
+                <MoneyText value={due} currency={curr} />
                 <ArrowRight size={17} />
               </button>
             )}
@@ -1155,7 +1172,7 @@ export default function TodayDestination({
                 {cartDetailed.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setCart([])}
+                    onClick={() => { setCart([]); setBillingFromApptId(''); }}
                     className="focus-ring text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] min-h-11"
                   >
                     Clear items
@@ -1163,6 +1180,9 @@ export default function TodayDestination({
                 )}
               </div>
 
+              {needsPrice && <p role="status" className="text-xs text-[var(--warning)]">
+                Enter an agreed whole-number price for each consultation. Enter 0 for a free service.
+              </p>}
               {cartDetailed.length === 0 ? (
                 <p className="empty-ticket">
                   <Receipt size={22} strokeWidth={1.5} /> Choose a service to start a bill.
@@ -1205,6 +1225,11 @@ export default function TodayDestination({
                         </div>
                         <MoneyText value={c.lineTotal} currency={curr} className="font-semibold w-16 text-right shrink-0" />
                       </div>
+                      {c.consultation && (
+                        <TextInput label="Consultation price per service" prefix={curr} type="number" min="0" step="1"
+                          value={c.consultationPrice ?? ''} placeholder="Enter agreed price"
+                          onChange={e => setCartItemPatch(c.serviceId, { consultationPrice: e.target.value })} />
+                      )}
                       <div className="line-options">
                         {c.isVariableLength && c.lengthTiers && (
                           <div className="inline-flex items-center gap-1" role="group" aria-label={`Hair length for ${c.svc.name}`}>
@@ -1296,7 +1321,7 @@ export default function TodayDestination({
                     </span>
                     <span className="text-[var(--text-secondary)] nums-tabular">
                       {Math.floor(toFinite(matchedClient.points, 0))} pts
-                      {loyaltyCfg.enabled ? ` (${curr}${Math.floor(toFinite(matchedClient.points, 0) * loyaltyCfg.rupeePerPoint)} value)` : ''}
+                      {loyaltyCfg.enabled ? ` (${money(Math.floor(toFinite(matchedClient.points, 0) * loyaltyCfg.rupeePerPoint))} value)` : ''}
                     </span>
                   </div>
                 )}
@@ -1483,7 +1508,7 @@ export default function TodayDestination({
                       value={giftInput}
                       onChange={(e) => setGiftInput(e.target.value)}
                       error={giftTender?.ok === false ? giftTender.reason : ''}
-                      hint={giftTender?.ok ? `Applied ${curr}${giftTender.amount} (${curr}${giftTender.balance} avail.)` : ''}
+                      hint={giftTender?.ok ? `Applied ${money(giftTender.amount)} (${money(giftTender.balance)} avail.)` : ''}
                       placeholder="GIFT-..."
                     />
                     {!loyaltyCfg.enabled ? (
@@ -1494,9 +1519,7 @@ export default function TodayDestination({
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium text-[var(--text-secondary)]">
-                            Redeem loyalty ({clientPoints} pts = {curr}
-                            {Math.floor(clientPoints * loyaltyCfg.rupeePerPoint)} value · max {curr}
-                            {maxLoyalty})
+                            Redeem loyalty ({clientPoints} pts = {money(Math.floor(clientPoints * loyaltyCfg.rupeePerPoint))} value · max {money(maxLoyalty)})
                           </span>
                           <button
                             type="button"
@@ -1511,7 +1534,7 @@ export default function TodayDestination({
                           type="number"
                           min="0"
                           max={maxLoyalty}
-                          value={loyaltyRs}
+                          value={loyaltyRs === '' ? '' : loyaltyUse}
                           onChange={(e) => setLoyaltyRs(e.target.value)}
                           hint={loyaltyUse > 0 ? `Uses ${loyaltyPtsUsed} points (1 pt = ${curr}${loyaltyCfg.rupeePerPoint})` : ''}
                         />
@@ -1523,11 +1546,11 @@ export default function TodayDestination({
                     ) : null}
                     {topPack && maxPackage > 0 && (
                       <TextInput
-                        label={`Use package balance (${topPack.name} — max ${curr}${maxPackage})`}
+                        label={`Use package balance (${topPack.name} — max ${money(maxPackage)})`}
                         type="number"
                         min="0"
                         max={maxPackage}
-                        value={packageRs}
+                        value={packageRs === '' ? '' : packageUse}
                         onChange={(e) => setPackageRs(e.target.value)}
                       />
                     )}
@@ -1537,44 +1560,54 @@ export default function TodayDestination({
 
               {/* Summary & Save */}
               <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+                {cartDetailed.length > 0 && [
+                  ['Service subtotal', billSubtotal],
+                  ['Discount', -discountResult.discountAmount],
+                  ['Loyalty', -loyaltyUse],
+                  ['Gift card', -giftApplied],
+                  ['Package', -packageUse],
+                ].map(([label, amount]) => amount !== 0 && (
+                  <div key={label} className="flex justify-between text-xs">
+                    <span>{label}</span><MoneyText value={amount} currency={curr} />
+                  </div>
+                ))}
                 {billTaxInfo.taxAmount > 0 && (
                   <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
                     <span>
                       {billTaxInfo.taxInclusive
                         ? `Includes ${billTaxInfo.taxRatePercent}% GST`
-                        : `Pre-tax ${curr}${Math.round(preTaxBill).toLocaleString('en-IN')} + ${billTaxInfo.taxRatePercent}% GST`}
+                        : `Pre-tax ${money(preTaxBill)} + ${billTaxInfo.taxRatePercent}% GST`}
                     </span>
                     <span className="font-mono nums-tabular">
                       {billTaxInfo.taxInclusive ? '' : '+'}
-                      {curr}
-                      {roundedBillTax.toLocaleString('en-IN')}
+                      {money(roundedBillTax)}
                     </span>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm text-[var(--text-secondary)]">Total due</span>
-                  <MoneyText value={billTotal} currency={curr} className="kpi-hero-sm" />
+                  <MoneyText value={due} currency={curr} className="kpi-hero-sm" />
                 </div>
                 {cartDetailed.length > 0 && (
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[var(--text-muted)]">Estimated profit on bill</span>
                     <StatusBadge
                       tone={billProfit < 0 ? 'loss' : 'healthy'}
-                      label={`${billProfit < 0 ? 'Loss ' : 'Keep '}${curr}${Math.abs(billProfit)}`}
+                      label={`${billProfit < 0 ? 'Loss ' : 'Keep '}${money(Math.abs(billProfit))}`}
                     />
                   </div>
                 )}
                 <Button
                   variant={confirmingBill ? 'danger' : 'primary'}
                   className="w-full"
-                  disabled={cartDetailed.length === 0 || saving || needsStylist}
+                  disabled={cartDetailed.length === 0 || needsPrice || saving || needsStylist}
                   onClick={handleSaveBill}
                 >
                   {confirmingBill
-                    ? `Loss or zero total · Confirm ${curr}${billTotal}`
+                    ? `Loss or zero total · Confirm ${money(due)}`
                     : saving
                     ? 'Saving bill...'
-                    : `Complete Bill (${curr}${billTotal.toLocaleString('en-IN')})`}
+                    : `Complete Bill (${money(due)})`}
                 </Button>
               </div>
             </div>
@@ -1630,16 +1663,19 @@ export default function TodayDestination({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form onSubmit={handleAddAppt} className="lg:col-span-4 pro-card p-4 sm:p-5 space-y-3.5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Book appointment</h2>
-            <div className="booking-time grid grid-cols-2 gap-2.5">
+            <div className="booking-time grid gap-2.5">
               <TextInput
                 label="Date"
                 type="date"
+                required
+                error={apptDate && apptDate < todayKeyStr ? 'Choose today or a later date to book.' : ''}
                 value={apptDate}
                 onChange={(e) => setApptDate(e.target.value)}
               />
               <TextInput
                 label="Time"
                 type="time"
+                required
                 value={apptTime}
                 onChange={(e) => setApptTime(e.target.value)}
               />
@@ -1670,7 +1706,7 @@ export default function TodayDestination({
                 )}
                 {apptClientSuggestions.length > 0 && (
                   <div className="pro-panel p-1.5 space-y-1 max-h-32 overflow-y-auto text-xs">
-                    {apptClientSuggestions.map((c) => (
+                    {apptClientSuggestions.slice(0, apptLimit).map((c) => (
                       <button
                         key={c.id}
                         type="button"
@@ -1685,6 +1721,8 @@ export default function TodayDestination({
                         <span className="text-[var(--text-muted)] shrink-0">{c.phone}</span>
                       </button>
                     ))}
+                    {apptClientSuggestions.length > apptLimit && <Button type="button" variant="secondary"
+                      onClick={() => setApptLimit(n => n + 10)}>Show more clients</Button>}
                   </div>
                 )}
               </div>
@@ -1695,8 +1733,7 @@ export default function TodayDestination({
               >
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({curr}
-                    {s.currentMenuPrice})
+                    {s.name} ({money(s.currentMenuPrice)})
                   </option>
                 ))}
               </SelectInput>
@@ -1755,7 +1792,12 @@ export default function TodayDestination({
                         <button
                           key={st}
                           type="button"
-                          onClick={() => onUpdateAppointmentStatus?.(a.id, st)}
+                          aria-pressed={(a.status || 'booked') === st}
+                          disabled={billedAppointments.has(a.id)}
+                          onClick={() => {
+                            if (['cancelled', 'no-show'].includes(a.status) && !canReserve({ ...a, status: st })) return;
+                            onUpdateAppointmentStatus?.(a.id, st);
+                          }}
                           className={`min-h-[36px] px-2.5 rounded-md font-medium capitalize border cursor-pointer ${
                             a.status === st
                               ? 'bg-[var(--brand-soft)] border-[var(--brand-line)] text-[var(--brand-text)]'
@@ -1765,9 +1807,11 @@ export default function TodayDestination({
                           {st}
                         </button>
                       ))}
-                      <Button
+                      {billedAppointments.has(a.id) ? <span>Billed</span> :
+                        !['done', 'no-show', 'cancelled'].includes(a.status) && <Button
                         variant="secondary"
                         size="sm"
+                        disabled={!!billingFromApptId && cartDetailed.length > 0}
                         onClick={() => {
                           if (a.serviceId) addToCart(a.serviceId);
                           setBillClient(a.clientName || '');
@@ -1784,7 +1828,7 @@ export default function TodayDestination({
                         }}
                       >
                         Bill now
-                      </Button>
+                      </Button>}
                       <ConfirmDeleteButton
                         onConfirm={() => onDeleteAppointment?.(a.id)}
                         label="Remove"
@@ -1806,7 +1850,7 @@ export default function TodayDestination({
               <h2 ref={reportHeading} tabIndex={-1} className="focus-ring">Last 7 days</h2>
               {selectedDay && <button type="button" className="focus-ring" onClick={() => showReport(null)}>All dates</button>}
             </div>
-            <p className="studio-date">Select a day to see its totals and bills.</p>
+            <p className="studio-date">Select a day to see its totals and bills. Profit totals use unrounded amounts, so rounded bill rows may differ slightly.</p>
             <SalesWeek days={last7Days} currency={curr} selected={selectedDay?.key} onPick={showReport} />
             <div className="report-summary" role="status">
               {selectedDay ? (
@@ -1880,7 +1924,7 @@ export default function TodayDestination({
                 {selectedDay ? 'Bills for ' + selectedDay.dateLabel : 'Recent bills'} (Showing {shownBills.length} of {reversedBills.length})
               </h3>
               <input type="search" className="pro-input w-full sm:max-w-xs text-sm min-h-11 px-3"
-                aria-label="Find a bill by number, receipt or client" placeholder="Bill number, receipt or client"
+                ref={receiptFilter} aria-label="Find a bill by number, receipt or client" placeholder="Bill number, receipt or client"
                 value={receiptSearch} onChange={event => { setReceiptSearch(event.target.value); setVisibleBillsCount(BILLS_PAGE_SIZE); }} />
               {!selectedDay && oldBillsCount > 0 && onArchiveOldSales && (
                 <Button
@@ -2041,7 +2085,7 @@ export default function TodayDestination({
                 {dayAccounting.receiptCount} {dayAccounting.receiptCount === 1 ? 'payment' : 'payments'}
                 {dayAccounting.prepaidCollected > 0 && (
                   <>
-                    {' '}including {curr}{Math.round(dayAccounting.prepaidCollected).toLocaleString('en-IN')} in prepaid sales
+                    {' '}including {money(dayAccounting.prepaidCollected)} in prepaid sales
                   </>
                 )}
               </div>
@@ -2050,15 +2094,14 @@ export default function TodayDestination({
               <div className="text-xs text-[var(--text-muted)]">Recognized service profit</div>
               <MoneyText value={dayAccounting.recognizedProfit} currency={curr} className="kpi-hero-sm mt-1 block" />
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Daily fixed rent+pay: {curr}
-                {dailyFixedBurn}
+                Earned on services billed, including unpaid bills. Daily rent and pay: {money(dailyFixedBurn)}
               </div>
             </div>
             <div className="pro-panel p-3.5">
               <div className="text-xs text-[var(--text-muted)]">Cash payouts &amp; stock</div>
               <MoneyText value={dayCashPurchasesTotal + dayCashPayoutsTotal} currency={curr} className="kpi-hero-sm mt-1 block" />
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                {dayPurchases.length} orders ({curr}{Math.round(dayCashPurchasesTotal)} cash · {curr}{Math.round(dayPurchasesTotal - dayCashPurchasesTotal)} bank/credit){dayCashPayoutsTotal > 0 ? ` + ${curr}${Math.round(dayCashPayoutsTotal)} staff cash` : ''}
+                {dayPurchases.length} {pluralize(dayPurchases.length, 'order')} ({money(dayCashPurchasesTotal)} cash · {money(dayPurchasesTotal - dayCashPurchasesTotal)} bank/credit){dayCashPayoutsTotal > 0 ? ` + ${money(dayCashPayoutsTotal)} staff cash` : ''}
               </div>
             </div>
             <div className="pro-panel p-3.5">
@@ -2070,8 +2113,7 @@ export default function TodayDestination({
                 className="kpi-hero-sm mt-1 block"
               />
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Excludes {curr}
-                {Math.round(dayPending)} pending dues
+                Excludes {money(dayPending)} pending dues
               </div>
             </div>
           </div>
@@ -2097,12 +2139,14 @@ export default function TodayDestination({
               label="Counted cash in drawer"
               prefix={curr}
               type="number"
+              min="0"
+              error={Number(countedCash) < 0 ? 'Counted cash cannot be negative.' : ''}
               value={countedCash}
               onChange={(e) => setCountedCash(e.target.value)}
               placeholder={String(expectedDrawerCash)}
             />
             <div>
-              {countedCash !== '' && (
+              {countedCash !== '' && Number(countedCash) >= 0 && (
                 <div>
                   <div className="text-xs text-[var(--text-muted)] mb-1">Drawer variance</div>
                   {(() => {
@@ -2113,7 +2157,7 @@ export default function TodayDestination({
                         label={
                           diff === 0
                             ? 'Matched'
-                            : `${diff > 0 ? '+' : '-'}${curr}${Math.abs(diff)}`
+                            : `${diff > 0 ? '+' : '-'}${money(Math.abs(diff))}`
                         }
                       />
                     );
@@ -2209,7 +2253,7 @@ function CommissionSplit({ staff, ids, shares, attendance, date, needsStylist, o
         <p role="alert"><AlertTriangle size={15} /> Select a stylist or assign one to each service.</p>
       ) : credited.length > 0 && (
         <p>Credited commission: {credited
-          .map(sp => `${sp.staffName} ${Math.round(sp.sharePercent)}% (${currency}${sp.commissionAmount})`)
+          .map(sp => `${sp.staffName} ${Math.round(sp.sharePercent)}% (${formatMoney(sp.commissionAmount, currency)})`)
           .join(' · ')}</p>
       )}
     </div>

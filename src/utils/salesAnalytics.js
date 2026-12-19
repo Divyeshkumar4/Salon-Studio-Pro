@@ -225,6 +225,24 @@ export function getLapsedClients(salonData, daysThreshold = 30, refDate = new Da
     .sort((a, b) => b.daysSince - a.daysSince);
 }
 
+// Compare local calendar minutes, including appointments spanning midnight.
+export function appointmentConflict(salon, candidate) {
+  const inactive = a => ['cancelled', 'no-show'].includes(a.status);
+  if (!candidate.staffId || candidate.staffId === 'blended' || inactive(candidate)) return null;
+  const start = a => {
+    const [hours, minutes] = String(a.time).split(':').map(Number);
+    return Date.parse(String(a.dateISO).slice(0, 10)) / 60000 + hours * 60 + minutes;
+  };
+  const durations = new Map((salon.services || []).map(s => [s.id, Number(s.durationMinutes)]));
+  const duration = a => Math.max(0, Number(a.durationMinutes) || durations.get(a.serviceId) || 0);
+  const from = start(candidate);
+  return (salon.appointments || []).find(a => {
+    if (!a || (candidate.id && a.id === candidate.id) || a.staffId !== candidate.staffId || inactive(a)) return false;
+    const other = start(a);
+    return from === other || (from < other ? from + duration(candidate) > other : other + duration(a) > from);
+  }) || null;
+}
+
 export function getAppointmentsForDate(salonData, dateKey) {
   const list = Array.isArray(salonData?.appointments) ? salonData.appointments : [];
   return list

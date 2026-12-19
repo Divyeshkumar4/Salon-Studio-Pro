@@ -1,3 +1,4 @@
+import { formatMoney } from './formatMoney.js';
 import { classifySale, saleTenderAmounts } from './pricingCalculations.js';
 import { localDayKey } from './calendar.js';
 export { localDayKey };
@@ -15,6 +16,10 @@ export function getLoyaltyConfig(salonInfo = {}) {
     maxRedeemPercent: Math.max(0, Math.min(100, toNum(info.loyaltyMaxRedeemPercent, LOYALTY.maxRedeemPercent))),
     minPoints: Math.max(0, Math.min(100000, Math.floor(toNum(info.loyaltyMinPoints, 0)))),
   };
+}
+
+export function pluralize(count, singular, plural = singular + 's') {
+  return count === 1 ? singular : plural;
 }
 
 export function toNum(v, fb = 0) {
@@ -94,7 +99,7 @@ export function findCoupon(coupons, code) {
   return listOf({ coupons }, 'coupons').find((k) => String(k?.code || '').trim().toUpperCase() === c) || null;
 }
 
-export function validateCoupon(coupon, subtotal, refDate = new Date()) {
+export function validateCoupon(coupon, subtotal, refDate = new Date(), currency) {
   if (!coupon) return { ok: false, reason: 'Promotional code not found. Please verify the code.' };
   if (coupon.active === false) return { ok: false, reason: 'This promotional code is currently inactive.' };
   try {
@@ -106,7 +111,7 @@ export function validateCoupon(coupon, subtotal, refDate = new Date()) {
     }
   } catch {}
   const min = toNum(coupon.minBill, 0);
-  if (toNum(subtotal, 0) < min) return { ok: false, reason: `Minimum bill subtotal of ₹${min} required to apply this code.` };
+  if (toNum(subtotal, 0) < min) return { ok: false, reason: `Minimum bill subtotal of ${formatMoney(min, currency)} required to apply this code.` };
   return { ok: true, percent: Math.max(0, Math.min(90, toNum(coupon.percent, 0))) };
 }
 
@@ -154,6 +159,14 @@ export function maxLoyaltyRedeemRs(total, points, salonInfo = null) {
   if (pts < cfg.minPoints || pts <= 0) return 0;
   const cap = Math.floor(Math.max(0, toNum(total, 0)) * (cfg.maxRedeemPercent / 100));
   return Math.max(0, Math.min(Math.floor(pts * cfg.rupeePerPoint), cap));
+}
+
+export function phoneError(phone) {
+  const text = String(phone || '').trim();
+  if (!text) return '';
+  const digits = text.replace(/\D/g, '');
+  return /^\+?(?:\d|\(\d+\))(?:[ -]?(?:\d|\(\d+\)))*$/.test(text) && digits.length >= 7 && digits.length <= 15
+    ? '' : 'Use 7–15 digits, with optional leading +, spaces, parentheses or dashes.';
 }
 
 export function normalizePhoneKey(phone) {
